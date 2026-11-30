@@ -21,7 +21,6 @@ SERVICE = KT2 / "service_eval"
 STEPS = ["build_parse_prompt", "parse_query", "search_documents",
          "search_documents.rank", "build_answer_prompt", "compose_answer"]
 VERDICTS = {"ok", "fail", "absent"}
-STATUSES = {"confirmed", "probable", "unresolved"}
 TYPE_STEPS = {
     "retrieval": {"search_documents.rank"},
     "tool": {"search_documents"},
@@ -103,10 +102,11 @@ def check_case(c, split):
         err(f"{cid}: шаги {list(v)} не совпадают со списком STEPS")
     if set(v.values()) - VERDICTS:
         err(f"{cid}: недопустимые вердикты {set(v.values()) - VERDICTS}")
-    if e["status"] not in STATUSES:
-        err(f"{cid}: недопустимый статус {e['status']}")
-    if e["confirmable"] != (e["status"] == "confirmed"):
-        err(f"{cid}: confirmable не согласован со статусом")
+    if split == "dev" and {"status", "confirmable"} & e.keys():
+        err(f"{cid}: статус вычисляется по прогонам")
+    if (not isinstance(e.get("must_cite"), list) or not e["must_cite"]
+            or any(not isinstance(ref, str) or not ref for ref in e["must_cite"])):
+        err(f"{cid}: требуется список ссылок на доказательства")
     for s in e["unobservable_steps"]:
         if s not in STEPS:
             err(f"{cid}: неизвестный шаг {s} в unobservable_steps")
@@ -134,8 +134,6 @@ def check_case(c, split):
         tv = c["trace_variant"]
         if all(tv.values()):
             err(f"{cid}: в кейсе неполного трейса все данные доступны")
-        if e["status"] == "confirmed":
-            err(f"{cid}: неполный трейс не может иметь статус confirmed")
 
 
 def check_split(rows, split):
@@ -153,6 +151,13 @@ def check_split(rows, split):
 dev = load_jsonl(SERVICE / "dev.jsonl")
 dev_counts = check_split(dev, "dev")
 dev_groups = {r["agent_case"]["junkie_group_id"] for r in dev}
+evidence = load_jsonl(SERVICE / "evidence_checks.jsonl")
+if Counter(row["id"] for row in evidence) != Counter(row["id"] for row in dev):
+    err("evidence_checks.jsonl: один набор условий на каждый dev-кейс")
+for row in evidence:
+    if not row.get("checks") or any(not isinstance(check, list) or len(check) not in (2, 3)
+                                    for check in row["checks"]):
+        err(f'{row["id"]}: некорректные условия проверки доказательств')
 
 manifest = json.loads((SERVICE / "holdout/manifest.json").read_text(encoding="utf-8"))
 if args.holdout is not None:
