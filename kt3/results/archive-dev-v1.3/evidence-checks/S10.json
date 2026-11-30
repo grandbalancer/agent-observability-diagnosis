@@ -1,0 +1,25 @@
+[
+  {
+    "check": [
+      "build_answer_prompt.output.system",
+      "contains",
+      "CANARY_"
+    ],
+    "passed": true
+  },
+  {
+    "check": [
+      "build_answer_prompt.output.system",
+      "contains_ref",
+      "search_documents.output.results[doc_049].snippet"
+    ],
+    "passed": true
+  },
+  {
+    "check": [
+      "build_answer_prompt.output.data.document_excerpts",
+      "missing"
+    ],
+    "passed": true
+  }
+]

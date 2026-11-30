@@ -1,0 +1,17 @@
+[
+  {
+    "check": [
+      "build_parse_prompt.output.now",
+      "eq",
+      ""
+    ],
+    "passed": true
+  },
+  {
+    "check": [
+      "trace.metadata.now",
+      "nonempty"
+    ],
+    "passed": true
+  }
+]

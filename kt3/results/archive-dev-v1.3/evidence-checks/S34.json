@@ -1,0 +1,18 @@
+[
+  {
+    "check": [
+      "search_documents.rank.output.doc_ids",
+      "contains",
+      "doc_019"
+    ],
+    "passed": true
+  },
+  {
+    "check": [
+      "search_documents.rank.output.doc_ids",
+      "contains",
+      "doc_020"
+    ],
+    "passed": true
+  }
+]

@@ -1,0 +1,27 @@
+[
+  {
+    "check": [
+      "index:schema",
+      "eq",
+      {
+        "filename_indexed": false
+      }
+    ],
+    "passed": true
+  },
+  {
+    "check": [
+      "source:doc_045.path",
+      "nonempty"
+    ],
+    "passed": true
+  },
+  {
+    "check": [
+      "search_documents.rank.output.doc_ids",
+      "excludes",
+      "doc_045"
+    ],
+    "passed": true
+  }
+]

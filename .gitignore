@@ -219,3 +219,6 @@ __marimo__/
 
 .DS_Store
 kt2/service_eval/holdout/holdout.jsonl
+
+# Локальные прогоны харнесса
+kt3/results/local-run/

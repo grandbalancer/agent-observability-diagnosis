@@ -1,0 +1,26 @@
+[
+  {
+    "check": [
+      "search_documents.rank.metadata.pages_indexed",
+      "eq",
+      1
+    ],
+    "passed": true
+  },
+  {
+    "check": [
+      "source:doc_017.format",
+      "eq",
+      "pdf"
+    ],
+    "passed": true
+  },
+  {
+    "check": [
+      "search_documents.rank.output.doc_ids",
+      "excludes",
+      "doc_017"
+    ],
+    "passed": true
+  }
+]
