@@ -24,7 +24,7 @@ python -m kt3.run --junkie $junkie.FullName --mode ablation --out kt3/results/lo
 
 ### Сохранённый прогон
 
-Актуальная версия dev — 1.4, движок диагностики `local-contract-checks-v3`. Допущены 52 из 54 кейсов. Три режима и три повтора дают 468 опубликованных отчётов, `python -m kt3.claims` принимает все. Метрики и выводы представлены в §8.3 design doc. Прогон выполнен на macOS и Python 3.12; хеши кода и промптов не зависят от переводов строк (`.gitattributes` фиксирует LF). [Предыдущий прогон dev 1.3](results/archive-dev-v1.3/summary.json) сохранён для воспроизведения истории ревью. Разметчикам выдаются только карточки текущей версии.
+Актуальная версия dev — 1.4, движок диагностики `local-contract-checks-v3`. Допущены 52 из 54 кейсов. Три режима и три повтора дают 468 опубликованных отчётов, `python -m kt3.claims` принимает все. Метрики и выводы представлены в §8.3 design doc. Прогон выполнен на macOS и Python 3.12; хеши кода и промптов не зависят от переводов строк (`.gitattributes` фиксирует LF). Разметчикам выдаются только карточки текущей версии.
 
 - [Метрики и конфигурация](results/current/summary.json), [допуск и проверочные подстановки](results/current/preflight.json), [три повтора](results/current/predictions.jsonl).
 - [Сценарии системы](results/current/scenarios-service.json) и [сценарии B0](results/current/scenarios-baseline.json).
