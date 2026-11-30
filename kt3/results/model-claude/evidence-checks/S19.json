@@ -1,0 +1,25 @@
+[
+  {
+    "check": [
+      "search_documents.output.has_more",
+      "eq",
+      false
+    ],
+    "passed": true
+  },
+  {
+    "check": [
+      "search_documents.rank.output.count",
+      "gt",
+      5
+    ],
+    "passed": true
+  },
+  {
+    "check": [
+      "source:owner=user_a",
+      "nonempty"
+    ],
+    "passed": true
+  }
+]

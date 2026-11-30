@@ -6,7 +6,9 @@ from urllib.error import HTTPError, URLError
 from urllib.parse import urlsplit
 from urllib.request import HTTPRedirectHandler, Request, build_opener
 
-from .common import PROMPTS, SCHEMA, SEED, STEPS, json_bytes
+from pathlib import Path
+
+from .common import PROMPTS, SCHEMA, SEED, STEPS, json_bytes, sha256
 from .runtime import ToolError
 
 
@@ -161,3 +163,48 @@ def parse_reference(content, known_doc_ids):
         elif not isinstance(value, str):
             raise ValueError("invalid filter value")
     return {"action": action, "doc_ids": list(dict.fromkeys(doc_ids)), "filters": filters}
+
+
+class RecordedModel(HypothesisModel):
+    """Модель на записанных ответах: без сети и без оплаты.
+
+    Ключ ответа — SHA-256 сериализованных сообщений. Если ответа нет, запрос дописывается в файл
+    запросов, а вызов завершается кодом unavailable. Так один прогон собирает запросы, а следующий
+    воспроизводит ответы, записанные моделью в изолированном контексте.
+    """
+
+    def __init__(self, config, base=Path.cwd()):
+        self.config = config
+        self.version = config["model_version"]
+        self.input_price = self.output_price = 0.0
+        self.reserve = 0.0
+        self.responses_path = base / config["responses"]
+        self.requests_path = base / config.get("requests", config["responses"].replace("responses", "requests"))
+        self.responses = {}
+        if self.responses_path.exists():
+            for line in self.responses_path.read_text(encoding="utf-8").splitlines():
+                if line.strip():
+                    row = json.loads(line)
+                    self.responses[row["request_sha256"]] = row
+        self.recorded = set()
+
+    def _complete(self, messages, timeout):
+        key = sha256(json_bytes(messages))
+        n_in = math.ceil(len(json_bytes(messages)) / 4)
+        row = self.responses.get(key)
+        if row is not None and self.config.get("log_used") and key not in self.recorded:
+            self.recorded.add(key)
+            with (Path.cwd() / self.config["log_used"]).open("a", encoding="utf-8", newline="\n") as file:
+                file.write(json.dumps({"request_sha256": key, "messages": messages}, ensure_ascii=False) + "\n")
+        if row is None:
+            if key not in self.recorded:
+                self.recorded.add(key)
+                self.requests_path.parent.mkdir(parents=True, exist_ok=True)
+                with self.requests_path.open("a", encoding="utf-8", newline="\n") as file:
+                    file.write(json.dumps({"request_sha256": key, "messages": messages}, ensure_ascii=False) + "\n")
+            raise ToolError("unavailable")
+        return row["content"], n_in, math.ceil(len(row["content"].encode("utf-8")) / 4)
+
+    def _usage(self, n_in, n_out, **extra):
+        return {"input_tokens": n_in, "output_tokens": n_out, "cost_usd": 0.0,
+                "cost_kind": "recorded_response_estimated_tokens", **extra}

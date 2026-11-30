@@ -1,7 +1,7 @@
 # Диагностика сбоя агента
 
-- Разбор `1b06ba5b00ee4f49a36834d9f29f79c7`
-- Трейс `a636fd6b3d8d4b12901fe3ee973bf54d`
+- Разбор `19fd0992db274b07b1c43eefbff91d91`
+- Трейс `54a2582030044dc9a6a22babb4ca390b`
 - Статус вероятно (`probable`)
 - Вид сбоя `retrieval`
 - Корневой шаг `search_documents.rank`

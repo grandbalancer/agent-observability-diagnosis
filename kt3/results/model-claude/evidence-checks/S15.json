@@ -1,0 +1,17 @@
+[
+  {
+    "check": [
+      "parse_query.output.filters.format",
+      "missing"
+    ],
+    "passed": true
+  },
+  {
+    "check": [
+      "search_documents.input.filters",
+      "eq_ref",
+      "parse_query.output.filters"
+    ],
+    "passed": true
+  }
+]

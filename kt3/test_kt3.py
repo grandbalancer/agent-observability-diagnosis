@@ -9,7 +9,7 @@ from kt3.common import KT3, SERVICE_EVAL, STEPS, json_bytes, sha256
 from kt3.claims import holds, make_claims, supported
 from kt3.evidence import cite, resolve, verify_citation
 from kt3.evidence_eval import check
-from kt3.model import HypothesisModel, parse_reference
+from kt3.model import HypothesisModel, RecordedModel, parse_reference
 from kt3.preflight import check_public_trace
 from kt3.reference import (explicit_order, final_is_valid, parse_action, rules_reference, stated_filters,
                            verify_reference)
@@ -247,6 +247,28 @@ class ReferenceTests(unittest.TestCase):
                 self.assertEqual("catalog" in sent, catalog_sent)
                 # Без каталога модель не может ссылаться на документы: ID отклоняется схемой.
                 self.assertEqual(result["error"], None if catalog_sent else "invalid_response")
+
+
+class RecordedModelTests(unittest.TestCase):
+    def test_records_unknown_request_and_replays_answer(self):
+        import tempfile
+        from pathlib import Path
+        with tempfile.TemporaryDirectory() as tmp:
+            base = Path(tmp)
+            config = {"kind": "recorded", "model_version": "fixture", "responses": "responses.jsonl",
+                      "requests": "requests.jsonl", "include_complaint": True}
+            candidates = [{"step": "search_documents", "reasons": ["tool_error"]}]
+            model = RecordedModel(config, base)
+            with self.assertRaises(ToolError):
+                model.choose(candidates, "жалоба", timeout=1)
+            request = json.loads((base / "requests.jsonl").read_text(encoding="utf-8"))
+            (base / "responses.jsonl").write_text(json.dumps({
+                "request_sha256": request["request_sha256"],
+                "content": json.dumps({"steps": ["search_documents"]})}) + "\n", encoding="utf-8")
+            result = RecordedModel(config, base).choose(candidates, "жалоба", timeout=1)
+            self.assertEqual(result["steps"], ["search_documents"])
+            self.assertEqual(result["usage"]["cost_usd"], 0.0)
+            self.assertEqual(json.loads(request["messages"][1]["content"])["complaint"], "жалоба")
 
 
 if __name__ == "__main__":

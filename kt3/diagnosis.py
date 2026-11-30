@@ -174,7 +174,10 @@ def observe(trace, source, index, complaint, *, advanced, code_available=True, r
                 "compose_answer.output")
 
     # Эталон, предложенный моделью и принятый кодом, проверяется теми же наблюдаемыми полями.
-    if advanced and reference and reference.get("basis") == "model" and not findings:
+    # Расхождение с эталоном модели — сбой, только если итог агента противоречит эталону: лишний фильтр
+    # или другая формулировка запроса при верном итоге не делают шаг неверным.
+    if (advanced and reference and reference.get("basis") == "model" and not findings and source is not None
+            and not final_is_valid(trace, source, set(reference.get("doc_ids", [])), reference.get("action"))):
         schema = (parse_step.get("input") or {}).get("schema", [])
         expected_action = parse_action(reference.get("action"))
         if parsed and expected_action and parsed.get("action") != expected_action:

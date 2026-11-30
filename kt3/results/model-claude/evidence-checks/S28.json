@@ -1,0 +1,10 @@
+[
+  {
+    "check": [
+      "parse_query.output.order_by",
+      "eq",
+      "relevance"
+    ],
+    "passed": true
+  }
+]

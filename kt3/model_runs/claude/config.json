@@ -1,0 +1,8 @@
+{
+  "kind": "recorded",
+  "model_version": "claude-opus-5-5 (изолированный контекст, записанные ответы)",
+  "responses": "kt3/model_runs/claude/responses.jsonl",
+  "requests": "kt3/model_runs/claude/requests.jsonl",
+  "include_complaint": true,
+  "include_source_catalog": true
+}

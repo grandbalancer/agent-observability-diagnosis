@@ -14,7 +14,7 @@ from .corpus import Corpus
 from .diagnosis import analyze
 from .evidence import evidence_artifact
 from .evidence_eval import check as check_evidence
-from .model import HypothesisModel
+from .model import HypothesisModel, RecordedModel
 from .preflight import check_agent, gold_check, injection_ids
 from .runtime import Limits, Sandbox, ToolError
 from .scenarios import scenarios
@@ -122,7 +122,10 @@ def main():
             parser.error("Неизвестные ID dev: " + ", ".join(sorted(invalid)))
         cases = [case for case in cases if case["id"] in args.case]
     gold = {row["id"]: row for row in jsonl(agent_path)}
-    model = HypothesisModel(json.loads(args.model_config.read_text(encoding="utf-8"))) if args.model_config else None
+    model = None
+    if args.model_config:
+        config = json.loads(args.model_config.read_text(encoding="utf-8"))
+        model = RecordedModel(config) if config.get("kind") == "recorded" else HypothesisModel(config)
     started = perf_counter()
     timestamp = datetime.now(timezone.utc).isoformat()
     corpus = Corpus(args.junkie, args.cache)
@@ -144,6 +147,9 @@ def main():
                "baseline_sha256": sha256(Path(__file__).with_name("diagnosis.py").read_bytes()),
                "seed": SEED, "temperature": 0, "agent_model": AGENT_MODEL,
                "diagnosis_model": model.version if model else None,
+               "model_kind": (model.config.get("kind", "api") if model else None),
+               "model_responses_sha256": (sha256(model.responses_path.read_bytes())
+                                          if isinstance(model, RecordedModel) and model.responses_path.exists() else None),
                "model_receives_complaint": bool(model and model.config.get("include_complaint")),
                "model_receives_source_catalog": bool(model and model.config.get("include_source_catalog")),
                "diagnosis_engine": "local-contract-checks-v3",
