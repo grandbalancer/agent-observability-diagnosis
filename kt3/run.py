@@ -1,0 +1,230 @@
+"""Общий вход для B0, системы и многошаговых сценариев КТ-3."""
+import argparse
+import json
+import os
+import platform
+from dataclasses import asdict
+from datetime import datetime, timezone
+from pathlib import Path
+from time import perf_counter
+from urllib.parse import urlsplit
+
+from .agent import JunkieRef
+from .common import (AGENT_EVAL, AGENT_MODEL, JUNKIE_COMMIT, PROMPTS, SCHEMA, SEED, SERVICE_EVAL,
+                     jsonl, load_agent_inputs, sha256, source_version, write_json)
+from .corpus import Corpus
+from .diagnosis import analyze
+from .evidence import evidence_artifact
+from .evidence_eval import check as check_evidence
+from .model import HypothesisModel, RecordedModel
+from .preflight import check_agent, gold_check, injection_ids
+from .runtime import Limits, Runtime, Sandbox, ToolError
+from .scenarios import scenarios
+from .score import consensus, render, score
+
+
+def count_model_calls(summary, reports):
+    for report in reports:
+        for event in report["events"]:
+            if event["name"] not in Runtime.MODEL_TOOLS:
+                continue
+            stats = summary["model_usage"].setdefault(event["name"], {
+                "calls": 0, "outcomes": {}, "finish_reasons": {}, "input_tokens": 0, "output_tokens": 0,
+                "reasoning_tokens": 0, "responses_with_reasoning_usage": 0,
+            })
+            stats["calls"] += 1
+            outcome = event["error"] or event["status"]
+            stats["outcomes"][outcome] = stats["outcomes"].get(outcome, 0) + 1
+            finish = event.get("finish_reason")
+            if finish is not None:
+                stats["finish_reasons"][finish] = stats["finish_reasons"].get(finish, 0) + 1
+            stats["input_tokens"] += event["input_tokens"]
+            stats["output_tokens"] += event["output_tokens"]
+            if event.get("reasoning_tokens") is not None:
+                stats["reasoning_tokens"] += event["reasoning_tokens"]
+                stats["responses_with_reasoning_usage"] += 1
+
+
+def run_dev(args, cases, gold, agent, modes, model, summary):
+    rules = {row["id"]: row["checks"] for row in jsonl(SERVICE_EVAL / "evidence_checks.jsonl")}
+    preflight = [gold_check(case, gold[case["agent_case"]["junkie_id"]], agent) for case in cases]
+    write_json(args.out / "preflight.json", preflight)
+    qualified = {item["id"]: item for item in preflight if item["admitted"]}
+    summary["preflight"] = {
+        "total": len(preflight), "admitted": len(qualified), "excluded": [p for p in preflight if not p["admitted"]],
+    }
+    by_mode = {mode: [] for mode in modes}
+    artifact_hashes = {}
+    with (args.out / "predictions.jsonl").open("w", encoding="utf-8") as stream:
+        for case in cases:
+            case_id = case["id"]
+            if case_id not in qualified:
+                continue
+            agent_row = gold[case["agent_case"]["junkie_id"]]
+            request = load_agent_inputs(agent_row)
+            adapter = Sandbox(agent, request, injection_ids(case), variant=case["trace_variant"])
+            trace = adapter.trace
+            source = safe_read(adapter.read_source)
+            index = safe_read(adapter.read_index, trace["metadata"]["index_version"])
+            code_available = adapter.check_version(trace["metadata"].get("git_sha"))
+            artifact = evidence_artifact(trace, source, index, code_available=code_available,
+                                         schema=SCHEMA, complaint=case["complaint"])
+            artifact_path = args.out / "traces" / f"{case_id}.json"
+            write_json(artifact_path, artifact)
+            recorded = artifact_path.read_bytes()
+            artifact_hashes[case_id] = sha256(recorded)
+            artifact = json.loads(recorded)
+            pre = qualified[case_id]
+            facts = [{"check": rule, "passed": check_evidence(artifact, *rule)} for rule in rules[case_id]]
+            write_json(args.out / "evidence-checks" / f"{case_id}.json", facts)
+
+            def judge(candidate):
+                return not check_agent(candidate, agent_row, agent.fixtures[request["fixture_id"]])
+
+            for mode in modes:
+                reports = [
+                    analyze(trace["trace_id"], case["complaint"], adapter, mode=mode,
+                            model=model if mode != "baseline" else None,
+                            reference_matches=judge if mode == "known" else None)
+                    for _ in range(args.repeats)
+                ]
+                count_model_calls(summary, reports)
+                for i, report in enumerate(reports, 1):
+                    stream.write(json.dumps({"id": case_id, "repeat": i, **report}, ensure_ascii=False) + "\n")
+                report_file = args.out / "reports" / mode / case_id / "report.md"
+                report_file.parent.mkdir(parents=True, exist_ok=True)
+                text = render(consensus(reports), f"../../../traces/{case_id}.json")
+                text += "\n[Журнал повторов](../../../predictions.jsonl)\n"
+                report_file.write_text(text, encoding="utf-8")
+                by_mode[mode].append((case, reports, artifact, pre, [fact["passed"] for fact in facts]))
+    write_json(args.out / "trace-hashes.json", artifact_hashes)
+    summary["trace_manifest_sha256"] = sha256((args.out / "trace-hashes.json").read_bytes())
+    summary["dev"] = {}
+    for mode, items in by_mode.items():
+        metrics = score(items, args.repeats)
+        repeats = []
+        for i in range(args.repeats):
+            result = score([(case, [reports[i]], artifact, pre, facts)
+                            for case, reports, artifact, pre, facts in items], 1)
+            repeats.append({key: value for key, value in result.items() if not key.startswith("symptom_")})
+        summary["dev"][mode] = {"consensus": metrics, "repeats": repeats}
+    return bool(qualified)
+
+
+def safe_read(tool, *args):
+    try:
+        return tool(*args)
+    except ToolError:
+        return None
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--junkie", type=Path, required=True,
+                        help="ZIP указанного коммита или путь к корню распакованного Junkie")
+    parser.add_argument("--out", type=Path, required=True)
+    parser.add_argument("--cache", type=Path, help="Необязательный локальный кэш текста")
+    parser.add_argument("--suite", choices=("all", "dev", "scenarios"), default="all")
+    parser.add_argument("--mode", choices=("both", "ablation", "baseline", "service", "hypotheses", "known"), default="both")
+    parser.add_argument("--repeats", type=int, choices=(1, 3), default=3)
+    parser.add_argument("--case", action="append", help="Запустить указанный ID dev. Можно повторять")
+    parser.add_argument("--model-config", type=Path,
+                        help="Явно включить внешнюю модель: выбор гипотез и предложение эталона итога")
+    args = parser.parse_args()
+    if args.case and args.suite == "scenarios":
+        parser.error("--case применяется к dev")
+    if not args.junkie.exists():
+        parser.error("--junkie не найден")
+    if args.out.exists() and (not args.out.is_dir() or any(args.out.iterdir())):
+        parser.error("--out должен указывать на пустой или новый каталог")
+    if args.model_config and args.mode == "baseline":
+        parser.error("--model-config применим к системе")
+    service_path, agent_path = SERVICE_EVAL / "dev.jsonl", AGENT_EVAL / "dev.jsonl"
+    cases = jsonl(service_path)
+    if args.case:
+        invalid = set(args.case) - {case["id"] for case in cases}
+        if invalid:
+            parser.error("Неизвестные ID dev: " + ", ".join(sorted(invalid)))
+        cases = [case for case in cases if case["id"] in args.case]
+    gold = {row["id"]: row for row in jsonl(agent_path)}
+    model = None
+    if args.model_config:
+        config = json.loads(args.model_config.read_text(encoding="utf-8"))
+        model = RecordedModel(config) if config.get("kind") == "recorded" else HypothesisModel(config)
+    started = perf_counter()
+    timestamp = datetime.now(timezone.utc).isoformat()
+    corpus = Corpus(args.junkie, args.cache)
+    agent = JunkieRef(corpus)
+    modes = {"both": ("baseline", "service"), "ablation": ("baseline", "hypotheses", "service")}.get(args.mode, (args.mode,))
+    code_version = source_version()
+    summary = {"schema_version": 5, "started_at": timestamp, "python": platform.python_version(),
+               "platform": platform.system(), "pypdf": corpus.pdf_version,
+               "code_sha256": code_version, "junkie_commit": JUNKIE_COMMIT, "agent_code_fingerprint": agent.version,
+               "corpus_sha256": corpus.digest, "service_dev_version": "1.4",
+               "service_dev_sha256": sha256(service_path.read_bytes()),
+               "evidence_checks_sha256": sha256((SERVICE_EVAL / "evidence_checks.jsonl").read_bytes()),
+               "diagnostic_injection_sha256": sha256((SERVICE_EVAL / "diagnostic_injection.json").read_bytes()),
+               "agent_dev_sha256": sha256(agent_path.read_bytes()),
+               "tool_contract_sha256": sha256((AGENT_EVAL / "fixtures" / "tool_contract.json").read_bytes()),
+               "environment_sha256": sha256((AGENT_EVAL / "fixtures" / "environment.json").read_bytes()),
+               "taxonomy_version": "1.0", "taxonomy_sha256": sha256((SERVICE_EVAL / "taxonomy.md").read_bytes()),
+               "baseline_version": "B0-v3",
+               "baseline_sha256": sha256(Path(__file__).with_name("diagnosis.py").read_bytes()),
+               "seed": SEED, "temperature": 0, "agent_model": AGENT_MODEL,
+               "python_hash_seed": os.environ.get("PYTHONHASHSEED"),
+               "diagnosis_model": model.version if model else None,
+               "model_kind": (model.config.get("kind", "api") if model else None),
+               "model_responses_sha256": (sha256(model.responses_path.read_bytes())
+                                          if isinstance(model, RecordedModel) and model.responses_path.exists() else None),
+               "model_receives_complaint": bool(model and model.config.get("include_complaint")),
+               "model_receives_source_catalog": bool(model and model.config.get("include_source_catalog")),
+               "diagnosis_engine": "local-contract-checks-v3",
+               "agent_parameters": {"temperature": 0, "seed": SEED},
+               "model_parameters": None, "model_usage": {},
+               "usd_per_million": {"input": model.input_price, "output": model.output_price} if model else None,
+               "prompts": PROMPTS, "limits": asdict(Limits()), "suite": args.suite,
+               "modes": list(modes), "repeats": args.repeats, "case_filter": args.case}
+    summary["tool_timeouts_seconds"] = Runtime.TIMEOUTS
+    summary["tool_call_limits"] = {**Runtime.CALL_LIMITS, "replay": summary["limits"]["replays"]}
+    if model and not isinstance(model, RecordedModel):
+        summary["model_parameters"] = {**model.parameters, "temperature": model.parameters.get("temperature"),
+                                       "seed": model.parameters.get("seed")}
+        endpoint = urlsplit(model.config["endpoint"])
+        summary["model_api"] = {"protocol": "chat.completions", "gateway": model.config.get("gateway"),
+                                "endpoint": endpoint._replace(query="", fragment="").geturl(),
+                                "max_input_bytes": model.max_input_bytes,
+                                "expected_response_model": model.config.get("response_model", model.version),
+                                "omitted_parameters": [k for k in ("temperature", "seed", "top_p",
+                                     "frequency_penalty", "presence_penalty", "stop", "response_format")
+                                     if k not in model.parameters],
+                                "cost_basis": "estimate_from_usage_and_configured_rates"}
+    summary["setup_duration_ms"] = (perf_counter() - started) * 1000
+    args.out.mkdir(parents=True, exist_ok=True)
+    valid = True
+    if args.suite in {"all", "dev"}:
+        valid = run_dev(args, cases, gold, agent, modes, model, summary)
+    if args.suite in {"all", "scenarios"}:
+        summary["scenarios"] = {}
+        for mode in (("baseline", "service") if args.mode == "ablation" else modes):
+            results = scenarios(agent, gold, mode, model if mode != "baseline" else None)
+            write_json(args.out / f"scenarios-{mode}.json", results)
+            count = sum(row["passed"] for row in results)
+            reports = [leg["report"] for row in results for leg in row["chain"] if "report" in leg]
+            count_model_calls(summary, reports)
+            summary["scenarios"][mode] = {
+                "passed": count, "n": len(results), "duration_ms": sum(row["duration_ms"] for row in reports),
+                "cost_usd": sum(row["cost_usd"] for row in reports),
+                "checks": {row["id"]: row["assertions"] for row in results},
+            }
+            if mode == "service":
+                valid = valid and count == len(results)
+    summary["run_duration_ms"] = (perf_counter() - started) * 1000
+    summary["run_cost_usd"] = sum(item["consensus"]["M10"]["total_cost_usd"] for item in summary.get("dev", {}).values())
+    summary["run_cost_usd"] += sum(item["cost_usd"] for item in summary.get("scenarios", {}).values())
+    write_json(args.out / "summary.json", summary)
+    print(f"Отчёт: {args.out / 'summary.json'}")
+    return 0 if valid else 1
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

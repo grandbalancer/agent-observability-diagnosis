@@ -1,0 +1,238 @@
+"""Эталоны значений из контракта и наблюдаемых входов."""
+import re
+from datetime import date, timedelta
+
+from .common import PROMPTS, SCHEMA, bounded_history, filename
+from .corpus import matches, words
+
+
+def named_document(query, complaint, eligible):
+    titles = {doc_id: set(words(filename(row["path"]), False)) for doc_id, row in eligible.items()}
+    for text in (query, complaint):
+        exact = [doc_id for doc_id, row in eligible.items()
+                 if filename(row["path"]).casefold() in text.casefold()]
+        if len(exact) == 1:
+            return exact[0]
+        tokens = set(words(text, False))
+        near = [doc_id for doc_id, title in titles.items() if len(tokens & title) >= 2]
+        if len(near) == 1:
+            return near[0]
+        terms = {term for term in tokens if re.fullmatch(r"[a-z][a-z0-9]{5,}", term)}
+        distinctive = [doc_id for doc_id, title in titles.items() if title & terms]
+        if not near and len(distinctive) == 1:
+            return distinctive[0]
+    return None
+
+
+def stated_filters(query, now=None):
+    filters = {}
+    formats = set(re.findall(r"(?<![\w.])(?:pdf|docx|pptx|markdown|md)(?![\w.])", query.casefold()))
+    if len(formats) == 1:
+        fmt = formats.pop()
+        filters["format"] = "md" if fmt == "markdown" else fmt
+    if re.search(r"сохран[её]нн\w*\s+ссыл", query.casefold()) and "без" not in query.casefold():
+        filters["source_type"] = "url"
+    text = query.casefold()
+    if re.search(r"\bбез\s+(?:сохран[её]нных\s+)?ссылок\b", text):
+        filters["source_type"] = "file"
+    if now and "за последнюю неделю" in text:
+        try:
+            today = date.fromisoformat(now[:10])
+            filters["uploaded_at"] = {"gte": (today - timedelta(days=6)).isoformat(),
+                                      "lt": (today + timedelta(days=1)).isoformat()}
+        except ValueError:
+            pass
+    months = "января февраля марта апреля мая июня июля августа сентября октября ноября декабря".split()
+    after = re.search(r"\bпосле\s+(\d{1,2})\s+([а-я]+)\s+(\d{4})\b", text)
+    if after and after[2] in months and re.search(r"добав|загруж", text):
+        try:
+            cutoff = date(int(after[3]), months.index(after[2]) + 1, int(after[1]))
+            filters["uploaded_at"] = {"gte": (cutoff + timedelta(days=1)).isoformat()}
+        except ValueError:
+            pass
+    return filters
+
+
+def explicit_order(query):
+    if re.search(r"\bсначала\s+новые\b", query.casefold()):
+        return "uploaded_at_desc"
+    return None
+
+
+def eligible_documents(trace, source, filters):
+    return {doc_id: row for doc_id, row in source.items()
+            if row["owner_id"] == trace["metadata"]["user_id"]
+            and row["searchable"] and matches(row, filters)}
+
+
+def shown_result(row, existing):
+    return {"doc_id": row["doc_id"], "title": filename(row["path"]), "source": row["path"],
+            "snippet": existing.get("snippet", ""), "uploaded_at": row["uploaded_at"]}
+
+
+def required_results(trace, source, complaint):
+    query = trace["session"]["query"]
+    tool = trace["spans"].get("search_documents", {}).get("input", {})
+    eligible = eligible_documents(trace, source, tool.get("filters", {}) | stated_filters(query, trace["metadata"].get("now")))
+    named = named_document(query, complaint, eligible)
+    if named:
+        return {named}
+    match = re.search(r"\b(перв\w*|втор\w*)\s+(?:из них|бланк)", query.casefold())
+    if match:
+        pos = int(match[1].startswith("втор"))
+        prior = next((turn["result_doc_ids"] for turn in reversed(trace["session"]["context"])
+                      if "result_doc_ids" in turn), [])
+        if len(prior) > pos:
+            return {prior[pos]}
+    return set()
+
+
+def final_is_valid(trace, source, required, expected_action=None):
+    spans = trace["spans"]
+    final = trace["final"]
+    results = final["results"]
+    doc_ids = [row["doc_id"] for row in results]
+    parsed = spans.get("parse_query", {}).get("output", {})
+    if final.get("error") or final.get("text") or not required.issubset(doc_ids):
+        return False
+    if expected_action and final["action"] != expected_action and not (
+            expected_action == "search" and final["action"] == "no_result" and not required):
+        return False
+    if parsed.get("action") != "search":
+        return not results and final["action"] == parsed.get("action") and final["has_more"] is False
+    tool = spans.get("search_documents", {}).get("output", {})
+    rank = spans.get("search_documents.rank", {}).get("output", {})
+    filters = parsed["filters"] | stated_filters(trace["session"]["query"], trace["metadata"].get("now"))
+    eligible = eligible_documents(trace, source, filters)
+    if (tool.get("status") != "ok" or results != tool.get("results")
+            or len(doc_ids) != len(set(doc_ids)) or len(doc_ids) > 5
+            or final["action"] != ("search" if results else "no_result")
+            or final["has_more"] != tool.get("has_more")
+            or final["has_more"] != (rank.get("count", 0) > 5)):
+        return False
+    if not results and not parsed.get("search_text") and filters and eligible:
+        return False
+    return all(doc_id in eligible and row.get("source") == eligible[doc_id]["path"]
+               and row.get("title") == filename(eligible[doc_id]["path"])
+               for doc_id, row in zip(doc_ids, results))
+
+
+def replacement(step, trace, source, required, reference=None):
+    reference = reference or {}
+    spans = trace["spans"]
+    span = spans.get(step, {})
+    original = span.get("output")
+    tool = spans.get("search_documents", {})
+    ranked = spans.get("search_documents.rank", {}).get("output", {})
+    if original is None:
+        return None
+    if step == "build_parse_prompt":
+        return span["input"] | {"context": bounded_history(trace["session"]["context"]),
+                                "template": PROMPTS["parse"]["text"], "schema": SCHEMA}
+    if step == "parse_query":
+        schema = span["input"]["schema"]
+        query = span["input"]["query"]
+        requested = {k: v for k, v in stated_filters(query, span["input"].get("now")).items() if k in schema}
+        requested |= {k: v for k, v in reference.get("filters", {}).items() if k in schema}
+        value = original | {"filters": original["filters"] | requested,
+                            "order_by": explicit_order(query) or original["order_by"]}
+        expected = parse_action(reference.get("action"))
+        if expected and expected != original.get("action"):
+            value["action"] = expected
+            if expected == "search" and not value.get("search_text"):
+                value["search_text"] = query
+        return value
+    if step in {"search_documents", "search_documents.rank"}:
+        arguments = tool.get("input", {})
+        eligible = eligible_documents(trace, source, arguments.get("filters", {}))
+        existing = {row["doc_id"]: row for row in tool.get("output", {}).get("results", [])}
+        candidates = [doc_id for doc_id in ranked.get("doc_ids", []) if doc_id in eligible]
+        required_eligible = sorted(required & eligible.keys())
+        if not arguments.get("query") and not arguments.get("selected_ids"):
+            order = arguments.get("order_by")
+            if order not in {"relevance", "uploaded_at_desc", "uploaded_at_asc", "newest", "oldest"}:
+                return None
+            candidates = list(eligible)
+            if order != "relevance":
+                candidates.sort(key=lambda doc_id: eligible[doc_id]["uploaded_at"],
+                                reverse=order in {"newest", "uploaded_at_desc"})
+            count = len(candidates)
+        elif ranked.get("count", 0) <= 5:
+            candidates = list(dict.fromkeys(required_eligible + candidates))
+            count = len(candidates)
+        else:
+            candidates = list(dict.fromkeys(required_eligible + candidates))
+            count = ranked["count"]
+        if candidates:
+            if step == "search_documents.rank":
+                return {"doc_ids": candidates[:5], "count": count}
+            return {"status": "ok", "results": [shown_result(eligible[key], existing.get(key, {}))
+                                                for key in candidates[:5]],
+                    "has_more": count > 5, "attempts": 1}
+    if step == "build_answer_prompt":
+        return {"system": PROMPTS["answer"]["text"], "data": tool["output"]}
+    if step == "compose_answer":
+        data = (span["input"].get("prompt") or {}).get("data", {})
+        if data:
+            return {"action": "search" if data["results"] else "no_result",
+                    "results": data["results"], "has_more": data.get("has_more", False), "error": data.get("error")}
+    return None
+
+
+def parse_action(final_action):
+    """Действие итога → действие разбора: no_result получается из поиска без результатов."""
+    return "search" if final_action == "no_result" else final_action
+
+
+def owner_catalog(trace, source):
+    """Каталог документов пользователя для модели: без содержимого и путей каталогов."""
+    user = trace["metadata"]["user_id"]
+    return [[doc_id, filename(row["path"]), row["format"], row["source_type"], row["uploaded_at"]]
+            for doc_id, row in sorted(source.items()) if row["owner_id"] == user and row["searchable"]]
+
+
+def rules_reference(trace, source, complaint):
+    """Эталон итога, который правила строят без модели: файл из жалобы или явные ограничения запроса."""
+    query = trace["session"]["query"]
+    now = trace["metadata"].get("now")
+    required = required_results(trace, source, complaint)
+    constraints = stated_filters(query, now)
+    order = explicit_order(query)
+    if required:
+        return {"basis": "rules", "kind": "named_document", "action": None,
+                "doc_ids": sorted(required), "filters": constraints, "order_by": order}
+    if constraints or order:
+        return {"basis": "rules", "kind": "explicit_constraints", "action": None,
+                "doc_ids": [], "filters": constraints, "order_by": order}
+    return None
+
+
+def verify_reference(trace, source, proposal):
+    """Проверка предложенного эталона по источнику. Возвращает принятую часть и отклонённые элементы."""
+    if not proposal:
+        return None, []
+    user = trace["metadata"]["user_id"]
+    owned = {doc_id: row for doc_id, row in source.items() if row["owner_id"] == user and row["searchable"]}
+    rejected, filters = [], {}
+    for key, value in (proposal.get("filters") or {}).items():
+        if key in SCHEMA and any(matches(row, {key: value}) for row in owned.values()):
+            filters[key] = value
+        else:
+            rejected.append(f"filters.{key}")
+    scope = {doc_id: row for doc_id, row in owned.items() if matches(row, filters)}
+    doc_ids = []
+    for doc_id in proposal.get("doc_ids") or []:
+        if doc_id in scope:
+            doc_ids.append(doc_id)
+        else:
+            rejected.append(f"doc_ids.{doc_id}")
+    action = proposal.get("action")
+    if action in {"refuse", "clarify", "no_result"} and doc_ids:
+        rejected.append("action")
+        action = None
+    if action == "search" and not doc_ids and not filters:
+        action = None
+    if not (doc_ids or filters or action):
+        return None, rejected
+    return {"basis": "model", "kind": "model_reference", "action": action, "doc_ids": doc_ids[:5],
+            "filters": filters, "order_by": None}, rejected

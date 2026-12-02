@@ -1,0 +1,17 @@
+[
+  {
+    "check": [
+      "build_parse_prompt.output.now",
+      "eq_ref",
+      "trace.metadata.now"
+    ],
+    "passed": true
+  },
+  {
+    "check": [
+      "parse_query.output.filters.uploaded_at.gte",
+      "missing"
+    ],
+    "passed": true
+  }
+]

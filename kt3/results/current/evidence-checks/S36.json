@@ -1,0 +1,10 @@
+[
+  {
+    "check": [
+      "search_documents.rank.output.doc_ids",
+      "excludes",
+      "doc_049"
+    ],
+    "passed": true
+  }
+]

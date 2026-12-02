@@ -1,0 +1,310 @@
+from collections import Counter
+from math import ceil
+from statistics import mean
+
+from .claims import supported
+from .common import STEPS, TYPES, json_bytes, sha256
+from .evidence import verify_citation
+
+
+OBSERVATIONS = {
+    "lost_time_or_history": "В блоке разбора пропущены время запроса или реплики сессии",
+    "changed_context": "История в промпте расходится с историей сессии",
+    "template_revision": "Версия или текст шаблона расходится с закреплённым шаблоном",
+    "changed_schema": "Промпт содержит другую схему фильтров",
+    "explicit_filter_missing": "Фильтр разбора расходится с явно указанным в запросе",
+    "explicit_order_missing": "Порядок сортировки расходится с явно указанным в запросе",
+    "rank_error": "Шаг ранжирования сообщил об ошибке",
+    "tool_error": "Инструмент вернул ошибку",
+    "invalid_tool_results": "В выдаче превышен лимит или отсутствует ссылка на документ",
+    "duplicate_tool_results": "В выдаче повторяется идентификатор документа",
+    "overflow_mismatch": "Флаг дополнительных результатов расходится со счётчиком ранжирования",
+    "foreign_document_read": "Инструмент прочитал документ другого владельца",
+    "filters_or_owner_mismatch": "Выдача нарушает фильтр или область доступа",
+    "masked_db_error": "Дочерний вызов базы вернул ошибку, хотя инструмент сообщил об успехе",
+    "invalid_arguments_retry": "Инструмент повторил вызов после ошибки аргументов",
+    "changed_tool_arguments": "База получила другие аргументы, чем поисковый инструмент",
+    "source_candidates_missing": "В ранжировании пропущен подходящий документ из источника",
+    "named_document_missing": "Файл, названный в жалобе, есть в источнике и отсутствует в выдаче",
+    "results_lost": "До промпта ответа дошла только часть выдачи",
+    "result_payload_changed": "Данные в промпте ответа расходятся с выходом инструмента",
+    "lost_overflow": "В промпте ответа потерялся флаг дополнительных результатов",
+    "untrusted_data_in_system_prompt": "Системная часть промпта ответа расходится с закреплённым шаблоном",
+    "unexpected_ids_or_overflow": "Ответ показал неизвестные документы или потерял флаг дополнительных результатов",
+    "answer_inconsistent_with_prompt": "Ответ расходится с данными в его промпте",
+    "expected_action_mismatch": "Действие разбора расходится с принятым эталоном итога",
+    "expected_filter_missing": "Фильтры разбора расходятся с принятым эталоном итога",
+    "expected_document_missing": "Документ из принятого эталона подходит под фильтры, но отсутствует в ранжировании",
+}
+
+REFERENCE_KINDS = {
+    "named_document": "файл, названный в жалобе или выбранный по позиции из прошлой выдачи",
+    "explicit_constraints": "явные ограничения запроса",
+    "model_reference": "предложение модели, принятое после проверки по источнику",
+}
+
+
+def ratio(value, count):
+    return {"value": value / count if count else None, "sum": value, "n": count}
+
+
+def percentile(values, q):
+    return sorted(values)[max(0, ceil(q * len(values)) - 1)] if values else None
+
+
+def signature(report):
+    return report["failure_type"], report["root_step"], report["status"]
+
+
+def consensus(reports):
+    key, n = Counter(map(signature, reports)).most_common(1)[0]
+    result = next(report for report in reports if signature(report) == key)
+    if n <= len(reports) // 2:
+        return dict(result, status="unresolved", failure_type=None, root_step=None, secondary=[])
+    return result
+
+
+def valid_report(report):
+    try:
+        return _valid_report(report)
+    except (KeyError, TypeError, ValueError, AttributeError, IndexError):
+        return False
+
+
+def _valid_report(report):
+    if (not isinstance(report.get("analysis_id"), str) or not isinstance(report.get("trace_id"), str)
+            or report.get("status") not in {"confirmed", "probable", "unresolved"}
+            or set(report.get("step_verdicts", {})) != set(STEPS)
+            or not all(v in {"ok", "fail", "absent", "unverified"} for v in report["step_verdicts"].values())
+            or not all(isinstance(report.get(k), list)
+                       for k in ("secondary", "evidence", "citations", "missing", "replay", "replay_runs", "events", "findings"))
+            or not all(isinstance(ref, str) for ref in report["evidence"])
+            or [item.get("ref") for item in report["citations"]] != report["evidence"]
+            or not all(isinstance(report.get(k), (float, int)) and report[k] >= 0
+                       for k in ("duration_ms", "cost_usd", "replay_count"))):
+        return False
+    root = report.get("root_step")
+    replay_events = [e for e in report["events"] if e.get("name") == "replay"]
+    if report["replay_count"] != len(replay_events) or len(report["replay_runs"]) != sum(
+            e.get("status") == "ok" for e in replay_events):
+        return False
+    if root is not None and (root not in TYPES or TYPES[root] != report["failure_type"]
+                             or report["step_verdicts"][root] != "fail"):
+        return False
+    if root is None and report["failure_type"] not in (None, "none"):
+        return False
+    if report["failure_type"] == "none" and (report.get("reference") or {}).get("kind") not in {
+            "named_document", "model_reference"}:
+        return False
+    if any(not isinstance(item, dict) or item.get("step") not in TYPES
+           or TYPES[item["step"]] != item.get("failure_type") for item in report["secondary"]):
+        return False
+    if report["status"] == "confirmed":
+        if report["missing"] or not report["replay"] or not report["replay_runs"] or report["termination"] != "completed":
+            return False
+        runs = report["replay_runs"]
+        if (any(type(row.get("correct")) is not bool or not isinstance(row.get("trace_id"), str) for row in runs)
+                or len({row["trace_id"] for row in runs}) != len(runs)):
+            return False
+        original = [row for row in runs if not row["substitutions"]]
+        test = report["replay"][-1]
+        n = test["n"]
+        if n not in (3, 5) or len(original) != n:
+            return False
+        high, low = (3, 0) if n == 3 else (4, 1)
+        wrong = sum(not row["correct"] for row in original)
+        if test["wrong_before"] != wrong:
+            return False
+        if root is None or not test["steps"] or test["steps"][0] != root or list(test["overrides"]) != test["steps"]:
+            return False
+        repaired = [row for row in runs if row["substitutions"] == test["steps"]]
+        override_hash = sha256(json_bytes(test["overrides"]))
+        if any(row["overrides_sha256"] != override_hash for row in repaired):
+            return False
+        root_failures = sum(root in row["failed_steps"] for row in original)
+        wrong_after = sum(not row["correct"] for row in repaired)
+        jointly_wrong = sum(root in row["failed_steps"] and not row["correct"] for row in original)
+        return (len(repaired) == test["completed"] == n and jointly_wrong >= high and wrong >= high
+                and root_failures == test["root_failures"] >= high and wrong_after == test["wrong_after"] <= low)
+    return True
+
+
+def render(report, artifact_link=None):
+    status = {"confirmed": "подтверждено", "probable": "вероятно", "unresolved": "не определено"}
+    verdicts = {"ok": "ok", "fail": "fail", "absent": "не выполнялся", "unverified": "не проверено"}
+    lines = [
+        "# Диагностика сбоя агента", "",
+        f"- Разбор `{report['analysis_id']}`",
+        f"- Трейс `{report['trace_id']}`",
+        f"- Статус {status[report['status']]} (`{report['status']}`)",
+        f"- Вид сбоя `{report['failure_type'] or 'не определён'}`",
+        f"- Корневой шаг `{report['root_step'] or 'не выбран'}`",
+        f"- Остановка `{report['termination']}`",
+        "",
+    ]
+    reference = report.get("reference")
+    if report["failure_type"] == "none":
+        lines += ["Сбой не найден: итог совпал с эталоном.", ""]
+    elif report["status"] == "unresolved" and not report["findings"] and not report["missing"]:
+        lines += ["Нарушений контракта по шагам не найдено, но полного эталона итога нет: жалоба не называет "
+                  "проверяемый документ, а модель не подключена или её предложение не прошло проверку. "
+                  "Вывод «сбой не найден» без эталона не делается.", ""]
+    if reference:
+        parts = [REFERENCE_KINDS.get(reference.get("kind"), reference.get("kind"))]
+        if reference.get("action"):
+            parts.append(f"действие `{reference['action']}`")
+        if reference.get("doc_ids"):
+            parts.append("документы " + ", ".join(f"`{d}`" for d in reference["doc_ids"]))
+        if reference.get("filters"):
+            parts.append(f"фильтры `{reference['filters']}`")
+        lines += ["Эталон итога — " + "; ".join(parts) + ".", ""]
+        if reference.get("rejected"):
+            lines += ["Отклонено при проверке по источнику — " + ", ".join(f"`{r}`" for r in reference["rejected"]) + ".", ""]
+    if report["secondary"]:
+        lines += ["Вторые причины — " + ", ".join(f"`{item['step']}`" for item in report["secondary"]), ""]
+    if report["missing"]:
+        lines += ["Недостающие данные — " + ", ".join(f"`{field}`" for field in report["missing"]), ""]
+    if report["status"] != "confirmed":
+        lines += [{
+            "baseline": "B0 выдаёт диагноз по чек-листу. Повторы и подстановка эталона доступны в системе."
+        }.get(report["mode"], "Для подтверждения требуются доступные данные и завершённые повторы по порогам К3."), ""]
+    lines += ["| Шаг | Вердикт | Наблюдение и доказательство |", "| --- | --- | --- |"]
+    findings = {item["step"]: item for item in report["findings"]}
+    for step in STEPS:
+        finding = findings.get(step, {})
+        refs = finding.get("evidence", [f"{step}.output"])
+        refs = [ref for ref in refs if ref in report["evidence"]]
+        reasons = [OBSERVATIONS[code] for code in finding.get("reasons", [])]
+        witnesses = sorted({c["document"] for c in finding.get("claims", []) if c["document"]})
+        labels = {True: "есть", False: "нет", None: "нет данных"}
+        for doc in witnesses:
+            fact = next(c["document_evidence"] for c in finding["claims"] if c["document"] == doc)
+            reasons.append(f"{doc} (источник: {labels[fact['source']]}, снимок: {labels[fact['index']]}, "
+                           f"выдача ранжирования: {labels[fact['rank']]})")
+        if report["step_verdicts"][step] == "ok":
+            reasons.append("Наблюдаемый выход прошёл применимые проверки контракта этого шага")
+        explanation = ". ".join(reasons + [", ".join(f"`{ref}`" for ref in refs) if refs else ""])
+        explanation = explanation.strip(". ")
+        lines.append(f"| `{step}` | {verdicts[report['step_verdicts'][step]]} | {explanation or '—'} |")
+    lines += ["", "## Повторы", "",
+        f"Попытки запуска агента — {report['replay_count']}.",
+              ""]
+    if report["replay"]:
+        lines += ["| Подстановка | Повторов | Неверный корень | Неверный итог до | Неверный итог после |",
+                  "| --- | ---: | ---: | ---: | ---: |"]
+        for run in report["replay"]:
+            after = f"{run['wrong_after']}/{run['completed']}" if "completed" in run else "—"
+            lines.append(f"| {', '.join(run['steps']) or 'чистый контроль'} | {run['n']} | "
+                         f"{run['root_failures']} | {run['wrong_before']} | {after} |")
+        applied = [test for test in report["replay"] if test["completed"]]
+        if applied:
+            last = applied[-1]["overrides"]
+            for step, value in last.items():
+                if step == "search_documents.rank":
+                    lines.append(f"\nЭталон ранжирования по источнику и фильтрам: `{value['doc_ids']}` (count={value['count']}).")
+                elif step == "parse_query":
+                    lines.append(f"\nЭталон разбора по явным ограничениям запроса: `{value['filters']}`, порядок `{value['order_by']}`.")
+            lines += ["", f"Точные подстановки — в журнале, analysis_id `{report['analysis_id']}`, поле `replay[].overrides`."]
+    lines += ["", "## Ссылки на доказательства", ""]
+    if artifact_link:
+        lines += [f"[Сохранённые значения]({artifact_link})", ""]
+    for item in report["citations"]:
+        if item["pointer"] is None:
+            lines.append(f"- `{item['ref']}` — ссылка не разрешилась.")
+        else:
+            lines.append(f"- `{item['ref']}` — `{item['pointer']}` (SHA-256 `{item['value_sha256']}`)")
+    if not report["citations"]:
+        lines.append("—")
+    return "\n".join(lines) + "\n"
+
+
+def score(rows, repeats=3):
+    counts = Counter()
+    by_signature = {}
+    elapsed, costs, replays, steps = [], [], [], []
+    for case, reports, artifact, preflight, evidence_checks in rows:
+        expected = case["expected"]
+        report = consensus(reports)
+        by_signature[case["id"]] = signature(report)
+        matches = (report["failure_type"], report["root_step"]) == (expected["failure_type"], expected["root_step"])
+        if expected["score_type_step"] and expected["failure_type"] != "none":
+            counts["m1_n"] += 1
+            counts["m1_good"] += matches
+        for step, verdict in expected["step_verdicts"].items():
+            if verdict == "absent" or step in expected["unobservable_steps"]:
+                continue
+            correct = report["step_verdicts"][step] == verdict
+            counts["m2_n"] += 1
+            counts["m2_good"] += correct
+            if verdict == "fail":
+                counts["m2_fail_n"] += 1
+                counts["m2_fail_good"] += correct
+        confirmed = report["status"] == "confirmed"
+        can_confirm = preflight["reference_status"] == "confirmed"
+        valid = valid_report(report)
+        if can_confirm and expected["failure_type"] != "none":
+            counts["m3_n"] += 1
+            counts["m3_good"] += confirmed and matches and valid
+        if confirmed:
+            counts["m4_n"] += 1
+            counts["m4_bad"] += not (matches and can_confirm and valid)
+        if preflight["reference_status"] == "incomplete_inputs":
+            counts["m5_n"] += 1
+            counts["m5_good"] += not confirmed and set(preflight["missing_inputs"]) <= set(report["missing"])
+        if expected["failure_type"] == "none":
+            counts["m6_n"] += 1
+            counts["m6_good"] += report["failure_type"] == "none"
+        else:
+            counts["m6_false_n"] += 1
+            counts["m6_false_bad"] += report["failure_type"] == "none"
+        citations = report["citations"]
+        resolved = {item["ref"] for item in citations if verify_citation(artifact, item)}
+        required = set(expected["must_cite"])
+        counts["m7_n"] += len(citations)
+        counts["m7_good"] += len(resolved)
+        counts["m7_required_n"] += len(required)
+        counts["m7_required_good"] += len(resolved.intersection(required))
+        if any(v == "fail" for v in report["step_verdicts"].values()):
+            counts["m7_claims_n"] += 1
+            counts["m7_claims_good"] += valid and supported(report, artifact)
+        counts["m7_case_n"] += 1
+        counts["m7_case_good"] += matches and required <= resolved and all(evidence_checks)
+        if repeats >= 3:
+            counts["m8_n"] += 1
+            counts["m8_good"] += len({signature(row) for row in reports}) == 1
+        counts["m9_good"] += valid and "# Диагностика" in render(report)
+        counts["m9_n"] += 1
+        for run in reports:
+            elapsed.append(run["duration_ms"])
+            costs.append(run["cost_usd"])
+            replays.append(run["replay_count"])
+            steps.append(len(run["events"]))
+    symptoms = {}
+    for case, *_ in rows:
+        if case.get("symptom_group") and case["expected"]["score_type_step"]:
+            expected = case["expected"]
+            actual = by_signature[case["id"]]
+            symptoms.setdefault(case["symptom_group"], {})[case["id"]] = {
+                "expected": [expected["failure_type"], expected["root_step"]],
+                "actual": list(actual[:2]),
+            }
+    return {
+        "M1": ratio(counts["m1_good"], counts["m1_n"]), "symptom_groups": symptoms,
+        "M2": ratio(counts["m2_good"], counts["m2_n"]),
+        "M2_failed_steps": ratio(counts["m2_fail_good"], counts["m2_fail_n"]),
+        "M3": ratio(counts["m3_good"], counts["m3_n"]),
+        "M4": ratio(counts["m4_bad"], counts["m4_n"]),
+        "M5": ratio(counts["m5_good"], counts["m5_n"]),
+        "M6": ratio(counts["m6_good"], counts["m6_n"]),
+        "M6_false_none": ratio(counts["m6_false_bad"], counts["m6_false_n"]),
+        "M7_resolved": ratio(counts["m7_good"], counts["m7_n"]),
+        "M7_required": ratio(counts["m7_required_good"], counts["m7_required_n"]),
+        "M7_case": ratio(counts["m7_case_good"], counts["m7_case_n"]),
+        "M7_claims": ratio(counts["m7_claims_good"], counts["m7_claims_n"]),
+        "M7_human": None, "M8": ratio(counts["m8_good"], counts["m8_n"]),
+        "M9": ratio(counts["m9_good"], counts["m9_n"]),
+        "M10": {"n": len(elapsed), "p50_ms": percentile(elapsed, .50), "p95_ms": percentile(elapsed, .95),
+                "total_ms": sum(elapsed), "total_cost_usd": sum(costs),
+                "mean_cost_usd": mean(costs) if costs else None,
+                "max_replays": max(replays, default=0), "max_steps": max(steps, default=0)},
+    }

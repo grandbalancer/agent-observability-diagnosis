@@ -1,0 +1,1 @@
+Разбери запрос к личному архиву. Используй текущую дату, часовой пояс и историю с порядком показанных кандидатов. Верни action, search_text, filters, order_by и при ссылке на конкретный результат selected_ids. Поля filters: format, source_type, doc_type, filename, uploaded_at, content_date.

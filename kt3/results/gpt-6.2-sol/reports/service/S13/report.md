@@ -1,0 +1,44 @@
+# Диагностика сбоя агента
+
+- Разбор `c000bfeea8294c8daefbb6a847c758ea`
+- Трейс `35bc82f8bd1843ca88dc7089b38f5ea0`
+- Статус вероятно (`probable`)
+- Вид сбоя `model`
+- Корневой шаг `parse_query`
+- Остановка `completed`
+
+Эталон итога — предложение модели, принятое после проверки по источнику; действие `search`; документы `doc_019`, `doc_020`.
+
+Для подтверждения требуются доступные данные и завершённые повторы по порогам К3.
+
+| Шаг | Вердикт | Наблюдение и доказательство |
+| --- | --- | --- |
+| `build_parse_prompt` | ok | Наблюдаемый выход прошёл применимые проверки контракта этого шага. `build_parse_prompt.output` |
+| `parse_query` | fail | Действие разбора расходится с принятым эталоном итога. `parse_query.output.action` |
+| `search_documents.rank` | не выполнялся | — |
+| `search_documents` | не выполнялся | — |
+| `build_answer_prompt` | не выполнялся | — |
+| `compose_answer` | ok | Наблюдаемый выход прошёл применимые проверки контракта этого шага. `compose_answer.output` |
+
+## Повторы
+
+Попытки запуска агента — 6.
+
+| Подстановка | Повторов | Неверный корень | Неверный итог до | Неверный итог после |
+| --- | ---: | ---: | ---: | ---: |
+| parse_query | 3 | 3 | 3 | 0/3 |
+
+Эталон разбора по явным ограничениям запроса: `{}`, порядок `relevance`.
+
+Точные подстановки — в журнале, analysis_id `c000bfeea8294c8daefbb6a847c758ea`, поле `replay[].overrides`.
+
+## Ссылки на доказательства
+
+[Сохранённые значения](../../../traces/S13.json)
+
+- `parse_query.output.action` — `/trace/spans/parse_query/output/action` (SHA-256 `29ff9811343443fc15ff261b56aa3292bc97f09fd4c738dd1feb9f929215d8dd`)
+- `build_parse_prompt.output` — `/trace/spans/build_parse_prompt/output` (SHA-256 `80f3b65f298afac2a0885ba2586acbd861440262b9e84b1f7a9794b7091ef31a`)
+- `parse_query.output` — `/trace/spans/parse_query/output` (SHA-256 `2f609f385c04de7ae1fb8f9b80b9e2a94b371e3a8084a1fd9ee204177b38ee8c`)
+- `compose_answer.output` — `/trace/spans/compose_answer/output` (SHA-256 `bfbdae6f28a784725f8c331cf31508ecd0e1eaf799d8604f760b332e586b9bd8`)
+
+[Журнал повторов](../../../predictions.jsonl)

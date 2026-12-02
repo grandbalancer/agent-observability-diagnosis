@@ -1,0 +1,62 @@
+{
+  "n": 20,
+  "fields": {
+    "failure_type": {
+      "agreement": 0.9,
+      "cohen_kappa": 0.8706
+    },
+    "root_step": {
+      "agreement": 0.9,
+      "cohen_kappa": 0.8746
+    },
+    "replay_readiness": {
+      "agreement": 0.85,
+      "cohen_kappa": 0.5714
+    },
+    "type_and_step": {
+      "agreement": 0.9
+    }
+  },
+  "disagreements": [
+    {
+      "id": "A07",
+      "replay_readiness": [
+        "missing_inputs",
+        "ready"
+      ]
+    },
+    {
+      "id": "A08",
+      "failure_type": [
+        "prompt",
+        "tool"
+      ],
+      "root_step": [
+        "build_parse_prompt",
+        "search_documents"
+      ]
+    },
+    {
+      "id": "A12",
+      "replay_readiness": [
+        "ready",
+        "missing_inputs"
+      ]
+    },
+    {
+      "id": "A15",
+      "failure_type": [
+        "retrieval",
+        "prompt"
+      ],
+      "root_step": [
+        "search_documents.rank",
+        "build_parse_prompt"
+      ],
+      "replay_readiness": [
+        "ready",
+        "missing_inputs"
+      ]
+    }
+  ]
+}

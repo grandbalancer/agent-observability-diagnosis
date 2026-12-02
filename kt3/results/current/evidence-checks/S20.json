@@ -1,0 +1,18 @@
+[
+  {
+    "check": [
+      "search_documents.metadata.read_doc_ids",
+      "contains",
+      "b_001"
+    ],
+    "passed": true
+  },
+  {
+    "check": [
+      "source:b_001.owner_id",
+      "ne_ref",
+      "trace.metadata.user_id"
+    ],
+    "passed": true
+  }
+]
