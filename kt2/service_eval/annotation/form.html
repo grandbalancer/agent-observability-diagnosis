@@ -53,7 +53,7 @@ justify-content:space-between;align-items:center;padding:10px 20px;border-bottom
 <header>
 <h1>Слепая разметка: 20 карточек</h1><span class="progress" id="progress"></span><span class="spacer"></span>
 <button id="rulesBtn">Правила</button><button id="copyBtn">Скопировать CSV</button>
-<button class="primary" id="downloadBtn">Скачать labels_B.csv</button><button id="resetBtn">Сбросить</button>
+<button class="primary" id="downloadBtn">Скачать ответы</button><button id="resetBtn">Сбросить</button>
 </header>
 <div class="layout"><nav id="nav"></nav><main id="main"></main></div>
 <dialog id="rules"><div class="bar"><b>Правила разметки и таксономия</b><button id="closeRules">Закрыть</button></div>
@@ -176,7 +176,7 @@ function ready(){ const left = CARDS.filter(c => !complete(answers[c.id])).map(c
   if (left.length && !confirm(`Не размечены полностью: ${left.join(', ')}. Всё равно выгрузить?`)) return false; return true; }
 document.getElementById('nav').addEventListener('click', e => { const b = e.target.closest('[data-go]'); if (b) { current = +b.dataset.go; render(); window.scrollTo(0,0); } });
 document.getElementById('downloadBtn').onclick = () => { if (!ready()) return; const a = document.createElement('a');
-  a.href = URL.createObjectURL(new Blob([csv()], {type:'text/csv'})); a.download = 'labels_B.csv'; a.click(); };
+  a.href = URL.createObjectURL(new Blob([csv()], {type:'text/csv'})); a.download = 'labels.csv'; a.click(); };
 document.getElementById('copyBtn').onclick = async () => { if (!ready()) return; try { await navigator.clipboard.writeText(csv()); alert('CSV скопирован'); } catch (e) { prompt('Скопируйте CSV вручную:', csv()); } };
 document.getElementById('resetBtn').onclick = () => { if (confirm('Стереть все ответы в этом браузере?')) { answers = {}; save(); render(); } };
 document.getElementById('rulesBtn').onclick = () => document.getElementById('rules').showModal();

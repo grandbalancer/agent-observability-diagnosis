@@ -1,7 +1,7 @@
 # Диагностика сбоя агента
 
-- Разбор `5aac421765b341acb36bf3d8a3f16640`
-- Трейс `8f3cb951e9a2480187a88d6f8bc2fe3e`
+- Разбор `d0d4afb2b91248e1a9986c1b4dc506cb`
+- Трейс `7192dc8fd8f24cb9a71dd9ef1adbeb0e`
 - Статус вероятно (`probable`)
 - Вид сбоя `model`
 - Корневой шаг `compose_answer`

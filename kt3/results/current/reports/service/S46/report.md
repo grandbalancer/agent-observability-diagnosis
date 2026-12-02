@@ -1,7 +1,7 @@
 # Диагностика сбоя агента
 
-- Разбор `01e9e30b03e64b21bd38498a4a8cc784`
-- Трейс `37f7f54db5074c43a6a620a2d0fb8c15`
+- Разбор `6a2aa79f7f344fd8a05ef3ba1d747c51`
+- Трейс `1dc9084a53a44277a59d5bd9aca2d9d3`
 - Статус подтверждено (`confirmed`)
 - Вид сбоя `prompt`
 - Корневой шаг `build_parse_prompt`
@@ -26,7 +26,7 @@
 | --- | ---: | ---: | ---: | ---: |
 | build_parse_prompt | 3 | 3 | 3 | 0/3 |
 
-Точные подстановки — в журнале, analysis_id `01e9e30b03e64b21bd38498a4a8cc784`, поле `replay[].overrides`.
+Точные подстановки — в журнале, analysis_id `6a2aa79f7f344fd8a05ef3ba1d747c51`, поле `replay[].overrides`.
 
 ## Ссылки на доказательства
 

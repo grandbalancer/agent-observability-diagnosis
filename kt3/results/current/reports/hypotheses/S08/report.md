@@ -1,7 +1,7 @@
 # Диагностика сбоя агента
 
-- Разбор `c0cc157c49504125a6284301c4fcc130`
-- Трейс `f0ef458116a8472b8cacdce0d3bee8af`
+- Разбор `8ca1cdd506c14532afae04150faa790f`
+- Трейс `55c01ead0acc4633a6e2d58d96b04c03`
 - Статус вероятно (`probable`)
 - Вид сбоя `prompt`
 - Корневой шаг `build_parse_prompt`

@@ -87,8 +87,12 @@ def scenarios(agent, gold, mode, model=None):
         "new_format_wins": parse_1.get("format") == "docx" and parse_2.get("format") == "pdf",
         "original_date_preserved": bool(parse_1.get("uploaded_at")) and parse_1.get("uploaded_at") == parse_2.get("uploaded_at"),
         "diagnoses_lost_history": attempt["report"]["root_step"] == "build_parse_prompt",
-        "clarification_changes_diagnosis": (initial["trace_id"] == second["trace_id"]
-            and initial["root_step"] is None and second["root_step"] == "search_documents.rank"
+        "before_clarification": (initial["status"] == "unresolved" or
+                                 (initial["status"] == "probable" and initial["root_step"] == "search_documents.rank"
+                                  and f"source:{expected_doc}" in initial["evidence"])),
+        "after_clarification": (initial["trace_id"] == second["trace_id"]
+            and second["root_step"] == "search_documents.rank"
+            and second["status"] == ("confirmed" if mode in {"service", "known"} else "probable")
             and f"source:{expected_doc}" in second["evidence"]),
     })
 

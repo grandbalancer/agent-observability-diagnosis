@@ -4,7 +4,7 @@ import os
 import socket
 from urllib.error import HTTPError, URLError
 from urllib.parse import urlsplit
-from urllib.request import HTTPRedirectHandler, Request, build_opener
+from urllib.request import HTTPRedirectHandler, ProxyHandler, Request, build_opener
 
 from pathlib import Path
 
@@ -19,34 +19,36 @@ class RejectRedirects(HTTPRedirectHandler):
 
 class HypothesisModel:
     max_input_bytes = 12000
-    max_output_tokens = 192
 
     def __init__(self, config):
         endpoint = urlsplit(config["endpoint"])
-        if endpoint.scheme != "https" or not endpoint.hostname or endpoint.username or endpoint.password:
-            raise ValueError("endpoint должен быть HTTPS URL")
+        local_http = endpoint.scheme == "http" and endpoint.hostname in {"127.0.0.1", "::1"}
+        if (not endpoint.hostname or endpoint.username is not None or endpoint.password is not None
+                or (endpoint.scheme != "https" and not local_http)):
+            raise ValueError("HTTP разрешён только для локального прокси на 127.0.0.1 или ::1")
         self.config = config
-        self.api_key = os.environ.get(config.get("key_env", "DIAGNOSIS_API_KEY"))
-        if not self.api_key:
-            raise ValueError("Задайте переменную окружения для ключа API")
         self.version = config["model_version"]
-        if not self.version or self.version.casefold().endswith((":latest", "-latest", "/latest")):
-            raise ValueError("Задайте закреплённую версию модели")
+        self.api_key = os.environ[config.get("key_env", "DIAGNOSIS_API_KEY")]
+        max_tokens = config.get("max_output_tokens", 384)
+        self.parameters = {"model": self.version, "max_tokens": max_tokens, "stream": False}
+        for name in ("reasoning_effort", "temperature"):
+            if config.get(name) is not None:
+                self.parameters[name] = config[name]
+        if config.get("supports_seed"):
+            self.parameters["seed"] = SEED
         self.input_price = float(config["input_usd_per_million"])
         self.output_price = float(config["output_usd_per_million"])
         if any(not math.isfinite(price) or price < 0 for price in (self.input_price, self.output_price)):
             raise ValueError("Тарифы должны быть конечными неотрицательными числами")
-        self.reserve = self.price(self.max_input_bytes, self.max_output_tokens)
-        self.opener = build_opener(RejectRedirects())
+        self.reserve = self.price(self.max_input_bytes, max_tokens)
+        self.opener = (build_opener(ProxyHandler({}), RejectRedirects()) if local_http
+                       else build_opener(RejectRedirects()))
 
     def price(self, input_tokens, output_tokens):
         return (input_tokens * self.input_price + output_tokens * self.output_price) / 1_000_000
 
     def _complete(self, messages, timeout):
-        body = {"model": self.version, "messages": messages, "temperature": 0,
-                "max_tokens": self.max_output_tokens}
-        if self.config.get("supports_seed", False):
-            body["seed"] = SEED
+        body = {"messages": messages, **self.parameters}
         request = Request(self.config["endpoint"], data=json_bytes(body),
                           headers={"Authorization": "Bearer " + self.api_key, "Content-Type": "application/json"})
         try:
@@ -61,19 +63,23 @@ class HypothesisModel:
         except (ValueError, UnicodeError):
             raise ToolError("invalid_response") from None
         try:
-            if data["model"] != self.config.get("response_model", self.version):
-                raise ValueError("unexpected model revision")
+            response_model = data["model"]
             usage = data["usage"]
             n_in, n_out = usage["prompt_tokens"], usage["completion_tokens"]
-            if type(n_in) is not int or type(n_out) is not int or min(n_in, n_out) < 0:
-                raise ValueError("invalid token counts")
-        except (ValueError, KeyError, TypeError):
+        except (KeyError, TypeError):
             raise ToolError("invalid_response") from None
+        if (response_model != self.config.get("response_model", self.version)
+                or type(n_in) is not int or type(n_out) is not int or min(n_in, n_out) < 0):
+            raise ToolError("invalid_response")
         try:
-            content = data["choices"][0]["message"]["content"]
+            choice = data["choices"][0]
+            content = choice["message"]["content"]
+            finish = choice.get("finish_reason")
         except (KeyError, TypeError, IndexError):
-            content = None
-        return content, n_in, n_out
+            content, finish = None, None
+        usage = self._usage(n_in, n_out, finish_reason=finish, response_model=response_model,
+                            reasoning_tokens=(usage.get("completion_tokens_details") or {}).get("reasoning_tokens"))
+        return content, usage
 
     def _usage(self, n_in, n_out, **extra):
         return {"input_tokens": n_in, "output_tokens": n_out, "cost_usd": self.price(n_in, n_out),
@@ -89,22 +95,20 @@ class HypothesisModel:
         if len(json_bytes(messages)) + 256 > self.max_input_bytes:
             messages[1]["content"] = json_bytes({"candidates": candidates}).decode("utf-8")
         complaint_included = "complaint" in json.loads(messages[1]["content"])
-        content, n_in, n_out = self._complete(messages, timeout)
+        content, usage = self._complete(messages, timeout)
         valid_steps = {item["step"] for item in candidates}
         try:
             proposal = json.loads(content)
-            if not isinstance(proposal, dict) or set(proposal) != {"steps"}:
-                raise ValueError("unexpected proposal fields")
-            steps = proposal["steps"]
-            if (not isinstance(steps, list) or len(steps) > 3
-                    or any(not isinstance(step, str) or step not in valid_steps or step not in STEPS for step in steps)):
-                raise ValueError("unknown step")
-            steps = list(dict.fromkeys(steps))
-            error = None
-        except (ValueError, KeyError, TypeError, IndexError):
+        except (ValueError, TypeError):
+            proposal = None
+        steps = proposal.get("steps") if isinstance(proposal, dict) and set(proposal) == {"steps"} else None
+        if (isinstance(steps, list) and len(steps) <= 3
+                and all(isinstance(step, str) and step in valid_steps and step in STEPS for step in steps)):
+            steps, error = list(dict.fromkeys(steps)), None
+        else:
             steps, error = [], "invalid_response"
         return {"steps": steps, "error": error,
-                "usage": self._usage(n_in, n_out, complaint_included=complaint_included)}
+                "usage": dict(usage, complaint_included=complaint_included)}
 
     def propose_reference(self, context, complaint, *, timeout):
         """Модель предлагает эталон итога. Проверку по источнику и статус выполняет код."""
@@ -127,15 +131,14 @@ class HypothesisModel:
                     "usage": self._usage(0, 0, complaint_included=False, catalog_rows=0)}
         sent = json.loads(messages[1]["content"])
         known = {row[0] for row in sent.get("catalog", {}).get("rows", [])}
-        content, n_in, n_out = self._complete(messages, timeout)
+        content, usage = self._complete(messages, timeout)
         try:
             reference = parse_reference(content, known)
             error = None
         except (ValueError, KeyError, TypeError):
             reference, error = None, "invalid_response"
         return {"reference": reference, "error": error,
-                "usage": self._usage(n_in, n_out, complaint_included="complaint" in sent,
-                                     catalog_rows=len(known))}
+                "usage": dict(usage, complaint_included="complaint" in sent, catalog_rows=len(known))}
 
 
 ACTIONS = {"search", "no_result", "refuse", "clarify"}
@@ -156,9 +159,11 @@ def parse_reference(content, known_doc_ids):
     filters = proposal.get("filters") or {}
     if not isinstance(filters, dict) or any(key not in SCHEMA for key in filters):
         raise ValueError("unknown filter")
-    for value in filters.values():
-        if isinstance(value, dict):
-            if not value or not set(value) <= {"gte", "lt", "event"} or any(not isinstance(v, str) for v in value.values()):
+    for key, value in filters.items():
+        if key in {"content_date", "uploaded_at"}:
+            allowed = {"gte", "lt", "event"} if key == "content_date" else {"gte", "lt"}
+            if (not isinstance(value, dict) or not value or not set(value) <= allowed
+                    or any(not isinstance(v, str) for v in value.values())):
                 raise ValueError("invalid range")
         elif not isinstance(value, str):
             raise ValueError("invalid filter value")
@@ -203,7 +208,7 @@ class RecordedModel(HypothesisModel):
                 with self.requests_path.open("a", encoding="utf-8", newline="\n") as file:
                     file.write(json.dumps({"request_sha256": key, "messages": messages}, ensure_ascii=False) + "\n")
             raise ToolError("unavailable")
-        return row["content"], n_in, math.ceil(len(row["content"].encode("utf-8")) / 4)
+        return row["content"], self._usage(n_in, math.ceil(len(row["content"].encode("utf-8")) / 4))
 
     def _usage(self, n_in, n_out, **extra):
         return {"input_tokens": n_in, "output_tokens": n_out, "cost_usd": 0.0,

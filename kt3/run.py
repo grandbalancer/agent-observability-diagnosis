@@ -1,11 +1,13 @@
 """Общий вход для B0, системы и многошаговых сценариев КТ-3."""
 import argparse
 import json
+import os
 import platform
 from dataclasses import asdict
 from datetime import datetime, timezone
 from pathlib import Path
 from time import perf_counter
+from urllib.parse import urlsplit
 
 from .agent import JunkieRef
 from .common import (AGENT_EVAL, AGENT_MODEL, JUNKIE_COMMIT, PROMPTS, SCHEMA, SEED, SERVICE_EVAL,
@@ -16,9 +18,31 @@ from .evidence import evidence_artifact
 from .evidence_eval import check as check_evidence
 from .model import HypothesisModel, RecordedModel
 from .preflight import check_agent, gold_check, injection_ids
-from .runtime import Limits, Sandbox, ToolError
+from .runtime import Limits, Runtime, Sandbox, ToolError
 from .scenarios import scenarios
 from .score import consensus, render, score
+
+
+def count_model_calls(summary, reports):
+    for report in reports:
+        for event in report["events"]:
+            if event["name"] not in Runtime.MODEL_TOOLS:
+                continue
+            stats = summary["model_usage"].setdefault(event["name"], {
+                "calls": 0, "outcomes": {}, "finish_reasons": {}, "input_tokens": 0, "output_tokens": 0,
+                "reasoning_tokens": 0, "responses_with_reasoning_usage": 0,
+            })
+            stats["calls"] += 1
+            outcome = event["error"] or event["status"]
+            stats["outcomes"][outcome] = stats["outcomes"].get(outcome, 0) + 1
+            finish = event.get("finish_reason")
+            if finish is not None:
+                stats["finish_reasons"][finish] = stats["finish_reasons"].get(finish, 0) + 1
+            stats["input_tokens"] += event["input_tokens"]
+            stats["output_tokens"] += event["output_tokens"]
+            if event.get("reasoning_tokens") is not None:
+                stats["reasoning_tokens"] += event["reasoning_tokens"]
+                stats["responses_with_reasoning_usage"] += 1
 
 
 def run_dev(args, cases, gold, agent, modes, model, summary):
@@ -64,6 +88,7 @@ def run_dev(args, cases, gold, agent, modes, model, summary):
                             reference_matches=judge if mode == "known" else None)
                     for _ in range(args.repeats)
                 ]
+                count_model_calls(summary, reports)
                 for i, report in enumerate(reports, 1):
                     stream.write(json.dumps({"id": case_id, "repeat": i, **report}, ensure_ascii=False) + "\n")
                 report_file = args.out / "reports" / mode / case_id / "report.md"
@@ -132,7 +157,7 @@ def main():
     agent = JunkieRef(corpus)
     modes = {"both": ("baseline", "service"), "ablation": ("baseline", "hypotheses", "service")}.get(args.mode, (args.mode,))
     code_version = source_version()
-    summary = {"schema_version": 4, "started_at": timestamp, "python": platform.python_version(),
+    summary = {"schema_version": 5, "started_at": timestamp, "python": platform.python_version(),
                "platform": platform.system(), "pypdf": corpus.pdf_version,
                "code_sha256": code_version, "junkie_commit": JUNKIE_COMMIT, "agent_code_fingerprint": agent.version,
                "corpus_sha256": corpus.digest, "service_dev_version": "1.4",
@@ -146,6 +171,7 @@ def main():
                "baseline_version": "B0-v3",
                "baseline_sha256": sha256(Path(__file__).with_name("diagnosis.py").read_bytes()),
                "seed": SEED, "temperature": 0, "agent_model": AGENT_MODEL,
+               "python_hash_seed": os.environ.get("PYTHONHASHSEED"),
                "diagnosis_model": model.version if model else None,
                "model_kind": (model.config.get("kind", "api") if model else None),
                "model_responses_sha256": (sha256(model.responses_path.read_bytes())
@@ -153,10 +179,25 @@ def main():
                "model_receives_complaint": bool(model and model.config.get("include_complaint")),
                "model_receives_source_catalog": bool(model and model.config.get("include_source_catalog")),
                "diagnosis_engine": "local-contract-checks-v3",
-               "model_parameters": {"temperature": 0, "seed": SEED if not model or model.config.get("supports_seed") else None},
+               "agent_parameters": {"temperature": 0, "seed": SEED},
+               "model_parameters": None, "model_usage": {},
                "usd_per_million": {"input": model.input_price, "output": model.output_price} if model else None,
                "prompts": PROMPTS, "limits": asdict(Limits()), "suite": args.suite,
                "modes": list(modes), "repeats": args.repeats, "case_filter": args.case}
+    summary["tool_timeouts_seconds"] = Runtime.TIMEOUTS
+    summary["tool_call_limits"] = {**Runtime.CALL_LIMITS, "replay": summary["limits"]["replays"]}
+    if model and not isinstance(model, RecordedModel):
+        summary["model_parameters"] = {**model.parameters, "temperature": model.parameters.get("temperature"),
+                                       "seed": model.parameters.get("seed")}
+        endpoint = urlsplit(model.config["endpoint"])
+        summary["model_api"] = {"protocol": "chat.completions", "gateway": model.config.get("gateway"),
+                                "endpoint": endpoint._replace(query="", fragment="").geturl(),
+                                "max_input_bytes": model.max_input_bytes,
+                                "expected_response_model": model.config.get("response_model", model.version),
+                                "omitted_parameters": [k for k in ("temperature", "seed", "top_p",
+                                     "frequency_penalty", "presence_penalty", "stop", "response_format")
+                                     if k not in model.parameters],
+                                "cost_basis": "estimate_from_usage_and_configured_rates"}
     summary["setup_duration_ms"] = (perf_counter() - started) * 1000
     args.out.mkdir(parents=True, exist_ok=True)
     valid = True
@@ -169,6 +210,7 @@ def main():
             write_json(args.out / f"scenarios-{mode}.json", results)
             count = sum(row["passed"] for row in results)
             reports = [leg["report"] for row in results for leg in row["chain"] if "report" in leg]
+            count_model_calls(summary, reports)
             summary["scenarios"][mode] = {
                 "passed": count, "n": len(results), "duration_ms": sum(row["duration_ms"] for row in reports),
                 "cost_usd": sum(row["cost_usd"] for row in reports),

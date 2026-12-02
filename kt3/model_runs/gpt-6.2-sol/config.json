@@ -1,0 +1,12 @@
+{
+  "kind": "api",
+  "endpoint": "http://127.0.0.1:8317/v1/chat/completions",
+  "model_version": "gpt-6.2-sol",
+  "reasoning_effort": "medium",
+  "include_complaint": true,
+  "include_source_catalog": true,
+  "input_usd_per_million": 2,
+  "output_usd_per_million": 10,
+  "max_output_tokens": 384,
+  "gateway": "CLIProxyAPI v8.1.11"
+}

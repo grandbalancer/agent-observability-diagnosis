@@ -339,10 +339,11 @@ def analyze(trace_id, complaint, sandbox, *, mode="service", limits=None, model=
                 basis = trace
                 overrides = {}
                 originals = None
-                for step in selected:
+                # Поздняя подстановка может скрыть более ранний сбой в том же трейсе.
+                for step in normalized_root(selected):
                     value = replacement(step, basis, source, required, reference)
                     if value is None or value == basis["spans"].get(step, {}).get("output"):
-                        continue
+                        break
                     if originals is None:
                         for _ in range(n):
                             replay({}, required)

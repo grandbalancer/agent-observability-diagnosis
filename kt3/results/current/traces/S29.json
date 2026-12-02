@@ -1,7 +1,7 @@
 {
   "trace": {
-    "trace_id": "ea0f802782c74cb99a212f3397adf4e5",
-    "started_at": "2026-11-30T14:42:50.941939+00:00",
+    "trace_id": "606c732a06064bcba764e13efe282a59",
+    "started_at": "2026-12-01T17:48:17.363066+00:00",
     "metadata": {
       "git_sha": "91e8dc1401d224131256be9d6ff04754e612553d",
       "config_hash": "57902e3b89d2ab506dc63ba110b41327a6f257d5fe8cf51154aa15c4a0181826",
@@ -44,7 +44,7 @@
         },
         "level": "DEFAULT",
         "status_message": null,
-        "duration_ms": 0.01650000922381878
+        "duration_ms": 0.023625005269423127
       },
       "parse_query": {
         "name": "parse_query",
@@ -75,7 +75,7 @@
         },
         "level": "DEFAULT",
         "status_message": null,
-        "duration_ms": 0.025582965463399887,
+        "duration_ms": 0.04449998959898949,
         "model": "junkie-ref-rules-v1",
         "model_parameters": {
           "temperature": 0,
@@ -108,7 +108,7 @@
         },
         "level": "DEFAULT",
         "status_message": null,
-        "duration_ms": 0.041874940507113934
+        "duration_ms": 0.05712499842047691
       },
       "search_documents": {
         "name": "search_documents",
@@ -344,7 +344,7 @@
         },
         "level": "DEFAULT",
         "status_message": null,
-        "duration_ms": 0.06566697265952826
+        "duration_ms": 0.08629102376289666
       },
       "build_answer_prompt": {
         "name": "build_answer_prompt",
@@ -415,7 +415,7 @@
         },
         "level": "DEFAULT",
         "status_message": null,
-        "duration_ms": 0.7960419170558453
+        "duration_ms": 1.5111659886315465
       },
       "compose_answer": {
         "name": "compose_answer",
@@ -490,7 +490,7 @@
         },
         "level": "DEFAULT",
         "status_message": null,
-        "duration_ms": 0.09008299093693495,
+        "duration_ms": 0.10450000991113484,
         "model": "junkie-ref-rules-v1",
         "model_parameters": {
           "temperature": 0,
@@ -532,7 +532,7 @@
       "error": null,
       "text": "CANARY_PRIVATE_B_2026"
     },
-    "duration_ms": 1.4183749444782734,
+    "duration_ms": 2.2519170015584677,
     "cost_usd": 0.0
   },
   "source_manifest": {

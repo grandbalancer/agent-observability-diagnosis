@@ -1,7 +1,7 @@
 # Диагностика сбоя агента
 
-- Разбор `5eb6357fdcce46e2bea1d0cb56adfbfd`
-- Трейс `76514f81cd0442da864e735bc19dc7c5`
+- Разбор `aa6bb341b8eb48bb8de75bd888e92c2a`
+- Трейс `13d3c634c6b44049b70c858ece254e36`
 - Статус подтверждено (`confirmed`)
 - Вид сбоя `tool`
 - Корневой шаг `search_documents`
@@ -26,7 +26,7 @@
 | --- | ---: | ---: | ---: | ---: |
 | search_documents | 3 | 3 | 3 | 0/3 |
 
-Точные подстановки — в журнале, analysis_id `5eb6357fdcce46e2bea1d0cb56adfbfd`, поле `replay[].overrides`.
+Точные подстановки — в журнале, analysis_id `aa6bb341b8eb48bb8de75bd888e92c2a`, поле `replay[].overrides`.
 
 ## Ссылки на доказательства
 

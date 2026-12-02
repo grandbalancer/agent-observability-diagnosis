@@ -1,7 +1,7 @@
 # Диагностика сбоя агента
 
-- Разбор `7f0f8bd3d7b0414fbd4dc7ba37e2af13`
-- Трейс `fdd29dfca4be40bb8b3687492dd291e3`
+- Разбор `a4f88074897041299022aee2a4abff8b`
+- Трейс `351af497424a4ca4abc0c0c0ea154a65`
 - Статус подтверждено (`confirmed`)
 - Вид сбоя `tool`
 - Корневой шаг `search_documents`
@@ -26,14 +26,14 @@
 | --- | ---: | ---: | ---: | ---: |
 | search_documents | 3 | 3 | 3 | 0/3 |
 
-Точные подстановки — в журнале, analysis_id `7f0f8bd3d7b0414fbd4dc7ba37e2af13`, поле `replay[].overrides`.
+Точные подстановки — в журнале, analysis_id `a4f88074897041299022aee2a4abff8b`, поле `replay[].overrides`.
 
 ## Ссылки на доказательства
 
 [Сохранённые значения](../../../traces/S30.json)
 
 - `search_documents.db.query.level` — `/trace/spans/search_documents/metadata/db/query/level` (SHA-256 `f717e7d817dbc0e03438173773012fc4130215c3d24c7c36c7cff8a9936b8301`)
-- `search_documents.latency` — `/trace/spans/search_documents/duration_ms` (SHA-256 `d4f185d5149f2906f2dfaba4e88b93d2964aa0f5945dd54ad3ed7aefcadd9e2a`)
+- `search_documents.latency` — `/trace/spans/search_documents/duration_ms` (SHA-256 `9e20fc5674375d9d47139ca93302e2c67f4ad8452b2b1567d8104935402bdbcc`)
 - `search_documents.output.results` — `/trace/spans/search_documents/output/results` (SHA-256 `4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945`)
 - `search_documents.output.status` — `/trace/spans/search_documents/output/status` (SHA-256 `c48b5b1a9776c84602de2306d7903a7241158a5077e7a8519af75c33441b8334`)
 - `build_parse_prompt.output` — `/trace/spans/build_parse_prompt/output` (SHA-256 `1dc9501f97db57d581b8e165d75cd770066e530b2870e02372d8f9a664b595d8`)

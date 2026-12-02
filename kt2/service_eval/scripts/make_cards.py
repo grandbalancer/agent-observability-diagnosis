@@ -44,12 +44,16 @@ def make_cards(run, out, sample=None, prefix="A", shuffle=True):
     encode = lambda obj: json.dumps(obj, ensure_ascii=False, separators=(",", ":"))
     (out / "blind_cards.jsonl").write_text("".join(encode(c) + "\n" for c in cards), encoding="utf-8")
     title = "Карточки пилота H0" if prefix != "A" else "Карточки независимой разметки"
-    lines = [f"# {title}", "", "Для каждого ID запишите вид сбоя, корневой шаг и готовность к проверке. Поле null обозначает недоступное значение. Каталоги приведены в формате columns/rows.", ""]
+    instruction = ("Запишите вид сбоя и первый неверный шаг." if prefix == "H" else
+                   "Для каждого ID запишите вид сбоя, корневой шаг и готовность к проверке.")
+    lines = [f"# {title}", "", instruction + " Поле null обозначает недоступное значение. Каталоги приведены в формате columns/rows.", ""]
     for card in cards:
         lines.extend([f"## {card['id']}", "", card["complaint"], ""])
         for field in ("session", "metadata", "steps", "final", "source", "index", "code_reference"):
             lines.extend([f"<details><summary>{field}</summary>", "", "````json", json.dumps(card[field], ensure_ascii=False, indent=1), "````", "", "</details>", ""])
     (out / "cards.md").write_text("\n".join(lines), encoding="utf-8")
+    if prefix == "H":
+        return
     buf = io.StringIO(newline="")
     writer = csv.writer(buf, lineterminator="\n")
     writer.writerow(["id", "failure_type", "root_step", "replay_readiness"])
