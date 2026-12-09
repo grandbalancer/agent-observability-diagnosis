@@ -38,13 +38,13 @@ kt3/                           харнесс и прототип (КТ-3)
 
 ## Запуск
 
-Python 3.10+, `pip install -r kt3/requirements.txt` и [ZIP коммита Junkie](https://github.com/qrvmil/junkie/archive/8f890da7a2e0f978eaf2ae74bf4b448334a420fb.zip).
+Python 3.10+, `uv sync --frozen` и [ZIP коммита Junkie](https://github.com/qrvmil/junkie/archive/8f890da7a2e0f978eaf2ae74bf4b448334a420fb.zip).
 
 ```sh
-python kt2/service_eval/scripts/validate.py
-python -m unittest kt3.test_kt3
-PYTHONHASHSEED=42 python -m kt3.run --junkie /path/to/junkie.zip --mode ablation --out kt3/results/local-run
-PYTHONHASHSEED=42 python -m kt3.run --junkie /path/to/junkie.zip --mode ablation --model-config kt3/model_runs/gpt-6.2-sol/config.json --out kt3/results/local-run-model
+uv run python kt2/service_eval/scripts/validate.py
+uv run python -m unittest kt3.test_kt3
+PYTHONHASHSEED=42 uv run python -m kt3.run --junkie /path/to/junkie.zip --mode ablation --out kt3/results/local-run
+PYTHONHASHSEED=42 uv run python -m kt3.run --junkie /path/to/junkie.zip --mode ablation --model-config kt3/model_runs/gpt-6.2-sol/config.json --out kt3/results/local-run-model
 ```
 
 Для прогона с моделью задайте клиентский ключ CLIProxyAPI в `DIAGNOSIS_API_KEY`.

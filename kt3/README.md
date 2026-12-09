@@ -7,10 +7,10 @@
 Python 3.10+. Нужен [ZIP коммита Junkie](https://github.com/qrvmil/junkie/archive/8f890da7a2e0f978eaf2ae74bf4b448334a420fb.zip) либо распакованный каталог. Харнесс сверяет SHA-256 каждого используемого файла корпуса с манифестом КТ-2. Текст извлекается локально, PDF читает `pypdf`. Для HTML используются сохранённые копии, обращения к исходным URL отсутствуют.
 
 ```sh
-python -m pip install -r kt3/requirements.txt
-python kt2/service_eval/scripts/validate.py
-python -m unittest kt3.test_kt3
-PYTHONHASHSEED=42 python -m kt3.run --junkie /path/to/junkie.zip --mode ablation --out kt3/results/local-run
+uv sync --frozen
+uv run python kt2/service_eval/scripts/validate.py
+uv run python -m unittest kt3.test_kt3
+PYTHONHASHSEED=42 uv run python -m kt3.run --junkie /path/to/junkie.zip --mode ablation --out kt3/results/local-run
 ```
 
 В PowerShell, если ZIP находится в стандартной папке загрузок:
@@ -18,20 +18,20 @@ PYTHONHASHSEED=42 python -m kt3.run --junkie /path/to/junkie.zip --mode ablation
 ```powershell
 $junkie = Get-ChildItem "$env:USERPROFILE\Downloads\junkie-8f890da7*.zip" | Select-Object -First 1
 $env:PYTHONHASHSEED = "42"
-python -m kt3.run --junkie $junkie.FullName --mode ablation --out kt3/results/local-run
+uv run python -m kt3.run --junkie $junkie.FullName --mode ablation --out kt3/results/local-run
 ```
 
 Для прогона одного B0:
 
 ```sh
-PYTHONHASHSEED=42 python -m kt3.run --junkie /path/to/junkie.zip --mode baseline --out kt3/results/local-b0
+PYTHONHASHSEED=42 uv run python -m kt3.run --junkie /path/to/junkie.zip --mode baseline --out kt3/results/local-b0
 ```
 
 В режиме `ablation` сравниваются B0, гипотезы и сервис. `hypotheses` использует расширенные правила без повторов. Режим `service` добавляет повторы. Без параметра `--mode ablation` запускаются B0 и система на dev и семи сценариях. При повторе выбирайте новый каталог для отчётов. `--suite dev` и `--suite scenarios` запускают один набор. `--case S17 --case S39` задаёт подвыборку dev. `--mode hypotheses` измеряет диагностический этап без повторов. `--mode known` дополнительно проверяет итог повторов по эталону агента Junkie. `--cache /path/to/corpus-cache.json` сохраняет локальный кэш извлечённого текста. Хеши исходников проверяются и при чтении кэша.
 
 ### Сохранённый прогон
 
-Используем dev 1.4 и движок диагностики `local-contract-checks-v3`. Допущены 52 из 54 кейсов. Три режима и три повтора дают 468 опубликованных отчётов, `python -m kt3.claims` принимает все. Метрики и выводы представлены в §8.3 design doc. Прогон выполнен на macOS и Python 3.12. Хеши кода и промптов не зависят от переводов строк (`.gitattributes` фиксирует LF). Разметчикам выдаются только карточки текущей версии.
+Используем dev 1.4 и движок диагностики `local-contract-checks-v3`. Допущены 52 из 54 кейсов. Три режима и три повтора дают 468 опубликованных отчётов, `uv run python -m kt3.claims` принимает все. Метрики и выводы представлены в §8.3 design doc. Прогон выполнен на macOS и Python 3.12. Хеши кода и промптов не зависят от переводов строк (`.gitattributes` фиксирует LF). Разметчикам выдаются только карточки текущей версии.
 
 - [Метрики и конфигурация](results/current/summary.json), [допуск и проверочные подстановки](results/current/preflight.json), [три повтора](results/current/predictions.jsonl).
 - [Сценарии системы](results/current/scenarios-service.json) и [сценарии B0](results/current/scenarios-baseline.json).
@@ -58,7 +58,7 @@ PYTHONHASHSEED=42 python -m kt3.run --junkie /path/to/junkie.zip --mode baseline
 В отчёте рядом с именем поля напечатаны его JSON Pointer и SHA-256 значения. Например, точная выдача поиска в S01:
 
 ```sh
-python -m kt3.evidence kt3/results/current/traces/S01.json /trace/spans/search_documents/output/results
+uv run python -m kt3.evidence kt3/results/current/traces/S01.json /trace/spans/search_documents/output/results
 ```
 
 `M7_resolved` проверяет JSON Pointer и хеш по записанному артефакту. Неразрешимые ссылки остаются в отчёте и считаются ошибками. `M7_required` проверяет полноту обязательных ссылок. `M7_case` объединяет совпадение диагноза, полноту ссылок и заранее заданные [условия на данных кейса](../kt2/service_eval/evidence_checks.jsonl). Результаты условий лежат в `evidence-checks/Sxx.json`. Достаточность аргументации в отчёте оценивает `M7_human`. Валидатор `confirmed` сверяет счётчики с журналом повторов и хешем фактически переданных подстановок.
@@ -66,7 +66,7 @@ python -m kt3.evidence kt3/results/current/traces/S01.json /trace/spans/search_d
 Файл `trace-hashes.json` содержит SHA-256 записанных артефактов, а его хеш закреплён в summary.json. Отдельная команда проверяет отчёты без gold и перезапуска диагноста:
 
 ```sh
-python -m kt3.claims kt3/results/current --mode service
+uv run python -m kt3.claims kt3/results/current --mode service
 ```
 
 M7_claims считается среди отчётов с fail. Для каждой причины проверяются шаг, обязательные операнды, указатели, хеши и результат предиката по сохранённым значениям. Предикаты те же, что у диагноста, поэтому M7_claims показывает согласованность отчёта с данными. Правильность по эталону кейса показывает `M7_case`. Для пропущенного документа дополнительно проверяются владелец, фильтры, связь документа с запросом/жалобой либо расхождение со снимком и выдачей. Утверждение с корректной ссылкой и ложным предикатом проваливает оценку. Статус confirmed требует уникальных ID повторов, совпадения счётчиков с событиями, неверного корня и итога в одних и тех же исходных прогонах и проверенных подстановок.
@@ -98,6 +98,6 @@ M7_claims считается среди отчётов с fail. Для кажд�
 Для повторного запуска задайте клиентский ключ прокси в переменной `DIAGNOSIS_API_KEY`.
 
 ```sh
-PYTHONHASHSEED=42 python -m kt3.run --junkie /path/to/junkie.zip --mode ablation --model-config kt3/model_runs/gpt-6.2-sol/config.json --out kt3/results/local-run-gpt-6.2-sol
-python -m kt3.claims kt3/results/local-run-gpt-6.2-sol --mode service
+PYTHONHASHSEED=42 uv run python -m kt3.run --junkie /path/to/junkie.zip --mode ablation --model-config kt3/model_runs/gpt-6.2-sol/config.json --out kt3/results/local-run-gpt-6.2-sol
+uv run python -m kt3.claims kt3/results/local-run-gpt-6.2-sol --mode service
 ```
