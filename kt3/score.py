@@ -3,7 +3,8 @@ from math import ceil
 from statistics import mean
 
 from .claims import supported
-from .common import STEPS, TYPES, json_bytes, sha256
+from .adapters.junkie_schema import STEPS, TYPES
+from .common import json_bytes, sha256
 from .evidence import verify_citation
 
 

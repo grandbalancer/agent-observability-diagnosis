@@ -5,7 +5,8 @@ import os
 import unittest
 from unittest.mock import patch
 
-from kt3.common import KT3, SERVICE_EVAL, STEPS, json_bytes, sha256
+from kt3.adapters.junkie_schema import STEPS
+from kt3.common import KT3, SERVICE_EVAL, json_bytes, sha256
 from kt3.claims import holds, make_claims, supported
 from kt3.evidence import cite, resolve, verify_citation
 from kt3.evidence_eval import check
@@ -13,7 +14,8 @@ from kt3.model import HypothesisModel, RecordedModel, parse_reference
 from kt3.preflight import check_public_trace
 from kt3.reference import (explicit_order, final_is_valid, parse_action, rules_reference, stated_filters,
                            verify_reference)
-from kt3.runtime import Limits, Runtime, ToolError, missing_io
+from kt3.adapters.junkie_ref import missing_io
+from kt3.runtime import Limits, Runtime, ToolError
 from kt3.score import consensus, valid_report
 
 

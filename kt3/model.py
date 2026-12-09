@@ -8,7 +8,8 @@ from urllib.request import HTTPRedirectHandler, ProxyHandler, Request, build_ope
 
 from pathlib import Path
 
-from .common import PROMPTS, SCHEMA, SEED, STEPS, json_bytes, sha256
+from .adapters.junkie_schema import SCHEMA
+from .common import PROMPTS, SEED, json_bytes, sha256
 from .runtime import ToolError
 
 
@@ -103,7 +104,7 @@ class HypothesisModel:
             proposal = None
         steps = proposal.get("steps") if isinstance(proposal, dict) and set(proposal) == {"steps"} else None
         if (isinstance(steps, list) and len(steps) <= 3
-                and all(isinstance(step, str) and step in valid_steps and step in STEPS for step in steps)):
+                and all(isinstance(step, str) and step in valid_steps for step in steps)):
             steps, error = list(dict.fromkeys(steps)), None
         else:
             steps, error = [], "invalid_response"

@@ -10,7 +10,8 @@ from time import perf_counter
 from urllib.parse import urlsplit
 
 from .agent import JunkieRef
-from .common import (AGENT_EVAL, AGENT_MODEL, JUNKIE_COMMIT, PROMPTS, SCHEMA, SEED, SERVICE_EVAL,
+from .adapters.junkie_schema import AGENT_MODEL, SCHEMA
+from .common import (AGENT_EVAL, JUNKIE_COMMIT, PROMPTS, SEED, SERVICE_EVAL,
                      jsonl, load_agent_inputs, sha256, source_version, write_json)
 from .corpus import Corpus
 from .diagnosis import analyze
@@ -18,7 +19,8 @@ from .evidence import evidence_artifact
 from .evidence_eval import check as check_evidence
 from .model import HypothesisModel, RecordedModel
 from .preflight import check_agent, gold_check, injection_ids
-from .runtime import Limits, Runtime, Sandbox, ToolError
+from .adapters.junkie_ref import Sandbox
+from .runtime import Limits, Runtime, ToolError
 from .scenarios import scenarios
 from .score import consensus, render, score
 

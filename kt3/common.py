@@ -9,15 +9,6 @@ AGENT_EVAL = ROOT / "kt2" / "agent_eval"
 SERVICE_EVAL = ROOT / "kt2" / "service_eval"
 JUNKIE_COMMIT = "8f890da7a2e0f978eaf2ae74bf4b448334a420fb"
 SEED = 42
-AGENT_MODEL = "junkie-ref-rules-v1"
-SCHEMA = ["format", "source_type", "doc_type", "filename", "uploaded_at", "content_date"]
-STEPS = (
-    "build_parse_prompt", "parse_query", "search_documents.rank", "search_documents",
-    "build_answer_prompt", "compose_answer",
-)
-TYPES = dict(zip(STEPS, ("prompt", "model", "retrieval", "tool", "prompt", "model")))
-GENERATIONS = {"parse_query", "compose_answer"}
-TOOL_STEPS = {"search_documents", "search_documents.rank"}
 
 
 def sha256(data):
@@ -54,13 +45,13 @@ PROMPTS = {name: prompt(name) for name in ("parse", "answer", "diagnose", "refer
 
 def source_version():
     return sha256(json_bytes({
-        p.name: text_sha256(p) for p in KT3.glob("*.py")
-        if p.name != "test_kt3.py"
+        p.relative_to(KT3).as_posix(): text_sha256(p) for p in KT3.rglob("*.py")
+        if not p.name.startswith("test_")
     } | {p["path"]: p["sha256"] for p in PROMPTS.values()}))
 
 
 def agent_version():
-    files = ("agent.py", "common.py", "corpus.py", "query.py")
+    files = ("agent.py", "common.py", "corpus.py", "query.py", "adapters/junkie_schema.py")
     return sha256(json_bytes({name: text_sha256(KT3 / name) for name in files}
                             | {name: PROMPTS[name]["sha256"] for name in ("parse", "answer")}))
 
@@ -72,10 +63,6 @@ def bounded_history(context):
         while start < len(context) and context[start]["role"] != "user":
             start += 1
     return context[start:]
-
-
-def normalized_root(steps):
-    return sorted(steps, key=STEPS.index)
 
 
 def load_agent_inputs(row):

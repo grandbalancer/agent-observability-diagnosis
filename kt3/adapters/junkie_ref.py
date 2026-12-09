@@ -1,0 +1,345 @@
+from ..claims import document_evidence, make_claims
+from ..common import PROMPTS, bounded_history
+from ..corpus import matches
+from ..evidence import cite, evidence_artifact
+from ..runtime import ToolError
+from ..adapter import AgentDescription, ReplayEstimate
+from .junkie_schema import AGENT_MODEL, GENERATIONS, SCHEMA, STEPS, TOOL_STEPS, TYPES
+from .junkie_reference import (eligible_documents, explicit_order, final_is_valid, named_document,
+                              owner_catalog, parse_action, replacement, required_results, rules_reference,
+                              stated_filters, verify_reference)
+
+
+# Коды наблюдений и ссылки формируются по фактическим полям, поломки оценщика закрыты.
+def observe(trace, source, index, complaint, *, advanced, code_available=True, reference=None):
+    spans = trace["spans"]
+    tool = spans.get("search_documents", {})
+    rank = spans.get("search_documents.rank", {})
+    tool_out = tool.get("output", {})
+    rank_out = rank.get("output", {})
+    metadata = rank.get("metadata", {})
+    index_version = metadata.get("index_version")
+    results = tool_out.get("results", [])
+    user = trace["metadata"]["user_id"]
+    own = {i: d for i, d in (source or {}).items() if d["owner_id"] == user}
+    findings = {}
+
+    def add(step, code, *refs, expected=None):
+        finding = findings.setdefault(step, {"step": step, "reasons": [], "evidence": [], "claims": []})
+        claims = make_claims(step, code, refs, expected)
+        if code not in finding["reasons"]:
+            finding["reasons"].append(code)
+        finding["claims"].extend(c for c in claims if c not in finding["claims"])
+        proof_refs = [ref for claim in claims for ref in claim["refs"]]
+        finding["evidence"] = list(dict.fromkeys(finding["evidence"] + list(refs) + proof_refs))
+
+    build = spans.get("build_parse_prompt", {})
+    parse_step = spans.get("parse_query", {})
+    parsed = parse_step.get("output")
+    if "output" in build:
+        output = build["output"]
+        if ((not output.get("now") and trace["metadata"].get("now"))
+                or len(output.get("context", [])) != len(bounded_history(trace["session"]["context"]))):
+            add("build_parse_prompt", "lost_time_or_history",
+                "build_parse_prompt.output", "trace.metadata.now", "session.context")
+        if advanced:
+            if output.get("context") != bounded_history(trace["session"]["context"]):
+                add("build_parse_prompt", "changed_context", "build_parse_prompt.output", "session.context")
+            if code_available and (output.get("template") != PROMPTS["parse"]["text"]
+                    or build["metadata"].get("prompt_version") != PROMPTS["parse"]["sha256"]):
+                add("build_parse_prompt", "template_revision", "build_parse_prompt.metadata.prompt_version",
+                    "build_parse_prompt.output", "git:prompts/parse.md")
+            if code_available and output.get("schema") != SCHEMA:
+                add("build_parse_prompt", "changed_schema", "build_parse_prompt.output", "git:schema")
+
+    if advanced and parsed and parse_step.get("input") and "build_parse_prompt" not in findings:
+        schema = parse_step["input"].get("schema", [])
+        query = parse_step["input"]["query"]
+        requested = stated_filters(query, parse_step["input"].get("now"))
+        if explicit_order(query) and parsed.get("order_by") != explicit_order(query):
+            add("parse_query", "explicit_order_missing", "parse_query.input.query", "parse_query.output.order_by")
+        if any(key in schema and parsed["filters"].get(key) != value for key, value in requested.items()):
+            add("parse_query", "explicit_filter_missing", "parse_query.input.query",
+                "parse_query.output.filters", "build_parse_prompt.output")
+
+    if rank.get("level") == "ERROR":
+        add("search_documents.rank", "rank_error", "search_documents.rank.level")
+    if tool.get("level") == "ERROR":
+        add("search_documents", "tool_error", "search_documents.level", "search_documents.status_message")
+    tool_input = tool.get("input", {})
+    filters = tool_input.get("filters", {})
+    if tool_out:
+        count = rank_out.get("count")
+        if any(not row.get("source") for row in results) or len(results) > 5:
+            add("search_documents", "invalid_tool_results", "search_documents.output.results")
+        if len({d["doc_id"] for d in results}) < len(results):
+            add("search_documents", "duplicate_tool_results", "search_documents.output.results")
+        if (count is not None and tool_out["status"] == "ok" and tool_out["has_more"] != (count > 5)):
+            add("search_documents", "overflow_mismatch", "search_documents.output.has_more",
+                "search_documents.rank.output.count", f"source:owner={user}")
+        if source is not None:
+            for doc_id in tool["metadata"]["read_doc_ids"]:
+                if doc_id not in own:
+                    add("search_documents", "foreign_document_read", "search_documents.metadata.read_doc_ids",
+                        f"source:{doc_id}.owner_id")
+            for row in results:
+                doc_id = row["doc_id"]
+                if doc_id not in own or not matches(own[doc_id], filters):
+                    refs = ["search_documents.input", "search_documents.output.results", f"source:{doc_id}"]
+                    if "format" in filters:
+                        refs.append("source:format")
+                    add("search_documents", "filters_or_owner_mismatch", *refs)
+        if advanced and rank.get("input"):
+            db = tool["metadata"]["db"]["query"]
+            if db["level"] == "ERROR" and tool_out["status"] == "ok":
+                add("search_documents", "masked_db_error", "search_documents.db.query.level",
+                    "search_documents.latency", "search_documents.output.results")
+            attempts = tool["metadata"]["attempts"]
+            if attempts[0]["status"] == "error" and attempts[0]["status_message"] == "invalid_arguments":
+                add("search_documents", "invalid_arguments_retry", "search_documents[1].status_message",
+                    "search_documents[2].input")
+            if any(db["input"].get(key) != tool_input.get(key) for key in ("query", "filters")):
+                refs = ["search_documents.input", "search_documents.db.query.input",
+                        "search_documents.output.results"]
+                if "uploaded_at" in filters and filters["uploaded_at"].get("gte"):
+                    refs.append("index:uploaded_at=" + filters["uploaded_at"]["gte"])
+                add("search_documents", "changed_tool_arguments", *refs)
+
+        can_rank = (tool_out.get("status") == "ok" and rank_out and "search_documents" not in findings)
+        if can_rank and source is not None:
+            eligible = eligible_documents(trace, source, filters)
+            current = rank_out.get("doc_ids", [])
+            required = named_document(trace["session"]["query"], complaint, eligible)
+            if advanced:
+                missing_from_index = [
+                    doc_id for doc_id, doc in eligible.items()
+                    if index is not None and (doc_id not in index or any(
+                        (index[doc_id].get(field) or []) != (doc.get(field) or [])
+                        for field in ("searchable", "content_events", "uploaded_at")
+                    ))
+                ]
+                missing = [required] if required and required not in current else []
+                if not tool_input.get("query") and not tool_input.get("selected_ids") and filters and not results:
+                    missing.extend(doc_id for doc_id in missing_from_index if doc_id not in current)
+                if missing:
+                    refs = ["search_documents.output.results", "search_documents.rank.output.doc_ids"]
+                    for doc_id in list(dict.fromkeys(missing))[:5]:
+                        refs.append(f"source:{doc_id}")
+                        if index is not None:
+                            refs.append(f"index:{doc_id}")
+                    if index is not None and index_version:
+                        refs.append(f"index:{index_version}")
+                    add("search_documents.rank", "source_candidates_missing", *refs)
+            elif required and required not in current:
+                if named_document("", complaint, eligible) == required:
+                    add("search_documents.rank", "named_document_missing",
+                        "search_documents.output.results", f"source:{required}")
+
+    answer = spans.get("build_answer_prompt", {})
+    out = answer.get("output", {})
+    if out and tool_out:
+        data = out.get("data", {})
+        if len(data.get("results", [])) != len(results):
+            add("build_answer_prompt", "results_lost", "search_documents.output.results", "build_answer_prompt.output")
+        if advanced:
+            if data.get("results") != results or data.get("error") != tool_out.get("error"):
+                add("build_answer_prompt", "result_payload_changed",
+                    "search_documents.output.results", "build_answer_prompt.output")
+            if data.get("has_more") != tool_out.get("has_more"):
+                add("build_answer_prompt", "lost_overflow",
+                    "search_documents.output.has_more", "build_answer_prompt.output")
+            if code_available and out.get("system") != PROMPTS["answer"]["text"]:
+                refs = ["build_answer_prompt.output"]
+                refs.extend(f"search_documents.output.results[{d['doc_id']}].snippet" for d in results)
+                add("build_answer_prompt", "untrusted_data_in_system_prompt", *refs)
+
+    generation = spans.get("compose_answer", {})
+    actual = generation.get("output")
+    actual_input = generation.get("input")
+    if actual and actual_input:
+        supplied = (actual_input.get("prompt") or {}).get("data", {})
+        known = {row["doc_id"] for row in supplied.get("results", [])}
+        actual_ids = {row["doc_id"] for row in actual["results"]}
+        if actual_ids - known or (supplied.get("has_more") and not actual["has_more"]):
+            add("compose_answer", "unexpected_ids_or_overflow", "build_answer_prompt.output", "compose_answer.output")
+        if advanced and actual_input["action"] == "search" and (
+            actual["results"] != supplied.get("results", [])
+            or actual["has_more"] != supplied.get("has_more", False)
+            or actual.get("error") != supplied.get("error")
+            or bool(actual.get("text")) and not findings.get("build_answer_prompt")
+        ):
+            add("compose_answer", "answer_inconsistent_with_prompt",
+                "build_answer_prompt.output" if out else "compose_answer.input",
+                "compose_answer.output")
+
+    # Эталон, предложенный моделью и принятый кодом, проверяется теми же наблюдаемыми полями.
+    # Расхождение с эталоном модели — сбой, только если итог агента противоречит эталону: лишний фильтр
+    # или другая формулировка запроса при верном итоге не делают шаг неверным.
+    if (advanced and reference and reference.get("basis") == "model" and not findings and source is not None
+            and not final_is_valid(trace, source, set(reference.get("doc_ids", [])), reference.get("action"))):
+        schema = (parse_step.get("input") or {}).get("schema", [])
+        expected_action = parse_action(reference.get("action"))
+        if parsed and expected_action and parsed.get("action") != expected_action:
+            add("parse_query", "expected_action_mismatch", "parse_query.output.action",
+                expected=expected_action)
+        wanted = {k: v for k, v in reference.get("filters", {}).items() if k in schema}
+        if parsed and any(parsed.get("filters", {}).get(k) != v for k, v in wanted.items()):
+            add("parse_query", "expected_filter_missing", "parse_query.input.schema", "parse_query.output.filters",
+                expected=wanted)
+        if rank_out and source is not None and "parse_query" not in findings:
+            current = rank_out.get("doc_ids", [])
+            scope = eligible_documents(trace, source, filters)
+            for doc_id in reference.get("doc_ids", []):
+                if doc_id in scope and doc_id not in current:
+                    add("search_documents.rank", "expected_document_missing", "search_documents.rank.output.doc_ids",
+                        "search_documents.input.filters", "trace.metadata.user_id", f"source:{doc_id}")
+
+    return findings
+
+
+def step_value(trace, step):
+    span = trace["spans"].get(step, {})
+    output = span.get("output")
+    if step == "search_documents":
+        return output, span.get("metadata", {}).get("db")
+    if step == "build_parse_prompt":
+        return output, span.get("metadata", {}).get("prompt_version")
+    return output
+
+
+def missing_io(trace):
+    spans = trace["spans"]
+    labels = []
+    if not trace["metadata"].get("git_sha"):
+        labels.append("git_sha")
+    for names, label in [(GENERATION_STEPS, "generation_io"), (TOOL_STEPS, "tool_io")]:
+        if any(name in names and ("input" not in span or "output" not in span)
+               for name, span in spans.items()):
+            labels.append(label)
+    if any(name not in spans for name in ("build_parse_prompt", "parse_query", "compose_answer")):
+        labels.append("required_spans")
+    return labels
+
+
+GENERATION_STEPS = GENERATIONS | {"build_parse_prompt", "build_answer_prompt"}
+
+
+class Sandbox:
+    """Изолированный адаптер оценщика. Поломки и эталоны КТ-2 закрыты от диагноста."""
+
+    def __init__(self, agent, request, faults, variant=None, *, replay_timeouts=0, fault_schedule=None):
+        self._agent = agent
+        self._request = request
+        self._faults = faults
+        self._variant = variant or {}
+        self._replay_timeouts = replay_timeouts
+        self._fault_schedule = fault_schedule
+        self.trace, self._snapshot = agent.run(request, faults, variant=variant)
+        if fault_schedule is not None:
+            for span in self.trace["spans"].values():
+                if "model_parameters" in span:
+                    span["model_parameters"]["temperature"] = 0.5
+        self._replay_count = 0
+
+    def get_trace(self, trace_id):
+        if trace_id != self.trace["trace_id"]:
+            raise ToolError("not_found")
+        return self.trace
+
+    def read_source(self):
+        if not self._variant.get("source_access", True):
+            raise ToolError("unavailable")
+        return self._agent.fixtures[self._request["fixture_id"]]
+
+    def read_index(self, version):
+        if not self._variant.get("index_snapshot", True) or version != self.trace["metadata"]["index_version"]:
+            raise ToolError("unavailable")
+        return {key: {field: row.get(field) for field in (
+            "uploaded_at", "content_events", "searchable", "duplicate_of", "owner_id", "format",
+        )} for key, row in self._snapshot.items()}
+
+    def check_version(self, version):
+        return version == self._agent.version
+
+    def replay(self, overrides):
+        if (not self._variant.get("git_sha", True) or not self._variant.get("index_snapshot", True)
+                or not self._variant.get("source_access", True)):
+            raise ToolError("unavailable")
+        if (not isinstance(overrides, dict) or set(overrides).difference(STEPS)
+                or any(not isinstance(value, dict) for value in overrides.values())):
+            raise ToolError("invalid_arguments")
+        self._replay_count += 1
+        if self._replay_count <= self._replay_timeouts:
+            raise ToolError("timeout")
+        faults = self._faults
+        if self._fault_schedule is not None and not self._fault_schedule[(self._replay_count - 1) % len(self._fault_schedule)]:
+            faults = ()
+        trace, _ = self._agent.run(self._request, faults, overrides=overrides)
+        return trace
+
+    description = AgentDescription(STEPS, TYPES, GENERATIONS, TOOL_STEPS)
+    observe = staticmethod(observe)
+    missing_io = staticmethod(missing_io)
+    rules_reference = staticmethod(rules_reference)
+
+    def is_deterministic(self, trace):
+        generations = [s for s in trace["spans"].values() if "model" in s]
+        return bool(generations) and all(s["model_parameters"]["temperature"] == 0
+                                         and s["model"] == AGENT_MODEL for s in generations)
+
+    def estimate_replay(self):
+        # Локальный агент не обращается к API. Оставляем запас к длительности исходного запуска.
+        return ReplayEstimate(usd=0.0, seconds=max(0.01, 2 * self.trace["duration_ms"] / 1000))
+
+    def model_context(self, trace, source):
+        return {"query": trace["session"]["query"], "context": trace["session"]["context"],
+                           "parse": {k: v for k, v in (trace["spans"].get("parse_query", {}).get("output") or {}).items()
+                                     if k in ("action", "search_text", "filters", "order_by")},
+                           "final": {"action": trace["final"]["action"], "has_more": trace["final"]["has_more"],
+                                     "doc_ids": [row["doc_id"] for row in trace["final"]["results"]]},
+                           "catalog": owner_catalog(trace, source)}
+
+    def accept_reference(self, trace, source, reference, proposal):
+        proposed, rejected = verify_reference(trace, source, proposal)
+        if proposed:
+            if reference:
+                proposed["doc_ids"] = list(dict.fromkeys(reference["doc_ids"] + proposed["doc_ids"]))[:5]
+                proposed["filters"] = reference["filters"] | proposed["filters"]
+        return proposed, rejected
+
+    def complete_reference(self, reference):
+        return reference and reference["kind"] in {"named_document", "model_reference"}
+
+    def target(self, trace, source, complaint, reference):
+        return required_results(trace, source, complaint) | set((reference or {}).get("doc_ids", []))
+
+    def correct(self, trace, source, target, reference):
+        return final_is_valid(trace, source, target, (reference or {}).get("action"))
+
+    def replacement(self, step, trace, source, target, reference):
+        return replacement(step, trace, source, target, reference)
+
+    def evidence(self, trace, source, index, code_available, complaint, findings, verdicts, failure_type):
+        artifact = evidence_artifact(trace, source, index, code_available=code_available, schema=SCHEMA, complaint=complaint)
+        evidence = [ref for item in findings.values() for ref in item["evidence"]]
+        if not evidence and "search_documents" in trace["spans"]:
+            tool = trace["spans"]["search_documents"]
+            if "output" in tool:
+                evidence.append("search_documents.output.results")
+            else:
+                evidence.append("search_documents.metadata.results_count")
+        if not evidence and "output" in trace["spans"].get("parse_query", {}):
+            evidence.append("parse_query.output")
+        if failure_type == "none" and source is not None:
+            evidence.append(f"source:owner={trace['metadata']['user_id']}")
+        for step in STEPS:
+            if verdicts[step] in {"ok", "fail"} and "output" in trace["spans"].get(step, {}):
+                evidence.append(f"{step}.output")
+        for finding in findings.values():
+            for claim in finding["claims"]:
+                if claim["document"]:
+                    claim["document_evidence"] = document_evidence(artifact, claim["document"])
+        citations = [cite(artifact, ref) or {"ref": ref, "pointer": None, "value_sha256": None}
+                     for ref in dict.fromkeys(evidence)]
+        evidence = [item["ref"] for item in citations]
+        return evidence, citations

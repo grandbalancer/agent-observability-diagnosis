@@ -5,7 +5,8 @@ from .common import SERVICE_EVAL, load_agent_inputs
 from .diagnosis import analyze
 from .evidence import resolve
 from .preflight import ids
-from .runtime import Limits, Sandbox
+from .adapters.junkie_ref import Sandbox
+from .runtime import Limits
 
 
 def scenarios(agent, gold, mode, model=None):

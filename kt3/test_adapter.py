@@ -1,0 +1,71 @@
+import ast
+from pathlib import Path
+import unittest
+from uuid import uuid4
+
+from .adapter import AgentDescription, ReplayEstimate
+from .diagnosis import analyze
+
+
+class CounterAdapter:
+    """Счётчик должен вернуть единицу, затем она попадает в ответ."""
+    description = AgentDescription(("count", "emit"), {"count": "tool", "emit": "model"}, {"emit"}, {"count"})
+
+    def get_trace(self, trace_id):
+        return {"trace_id": trace_id, "metadata": {"git_sha": "fixture", "index_version": "v1"},
+                "spans": {"count": {"input": [], "output": 0}, "emit": {"input": 0, "output": 0}}, "final": 0}
+
+    def check_version(self, version): return version == "fixture"
+    def read_source(self): return {"count": 1}
+    def read_index(self, version): return {}
+    def missing_io(self, trace): return []
+    def rules_reference(self, trace, source, complaint): return None
+    def is_deterministic(self, trace): return True
+    def estimate_replay(self): return ReplayEstimate(0.01, 0.02)
+    def target(self, trace, source, complaint, reference): return source["count"]
+    def correct(self, trace, source, target, reference): return trace["final"] == target
+    def replacement(self, step, trace, source, target, reference): return target
+    def evidence(self, *args): return [], []
+
+    def observe(self, trace, source, index, complaint, **kwargs):
+        if trace["spans"]["count"]["output"] == 1:
+            return {}
+        return {"count": {"step": "count", "reasons": ["wrong_count"], "claims": [], "evidence": []}}
+
+    def replay(self, overrides):
+        trace = self.get_trace(uuid4().hex)
+        value = overrides.get("count", 0)
+        trace["spans"]["count"]["output"] = value
+        trace["spans"]["emit"] = {"input": value, "output": value}
+        return dict(trace, final=value)
+
+
+class AdapterTests(unittest.TestCase):
+    def test_core_has_no_transitive_agent_import(self):
+        folder = Path(__file__).parent
+        pending = ["diagnosis", "runtime", "adapter"]
+        checked = set()
+        while pending:
+            module = pending.pop()
+            if module in checked:
+                continue
+            checked.add(module)
+            tree = ast.parse((folder / (module + ".py")).read_text(encoding="utf-8"))
+            for node in ast.walk(tree):
+                if isinstance(node, ast.ImportFrom):
+                    names = [node.module] if node.module else [a.name for a in node.names]
+                elif isinstance(node, ast.Import):
+                    names = [a.name for a in node.names]
+                else:
+                    continue
+                for name in names:
+                    name = name.removeprefix("kt3.")
+                    self.assertNotIn(name.split(".")[0], {"adapters", "agent", "reference", "query", "corpus"})
+                    if (folder / (name + ".py")).is_file():
+                        pending.append(name)
+
+    def test_two_step_agent(self):
+        report = analyze("counter", "Ожидалась единица", CounterAdapter())
+        self.assertEqual((report["root_step"], report["failure_type"], report["status"]),
+                         ("count", "tool", "confirmed"))
+        self.assertEqual(report["step_verdicts"], {"count": "fail", "emit": "ok"})

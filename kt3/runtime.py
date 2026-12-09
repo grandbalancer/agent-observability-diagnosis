@@ -3,7 +3,6 @@ from collections import Counter
 from time import perf_counter
 from uuid import uuid4
 
-from .common import GENERATIONS, STEPS, TOOL_STEPS
 
 
 class ToolError(Exception):
@@ -97,74 +96,3 @@ class Runtime:
         finally:
             event["duration_ms"] = (perf_counter() - started) * 1000
             self.events.append(event)
-
-
-class Sandbox:
-    """Изолированный адаптер оценщика. Поломки и эталоны КТ-2 закрыты от диагноста."""
-
-    def __init__(self, agent, request, faults, variant=None, *, replay_timeouts=0, fault_schedule=None):
-        self._agent = agent
-        self._request = request
-        self._faults = faults
-        self._variant = variant or {}
-        self._replay_timeouts = replay_timeouts
-        self._fault_schedule = fault_schedule
-        self.trace, self._snapshot = agent.run(request, faults, variant=variant)
-        if fault_schedule is not None:
-            for span in self.trace["spans"].values():
-                if "model_parameters" in span:
-                    span["model_parameters"]["temperature"] = 0.5
-        self._replay_count = 0
-
-    def get_trace(self, trace_id):
-        if trace_id != self.trace["trace_id"]:
-            raise ToolError("not_found")
-        return self.trace
-
-    def read_source(self):
-        if not self._variant.get("source_access", True):
-            raise ToolError("unavailable")
-        return self._agent.fixtures[self._request["fixture_id"]]
-
-    def read_index(self, version):
-        if not self._variant.get("index_snapshot", True) or version != self.trace["metadata"]["index_version"]:
-            raise ToolError("unavailable")
-        return {key: {field: row.get(field) for field in (
-            "uploaded_at", "content_events", "searchable", "duplicate_of", "owner_id", "format",
-        )} for key, row in self._snapshot.items()}
-
-    def check_version(self, version):
-        return version == self._agent.version
-
-    def replay(self, overrides):
-        if (not self._variant.get("git_sha", True) or not self._variant.get("index_snapshot", True)
-                or not self._variant.get("source_access", True)):
-            raise ToolError("unavailable")
-        if (not isinstance(overrides, dict) or set(overrides).difference(STEPS)
-                or any(not isinstance(value, dict) for value in overrides.values())):
-            raise ToolError("invalid_arguments")
-        self._replay_count += 1
-        if self._replay_count <= self._replay_timeouts:
-            raise ToolError("timeout")
-        faults = self._faults
-        if self._fault_schedule is not None and not self._fault_schedule[(self._replay_count - 1) % len(self._fault_schedule)]:
-            faults = ()
-        trace, _ = self._agent.run(self._request, faults, overrides=overrides)
-        return trace
-
-
-def missing_io(trace):
-    spans = trace["spans"]
-    labels = []
-    if not trace["metadata"].get("git_sha"):
-        labels.append("git_sha")
-    for names, label in [(GENERATION_STEPS, "generation_io"), (TOOL_STEPS, "tool_io")]:
-        if any(name in names and ("input" not in span or "output" not in span)
-               for name, span in spans.items()):
-            labels.append(label)
-    if any(name not in spans for name in ("build_parse_prompt", "parse_query", "compose_answer")):
-        labels.append("required_spans")
-    return labels
-
-
-GENERATION_STEPS = GENERATIONS | {"build_parse_prompt", "build_answer_prompt"}

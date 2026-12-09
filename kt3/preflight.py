@@ -1,10 +1,11 @@
 import json
 from collections import Counter
 
-from .common import AGENT_MODEL, PROMPTS, STEPS, json_bytes, load_agent_inputs, sha256
+from .adapters.junkie_schema import AGENT_MODEL, STEPS
+from .common import PROMPTS, json_bytes, load_agent_inputs, sha256
 from .corpus import matches
-from .diagnosis import step_value
-from .runtime import Sandbox, ToolError, missing_io
+from .adapters.junkie_ref import Sandbox, missing_io, step_value
+from .runtime import ToolError
 
 
 def ids(results):
