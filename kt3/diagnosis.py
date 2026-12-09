@@ -28,7 +28,7 @@ def analyze(trace_id, complaint, sandbox: AgentAdapter, *, mode="service", limit
                 raise
             return None
 
-    def replay(overrides, required):
+    def replay(overrides, required, *, phase="confirmation", omitted=None):
         for _ in range(2):
             try:
                 row = rt.call("replay", sandbox.replay, overrides)
@@ -38,6 +38,7 @@ def analyze(trace_id, complaint, sandbox: AgentAdapter, *, mode="service", limit
                            else sandbox.correct(row, source, required, reference))
                 replay_runs.append({
                     "trace_id": row["trace_id"], "substitutions": list(overrides),
+                    "phase": phase, "omitted": omitted,
                     "overrides_sha256": sha256(json_bytes(overrides)),
                     "final_sha256": sha256(json_bytes(row["final"])),
                     "failed_steps": sorted(failed, key=steps.index), "correct": correct,
@@ -154,6 +155,28 @@ def analyze(trace_id, complaint, sandbox: AgentAdapter, *, mode="service", limit
                     if test["wrong_after"] <= low:
                         root, failure_type, status = candidate_root, types[candidate_root], "confirmed"
                         secondary = [{"step": name, "failure_type": types[name]} for name in list(overrides)[1:]]
+                        if len(overrides) > 1:
+                            checks = test["necessity_checks"] = []
+                            for omitted in overrides:
+                                remaining = {k: v for k, v in overrides.items() if k != omitted}
+                                check = {"step": omitted, "necessity": "unchecked", "completed": 0,
+                                         "wrong": 0, "overrides_sha256": sha256(json_bytes(remaining))}
+                                checks.append(check)
+                                if (rt.replays + n > rt.limits.replays
+                                        or len(rt.events) + n > rt.limits.steps):
+                                    continue
+                                for _ in range(n):
+                                    replay(remaining, required, phase="necessity", omitted=omitted)
+                                    check["wrong"] += not replay_runs[-1]["correct"]
+                                    check["completed"] += 1
+                                if check["wrong"] <= low:
+                                    check["necessity"] = "not_needed"
+                                elif check["wrong"] >= high:
+                                    check["necessity"] = "needed"
+                                else:
+                                    check["necessity"] = "inconclusive"
+                            secondary = [{"step": c["step"], "failure_type": types[c["step"]]}
+                                         for c in checks if c["step"] != root and c["necessity"] == "needed"]
                         if reference and reference["basis"] == "model":
                             # Эталон модели задаёт и сбой, и исправление: повтор не проверяет его релевантность.
                             status = "probable"

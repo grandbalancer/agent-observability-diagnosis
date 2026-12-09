@@ -107,7 +107,8 @@ def _valid_report(report):
         if (any(type(row.get("correct")) is not bool or not isinstance(row.get("trace_id"), str) for row in runs)
                 or len({row["trace_id"] for row in runs}) != len(runs)):
             return False
-        original = [row for row in runs if not row["substitutions"]]
+        confirmation = [row for row in runs if row.get("phase", "confirmation") == "confirmation"]
+        original = [row for row in confirmation if not row["substitutions"]]
         test = report["replay"][-1]
         n = test["n"]
         if n not in (3, 5) or len(original) != n:
@@ -118,13 +119,33 @@ def _valid_report(report):
             return False
         if root is None or not test["steps"] or test["steps"][0] != root or list(test["overrides"]) != test["steps"]:
             return False
-        repaired = [row for row in runs if row["substitutions"] == test["steps"]]
+        repaired = [row for row in confirmation if row["substitutions"] == test["steps"]]
         override_hash = sha256(json_bytes(test["overrides"]))
         if any(row["overrides_sha256"] != override_hash for row in repaired):
             return False
         root_failures = sum(root in row["failed_steps"] for row in original)
         wrong_after = sum(not row["correct"] for row in repaired)
         jointly_wrong = sum(root in row["failed_steps"] and not row["correct"] for row in original)
+        if "necessity_checks" in test:
+            checks = test["necessity_checks"]
+            if [c["step"] for c in checks] != test["steps"]:
+                return False
+            for c in checks:
+                subset = {s: v for s, v in test["overrides"].items() if s != c["step"]}
+                digest = sha256(json_bytes(subset))
+                trials = [r for r in runs if r.get("phase") == "necessity" and r["omitted"] == c["step"]]
+                errors = sum(not r["correct"] for r in trials)
+                if (any(r["overrides_sha256"] != digest or r["substitutions"] != list(subset) for r in trials)
+                        or c["overrides_sha256"] != digest or c["completed"] != len(trials)
+                        or c["wrong"] != errors or len(trials) > n):
+                    return False
+                label = ("unchecked" if len(trials) < n else "not_needed" if errors <= low
+                         else "needed" if errors >= high else "inconclusive")
+                if c["necessity"] != label:
+                    return False
+            if [item["step"] for item in report["secondary"]] != [
+                    c["step"] for c in checks if c["step"] != root and c["necessity"] == "needed"]:
+                return False
         return (len(repaired) == test["completed"] == n and jointly_wrong >= high and wrong >= high
                 and root_failures == test["root_failures"] >= high and wrong_after == test["wrong_after"] <= low)
     return True
@@ -197,6 +218,9 @@ def render(report, artifact_link=None):
             after = f"{run['wrong_after']}/{run['completed']}" if "completed" in run else "—"
             lines.append(f"| {', '.join(run['steps']) or 'чистый контроль'} | {run['n']} | "
                          f"{run['root_failures']} | {run['wrong_before']} | {after} |")
+        for check in report["replay"][-1].get("necessity_checks", []):
+            lines.append(f"- Без `{check['step']}` неверных итогов {check['wrong']}/{check['completed']}, "
+                         f"необходимость подстановки — `{check['necessity']}`.")
         applied = [test for test in report["replay"] if test["completed"]]
         if applied:
             last = applied[-1]["overrides"]

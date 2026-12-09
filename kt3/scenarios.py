@@ -99,7 +99,16 @@ def scenarios(agent, gold, mode, model=None):
 
     attempt = run(load_agent_inputs(gold["E89"]), ("P4", "M1"), "Сохранённые ссылки потерялись в ответе.")
     report = attempt["report"]
-    save("MS05", "Первая подстановка не устраняет вторую поломку", [attempt], {
+    # Полная подстановка финального ответа может скрыть потерю has_more в промпте.
+    # Во второй цепочке эталон проверяет и фактическую выдачу, и конечный ответ.
+    independent = run(load_agent_inputs(gold["E89"]), ("T8", "M1"),
+                      "Поиск вернул файл без ссылки, а из ответа пропал результат.")
+    verified = independent["report"]["replay"]
+    necessity = {c["step"]: c["necessity"] for t in verified for c in t.get("necessity_checks", [])}
+    original_checks = {c["step"]: c["necessity"] for t in report["replay"] for c in t.get("necessity_checks", [])}
+    save("MS05", "Составной сбой и маскирование раннего шага", [attempt, independent], {
+        "final_override_masks_prompt": original_checks.get("build_answer_prompt") == "not_needed",
+        "both_independently_needed": necessity == {"search_documents": "needed", "compose_answer": "needed"},
         "root_is_first_step": report["root_step"] == "build_answer_prompt",
         "first_fix_insufficient": len(report["replay"]) >= 2 and report["replay"][0]["wrong_after"] > 0,
         "second_fix_is_needed": report["secondary"] == [{"step": "compose_answer", "failure_type": "model"}],
@@ -156,5 +165,15 @@ def scenarios(agent, gold, mode, model=None):
         "confirmation_was_reachable": report["status"] == "confirmed" and report["replay_count"] >= 6,
         "actual_tool_failure": all(report[key] == value for key, value in verdict.items()),
         "no_false_confirmation": clean["report"]["status"] != "confirmed" and clean["report"]["root_step"] is None,
+    })
+    attempt = run(load_agent_inputs(gold["E01"]), ("T8", "P4", "M1"),
+                  "У результата apple.txt нет ссылки, в ответе пропал сам файл.")
+    report = attempt["report"]
+    checks = {c["step"]: c for test in report["replay"] for c in test.get("necessity_checks", [])}
+    save("MS08", "Лишняя подстановка при выдаче без переполнения", [attempt], {
+        "confirmed": report["status"] == "confirmed",
+        "middle_fix_was_tried": any("build_answer_prompt" in t["steps"] for t in report["replay"]),
+        "middle_fix_not_needed": checks.get("build_answer_prompt", {}).get("necessity") == "not_needed",
+        "middle_not_secondary": all(s["step"] != "build_answer_prompt" for s in report["secondary"]),
     })
     return result
