@@ -1,7 +1,7 @@
 # Диагностика сбоя агента
 
-- Разбор `0b9853e893a9460398008797c0c8eaa9`
-- Трейс `3d148ad28f3b4a999489f0799ac4c577`
+- Разбор `26547252490e41e9adf2864c91103ea5`
+- Трейс `ec5c5cc3584c44829bab528d94e5b7fb`
 - Статус вероятно (`probable`)
 - Вид сбоя `retrieval`
 - Корневой шаг `search_documents.rank`
@@ -41,5 +41,18 @@ B0 выдаёт диагноз по чек-листу. Повторы и под�
 - `search_documents.output` — `/trace/spans/search_documents/output` (SHA-256 `d3945c202409c4834717ddd897cfdfde30231a1738a71ff8e2ae23461d371c97`)
 - `build_answer_prompt.output` — `/trace/spans/build_answer_prompt/output` (SHA-256 `bda4d9cc8bb3b1d499a6a880f5ba09bd7502f6e08a64f793ceb203453a8260bf`)
 - `compose_answer.output` — `/trace/spans/compose_answer/output` (SHA-256 `4471bb21f8e0ca85f0c140ea42394dfb6f16df4399d21120e030c0d569e67564`)
+
+## Один запуск и консенсус
+
+| Запуск | Вид / шаг / статус | Задержка, мс | Стоимость, USD |
+|---|---|---:|---:|
+| 1 | retrieval / search_documents.rank / probable | 2.10 | 0.000000 |
+| 2 | retrieval / search_documents.rank / probable | 1.66 | 0.000000 |
+| 3 | retrieval / search_documents.rank / probable | 1.57 | 0.000000 |
+| Консенсус | retrieval / search_documents.rank / probable | 5.33 | 0.000000 |
+
+Один запуск, мс: среднее 1.778033, min–max 1.574300–2.100300, σ 0.230516.
+
+Один запуск, USD: среднее 0.000000, min–max 0.000000–0.000000, σ 0.000000.
 
 [Журнал повторов](../../../predictions.jsonl)

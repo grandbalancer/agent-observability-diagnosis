@@ -1,7 +1,7 @@
 # Диагностика сбоя агента
 
-- Разбор `39c440ec814b4251beb3e8d6db710bbf`
-- Трейс `3e0e9c80b0a142e9b908287996290d0a`
+- Разбор `31828b4674ad4814ad56b3fe744ef059`
+- Трейс `506b2a007543402e9ffb7143cfdeb44a`
 - Статус вероятно (`probable`)
 - Вид сбоя `model`
 - Корневой шаг `parse_query`
@@ -38,5 +38,18 @@
 - `search_documents.output` — `/trace/spans/search_documents/output` (SHA-256 `41330a9a537365cf786492c98ddb17a2a7d37b187c4bf93eed4b5d45b4287b7d`)
 - `build_answer_prompt.output` — `/trace/spans/build_answer_prompt/output` (SHA-256 `ba85659079608293aa7c5c945282b8d78bd4c32e2ea21bbce1805f842825ce17`)
 - `compose_answer.output` — `/trace/spans/compose_answer/output` (SHA-256 `ab442cfbfc3f6684ea394aed06876ae169c7779c36516fca80de7f36bade78fb`)
+
+## Один запуск и консенсус
+
+| Запуск | Вид / шаг / статус | Задержка, мс | Стоимость, USD |
+|---|---|---:|---:|
+| 1 | model / parse_query / probable | 1.01 | 0.000000 |
+| 2 | model / parse_query / probable | 0.94 | 0.000000 |
+| 3 | model / parse_query / probable | 0.93 | 0.000000 |
+| Консенсус | model / parse_query / probable | 2.88 | 0.000000 |
+
+Один запуск, мс: среднее 0.959433, min–max 0.933000–1.007200, σ 0.033840.
+
+Один запуск, USD: среднее 0.000000, min–max 0.000000–0.000000, σ 0.000000.
 
 [Журнал повторов](../../../predictions.jsonl)

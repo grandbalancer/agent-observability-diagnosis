@@ -1,7 +1,7 @@
 # Диагностика сбоя агента
 
-- Разбор `5b0a7a74efa84a88855b574cbaf9e68c`
-- Трейс `ff3bc9b58b194ecca71aa469eb7bc8b2`
+- Разбор `14d4640e85df40c2a311f85cd6e87d64`
+- Трейс `62fbbdaab3524219a34c6071afd33f60`
 - Статус вероятно (`probable`)
 - Вид сбоя `model`
 - Корневой шаг `compose_answer`
@@ -36,5 +36,18 @@ B0 выдаёт диагноз по чек-листу. Повторы и под�
 - `parse_query.output` — `/trace/spans/parse_query/output` (SHA-256 `5d0f92897194c006bea12e0cb912758e23ba58eaa2b4afe810cc5f64d423a222`)
 - `search_documents.rank.output` — `/trace/spans/search_documents.rank/output` (SHA-256 `a5e46a5eacd4932fef8ebe9c97c4fac416970efea3c65e7866cd8cfe3e872e19`)
 - `search_documents.output` — `/trace/spans/search_documents/output` (SHA-256 `63e9142524964b0c9588a2f08e85d0d1f35e9bd7088b0ec4f6ab1c856abedf63`)
+
+## Один запуск и консенсус
+
+| Запуск | Вид / шаг / статус | Задержка, мс | Стоимость, USD |
+|---|---|---:|---:|
+| 1 | model / compose_answer / probable | 0.69 | 0.000000 |
+| 2 | model / compose_answer / probable | 0.57 | 0.000000 |
+| 3 | model / compose_answer / probable | 0.55 | 0.000000 |
+| Консенсус | model / compose_answer / probable | 1.81 | 0.000000 |
+
+Один запуск, мс: среднее 0.602567, min–max 0.549200–0.691800, σ 0.063501.
+
+Один запуск, USD: среднее 0.000000, min–max 0.000000–0.000000, σ 0.000000.
 
 [Журнал повторов](../../../predictions.jsonl)

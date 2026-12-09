@@ -9,7 +9,7 @@ Python 3.10+. Нужен [ZIP коммита Junkie](https://github.com/qrvmil/j
 ```sh
 uv sync --frozen
 uv run python kt2/service_eval/scripts/validate.py
-uv run python -m unittest kt3.test_kt3
+uv run python -m unittest discover -s kt3 -t .
 PYTHONHASHSEED=42 uv run python -m kt3.run --junkie /path/to/junkie.zip --mode ablation --out kt3/results/local-run
 ```
 
@@ -27,18 +27,18 @@ uv run python -m kt3.run --junkie $junkie.FullName --mode ablation --out kt3/res
 PYTHONHASHSEED=42 uv run python -m kt3.run --junkie /path/to/junkie.zip --mode baseline --out kt3/results/local-b0
 ```
 
-В режиме `ablation` сравниваются B0, гипотезы и сервис. `hypotheses` использует расширенные правила без повторов. Режим `service` добавляет повторы. Без параметра `--mode ablation` запускаются B0 и система на dev и семи сценариях. При повторе выбирайте новый каталог для отчётов. `--suite dev` и `--suite scenarios` запускают один набор. `--case S17 --case S39` задаёт подвыборку dev. `--mode hypotheses` измеряет диагностический этап без повторов. `--mode known` дополнительно проверяет итог повторов по эталону агента Junkie. `--cache /path/to/corpus-cache.json` сохраняет локальный кэш извлечённого текста. Хеши исходников проверяются и при чтении кэша.
+В режиме `ablation` сравниваются B0, гипотезы и сервис. `hypotheses` использует расширенные правила без повторов. Режим `service` добавляет повторы. Без параметра `--mode ablation` запускаются B0 и система на dev и восьми сценариях. При повторе выбирайте новый каталог для отчётов. `--suite dev` и `--suite scenarios` запускают один набор. `--case S17 --case S39` задаёт подвыборку dev. `--mode hypotheses` измеряет диагностический этап без повторов. `--mode known` дополнительно проверяет итог повторов по эталону агента Junkie. `--cache /path/to/corpus-cache.json` сохраняет локальный кэш извлечённого текста. Хеши исходников проверяются и при чтении кэша.
 
 ### Сохранённый прогон
 
-Используем dev 1.4 и движок диагностики `local-contract-checks-v3`. Допущены 52 из 54 кейсов. Три режима и три повтора дают 468 опубликованных отчётов, `uv run python -m kt3.claims` принимает все. Метрики и выводы представлены в §8.3 design doc. Прогон выполнен на macOS и Python 3.12. Хеши кода и промптов не зависят от переводов строк (`.gitattributes` фиксирует LF). Разметчикам выдаются только карточки текущей версии.
+Используем dev 1.4 и движок диагностики `local-contract-checks-v4`. Допущены 52 из 54 кейсов. Три режима и три повтора дают 468 опубликованных отчётов, `uv run python -m kt3.claims` принимает все. Метрики и выводы представлены в §8.3 design doc. Прогон без модели выполнен на Windows и Python 3.13.9. Сравнение с КТ-3 и команда для следующего исполнителя приведены в [передаче результатов](../kt4/regression.md). Хеши кода и промптов не зависят от переводов строк (`.gitattributes` фиксирует LF). Разметчикам выдаются только карточки текущей версии.
 
 - [Метрики и конфигурация](results/current/summary.json), [допуск и проверочные подстановки](results/current/preflight.json), [три повтора](results/current/predictions.jsonl).
 - [Сценарии системы](results/current/scenarios-service.json) и [сценарии B0](results/current/scenarios-baseline.json).
 - [Отчёт S01](results/current/reports/service/S01/report.md), [сохранённые значения S01](results/current/traces/S01.json) и [результаты содержательной проверки S01](results/current/evidence-checks/S01.json).
 - [Отчёт S39](results/current/reports/service/S39/report.md) показывает, как две подстановки устраняют составной сбой.
 - [Отчёт S02](results/current/reports/service/S02/report.md) показывает ответ без эталона: нарушений по шагам нет, но вывод «сбой не найден» не делается.
-- [Прогон GPT 6.2 Sol](results/gpt-6.2-sol/summary.json), [отчёт S02](results/gpt-6.2-sol/reports/service/S02/report.md), [журнал вызовов](results/gpt-6.2-sol/predictions.jsonl) и [сценарии](results/gpt-6.2-sol/scenarios-service.json).
+- [Прогон GPT 6.2 Sol на версии КТ-3](results/gpt-6.2-sol/summary.json), [отчёт S02](results/gpt-6.2-sol/reports/service/S02/report.md), [журнал вызовов](results/gpt-6.2-sol/predictions.jsonl) и [сценарии](results/gpt-6.2-sol/scenarios-service.json).
 
 В `summary.json` сохранены версии кода и данных, промпты, параметры, лимиты, стоимость и время прогона. ID трейсов и длительность меняются между запусками. Допуск рассчитывается по тем же входам. Для модели совпадение диагнозов между повторами показывает M8.
 

@@ -1,9 +1,9 @@
 {
   "trace": {
-    "trace_id": "351af497424a4ca4abc0c0c0ea154a65",
-    "started_at": "2026-12-01T17:48:17.420843+00:00",
+    "trace_id": "01f59920352045ceb890d995af3c411c",
+    "started_at": "2026-12-09T12:24:02.302647+00:00",
     "metadata": {
-      "git_sha": "91e8dc1401d224131256be9d6ff04754e612553d",
+      "git_sha": "252590ea85add0d1d26926eaa75ac5d0df6de572",
       "config_hash": "57902e3b89d2ab506dc63ba110b41327a6f257d5fe8cf51154aa15c4a0181826",
       "now": "2026-10-24T12:00:00+03:00",
       "timezone": "Europe/Moscow",
@@ -44,7 +44,7 @@
         },
         "level": "DEFAULT",
         "status_message": null,
-        "duration_ms": 0.022374995751306415
+        "duration_ms": 0.026699999580159783
       },
       "parse_query": {
         "name": "parse_query",
@@ -75,7 +75,7 @@
         },
         "level": "DEFAULT",
         "status_message": null,
-        "duration_ms": 0.04583399277180433,
+        "duration_ms": 0.05009999586036429,
         "model": "junkie-ref-rules-v1",
         "model_parameters": {
           "temperature": 0,
@@ -104,7 +104,7 @@
         },
         "level": "DEFAULT",
         "status_message": null,
-        "duration_ms": 0.012832984793931246
+        "duration_ms": 0.012099997547920793
       },
       "search_documents": {
         "name": "search_documents",
@@ -152,7 +152,7 @@
         },
         "level": "DEFAULT",
         "status_message": null,
-        "duration_ms": 0.02300000051036477
+        "duration_ms": 0.021699997887481004
       },
       "build_answer_prompt": {
         "name": "build_answer_prompt",
@@ -176,7 +176,7 @@
         },
         "level": "DEFAULT",
         "status_message": null,
-        "duration_ms": 0.01233298098668456
+        "duration_ms": 0.011900003300979733
       },
       "compose_answer": {
         "name": "compose_answer",
@@ -203,7 +203,7 @@
         },
         "level": "DEFAULT",
         "status_message": null,
-        "duration_ms": 0.01575000351294875,
+        "duration_ms": 0.014900004316587001,
         "model": "junkie-ref-rules-v1",
         "model_parameters": {
           "temperature": 0,
@@ -222,7 +222,7 @@
       "has_more": false,
       "error": null
     },
-    "duration_ms": 0.591125019127503,
+    "duration_ms": 0.556200000573881,
     "cost_usd": 0.0
   },
   "source_manifest": {
@@ -2117,7 +2117,7 @@
     "complaint": "Ничего не нашёл, хотя инструкция по headscale у меня точно есть."
   },
   "code_reference": {
-    "git_sha": "91e8dc1401d224131256be9d6ff04754e612553d",
+    "git_sha": "252590ea85add0d1d26926eaa75ac5d0df6de572",
     "parse_template": {
       "path": "prompts/parse.md",
       "sha256": "a554dfe057f15031e77b92d9b1a6abcd957d0b660d4bcc6e24f747d75726421c",

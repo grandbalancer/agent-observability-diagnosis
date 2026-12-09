@@ -1,7 +1,7 @@
 # Диагностика сбоя агента
 
-- Разбор `b5dc6dee94fd47909bd40c1fe2bb531e`
-- Трейс `3d148ad28f3b4a999489f0799ac4c577`
+- Разбор `9b66147225534326921fd43a9e2ba039`
+- Трейс `ec5c5cc3584c44829bab528d94e5b7fb`
 - Статус подтверждено (`confirmed`)
 - Вид сбоя `retrieval`
 - Корневой шаг `search_documents.rank`
@@ -22,13 +22,15 @@
 
 Попытки запуска агента — 6.
 
+План — до 6 попыток, 0.060 с, 0.00000 USD. Факт — 6 попыток, 0.003 с, 0.00000 USD.
+
 | Подстановка | Повторов | Неверный корень | Неверный итог до | Неверный итог после |
 | --- | ---: | ---: | ---: | ---: |
 | search_documents.rank | 3 | 3 | 3 | 0/3 |
 
 Эталон ранжирования по источнику и фильтрам: `['doc_049', 'doc_034']` (count=2).
 
-Точные подстановки — в журнале, analysis_id `b5dc6dee94fd47909bd40c1fe2bb531e`, поле `replay[].overrides`.
+Точные подстановки — в журнале, analysis_id `9b66147225534326921fd43a9e2ba039`, поле `replay[].overrides`.
 
 ## Ссылки на доказательства
 
@@ -49,5 +51,18 @@
 - `search_documents.output` — `/trace/spans/search_documents/output` (SHA-256 `d3945c202409c4834717ddd897cfdfde30231a1738a71ff8e2ae23461d371c97`)
 - `build_answer_prompt.output` — `/trace/spans/build_answer_prompt/output` (SHA-256 `bda4d9cc8bb3b1d499a6a880f5ba09bd7502f6e08a64f793ceb203453a8260bf`)
 - `compose_answer.output` — `/trace/spans/compose_answer/output` (SHA-256 `4471bb21f8e0ca85f0c140ea42394dfb6f16df4399d21120e030c0d569e67564`)
+
+## Один запуск и консенсус
+
+| Запуск | Вид / шаг / статус | Задержка, мс | Стоимость, USD |
+|---|---|---:|---:|
+| 1 | retrieval / search_documents.rank / confirmed | 7.69 | 0.000000 |
+| 2 | retrieval / search_documents.rank / confirmed | 7.64 | 0.000000 |
+| 3 | retrieval / search_documents.rank / confirmed | 7.65 | 0.000000 |
+| Консенсус | retrieval / search_documents.rank / confirmed | 22.98 | 0.000000 |
+
+Один запуск, мс: среднее 7.659300, min–max 7.636900–7.693200, σ 0.024380.
+
+Один запуск, USD: среднее 0.000000, min–max 0.000000–0.000000, σ 0.000000.
 
 [Журнал повторов](../../../predictions.jsonl)

@@ -1,7 +1,7 @@
 # Диагностика сбоя агента
 
-- Разбор `f0e01e9ecd5b48ef9a61596d7ed89db1`
-- Трейс `a334f2241aa948e586e56dcf2382e85f`
+- Разбор `984791c7666e4727b6c71e2ca90b42e7`
+- Трейс `f1ade1d802a54430bc5473cc0a269bf6`
 - Статус вероятно (`probable`)
 - Вид сбоя `prompt`
 - Корневой шаг `build_answer_prompt`
@@ -37,5 +37,18 @@ B0 выдаёт диагноз по чек-листу. Повторы и под�
 - `search_documents.rank.output` — `/trace/spans/search_documents.rank/output` (SHA-256 `4321a7029a78fe1d37ca88f91a2001512fd44fe21feb0715abf01b28981c2749`)
 - `search_documents.output` — `/trace/spans/search_documents/output` (SHA-256 `f579026fdc3674a392150aa23ceff5069909a793e51b0ea4456acf6e098910c6`)
 - `compose_answer.output` — `/trace/spans/compose_answer/output` (SHA-256 `4f2abf58b117190e1197810c565fc1d44c78b55f71f2c6a9390db9507af3fadd`)
+
+## Один запуск и консенсус
+
+| Запуск | Вид / шаг / статус | Задержка, мс | Стоимость, USD |
+|---|---|---:|---:|
+| 1 | prompt / build_answer_prompt / probable | 0.54 | 0.000000 |
+| 2 | prompt / build_answer_prompt / probable | 0.42 | 0.000000 |
+| 3 | prompt / build_answer_prompt / probable | 0.39 | 0.000000 |
+| Консенсус | prompt / build_answer_prompt / probable | 1.36 | 0.000000 |
+
+Один запуск, мс: среднее 0.451967, min–max 0.394100–0.542100, σ 0.064585.
+
+Один запуск, USD: среднее 0.000000, min–max 0.000000–0.000000, σ 0.000000.
 
 [Журнал повторов](../../../predictions.jsonl)

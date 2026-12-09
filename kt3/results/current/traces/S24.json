@@ -1,9 +1,9 @@
 {
   "trace": {
-    "trace_id": "e12de1ceddfb4467bcbe3f82726c5514",
-    "started_at": "2026-12-01T17:48:17.248773+00:00",
+    "trace_id": "0babc22606ef49858fe61a8cba136abc",
+    "started_at": "2026-12-09T12:24:02.078232+00:00",
     "metadata": {
-      "git_sha": "91e8dc1401d224131256be9d6ff04754e612553d",
+      "git_sha": "252590ea85add0d1d26926eaa75ac5d0df6de572",
       "config_hash": "57902e3b89d2ab506dc63ba110b41327a6f257d5fe8cf51154aa15c4a0181826",
       "now": "2026-10-24T12:00:00+03:00",
       "timezone": "Europe/Moscow",
@@ -88,7 +88,7 @@
         },
         "level": "DEFAULT",
         "status_message": null,
-        "duration_ms": 0.039207981899380684
+        "duration_ms": 0.045599997974932194
       },
       "parse_query": {
         "name": "parse_query",
@@ -129,7 +129,7 @@
         },
         "level": "DEFAULT",
         "status_message": null,
-        "duration_ms": 0.02487501478753984,
+        "duration_ms": 0.02559999848017469,
         "model": "junkie-ref-rules-v1",
         "model_parameters": {
           "temperature": 0,
@@ -158,7 +158,7 @@
         },
         "level": "DEFAULT",
         "status_message": null,
-        "duration_ms": 0.007375027053058147,
+        "duration_ms": 0.007400005415547639,
         "model": "junkie-ref-rules-v1",
         "model_parameters": {
           "temperature": 0,
@@ -177,7 +177,7 @@
       "has_more": false,
       "error": null
     },
-    "duration_ms": 0.5240000027697533,
+    "duration_ms": 0.4937000048812479,
     "cost_usd": 0.0
   },
   "source_manifest": {
@@ -2072,7 +2072,7 @@
     "complaint": "Мы уже выбрали ссылки. Почему агент снова просит уточнить, какие из них PDF?"
   },
   "code_reference": {
-    "git_sha": "91e8dc1401d224131256be9d6ff04754e612553d",
+    "git_sha": "252590ea85add0d1d26926eaa75ac5d0df6de572",
     "parse_template": {
       "path": "prompts/parse.md",
       "sha256": "a554dfe057f15031e77b92d9b1a6abcd957d0b660d4bcc6e24f747d75726421c",

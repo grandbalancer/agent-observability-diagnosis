@@ -1,9 +1,9 @@
 {
   "trace": {
-    "trace_id": "b657218edaf94181bd526bbf90282d9f",
-    "started_at": "2026-12-01T17:48:16.675588+00:00",
+    "trace_id": "57fafa03bbfe410d97fac71c30d9041d",
+    "started_at": "2026-12-09T12:24:01.359209+00:00",
     "metadata": {
-      "git_sha": "91e8dc1401d224131256be9d6ff04754e612553d",
+      "git_sha": "252590ea85add0d1d26926eaa75ac5d0df6de572",
       "config_hash": "57902e3b89d2ab506dc63ba110b41327a6f257d5fe8cf51154aa15c4a0181826",
       "now": "2026-10-24T12:00:00+03:00",
       "timezone": "Europe/Moscow",
@@ -44,7 +44,7 @@
         },
         "level": "DEFAULT",
         "status_message": null,
-        "duration_ms": 0.017416983610019088
+        "duration_ms": 0.025300003471784294
       },
       "parse_query": {
         "name": "parse_query",
@@ -75,7 +75,7 @@
         },
         "level": "DEFAULT",
         "status_message": null,
-        "duration_ms": 0.04166699363850057,
+        "duration_ms": 0.05070000042906031,
         "model": "junkie-ref-rules-v1",
         "model_parameters": {
           "temperature": 0,
@@ -106,7 +106,7 @@
         },
         "level": "DEFAULT",
         "status_message": null,
-        "duration_ms": 0.046250002924352884
+        "duration_ms": 0.05469999450724572
       },
       "search_documents": {
         "name": "search_documents",
@@ -328,7 +328,7 @@
         },
         "level": "DEFAULT",
         "status_message": null,
-        "duration_ms": 0.06183297955431044
+        "duration_ms": 0.07129999721655622
       },
       "build_answer_prompt": {
         "name": "build_answer_prompt",
@@ -368,7 +368,7 @@
         },
         "level": "DEFAULT",
         "status_message": null,
-        "duration_ms": 0.019583007087931037
+        "duration_ms": 0.01990000600926578
       },
       "compose_answer": {
         "name": "compose_answer",
@@ -411,7 +411,7 @@
         },
         "level": "DEFAULT",
         "status_message": null,
-        "duration_ms": 0.023083994165062904,
+        "duration_ms": 0.02220000169472769,
         "model": "junkie-ref-rules-v1",
         "model_parameters": {
           "temperature": 0,
@@ -438,7 +438,7 @@
       "has_more": false,
       "error": null
     },
-    "duration_ms": 0.5769580020569265,
+    "duration_ms": 0.6118000019341707,
     "cost_usd": 0.0
   },
   "source_manifest": {
@@ -2333,7 +2333,7 @@
     "complaint": "Выдал какие-то другие лекции, конспекта про ряд Тейлора среди них нет."
   },
   "code_reference": {
-    "git_sha": "91e8dc1401d224131256be9d6ff04754e612553d",
+    "git_sha": "252590ea85add0d1d26926eaa75ac5d0df6de572",
     "parse_template": {
       "path": "prompts/parse.md",
       "sha256": "a554dfe057f15031e77b92d9b1a6abcd957d0b660d4bcc6e24f747d75726421c",

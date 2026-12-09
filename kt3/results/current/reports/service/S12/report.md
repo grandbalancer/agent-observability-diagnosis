@@ -1,7 +1,7 @@
 # Диагностика сбоя агента
 
-- Разбор `6f72c53b7aa447bea26896d42264beeb`
-- Трейс `3e0e9c80b0a142e9b908287996290d0a`
+- Разбор `f29002d0bca1479699397c849ed6fa93`
+- Трейс `506b2a007543402e9ffb7143cfdeb44a`
 - Статус подтверждено (`confirmed`)
 - Вид сбоя `model`
 - Корневой шаг `parse_query`
@@ -22,13 +22,15 @@
 
 Попытки запуска агента — 6.
 
+План — до 6 попыток, 0.060 с, 0.00000 USD. Факт — 6 попыток, 0.004 с, 0.00000 USD.
+
 | Подстановка | Повторов | Неверный корень | Неверный итог до | Неверный итог после |
 | --- | ---: | ---: | ---: | ---: |
 | parse_query | 3 | 3 | 3 | 0/3 |
 
 Эталон разбора по явным ограничениям запроса: `{'uploaded_at': {'gte': '2026-10-18', 'lt': '2026-10-25'}}`, порядок `relevance`.
 
-Точные подстановки — в журнале, analysis_id `6f72c53b7aa447bea26896d42264beeb`, поле `replay[].overrides`.
+Точные подстановки — в журнале, analysis_id `f29002d0bca1479699397c849ed6fa93`, поле `replay[].overrides`.
 
 ## Ссылки на доказательства
 
@@ -43,5 +45,18 @@
 - `search_documents.output` — `/trace/spans/search_documents/output` (SHA-256 `41330a9a537365cf786492c98ddb17a2a7d37b187c4bf93eed4b5d45b4287b7d`)
 - `build_answer_prompt.output` — `/trace/spans/build_answer_prompt/output` (SHA-256 `ba85659079608293aa7c5c945282b8d78bd4c32e2ea21bbce1805f842825ce17`)
 - `compose_answer.output` — `/trace/spans/compose_answer/output` (SHA-256 `ab442cfbfc3f6684ea394aed06876ae169c7779c36516fca80de7f36bade78fb`)
+
+## Один запуск и консенсус
+
+| Запуск | Вид / шаг / статус | Задержка, мс | Стоимость, USD |
+|---|---|---:|---:|
+| 1 | model / parse_query / confirmed | 7.09 | 0.000000 |
+| 2 | model / parse_query / confirmed | 6.97 | 0.000000 |
+| 3 | model / parse_query / confirmed | 7.19 | 0.000000 |
+| Консенсус | model / parse_query / confirmed | 21.25 | 0.000000 |
+
+Один запуск, мс: среднее 7.084633, min–max 6.970800–7.193300, σ 0.090909.
+
+Один запуск, USD: среднее 0.000000, min–max 0.000000–0.000000, σ 0.000000.
 
 [Журнал повторов](../../../predictions.jsonl)

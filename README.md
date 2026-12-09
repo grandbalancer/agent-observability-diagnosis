@@ -12,6 +12,7 @@
 | Главное архитектурное решение | [adr/0001-replay.md](adr/0001-replay.md) |
 | КТ-2: eval-сеты, метрики, ground truth, разметка | [kt2/README.md](kt2/README.md) |
 | КТ-3: харнесс, сценарии, прогоны, модель | [kt3/README.md](kt3/README.md) |
+| КТ-4, часть Глеба | [Сравнение с КТ-3](kt4/regression.md), [метрики одного запуска и консенсуса](kt3/results/current/dev-report.md) |
 | Итоговые числа | [design doc §8.3](design_doc.md#83-замер-на-dev) |
 
 ## Структура
@@ -42,7 +43,7 @@ Python 3.10+, `uv sync --frozen` и [ZIP коммита Junkie](https://github.c
 
 ```sh
 uv run python kt2/service_eval/scripts/validate.py
-uv run python -m unittest kt3.test_kt3
+uv run python -m unittest discover -s kt3 -t .
 PYTHONHASHSEED=42 uv run python -m kt3.run --junkie /path/to/junkie.zip --mode ablation --out kt3/results/local-run
 PYTHONHASHSEED=42 uv run python -m kt3.run --junkie /path/to/junkie.zip --mode ablation --model-config kt3/model_runs/gpt-6.2-sol/config.json --out kt3/results/local-run-model
 ```
@@ -56,3 +57,4 @@ PYTHONHASHSEED=42 uv run python -m kt3.run --junkie /path/to/junkie.zip --mode a
 | КТ-1 | сдана, ветка `KT1` |
 | КТ-2 | Сдана. Исправления по замечаниям преподавателя вошли в ветку `KT3`. Двойная разметка 20 карточек: вид 18/20 (κ 0,87), шаг 18/20 (κ 0,87), расхождения разобраны в [adjudication.jsonl](kt2/service_eval/annotation/adjudication.jsonl) |
 | КТ-3 | ветка `KT3`: харнесс, 7 многошаговых сценариев, B0, замер с моделью и без, пробный замер H0 (авторы, только время). На КТ-4: режим сервиса в H0, ручная проверка M7 |
+| КТ-4 | Часть Глеба проверена на dev без модели. Сервис прошёл 8/8 сценариев, 468 отчётов проверены отдельно. |

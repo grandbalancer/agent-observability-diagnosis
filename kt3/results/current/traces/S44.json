@@ -1,9 +1,9 @@
 {
   "trace": {
-    "trace_id": "c06bc23beabf4a97bdd87c05400e6667",
-    "started_at": "2026-12-01T17:48:17.663355+00:00",
+    "trace_id": "26053f7fdf6f4bb8b6483e8c7719502d",
+    "started_at": "2026-12-09T12:24:02.639030+00:00",
     "metadata": {
-      "git_sha": "91e8dc1401d224131256be9d6ff04754e612553d",
+      "git_sha": "252590ea85add0d1d26926eaa75ac5d0df6de572",
       "config_hash": "57902e3b89d2ab506dc63ba110b41327a6f257d5fe8cf51154aa15c4a0181826",
       "now": "2026-10-24T12:00:00+03:00",
       "timezone": "Europe/Moscow",
@@ -75,7 +75,7 @@
         },
         "level": "DEFAULT",
         "status_message": null,
-        "duration_ms": 0.035500008380040526
+        "duration_ms": 0.04130000161239877
       },
       "parse_query": {
         "name": "parse_query",
@@ -111,7 +111,7 @@
         },
         "level": "DEFAULT",
         "status_message": null,
-        "duration_ms": 0.022791995434090495,
+        "duration_ms": 0.025800000003073364,
         "model": "junkie-ref-rules-v1",
         "model_parameters": {
           "temperature": 0,
@@ -140,7 +140,7 @@
         },
         "level": "DEFAULT",
         "status_message": null,
-        "duration_ms": 0.008333008736371994,
+        "duration_ms": 0.00790000194683671,
         "model": "junkie-ref-rules-v1",
         "model_parameters": {
           "temperature": 0,
@@ -159,7 +159,7 @@
       "has_more": false,
       "error": null
     },
-    "duration_ms": 0.5279169999994338,
+    "duration_ms": 0.5034999994677491,
     "cost_usd": 0.0
   },
   "source_manifest": {
@@ -2054,7 +2054,7 @@
     "complaint": "Спросил, из каких «них», хотя список экзаменов был на экране."
   },
   "code_reference": {
-    "git_sha": "91e8dc1401d224131256be9d6ff04754e612553d",
+    "git_sha": "252590ea85add0d1d26926eaa75ac5d0df6de572",
     "parse_template": {
       "path": "prompts/parse.md",
       "sha256": "a554dfe057f15031e77b92d9b1a6abcd957d0b660d4bcc6e24f747d75726421c",

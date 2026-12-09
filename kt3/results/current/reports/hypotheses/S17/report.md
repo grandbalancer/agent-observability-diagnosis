@@ -1,7 +1,7 @@
 # Диагностика сбоя агента
 
-- Разбор `04974d74dc7c4e2b84353c91356c35c7`
-- Трейс `a5c0b7b2788b4b83bebdec5748acff15`
+- Разбор `bbd6c22257be45e0b3c62c0c7c05aa6f`
+- Трейс `3a2f3cc50e6c4ab7ab9e78eec4dd736f`
 - Статус вероятно (`probable`)
 - Вид сбоя `tool`
 - Корневой шаг `search_documents`
@@ -37,5 +37,18 @@
 - `search_documents.output` — `/trace/spans/search_documents/output` (SHA-256 `8f048fb077f3d96cce53e0dd8d549269d8451c234ba2171172db23ef899ffbb6`)
 - `build_answer_prompt.output` — `/trace/spans/build_answer_prompt/output` (SHA-256 `7c302a16d0154c5c18a1d1d1f7dd14467847cf2c0e3d041d23e88718f82b8e72`)
 - `compose_answer.output` — `/trace/spans/compose_answer/output` (SHA-256 `c1df7fbe6f7f63413cdf4b86dd1d7bc90f8f9ce28d1edee26c9fc20c24b4dd7b`)
+
+## Один запуск и консенсус
+
+| Запуск | Вид / шаг / статус | Задержка, мс | Стоимость, USD |
+|---|---|---:|---:|
+| 1 | tool / search_documents / probable | 0.90 | 0.000000 |
+| 2 | tool / search_documents / probable | 0.80 | 0.000000 |
+| 3 | tool / search_documents / probable | 0.79 | 0.000000 |
+| Консенсус | tool / search_documents / probable | 2.48 | 0.000000 |
+
+Один запуск, мс: среднее 0.826600, min–max 0.787400–0.895500, σ 0.048874.
+
+Один запуск, USD: среднее 0.000000, min–max 0.000000–0.000000, σ 0.000000.
 
 [Журнал повторов](../../../predictions.jsonl)

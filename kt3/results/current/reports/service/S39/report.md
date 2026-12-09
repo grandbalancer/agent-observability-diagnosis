@@ -1,7 +1,7 @@
 # Диагностика сбоя агента
 
-- Разбор `cd67c8041680495eb1ec9f96e6ec5bd4`
-- Трейс `6859cac2201e43b6ad185ef84c044bb4`
+- Разбор `466f6ff4b5884e38a7f3b13e89707ad4`
+- Трейс `70380ddc4f70451ca19685f8480712e4`
 - Статус подтверждено (`confirmed`)
 - Вид сбоя `prompt`
 - Корневой шаг `build_parse_prompt`
@@ -22,14 +22,18 @@
 
 ## Повторы
 
-Попытки запуска агента — 9.
+Попытки запуска агента — 15.
+
+План — до 15 попыток, 0.150 с, 0.00000 USD. Факт — 15 попыток, 0.010 с, 0.00000 USD.
 
 | Подстановка | Повторов | Неверный корень | Неверный итог до | Неверный итог после |
 | --- | ---: | ---: | ---: | ---: |
 | build_parse_prompt | 3 | 3 | 3 | 3/3 |
 | build_parse_prompt, search_documents | 3 | 3 | 3 | 0/3 |
+- Без `build_parse_prompt` неверных итогов 3/3, необходимость подстановки — `needed`.
+- Без `search_documents` неверных итогов 3/3, необходимость подстановки — `needed`.
 
-Точные подстановки — в журнале, analysis_id `cd67c8041680495eb1ec9f96e6ec5bd4`, поле `replay[].overrides`.
+Точные подстановки — в журнале, analysis_id `466f6ff4b5884e38a7f3b13e89707ad4`, поле `replay[].overrides`.
 
 ## Ссылки на доказательства
 
@@ -55,5 +59,18 @@
 - `search_documents.output` — `/trace/spans/search_documents/output` (SHA-256 `adec53dce46147425827bbb1ae70b841204665a060ecde580dabfe4961ba1e8e`)
 - `build_answer_prompt.output` — `/trace/spans/build_answer_prompt/output` (SHA-256 `b6aaeb72d55dbd29b453b66b81ffbbc8db8ea925869406fd5276023c3603edfc`)
 - `compose_answer.output` — `/trace/spans/compose_answer/output` (SHA-256 `3ca26657c192d58625c043105a200546c6882f6c1e6950e05013e48918cc13c5`)
+
+## Один запуск и консенсус
+
+| Запуск | Вид / шаг / статус | Задержка, мс | Стоимость, USD |
+|---|---|---:|---:|
+| 1 | prompt / build_parse_prompt / confirmed | 12.45 | 0.000000 |
+| 2 | prompt / build_parse_prompt / confirmed | 12.01 | 0.000000 |
+| 3 | prompt / build_parse_prompt / confirmed | 12.48 | 0.000000 |
+| Консенсус | prompt / build_parse_prompt / confirmed | 36.94 | 0.000000 |
+
+Один запуск, мс: среднее 12.314967, min–max 12.014400–12.481600, σ 0.212952.
+
+Один запуск, USD: среднее 0.000000, min–max 0.000000–0.000000, σ 0.000000.
 
 [Журнал повторов](../../../predictions.jsonl)
