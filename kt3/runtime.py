@@ -48,6 +48,12 @@ class Runtime:
         if self.stop:
             raise ToolError("budget_exhausted")
 
+    def fits_replays(self, count, estimate):
+        return (self.replays + count <= self.limits.replays
+                and len(self.events) + count <= self.limits.steps
+                and self.cost + count * estimate.usd <= self.limits.usd
+                and perf_counter() - self.started + count * estimate.seconds <= self.limits.seconds)
+
     def call(self, name, function, *args, reserve=0.0, **kwargs):
         self.check(reserve)
         if name in self.CALL_LIMITS and self.calls[name] >= self.CALL_LIMITS[name]:

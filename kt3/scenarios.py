@@ -58,9 +58,9 @@ def scenarios(agent, gold, mode, model=None):
     attempt = run(load_agent_inputs(gold["E89"]), ("P4",), "Показал первые ссылки и не указал остальные.",
                   limits=limits)
     report = attempt["report"]
-    save("MS03", "Бюджет закончился в ходе повторных запусков", [attempt], {
-        "hard_step_cap": len(report["events"]) == limits.steps,
-        "budget_termination": report["termination"] == "step_budget",
+    save("MS03", "Бюджета не хватает на исходную и исправленную серии", [attempt], {
+        "hard_step_cap": len(report["events"]) <= limits.steps and report["replay_count"] == 0,
+        "budget_termination": report["termination"] == "replay_budget_insufficient",
         "partial_report": report["status"] == "probable" and bool(report["evidence"]),
     })
 

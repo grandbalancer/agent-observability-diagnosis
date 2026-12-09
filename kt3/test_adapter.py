@@ -5,6 +5,7 @@ from uuid import uuid4
 
 from .adapter import AgentDescription, ReplayEstimate
 from .diagnosis import analyze
+from .runtime import Limits
 
 
 class CounterAdapter:
@@ -69,3 +70,11 @@ class AdapterTests(unittest.TestCase):
         self.assertEqual((report["root_step"], report["failure_type"], report["status"]),
                          ("count", "tool", "confirmed"))
         self.assertEqual(report["step_verdicts"], {"count": "fail", "emit": "ok"})
+
+    def test_unaffordable_series_never_starts(self):
+        for limits in (Limits(usd=0.05), Limits(seconds=0.10), Limits(replays=5), Limits(steps=9)):
+            with self.subTest(limits=limits):
+                report = analyze("counter", "", CounterAdapter(), limits=limits)
+                self.assertEqual(report["termination"], "replay_budget_insufficient")
+                self.assertEqual(report["replay_actual"]["attempts"], 0)
+                self.assertEqual(report["replay_plan"]["deferred_candidates"], ["count"])

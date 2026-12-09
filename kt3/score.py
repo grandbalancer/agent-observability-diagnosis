@@ -211,6 +211,12 @@ def render(report, artifact_link=None):
     lines += ["", "## Повторы", "",
         f"Попытки запуска агента — {report['replay_count']}.",
               ""]
+    if report.get("replay_plan"):
+        plan, actual = report["replay_plan"], report["replay_actual"]
+        lines += [f"План — до {plan['attempts']} попыток, {plan['seconds']:.3f} с, {plan['usd']:.5f} USD. "
+                  f"Факт — {actual['attempts']} попыток, {actual['seconds']:.3f} с, {actual['usd']:.5f} USD.", ""]
+        if plan["deferred_candidates"]:
+            lines.append("Отложены по бюджету: " + ", ".join(plan["deferred_candidates"]) + ".")
     if report["replay"]:
         lines += ["| Подстановка | Повторов | Неверный корень | Неверный итог до | Неверный итог после |",
                   "| --- | ---: | ---: | ---: | ---: |"]

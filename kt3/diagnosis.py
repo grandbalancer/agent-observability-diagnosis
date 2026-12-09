@@ -18,6 +18,9 @@ def analyze(trace_id, complaint, sandbox: AgentAdapter, *, mode="service", limit
     status, failure_type, root, secondary = "unresolved", None, None, []
     selected = []
     reference, rejected = None, []
+    replay_plan = None
+    estimate = None
+    partial = False
 
     def run_tool(name, fn, *args):
         try:
@@ -31,7 +34,9 @@ def analyze(trace_id, complaint, sandbox: AgentAdapter, *, mode="service", limit
     def replay(overrides, required, *, phase="confirmation", omitted=None):
         for _ in range(2):
             try:
-                row = rt.call("replay", sandbox.replay, overrides)
+                if not rt.fits_replays(1, estimate):
+                    raise ToolError("replay_budget_insufficient")
+                row = rt.call("replay", sandbox.replay, overrides, reserve=estimate.usd)
                 failed = sandbox.observe(row, source, index, complaint, advanced=True, code_available=code_available,
                                  reference=reference)
                 correct = (reference_matches(row) if reference_matches
@@ -46,7 +51,7 @@ def analyze(trace_id, complaint, sandbox: AgentAdapter, *, mode="service", limit
                 return row
             except ToolError as exc:
                 problems.append({"tool": "replay", "error": exc.code})
-                if exc.code in {"budget_exhausted", "invalid_arguments"}:
+                if exc.code in {"budget_exhausted", "invalid_arguments", "replay_budget_insufficient"}:
                     raise
         raise ToolError("replay_failed")
 
@@ -128,10 +133,29 @@ def analyze(trace_id, complaint, sandbox: AgentAdapter, *, mode="service", limit
                 overrides = {}
                 originals = None
                 # Поздняя подстановка может скрыть более ранний сбой в том же трейсе.
-                for step in sorted(selected, key=steps.index):
+                candidates = sorted(selected, key=steps.index)
+                estimate = sandbox.estimate_replay()
+                count = len(candidates)
+                while count and not rt.fits_replays(n * (1 + count), estimate):
+                    count -= 1
+                planned = n * (1 + count) if count else 0
+                checks = 0
+                if count > 1:
+                    while checks < count and rt.fits_replays(planned + n, estimate):
+                        checks += 1
+                        planned += n
+                replay_plan = {"series_size": n, "per_attempt": asdict(estimate),
+                               "candidates": candidates[:count], "deferred_candidates": candidates[count:],
+                               "necessity_series": checks, "attempts": planned,
+                               "usd": planned * estimate.usd, "seconds": planned * estimate.seconds}
+                if not count:
+                    raise ToolError("replay_budget_insufficient")
+                for step in candidates[:count]:
                     value = sandbox.replacement(step, basis, source, required, reference)
                     if value is None or value == basis["spans"].get(step, {}).get("output"):
                         break
+                    if not rt.fits_replays(2 * n if originals is None else n, estimate):
+                        raise ToolError("replay_budget_insufficient")
                     if originals is None:
                         for _ in range(n):
                             replay({}, required)
@@ -145,6 +169,8 @@ def analyze(trace_id, complaint, sandbox: AgentAdapter, *, mode="service", limit
                     tests.append(test)
                     if sum(candidate_root in row["failed_steps"] and not row["correct"] for row in originals) < high:
                         break
+                    if not rt.fits_replays(n, estimate):
+                        raise ToolError("replay_budget_insufficient")
                     for _ in range(n):
                         repaired = replay(overrides, required)
                         correct = replay_runs[-1]["correct"]
@@ -162,13 +188,16 @@ def analyze(trace_id, complaint, sandbox: AgentAdapter, *, mode="service", limit
                                 check = {"step": omitted, "necessity": "unchecked", "completed": 0,
                                          "wrong": 0, "overrides_sha256": sha256(json_bytes(remaining))}
                                 checks.append(check)
-                                if (rt.replays + n > rt.limits.replays
-                                        or len(rt.events) + n > rt.limits.steps):
+                                if not rt.fits_replays(n, estimate):
                                     continue
-                                for _ in range(n):
-                                    replay(remaining, required, phase="necessity", omitted=omitted)
-                                    check["wrong"] += not replay_runs[-1]["correct"]
-                                    check["completed"] += 1
+                                try:
+                                    for _ in range(n):
+                                        replay(remaining, required, phase="necessity", omitted=omitted)
+                                        check["wrong"] += not replay_runs[-1]["correct"]
+                                        check["completed"] += 1
+                                except ToolError as exc:
+                                    problems.append({"tool": "necessity", "error": exc.code})
+                                    continue
                                 if check["wrong"] <= low:
                                     check["necessity"] = "not_needed"
                                 elif check["wrong"] >= high:
@@ -182,7 +211,10 @@ def analyze(trace_id, complaint, sandbox: AgentAdapter, *, mode="service", limit
                             status = "probable"
                             problems.append({"tool": "analysis", "error": "model_reference_not_confirmable"})
                         break
+                else:
+                    partial = count < len(candidates)
     except ToolError as exc:
+        partial = exc.code == "replay_budget_insufficient"
         if exc.code != "budget_exhausted":
             problems.append({"tool": "analysis", "error": exc.code})
         if status == "confirmed":
@@ -192,14 +224,18 @@ def analyze(trace_id, complaint, sandbox: AgentAdapter, *, mode="service", limit
     if trace:
         evidence, citations = sandbox.evidence(trace, source, index, code_available, complaint,
                                               findings, verdicts, failure_type)
+    events = [event for event in rt.events if event["name"] == "replay"]
+    replay_actual = {"attempts": len(events), "usd": sum(e["cost_usd"] for e in events),
+                     "seconds": sum(e["duration_ms"] for e in events) / 1000}
     return {
+        "replay_plan": replay_plan, "replay_actual": replay_actual,
         "analysis_id": rt.analysis_id, "trace_id": trace_id, "mode": mode,
         "status": status, "failure_type": failure_type, "root_step": root, "secondary": secondary,
         "step_verdicts": verdicts, "findings": [findings[name] for name in steps if name in findings],
         "evidence": evidence, "citations": citations, "missing": sorted(set(missing)), "problems": problems,
         "reference": reference and dict(reference, rejected=rejected),
         "replay": tests, "replay_runs": replay_runs,
-        "termination": rt.stop or ("insufficient_data" if missing else
+        "termination": rt.stop or ("replay_budget_insufficient" if partial else "insufficient_data" if missing else
                                    "replay_failed" if any(problem["error"] == "replay_failed" for problem in problems)
                                    else "completed"),
         "duration_ms": (perf_counter() - rt.started) * 1000, "cost_usd": rt.cost, "events": rt.events,

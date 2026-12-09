@@ -1,6 +1,7 @@
 """Контракт между диагностом и агентом. Порядок steps определяет первый неверный шаг."""
 from dataclasses import dataclass
 from typing import Protocol
+from math import isfinite
 
 
 @dataclass(frozen=True)
@@ -15,6 +16,10 @@ class AgentDescription:
 class ReplayEstimate:
     usd: float
     seconds: float
+
+    def __post_init__(self):
+        if not all(isfinite(v) and v >= 0 for v in (self.usd, self.seconds)):
+            raise ValueError("Оценки повтора должны быть конечными и неотрицательными")
 
 
 class AgentAdapter(Protocol):
