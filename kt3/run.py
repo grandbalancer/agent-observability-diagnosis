@@ -21,6 +21,7 @@ from .model import HypothesisModel, RecordedModel
 from .preflight import check_agent, gold_check, injection_ids
 from .adapters.junkie_ref import Sandbox
 from .runtime import Limits, Runtime, ToolError
+from .repeat_metrics import case_table, comparison, dev_report
 from .scenarios import scenarios
 from .score import consensus, render, score
 
@@ -95,7 +96,9 @@ def run_dev(args, cases, gold, agent, modes, model, summary):
                     stream.write(json.dumps({"id": case_id, "repeat": i, **report}, ensure_ascii=False) + "\n")
                 report_file = args.out / "reports" / mode / case_id / "report.md"
                 report_file.parent.mkdir(parents=True, exist_ok=True)
-                text = render(consensus(reports), f"../../../traces/{case_id}.json")
+                voted = consensus(reports)
+                text = render(voted, f"../../../traces/{case_id}.json")
+                text += case_table(reports, voted)
                 text += "\n[Журнал повторов](../../../predictions.jsonl)\n"
                 report_file.write_text(text, encoding="utf-8")
                 by_mode[mode].append((case, reports, artifact, pre, [fact["passed"] for fact in facts]))
@@ -109,7 +112,9 @@ def run_dev(args, cases, gold, agent, modes, model, summary):
             result = score([(case, [reports[i]], artifact, pre, facts)
                             for case, reports, artifact, pre, facts in items], 1)
             repeats.append({key: value for key, value in result.items() if not key.startswith("symptom_")})
-        summary["dev"][mode] = {"consensus": metrics, "repeats": repeats}
+        summary["dev"][mode] = {"consensus": metrics, "repeats": repeats,
+                                **comparison(repeats, metrics, [row[1] for row in items])}
+    (args.out / "dev-report.md").write_text(dev_report(summary["dev"]), encoding="utf-8", newline="\n")
     return bool(qualified)
 
 
@@ -159,7 +164,7 @@ def main():
     agent = JunkieRef(corpus)
     modes = {"both": ("baseline", "service"), "ablation": ("baseline", "hypotheses", "service")}.get(args.mode, (args.mode,))
     code_version = source_version()
-    summary = {"schema_version": 5, "started_at": timestamp, "python": platform.python_version(),
+    summary = {"schema_version": 6, "started_at": timestamp, "python": platform.python_version(),
                "platform": platform.system(), "pypdf": corpus.pdf_version,
                "code_sha256": code_version, "junkie_commit": JUNKIE_COMMIT, "agent_code_fingerprint": agent.version,
                "corpus_sha256": corpus.digest, "service_dev_version": "1.4",
@@ -180,7 +185,7 @@ def main():
                                           if isinstance(model, RecordedModel) and model.responses_path.exists() else None),
                "model_receives_complaint": bool(model and model.config.get("include_complaint")),
                "model_receives_source_catalog": bool(model and model.config.get("include_source_catalog")),
-               "diagnosis_engine": "local-contract-checks-v3",
+               "diagnosis_engine": "local-contract-checks-v4",
                "agent_parameters": {"temperature": 0, "seed": SEED},
                "model_parameters": None, "model_usage": {},
                "usd_per_million": {"input": model.input_price, "output": model.output_price} if model else None,
