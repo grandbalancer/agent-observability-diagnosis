@@ -31,6 +31,9 @@ def analyze(trace_id, complaint, sandbox: AgentAdapter, *, mode="service", limit
                 raise
             return None
 
+    def secondary_causes(names):
+        return [{"step": name, "failure_type": types[name], "necessity": "unchecked"} for name in names]
+
     def replay(overrides, required, *, phase="confirmation", omitted=None):
         for _ in range(2):
             try:
@@ -101,7 +104,7 @@ def analyze(trace_id, complaint, sandbox: AgentAdapter, *, mode="service", limit
             if selected:
                 root = selected[0]
                 failure_type, status = types[root], "probable"
-                secondary = [{"step": step, "failure_type": types[step]} for step in selected[1:]]
+                secondary = secondary_causes(selected[1:])
             if mode != "baseline" and model and selected:
                 candidates = [{"step": step, "reasons": findings[step]["reasons"]} for step in selected]
                 proposal = None
@@ -120,7 +123,7 @@ def analyze(trace_id, complaint, sandbox: AgentAdapter, *, mode="service", limit
                 if proposal:
                     selected = list(dict.fromkeys(proposal + selected))[:rt.limits.hypotheses]
                     root, failure_type = selected[0], types[selected[0]]
-                    secondary = [{"step": step, "failure_type": types[step]} for step in selected[1:]]
+                    secondary = secondary_causes(selected[1:])
             # «Сбой не найден» только при полном эталоне итога: файл из жалобы или проверенное предложение модели.
             # Явные ограничения запроса проверяют итог лишь частично (не видят историю), поэтому их мало (К3, К4).
             if (not missing and not findings and reference
@@ -139,14 +142,14 @@ def analyze(trace_id, complaint, sandbox: AgentAdapter, *, mode="service", limit
                 while count and not rt.fits_replays(n * (1 + count), estimate):
                     count -= 1
                 planned = n * (1 + count) if count else 0
-                checks = 0
+                planned_checks = 0
                 if count > 1:
-                    while checks < count and rt.fits_replays(planned + n, estimate):
-                        checks += 1
+                    while planned_checks < count and rt.fits_replays(planned + n, estimate):
+                        planned_checks += 1
                         planned += n
                 replay_plan = {"series_size": n, "per_attempt": asdict(estimate),
                                "candidates": candidates[:count], "deferred_candidates": candidates[count:],
-                               "necessity_series": checks, "attempts": planned,
+                               "necessity_series": planned_checks, "attempts": planned,
                                "usd": planned * estimate.usd, "seconds": planned * estimate.seconds}
                 if not count:
                     raise ToolError("replay_budget_insufficient")
@@ -180,7 +183,7 @@ def analyze(trace_id, complaint, sandbox: AgentAdapter, *, mode="service", limit
                             basis = repaired
                     if test["wrong_after"] <= low:
                         root, failure_type, status = candidate_root, types[candidate_root], "confirmed"
-                        secondary = [{"step": name, "failure_type": types[name]} for name in list(overrides)[1:]]
+                        secondary = []
                         if len(overrides) > 1:
                             checks = test["necessity_checks"] = []
                             for omitted in overrides:
@@ -192,21 +195,31 @@ def analyze(trace_id, complaint, sandbox: AgentAdapter, *, mode="service", limit
                                     continue
                                 try:
                                     for _ in range(n):
-                                        replay(remaining, required, phase="necessity", omitted=omitted)
+                                        row = replay(remaining, required, phase="necessity", omitted=omitted)
+                                        replay_runs[-1]["masked_by"] = sandbox.description.masked_by(
+                                            omitted, row, overrides[omitted], remaining)
                                         check["wrong"] += not replay_runs[-1]["correct"]
                                         check["completed"] += 1
                                 except ToolError as exc:
                                     problems.append({"tool": "necessity", "error": exc.code})
                                     continue
                                 if check["wrong"] <= low:
-                                    check["necessity"] = "not_needed"
+                                    masked = any(r["masked_by"] for r in replay_runs[-n:])
+                                    check["necessity"] = "masked" if masked else "not_needed"
                                 elif check["wrong"] >= high:
                                     check["necessity"] = "needed"
                                 else:
                                     check["necessity"] = "inconclusive"
-                            secondary = [{"step": c["step"], "failure_type": types[c["step"]]}
-                                         for c in checks if c["step"] != root and c["necessity"] == "needed"]
-                        if reference and reference["basis"] == "model":
+                            root_check = checks[0]["necessity"]
+                            if root_check != "needed":
+                                status = "probable"
+                                problems.append({"tool": "necessity", "error": "root_" + root_check})
+                            secondary = [{"step": c["step"], "failure_type": types[c["step"]],
+                                          "necessity": c["necessity"]}
+                                         for c in checks[1:] if c["necessity"] != "not_needed"]
+                            if rt.stop:
+                                status = "probable"
+                        if reference and reference.get("basis") == "model":
                             # Эталон модели задаёт и сбой, и исправление: повтор не проверяет его релевантность.
                             status = "probable"
                             problems.append({"tool": "analysis", "error": "model_reference_not_confirmable"})

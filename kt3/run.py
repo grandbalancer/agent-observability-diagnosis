@@ -164,7 +164,7 @@ def main():
     agent = JunkieRef(corpus)
     modes = {"both": ("baseline", "service"), "ablation": ("baseline", "hypotheses", "service")}.get(args.mode, (args.mode,))
     code_version = source_version()
-    summary = {"schema_version": 6, "started_at": timestamp, "python": platform.python_version(),
+    summary = {"schema_version": 7, "started_at": timestamp, "python": platform.python_version(),
                "platform": platform.system(), "pypdf": corpus.pdf_version,
                "code_sha256": code_version, "junkie_commit": JUNKIE_COMMIT, "agent_code_fingerprint": agent.version,
                "corpus_sha256": corpus.digest, "service_dev_version": "1.4",

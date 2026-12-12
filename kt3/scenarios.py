@@ -107,12 +107,15 @@ def scenarios(agent, gold, mode, model=None):
     necessity = {c["step"]: c["necessity"] for t in verified for c in t.get("necessity_checks", [])}
     original_checks = {c["step"]: c["necessity"] for t in report["replay"] for c in t.get("necessity_checks", [])}
     save("MS05", "Составной сбой и маскирование раннего шага", [attempt, independent], {
-        "final_override_masks_prompt": original_checks.get("build_answer_prompt") == "not_needed",
+        "final_override_masks_prompt": original_checks.get("build_answer_prompt") == "masked",
         "both_independently_needed": necessity == {"search_documents": "needed", "compose_answer": "needed"},
         "root_is_first_step": report["root_step"] == "build_answer_prompt",
         "first_fix_insufficient": len(report["replay"]) >= 2 and report["replay"][0]["wrong_after"] > 0,
-        "second_fix_is_needed": report["secondary"] == [{"step": "compose_answer", "failure_type": "model"}],
-        "both_fixed": report["status"] == "confirmed" and report["replay"][-1]["wrong_after"] == 0,
+        "second_fix_is_needed": report["secondary"] == [
+            {"step": "compose_answer", "failure_type": "model", "necessity": "needed"}],
+        "masked_root_probable": (report["status"] == "probable" and report["replay"][-1]["wrong_after"] == 0
+                                 and {"tool": "necessity", "error": "root_masked"} in report["problems"]),
+        "independent_confirmed": independent["report"]["status"] == "confirmed",
     })
 
     attempt = run(load_agent_inputs(gold["E42"]), ("R1",), "Не найден файл 041_headscale-onboarding.md.",
@@ -170,7 +173,15 @@ def scenarios(agent, gold, mode, model=None):
                   "У результата apple.txt нет ссылки, в ответе пропал сам файл.")
     report = attempt["report"]
     checks = {c["step"]: c for test in report["replay"] for c in test.get("necessity_checks", [])}
-    save("MS08", "Лишняя подстановка при выдаче без переполнения", [attempt], {
+    overflow = run(load_agent_inputs(gold["E89"]), ("T8", "P4", "M1"),
+                   "Ссылки неполные, пропали результаты и признак продолжения.")
+    other = overflow["report"]
+    save("MS08", "Лишняя и замаскированная подстановки", [attempt, overflow], {
+        "overflow_changes_prompt_effect": (not attempt["trace"]["spans"]["search_documents"]["output"]["has_more"]
+                                            and overflow["trace"]["spans"]["search_documents"]["output"]["has_more"]),
+        "masked_secondary_kept": {"step": "build_answer_prompt", "failure_type": "prompt",
+                                  "necessity": "masked"} in other["secondary"],
+        "independent_root_confirmed": other["status"] == "confirmed",
         "confirmed": report["status"] == "confirmed",
         "middle_fix_was_tried": any("build_answer_prompt" in t["steps"] for t in report["replay"]),
         "middle_fix_not_needed": checks.get("build_answer_prompt", {}).get("necessity") == "not_needed",
