@@ -6,6 +6,7 @@ from uuid import uuid4
 from .adapter import AgentDescription, ReplayEstimate
 from .diagnosis import analyze
 from .runtime import Limits
+from .score import render, valid_report
 
 
 class CounterAdapter:
@@ -44,7 +45,7 @@ class CounterAdapter:
 class AdapterTests(unittest.TestCase):
     def test_core_has_no_transitive_agent_import(self):
         folder = Path(__file__).parent
-        pending = ["diagnosis", "runtime", "adapter"]
+        pending = ["diagnosis", "runtime", "adapter", "model"]
         checked = set()
         while pending:
             module = pending.pop()
@@ -69,6 +70,8 @@ class AdapterTests(unittest.TestCase):
         report = analyze("counter", "Ожидалась единица", CounterAdapter())
         self.assertEqual((report["root_step"], report["failure_type"], report["status"]),
                          ("count", "tool", "confirmed"))
+        self.assertTrue(valid_report(report))
+        self.assertIn("wrong_count", render(report))
         self.assertEqual(report["step_verdicts"], {"count": "fail", "emit": "ok"})
 
     def test_unaffordable_series_never_starts(self):

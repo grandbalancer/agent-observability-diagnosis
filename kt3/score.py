@@ -2,7 +2,7 @@ from collections import Counter
 from math import ceil
 from statistics import mean
 
-from .claims import supported
+from .adapters.junkie_claims import supported
 from .adapters.junkie_schema import STEPS, TYPES
 from .common import json_bytes, sha256
 from .evidence import verify_citation
@@ -73,9 +73,12 @@ def valid_report(report):
 
 
 def _valid_report(report):
+    types = report.get("failure_types", TYPES)
+    if set(types) == set(STEPS) and types != TYPES:
+        return False
     if (not isinstance(report.get("analysis_id"), str) or not isinstance(report.get("trace_id"), str)
             or report.get("status") not in {"confirmed", "probable", "unresolved"}
-            or set(report.get("step_verdicts", {})) != set(STEPS)
+            or set(report.get("step_verdicts", {})) != set(types)
             or not all(v in {"ok", "fail", "absent", "unverified"} for v in report["step_verdicts"].values())
             or not all(isinstance(report.get(k), list)
                        for k in ("secondary", "evidence", "citations", "missing", "replay", "replay_runs", "events", "findings"))
@@ -89,7 +92,7 @@ def _valid_report(report):
     if report["replay_count"] != len(replay_events) or len(report["replay_runs"]) != sum(
             e.get("status") == "ok" for e in replay_events):
         return False
-    if root is not None and (root not in TYPES or TYPES[root] != report["failure_type"]
+    if root is not None and (root not in types or types[root] != report["failure_type"]
                              or report["step_verdicts"][root] != "fail"):
         return False
     if root is None and report["failure_type"] not in (None, "none"):
@@ -97,8 +100,8 @@ def _valid_report(report):
     if report["failure_type"] == "none" and (report.get("reference") or {}).get("kind") not in {
             "named_document", "model_reference"}:
         return False
-    if any(not isinstance(item, dict) or item.get("step") not in TYPES
-           or TYPES[item["step"]] != item.get("failure_type") for item in report["secondary"]):
+    if any(not isinstance(item, dict) or item.get("step") not in types
+           or types[item["step"]] != item.get("failure_type") for item in report["secondary"]):
         return False
     if report["status"] == "confirmed":
         if report["missing"] or not report["replay"] or not report["replay_runs"] or report["termination"] != "completed":
@@ -192,11 +195,11 @@ def render(report, artifact_link=None):
         }.get(report["mode"], "Для подтверждения требуются доступные данные и завершённые повторы по порогам К3."), ""]
     lines += ["| Шаг | Вердикт | Наблюдение и доказательство |", "| --- | --- | --- |"]
     findings = {item["step"]: item for item in report["findings"]}
-    for step in STEPS:
+    for step in report["step_verdicts"]:
         finding = findings.get(step, {})
         refs = finding.get("evidence", [f"{step}.output"])
         refs = [ref for ref in refs if ref in report["evidence"]]
-        reasons = [OBSERVATIONS[code] for code in finding.get("reasons", [])]
+        reasons = [OBSERVATIONS.get(code, code) for code in finding.get("reasons", [])]
         witnesses = sorted({c["document"] for c in finding.get("claims", []) if c["document"]})
         labels = {True: "есть", False: "нет", None: "нет данных"}
         for doc in witnesses:

@@ -1,7 +1,15 @@
 """Контракт между диагностом и агентом. Порядок steps определяет первый неверный шаг."""
-from dataclasses import dataclass
+from dataclasses import dataclass, field
+from typing import Callable
 from typing import Protocol
 from math import isfinite
+
+
+@dataclass(frozen=True)
+class ReferenceContract:
+    prompt: str
+    payload: Callable
+    parse: Callable
 
 
 @dataclass(frozen=True)
@@ -10,6 +18,32 @@ class AgentDescription:
     failure_types: dict[str, str]
     generations: set[str]
     tools: set[str]
+    consumers: dict[str, tuple[str, ...]] = field(default_factory=dict)
+    reference: ReferenceContract | None = None
+    equivalent: Callable | None = None
+
+    def missing_io(self, trace, *, prompts=(), required=()):
+        spans = trace["spans"]
+        labels = [] if trace["metadata"].get("git_sha") else ["git_sha"]
+        for names, label in [(self.generations.union(prompts), "generation_io"), (self.tools, "tool_io")]:
+            if any(not {"input", "output"} <= spans[name].keys() for name in names.intersection(spans)):
+                labels.append(label)
+        if set(required).difference(spans):
+            labels.append("required_spans")
+        return labels
+
+    def masked_by(self, step, trace, value, remaining):
+        downstream = set()
+        pending = list(self.consumers.get(step, ()))
+        while pending:
+            name = pending.pop()
+            if name not in downstream:
+                downstream.add(name)
+                pending.extend(self.consumers.get(name, ()))
+        blocked = [name for name in remaining if name in downstream]
+        if blocked and self.equivalent and self.equivalent(step, trace, value):
+            return []
+        return blocked
 
 
 @dataclass(frozen=True)

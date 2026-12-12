@@ -1,11 +1,12 @@
-from ..claims import document_evidence, make_claims
+from ..agent import compose
+from .junkie_claims import document_evidence, make_claims
 from ..common import PROMPTS, bounded_history
 from ..corpus import matches
 from ..evidence import cite, evidence_artifact
 from ..runtime import ToolError
 from ..adapter import AgentDescription, ReplayEstimate
 from .junkie_schema import AGENT_MODEL, GENERATIONS, SCHEMA, STEPS, TOOL_STEPS, TYPES
-from .junkie_reference import (eligible_documents, explicit_order, final_is_valid, named_document,
+from .junkie_reference import (REFERENCE, eligible_documents, explicit_order, final_is_valid, named_document,
                               owner_catalog, parse_action, replacement, required_results, rules_reference,
                               stated_filters, verify_reference)
 
@@ -207,21 +208,29 @@ def step_value(trace, step):
     return output
 
 
+def equivalent(step, trace, value):
+    original = trace["spans"].get(step, {}).get("output")
+    if step == "build_answer_prompt" and original is not None:
+        # Сравниваем выход чистого потребителя до применения сбоя или подстановки.
+        action = trace["spans"]["compose_answer"]["input"]["action"]
+        return compose(action, original) == compose(action, value)
+    return original == value
+
+
+DESCRIPTION = AgentDescription(
+    STEPS, TYPES, GENERATIONS, TOOL_STEPS,
+    consumers={"build_parse_prompt": ("parse_query",),
+               "parse_query": ("search_documents.rank", "search_documents", "compose_answer"),
+               "search_documents.rank": ("search_documents",),
+               "search_documents": ("build_answer_prompt",),
+               "build_answer_prompt": ("compose_answer",)},
+    reference=REFERENCE, equivalent=equivalent,
+)
+
+
 def missing_io(trace):
-    spans = trace["spans"]
-    labels = []
-    if not trace["metadata"].get("git_sha"):
-        labels.append("git_sha")
-    for names, label in [(GENERATION_STEPS, "generation_io"), (TOOL_STEPS, "tool_io")]:
-        if any(name in names and ("input" not in span or "output" not in span)
-               for name, span in spans.items()):
-            labels.append(label)
-    if any(name not in spans for name in ("build_parse_prompt", "parse_query", "compose_answer")):
-        labels.append("required_spans")
-    return labels
-
-
-GENERATION_STEPS = GENERATIONS | {"build_parse_prompt", "build_answer_prompt"}
+    return DESCRIPTION.missing_io(trace, prompts=("build_parse_prompt", "build_answer_prompt"),
+                                  required=("build_parse_prompt", "parse_query", "compose_answer"))
 
 
 class Sandbox:
@@ -277,7 +286,7 @@ class Sandbox:
         trace, _ = self._agent.run(self._request, faults, overrides=overrides)
         return trace
 
-    description = AgentDescription(STEPS, TYPES, GENERATIONS, TOOL_STEPS)
+    description = DESCRIPTION
     observe = staticmethod(observe)
     missing_io = staticmethod(missing_io)
     rules_reference = staticmethod(rules_reference)

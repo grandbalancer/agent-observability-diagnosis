@@ -8,7 +8,6 @@ from urllib.request import HTTPRedirectHandler, ProxyHandler, Request, build_ope
 
 from pathlib import Path
 
-from .adapters.junkie_schema import SCHEMA
 from .common import PROMPTS, SEED, json_bytes, sha256
 from .runtime import ToolError
 
@@ -111,17 +110,10 @@ class HypothesisModel:
         return {"steps": steps, "error": error,
                 "usage": dict(usage, complaint_included=complaint_included)}
 
-    def propose_reference(self, context, complaint, *, timeout):
+    def propose_reference(self, context, complaint, contract, *, timeout):
         """Модель предлагает эталон итога. Проверку по источнику и статус выполняет код."""
-        payload = {"query": context["query"], "context": context.get("context", [])[-4:],
-                   "parse": context["parse"], "final": context["final"]}
-        if self.config.get("include_complaint", False):
-            payload["complaint"] = complaint[:1000]
-        catalog = context.get("catalog") or []
-        if self.config.get("include_source_catalog", False):
-            payload["catalog"] = {"columns": ["doc_id", "filename", "format", "source_type", "uploaded_at"],
-                                  "rows": catalog}
-        messages = [{"role": "system", "content": PROMPTS["reference"]["text"]},
+        payload = contract.payload(context, complaint, self.config)
+        messages = [{"role": "system", "content": contract.prompt},
                     {"role": "user", "content": json_bytes(payload).decode("utf-8")}]
         while len(json_bytes(messages)) + 256 > self.max_input_bytes and payload.get("catalog", {}).get("rows"):
             payload["catalog"]["rows"] = payload["catalog"]["rows"][:-10]
@@ -134,41 +126,12 @@ class HypothesisModel:
         known = {row[0] for row in sent.get("catalog", {}).get("rows", [])}
         content, usage = self._complete(messages, timeout)
         try:
-            reference = parse_reference(content, known)
+            reference = contract.parse(content, known)
             error = None
         except (ValueError, KeyError, TypeError):
             reference, error = None, "invalid_response"
         return {"reference": reference, "error": error,
                 "usage": dict(usage, complaint_included="complaint" in sent, catalog_rows=len(known))}
-
-
-ACTIONS = {"search", "no_result", "refuse", "clarify"}
-
-
-def parse_reference(content, known_doc_ids):
-    """Строгая схема ответа: лишние поля, чужие ID и неизвестные фильтры отклоняются."""
-    proposal = json.loads(content)
-    if not isinstance(proposal, dict) or not set(proposal) <= {"action", "doc_ids", "filters"}:
-        raise ValueError("unexpected reference fields")
-    action = proposal.get("action")
-    if action is not None and action not in ACTIONS:
-        raise ValueError("unknown action")
-    doc_ids = proposal.get("doc_ids") or []
-    if (not isinstance(doc_ids, list) or len(doc_ids) > 5
-            or any(not isinstance(d, str) or d not in known_doc_ids for d in doc_ids)):
-        raise ValueError("unknown document")
-    filters = proposal.get("filters") or {}
-    if not isinstance(filters, dict) or any(key not in SCHEMA for key in filters):
-        raise ValueError("unknown filter")
-    for key, value in filters.items():
-        if key in {"content_date", "uploaded_at"}:
-            allowed = {"gte", "lt", "event"} if key == "content_date" else {"gte", "lt"}
-            if (not isinstance(value, dict) or not value or not set(value) <= allowed
-                    or any(not isinstance(v, str) for v in value.values())):
-                raise ValueError("invalid range")
-        elif not isinstance(value, str):
-            raise ValueError("invalid filter value")
-    return {"action": action, "doc_ids": list(dict.fromkeys(doc_ids)), "filters": filters}
 
 
 class RecordedModel(HypothesisModel):

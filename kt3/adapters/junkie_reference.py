@@ -1,8 +1,10 @@
-from .junkie_schema import SCHEMA
 """Эталоны значений из контракта и наблюдаемых входов."""
+import json
 import re
 from datetime import date, timedelta
 
+from ..adapter import ReferenceContract
+from .junkie_schema import SCHEMA
 from ..common import PROMPTS, bounded_history, filename
 from ..corpus import matches, words
 
@@ -237,3 +239,46 @@ def verify_reference(trace, source, proposal):
         return None, rejected
     return {"basis": "model", "kind": "model_reference", "action": action, "doc_ids": doc_ids[:5],
             "filters": filters, "order_by": None}, rejected
+
+
+ACTIONS = {"search", "no_result", "refuse", "clarify"}
+
+
+def parse_reference(content, known_doc_ids):
+    """Строгая схема ответа: лишние поля, чужие ID и неизвестные фильтры отклоняются."""
+    proposal = json.loads(content)
+    if not isinstance(proposal, dict) or not set(proposal) <= {"action", "doc_ids", "filters"}:
+        raise ValueError("unexpected reference fields")
+    action = proposal.get("action")
+    if action is not None and action not in ACTIONS:
+        raise ValueError("unknown action")
+    doc_ids = proposal.get("doc_ids") or []
+    if (not isinstance(doc_ids, list) or len(doc_ids) > 5
+            or any(not isinstance(d, str) or d not in known_doc_ids for d in doc_ids)):
+        raise ValueError("unknown document")
+    filters = proposal.get("filters") or {}
+    if not isinstance(filters, dict) or any(key not in SCHEMA for key in filters):
+        raise ValueError("unknown filter")
+    for key, value in filters.items():
+        if key in {"content_date", "uploaded_at"}:
+            allowed = {"gte", "lt", "event"} if key == "content_date" else {"gte", "lt"}
+            if (not isinstance(value, dict) or not value or not set(value) <= allowed
+                    or any(not isinstance(v, str) for v in value.values())):
+                raise ValueError("invalid range")
+        elif not isinstance(value, str):
+            raise ValueError("invalid filter value")
+    return {"action": action, "doc_ids": list(dict.fromkeys(doc_ids)), "filters": filters}
+
+
+def reference_payload(context, complaint, config):
+    payload = {"query": context["query"], "context": context.get("context", [])[-4:],
+               "parse": context["parse"], "final": context["final"]}
+    if config.get("include_complaint", False):
+        payload["complaint"] = complaint[:1000]
+    if config.get("include_source_catalog", False):
+        payload["catalog"] = {"columns": ["doc_id", "filename", "format", "source_type", "uploaded_at"],
+                              "rows": context.get("catalog") or []}
+    return payload
+
+
+REFERENCE = ReferenceContract(PROMPTS["reference"]["text"], reference_payload, parse_reference)

@@ -68,18 +68,18 @@ def analyze(trace_id, complaint, sandbox: AgentAdapter, *, mode="service", limit
             source = run_tool("read_source", sandbox.read_source)
             if source is None:
                 missing.append("source_access")
-            index = run_tool("read_index", sandbox.read_index, trace["metadata"]["index_version"])
+            index = run_tool("read_index", sandbox.read_index, trace["metadata"].get("index_version"))
             if index is None:
                 missing.append("index_snapshot")
             findings = sandbox.observe(trace, source, index, complaint, advanced=mode != "baseline", code_available=code_available)
             if source is not None:
                 reference = sandbox.rules_reference(trace, source, complaint)
-            if mode != "baseline" and model and not findings and not missing and source is not None:
+            if mode != "baseline" and model and sandbox.description.reference and not findings and not missing and source is not None:
                 # Правила не нашли нарушений: модель предлагает эталон итога, код проверяет его по источнику.
                 context = sandbox.model_context(trace, source)
                 try:
                     result = rt.call("propose_reference", model.propose_reference, context, complaint,
-                                     reserve=model.reserve)
+                                     sandbox.description.reference, reserve=model.reserve)
                     if result["error"]:
                         problems.append({"tool": "propose_reference", "error": result["error"]})
                     proposed, rejected = sandbox.accept_reference(trace, source, reference, result["reference"])
@@ -231,7 +231,7 @@ def analyze(trace_id, complaint, sandbox: AgentAdapter, *, mode="service", limit
         "replay_plan": replay_plan, "replay_actual": replay_actual,
         "analysis_id": rt.analysis_id, "trace_id": trace_id, "mode": mode,
         "status": status, "failure_type": failure_type, "root_step": root, "secondary": secondary,
-        "step_verdicts": verdicts, "findings": [findings[name] for name in steps if name in findings],
+        "failure_types": types, "step_verdicts": verdicts, "findings": [findings[name] for name in steps if name in findings],
         "evidence": evidence, "citations": citations, "missing": sorted(set(missing)), "problems": problems,
         "reference": reference and dict(reference, rejected=rejected),
         "replay": tests, "replay_runs": replay_runs,
