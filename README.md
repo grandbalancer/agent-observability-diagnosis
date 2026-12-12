@@ -18,7 +18,7 @@
 ## Структура
 
 ```
-design_doc.md                  design doc (версия 0.10)
+design_doc.md                  design doc (версия 0.11)
 adr/                           архитектурные решения
 kt2/                           методика оценивания (КТ-2)
 ├── agent_eval/                копия eval-сета Junkie на закреплённом коммите
@@ -39,7 +39,7 @@ kt3/                           харнесс и прототип (КТ-3)
 
 ## Запуск
 
-Python 3.10+, `uv sync --frozen` и [ZIP коммита Junkie](https://github.com/qrvmil/junkie/archive/8f890da7a2e0f978eaf2ae74bf4b448334a420fb.zip).
+Python 3.12, `uv sync --frozen` и [ZIP коммита Junkie](https://github.com/qrvmil/junkie/archive/8f890da7a2e0f978eaf2ae74bf4b448334a420fb.zip).
 
 ```sh
 uv run python kt2/service_eval/scripts/validate.py
@@ -57,4 +57,4 @@ PYTHONHASHSEED=42 uv run python -m kt3.run --junkie /path/to/junkie.zip --mode a
 | КТ-1 | сдана, ветка `KT1` |
 | КТ-2 | Сдана. Исправления по замечаниям преподавателя вошли в ветку `KT3`. Двойная разметка 20 карточек: вид 18/20 (κ 0,87), шаг 18/20 (κ 0,87), расхождения разобраны в [adjudication.jsonl](kt2/service_eval/annotation/adjudication.jsonl) |
 | КТ-3 | ветка `KT3`: харнесс, 7 многошаговых сценариев, B0, замер с моделью и без, пробный замер H0 (авторы, только время). На КТ-4: режим сервиса в H0, ручная проверка M7 |
-| КТ-4 | Часть Глеба проверена на dev без модели. Сервис прошёл 8/8 сценариев, 468 отчётов проверены отдельно. |
+| КТ-4 | После ревью на [сохранённых данных](kt4/regression.json) совпали 468 диагнозов, сервис прошёл 8/8 сценариев. Полный прогон с исходным корпусом нужно повторить до заморозки. |
