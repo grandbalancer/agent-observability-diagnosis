@@ -236,12 +236,13 @@ def missing_io(trace):
 class Sandbox:
     """Изолированный адаптер оценщика. Поломки и эталоны КТ-2 закрыты от диагноста."""
 
-    def __init__(self, agent, request, faults, variant=None, *, replay_timeouts=0, fault_schedule=None):
+    def __init__(self, agent, request, faults, variant=None, *, replay_timeouts=0, fault_schedule=None, timeout_attempts=()):
         self._agent = agent
         self._request = request
         self._faults = faults
         self._variant = variant or {}
         self._replay_timeouts = replay_timeouts
+        self._timeout_attempts = timeout_attempts
         self._fault_schedule = fault_schedule
         self.trace, self._snapshot = agent.run(request, faults, variant=variant)
         if fault_schedule is not None:
@@ -278,7 +279,7 @@ class Sandbox:
                 or any(not isinstance(value, dict) for value in overrides.values())):
             raise ToolError("invalid_arguments")
         self._replay_count += 1
-        if self._replay_count <= self._replay_timeouts:
+        if self._replay_count <= self._replay_timeouts or self._replay_count in self._timeout_attempts:
             raise ToolError("timeout")
         faults = self._faults
         if self._fault_schedule is not None and not self._fault_schedule[(self._replay_count - 1) % len(self._fault_schedule)]:
@@ -297,8 +298,8 @@ class Sandbox:
                                          and s["model"] == AGENT_MODEL for s in generations)
 
     def estimate_replay(self):
-        # Локальный агент не обращается к API. Оставляем запас к длительности исходного запуска.
-        return ReplayEstimate(usd=0.0, seconds=max(0.01, 2 * self.trace["duration_ms"] / 1000))
+        # Максимум 2,143 мс на 693 попытках dev c03952a. С запасом для локального режима.
+        return ReplayEstimate(usd=0.0, seconds=0.010)
 
     def model_context(self, trace, source):
         return {"query": trace["session"]["query"], "context": trace["session"]["context"],

@@ -5,7 +5,7 @@ from uuid import uuid4
 
 from .adapter import AgentDescription, ReplayEstimate
 from .diagnosis import analyze
-from .runtime import Limits
+from .runtime import Limits, ToolError
 from .score import render, valid_report
 
 
@@ -73,6 +73,26 @@ class AdapterTests(unittest.TestCase):
         self.assertTrue(valid_report(report))
         self.assertIn("wrong_count", render(report))
         self.assertEqual(report["step_verdicts"], {"count": "fail", "emit": "ok"})
+
+    def test_mid_series_exhaustion(self):
+        class WithTimeout(CounterAdapter):
+            attempts = 0
+
+            def replay(self, overrides):
+                self.attempts += 1
+                if self.attempts in {5, 7}:
+                    raise ToolError("timeout")
+                return super().replay(overrides)
+
+        report = analyze("counter", "", WithTimeout(), limits=Limits(steps=11))
+        self.assertEqual(report["termination"], "step_budget")
+        self.assertEqual(report["status"], "probable")
+        self.assertEqual(report["replay_plan"]["retry_reserve"], 1)
+        self.assertEqual(report["replay_plan"]["attempts"], report["replay_actual"]["attempts"])
+        self.assertAlmostEqual(report["replay_plan"]["usd"], .07)
+        self.assertAlmostEqual(report["replay_plan"]["seconds"], .14)
+        self.assertEqual(report["replay"][-1]["completed"], 2)
+        self.assertTrue(valid_report(report))
 
     def test_unaffordable_series_never_starts(self):
         for limits in (Limits(usd=0.05), Limits(seconds=0.10), Limits(replays=5), Limits(steps=9)):

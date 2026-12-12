@@ -37,7 +37,8 @@ def analyze(trace_id, complaint, sandbox: AgentAdapter, *, mode="service", limit
     def replay(overrides, required, *, phase="confirmation", omitted=None):
         for _ in range(2):
             try:
-                if not rt.fits_replays(1, estimate):
+                rt.check()
+                if rt.replays >= replay_plan["attempts"] or not rt.fits_replays(1, estimate):
                     raise ToolError("replay_budget_insufficient")
                 row = rt.call("replay", sandbox.replay, overrides, reserve=estimate.usd)
                 failed = sandbox.observe(row, source, index, complaint, advanced=True, code_available=code_available,
@@ -147,10 +148,15 @@ def analyze(trace_id, complaint, sandbox: AgentAdapter, *, mode="service", limit
                     while planned_checks < count and rt.fits_replays(planned + n, estimate):
                         planned_checks += 1
                         planned += n
+                # На каждый вызов разрешён один ретрай, общий резерв ограничен всеми лимитами.
+                attempts = planned
+                while attempts < 2 * planned and rt.fits_replays(attempts + 1, estimate):
+                    attempts += 1
                 replay_plan = {"series_size": n, "per_attempt": asdict(estimate),
                                "candidates": candidates[:count], "deferred_candidates": candidates[count:],
-                               "necessity_series": planned_checks, "attempts": planned,
-                               "usd": planned * estimate.usd, "seconds": planned * estimate.seconds}
+                               "necessity_series": planned_checks, "nominal_attempts": planned,
+                               "retry_reserve": attempts - planned, "attempts": attempts,
+                               "usd": attempts * estimate.usd, "seconds": attempts * estimate.seconds}
                 if not count:
                     raise ToolError("replay_budget_insufficient")
                 for step in candidates[:count]:
@@ -191,7 +197,7 @@ def analyze(trace_id, complaint, sandbox: AgentAdapter, *, mode="service", limit
                                 check = {"step": omitted, "necessity": "unchecked", "completed": 0,
                                          "wrong": 0, "overrides_sha256": sha256(json_bytes(remaining))}
                                 checks.append(check)
-                                if not rt.fits_replays(n, estimate):
+                                if rt.replays + n > attempts or not rt.fits_replays(n, estimate):
                                     continue
                                 try:
                                     for _ in range(n):

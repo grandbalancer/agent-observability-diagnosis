@@ -12,10 +12,12 @@ from .runtime import Limits
 def scenarios(agent, gold, mode, model=None):
     result = []
 
-    def run(request, faults, complaint, *, limits=None, variant=None, replay_timeouts=0, fault_schedule=None):
+    def run(request, faults, complaint, *, limits=None, variant=None, replay_timeouts=0, fault_schedule=None,
+            timeout_attempts=(), use_model=True):
         adapter = Sandbox(agent, request, faults, variant, replay_timeouts=replay_timeouts,
-                          fault_schedule=fault_schedule)
-        report = analyze(adapter.trace["trace_id"], complaint, adapter, mode=mode, limits=limits, model=model)
+                          fault_schedule=fault_schedule, timeout_attempts=timeout_attempts)
+        report = analyze(adapter.trace["trace_id"], complaint, adapter, mode=mode, limits=limits,
+                         model=model if use_model else None)
         return {"trace": adapter.trace, "report": report}
 
     def save(code, title, chain, assertions):
@@ -56,9 +58,17 @@ def scenarios(agent, gold, mode, model=None):
 
     limits = replace(Limits(), steps=7)
     attempt = run(load_agent_inputs(gold["E89"]), ("P4",), "Показал первые ссылки и не указал остальные.",
-                  limits=limits)
+                  limits=limits, use_model=False)
     report = attempt["report"]
-    save("MS03", "Бюджета не хватает на исходную и исправленную серии", [attempt], {
+    # Четыре чтения, три исходных повтора, затем успех, таймаут, успех, таймаут.
+    during = run(load_agent_inputs(gold["E89"]), ("P4",), "Указаны не все ссылки.",
+                 limits=Limits(steps=11), timeout_attempts=(5, 7), use_model=False)
+    stopped = during["report"]
+    save("MS03", "Лимит шагов до старта и во время повторов", [attempt, during], {
+        "stopped_during_repair": (stopped["termination"] == "step_budget" and len(stopped["events"]) == 11
+                                  and stopped["replay_count"] == 7 and stopped["status"] == "probable"
+                                  and stopped["replay"][-1]["completed"] == 2 and bool(stopped["evidence"])),
+        "retry_was_budgeted": (stopped["replay_plan"] or {}).get("retry_reserve") == 1,
         "hard_step_cap": len(report["events"]) <= limits.steps and report["replay_count"] == 0,
         "budget_termination": report["termination"] == "replay_budget_insufficient",
         "partial_report": report["status"] == "probable" and bool(report["evidence"]),
