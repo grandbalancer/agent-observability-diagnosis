@@ -167,7 +167,7 @@ def main():
     summary = {"schema_version": 7, "started_at": timestamp, "python": platform.python_version(),
                "platform": platform.system(), "pypdf": corpus.pdf_version,
                "code_sha256": code_version, "junkie_commit": JUNKIE_COMMIT, "agent_code_fingerprint": agent.version,
-               "corpus_sha256": corpus.digest, "service_dev_version": "1.4",
+               "corpus_sha256": corpus.digest, "service_dev_version": "1.4.1",
                "service_dev_sha256": sha256(service_path.read_bytes()),
                "evidence_checks_sha256": sha256((SERVICE_EVAL / "evidence_checks.jsonl").read_bytes()),
                "diagnostic_injection_sha256": sha256((SERVICE_EVAL / "diagnostic_injection.json").read_bytes()),

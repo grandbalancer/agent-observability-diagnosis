@@ -94,7 +94,7 @@ def observe(trace, source, index, complaint, *, advanced, code_available=True, r
             db = tool["metadata"]["db"]["query"]
             if db["level"] == "ERROR" and tool_out["status"] == "ok":
                 add("search_documents", "masked_db_error", "search_documents.db.query.level",
-                    "search_documents.latency", "search_documents.output.results")
+                    "search_documents.db.query.status_message", "search_documents.output.results")
             attempts = tool["metadata"]["attempts"]
             if attempts[0]["status"] == "error" and attempts[0]["status_message"] == "invalid_arguments":
                 add("search_documents", "invalid_arguments_retry", "search_documents[1].status_message",
