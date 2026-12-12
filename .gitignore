@@ -221,4 +221,6 @@ __marimo__/
 kt2/service_eval/holdout/holdout.jsonl
 
 # Локальные прогоны харнесса
-kt3/results/local-run/
+kt3/results/local-run*/
+.annotation_A/
+*.bundle
