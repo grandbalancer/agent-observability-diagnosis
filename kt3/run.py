@@ -185,7 +185,7 @@ def main():
                                           if isinstance(model, RecordedModel) and model.responses_path.exists() else None),
                "model_receives_complaint": bool(model and model.config.get("include_complaint")),
                "model_receives_source_catalog": bool(model and model.config.get("include_source_catalog")),
-               "diagnosis_engine": "local-contract-checks-v4",
+               "diagnosis_engine": "local-contract-checks-v5",
                "agent_parameters": {"temperature": 0, "seed": SEED},
                "model_parameters": None, "model_usage": {},
                "usd_per_million": {"input": model.input_price, "output": model.output_price} if model else None,

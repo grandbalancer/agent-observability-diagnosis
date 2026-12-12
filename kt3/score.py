@@ -74,7 +74,7 @@ def valid_report(report, *, schema_version=7):
 
 def _valid_report(report, schema_version):
     types = report.get("failure_types", TYPES)
-    if set(types) == set(STEPS) and types != TYPES:
+    if not isinstance(types, dict) or not types or (set(types) == set(STEPS) and types != TYPES):
         return False
     if (not isinstance(report.get("analysis_id"), str) or not isinstance(report.get("trace_id"), str)
             or report.get("status") not in {"confirmed", "probable", "unresolved"}
@@ -110,8 +110,13 @@ def _valid_report(report, schema_version):
     if schema_version >= 7 and any(s.get("necessity") not in {"needed", "unchecked", "inconclusive", "masked"}
                                    for s in report["secondary"]):
         return False
+    if schema_version >= 7 and not combined:
+        if (any(s["necessity"] != "unchecked" for s in report["secondary"])
+                or any(r.get("phase") == "necessity" for r in report["replay_runs"])):
+            return False
     if confirmed or combined or "necessity_checks" in test:
-        if confirmed and (report["missing"] or not report["replay"] or not report["replay_runs"] or report["termination"] != "completed"):
+        if confirmed and (report["missing"] or not report["replay"] or not report["replay_runs"]
+                          or report["termination"] != "completed"):
             return False
         runs = report["replay_runs"]
         if (any(type(row.get("correct")) is not bool or not isinstance(row.get("trace_id"), str) for row in runs)
@@ -136,6 +141,18 @@ def _valid_report(report, schema_version):
         root_failures = sum(root in row["failed_steps"] for row in original)
         wrong_after = sum(not row["correct"] for row in repaired)
         jointly_wrong = sum(root in row["failed_steps"] and not row["correct"] for row in original)
+        if schema_version >= 7 and combined:
+            # Проверяем общий исходный блок и каждую накопленную подстановку до успеха.
+            if len(confirmation) != n * (len(test["steps"]) + 1) or original != confirmation[:n]:
+                return False
+            for i in range(1, len(test["steps"]) + 1):
+                prefix = test["steps"][:i]
+                digest = sha256(json_bytes({s: test["overrides"][s] for s in prefix}))
+                batch = confirmation[i * n:(i + 1) * n]
+                if any(r["substitutions"] != prefix or r["overrides_sha256"] != digest for r in batch):
+                    return False
+                if i < len(test["steps"]) and sum(not r["correct"] for r in batch) <= low:
+                    return False
         if combined and schema_version >= 6 and "necessity_checks" not in test:
             return False
         if "necessity_checks" in test:
@@ -264,8 +281,11 @@ def render(report, artifact_link=None):
             lines.append(f"| {', '.join(run['steps']) or 'чистый контроль'} | {run['n']} | "
                          f"{run['root_failures']} | {run['wrong_before']} | {after} |")
         for check in report["replay"][-1].get("necessity_checks", []):
-            lines.append(f"- Без `{check['step']}` неверных итогов {check['wrong']}/{check['completed']}, "
-                         f"необходимость подстановки — `{check['necessity']}`.")
+            outcome = (f"неверных итогов {check['wrong']}/{check['completed']}"
+                       if check["completed"] else "нет завершённых повторов")
+            reason = f" ({check['reason']})" if check.get("reason") else ""
+            lines.append(f"- Без `{check['step']}` {outcome}, необходимость подстановки — "
+                         f"`{check['necessity']}`{reason}.")
         applied = [test for test in report["replay"] if test["completed"]]
         if applied:
             last = applied[-1]["overrides"]

@@ -197,7 +197,8 @@ def analyze(trace_id, complaint, sandbox: AgentAdapter, *, mode="service", limit
                                 check = {"step": omitted, "necessity": "unchecked", "completed": 0,
                                          "wrong": 0, "overrides_sha256": sha256(json_bytes(remaining))}
                                 checks.append(check)
-                                if rt.replays + n > attempts or not rt.fits_replays(n, estimate):
+                                if rt.stop or rt.replays + n > attempts or not rt.fits_replays(n, estimate):
+                                    check["reason"] = rt.stop or "replay_budget_insufficient"
                                     continue
                                 try:
                                     for _ in range(n):
@@ -207,6 +208,7 @@ def analyze(trace_id, complaint, sandbox: AgentAdapter, *, mode="service", limit
                                         check["wrong"] += not replay_runs[-1]["correct"]
                                         check["completed"] += 1
                                 except ToolError as exc:
+                                    check["reason"] = rt.stop or exc.code
                                     problems.append({"tool": "necessity", "error": exc.code})
                                     continue
                                 if check["wrong"] <= low:

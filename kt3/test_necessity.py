@@ -3,6 +3,7 @@ from copy import deepcopy
 from dataclasses import replace
 import unittest
 
+from .adapters.junkie_ref import DESCRIPTION
 from .diagnosis import analyze
 from .runtime import Limits
 from .score import valid_report, render
@@ -63,6 +64,23 @@ class NecessityTests(unittest.TestCase):
             self.assertEqual(report["secondary"][0]["necessity"], "unchecked")
             self.assertIn("unchecked", render(report))
             self.assertFalse(valid_report(dict(report, secondary=[])))
+
+    def test_consumer_effect_depends_on_overflow(self):
+        step = "build_answer_prompt"
+        row = {"spans": {step: {"output": {"data": {}}},
+                         "compose_answer": {"input": {"action": "search"}}}}
+        for flag, expected in [(True, ["compose_answer"]), (False, [])]:
+            value = {"data": {"has_more": flag}}
+            self.assertEqual(DESCRIPTION.masked_by(step, row, value, {"compose_answer": {}}), expected)
+            self.assertEqual(DESCRIPTION.masked_by(step, row, value, {}), [])
+
+    def test_forged_prefix_and_secondary_rejected(self):
+        report = self.run_pair()
+        forged = deepcopy(report)
+        forged["replay_runs"][3]["substitutions"] = ["emit"]
+        self.assertFalse(valid_report(forged))
+        report["secondary"][0]["necessity"] = "unchecked"
+        self.assertFalse(valid_report(report))
 
     def test_ambiguous_secondary(self):
         report = self.run_pair(ambiguous=True)

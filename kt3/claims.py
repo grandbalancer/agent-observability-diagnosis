@@ -35,8 +35,9 @@ def main():
                 continue
             checked += 1
             artifact = artifacts[report["id"]]
-            if (report.get("failure_types", TYPES) != TYPES or report["trace_id"] != artifact["trace"]["trace_id"] or not valid_report(
-                    report, schema_version=summary["schema_version"])
+            if (report.get("failure_types", TYPES) != TYPES
+                    or report["trace_id"] != artifact["trace"]["trace_id"]
+                    or not valid_report(report, schema_version=summary["schema_version"])
                     or any(not verify_citation(artifact, c) for c in report["citations"])
                     or ("fail" in report["step_verdicts"].values() and not supported(report, artifact))):
                 failed.append((report["id"], report["repeat"]))
