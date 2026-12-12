@@ -132,7 +132,8 @@ def analyze(trace_id, complaint, sandbox: AgentAdapter, *, mode="service", limit
                     and sandbox.correct(trace, source, required, reference)):
                 status, failure_type = "probable", "none"
             if mode in {"service", "known"} and selected and not missing:
-                n, high, low = (3, 3, 0) if sandbox.is_deterministic(trace) else (5, 4, 1)
+                rule = sandbox.description.confirmation_rule(sandbox.is_deterministic(trace))
+                n, high, low = rule.n, rule.high, rule.low
                 basis = trace
                 overrides = {}
                 originals = None
@@ -152,7 +153,7 @@ def analyze(trace_id, complaint, sandbox: AgentAdapter, *, mode="service", limit
                 attempts = planned
                 while attempts < 2 * planned and rt.fits_replays(attempts + 1, estimate):
                     attempts += 1
-                replay_plan = {"series_size": n, "per_attempt": asdict(estimate),
+                replay_plan = {"series_size": n, "rule": asdict(rule), "per_attempt": asdict(estimate),
                                "candidates": candidates[:count], "deferred_candidates": candidates[count:],
                                "necessity_series": planned_checks, "nominal_attempts": planned,
                                "retry_reserve": attempts - planned, "attempts": attempts,
@@ -173,7 +174,7 @@ def analyze(trace_id, complaint, sandbox: AgentAdapter, *, mode="service", limit
                     bad_root = sum(candidate_root in row["failed_steps"] for row in originals)
                     bad_final = sum(not row["correct"] for row in originals)
                     overrides[step] = value
-                    test = {"steps": list(overrides), "overrides": dict(overrides), "n": n,
+                    test = {"steps": list(overrides), "overrides": dict(overrides), "n": n, "high": high, "low": low,
                             "root_failures": bad_root, "wrong_before": bad_final, "wrong_after": 0, "completed": 0}
                     tests.append(test)
                     if sum(candidate_root in row["failed_steps"] and not row["correct"] for row in originals) < high:

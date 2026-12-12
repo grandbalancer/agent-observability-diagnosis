@@ -72,6 +72,18 @@ def valid_report(report, *, schema_version=7):
         return False
 
 
+def thresholds(test):
+    """Порог серии из отчёта. В отчётах до КТ-4 правило не записано: 3 запуска — 3/3/0, 5 — 5/4/1."""
+    n = test.get("n")
+    if "high" in test or "low" in test:
+        high, low = test.get("high"), test.get("low")
+    else:
+        high, low = {3: (3, 0), 5: (4, 1)}.get(n, (None, None))
+    if all(type(v) is int for v in (n, high, low)) and 0 <= low < high <= n:
+        return n, high, low
+    return None
+
+
 def _valid_report(report, schema_version):
     types = report.get("failure_types", TYPES)
     if not isinstance(types, dict) or not types or (set(types) == set(STEPS) and types != TYPES):
@@ -105,8 +117,9 @@ def _valid_report(report, schema_version):
         return False
     test = report["replay"][-1] if report["replay"] else {}
     confirmed = report["status"] == "confirmed"
-    combined = (len(test.get("steps", [])) > 1 and test.get("completed") == test.get("n")
-                and test.get("wrong_after", 99) <= (0 if test.get("n") == 3 else 1))
+    rule = thresholds(test)
+    combined = (rule is not None and len(test.get("steps", [])) > 1 and test.get("completed") == test.get("n")
+                and test.get("wrong_after", 99) <= rule[2])
     if schema_version >= 7 and any(s.get("necessity") not in {"needed", "unchecked", "inconclusive", "masked"}
                                    for s in report["secondary"]):
         return False
@@ -125,10 +138,14 @@ def _valid_report(report, schema_version):
         confirmation = [row for row in runs if row.get("phase", "confirmation") == "confirmation"]
         original = [row for row in confirmation if not row["substitutions"]]
         test = report["replay"][-1]
-        n = test["n"]
-        if n not in (3, 5) or len(original) != n:
+        rule = thresholds(test)
+        if rule is None:
             return False
-        high, low = (3, 0) if n == 3 else (4, 1)
+        n, high, low = rule
+        plan_rule = (report.get("replay_plan") or {}).get("rule")
+        if (len(original) != n or any(thresholds(item) != rule for item in report["replay"])
+                or (plan_rule is not None and (plan_rule.get("n"), plan_rule.get("high"), plan_rule.get("low")) != rule)):
+            return False
         wrong = sum(not row["correct"] for row in original)
         if test["wrong_before"] != wrong:
             return False

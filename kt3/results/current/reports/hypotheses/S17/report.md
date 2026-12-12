@@ -1,7 +1,7 @@
 # Диагностика сбоя агента
 
-- Разбор `bbd6c22257be45e0b3c62c0c7c05aa6f`
-- Трейс `3a2f3cc50e6c4ab7ab9e78eec4dd736f`
+- Разбор `ddeccc3a8ece4a7ab865a34c8a8bca0b`
+- Трейс `513f052f785247d0ae8d236e3e9cdf20`
 - Статус вероятно (`probable`)
 - Вид сбоя `tool`
 - Корневой шаг `search_documents`
@@ -42,12 +42,12 @@
 
 | Запуск | Вид / шаг / статус | Задержка, мс | Стоимость, USD |
 |---|---|---:|---:|
-| 1 | tool / search_documents / probable | 0.90 | 0.000000 |
-| 2 | tool / search_documents / probable | 0.80 | 0.000000 |
-| 3 | tool / search_documents / probable | 0.79 | 0.000000 |
-| Консенсус | tool / search_documents / probable | 2.48 | 0.000000 |
+| 1 | tool / search_documents / probable | 0.69 | 0.000000 |
+| 2 | tool / search_documents / probable | 0.67 | 0.000000 |
+| 3 | tool / search_documents / probable | 0.67 | 0.000000 |
+| Консенсус | tool / search_documents / probable | 2.04 | 0.000000 |
 
-Один запуск, мс: среднее 0.826600, min–max 0.787400–0.895500, σ 0.048874.
+Один запуск, мс: среднее 0.679667, min–max 0.673417–0.691875, σ 0.008633.
 
 Один запуск, USD: среднее 0.000000, min–max 0.000000–0.000000, σ 0.000000.
 

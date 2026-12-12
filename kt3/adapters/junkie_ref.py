@@ -4,7 +4,7 @@ from ..common import PROMPTS, bounded_history
 from ..corpus import matches
 from ..evidence import cite, evidence_artifact
 from ..runtime import ToolError
-from ..adapter import AgentDescription, ReplayEstimate
+from ..adapter import AgentDescription, ConfirmationRule, ReplayEstimate
 from .junkie_schema import AGENT_MODEL, GENERATIONS, SCHEMA, STEPS, TOOL_STEPS, TYPES
 from .junkie_reference import (REFERENCE, eligible_documents, explicit_order, final_is_valid, named_document,
                               owner_catalog, parse_action, replacement, required_results, rules_reference,
@@ -225,6 +225,9 @@ DESCRIPTION = AgentDescription(
                "search_documents": ("build_answer_prompt",),
                "build_answer_prompt": ("compose_answer",)},
     reference=REFERENCE, equivalent=equivalent,
+    # Стенд воспроизводим (3/3/0). Стохастическим он становится только в MS06,
+    # где по §8.2 сохраняем правило КТ-3 5/4/1 как контроль.
+    stochastic_rule=ConfirmationRule(5, 4, 1),
 )
 
 

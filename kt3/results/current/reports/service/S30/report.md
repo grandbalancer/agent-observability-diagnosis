@@ -1,7 +1,7 @@
 # Диагностика сбоя агента
 
-- Разбор `b9e4d0ef1f9c4b3b880a64812c9ae9dd`
-- Трейс `01f59920352045ceb890d995af3c411c`
+- Разбор `975a9a5f0b7e4a378e4aca5593d5d71e`
+- Трейс `c25a1f942ba048248e09a298631bbf73`
 - Статус подтверждено (`confirmed`)
 - Вид сбоя `tool`
 - Корневой шаг `search_documents`
@@ -14,7 +14,7 @@
 | `build_parse_prompt` | ok | Наблюдаемый выход прошёл применимые проверки контракта этого шага. `build_parse_prompt.output` |
 | `parse_query` | ok | Наблюдаемый выход прошёл применимые проверки контракта этого шага. `parse_query.output` |
 | `search_documents.rank` | ok | Наблюдаемый выход прошёл применимые проверки контракта этого шага. `search_documents.rank.output` |
-| `search_documents` | fail | Дочерний вызов базы вернул ошибку, хотя инструмент сообщил об успехе. `search_documents.db.query.level`, `search_documents.latency`, `search_documents.output.results`, `search_documents.output.status` |
+| `search_documents` | fail | Дочерний вызов базы вернул ошибку, хотя инструмент сообщил об успехе. `search_documents.db.query.level`, `search_documents.db.query.status_message`, `search_documents.output.results`, `search_documents.output.status` |
 | `build_answer_prompt` | ok | Наблюдаемый выход прошёл применимые проверки контракта этого шага. `build_answer_prompt.output` |
 | `compose_answer` | ok | Наблюдаемый выход прошёл применимые проверки контракта этого шага. `compose_answer.output` |
 
@@ -22,20 +22,21 @@
 
 Попытки запуска агента — 6.
 
-План — до 6 попыток, 0.060 с, 0.00000 USD. Факт — 6 попыток, 0.003 с, 0.00000 USD.
+План — до 12 попыток, 0.120 с, 0.00000 USD. Факт — 6 попыток, 0.003 с, 0.00000 USD.
 
+Основной план — 6, резерв на ретраи — 6.
 | Подстановка | Повторов | Неверный корень | Неверный итог до | Неверный итог после |
 | --- | ---: | ---: | ---: | ---: |
 | search_documents | 3 | 3 | 3 | 0/3 |
 
-Точные подстановки — в журнале, analysis_id `b9e4d0ef1f9c4b3b880a64812c9ae9dd`, поле `replay[].overrides`.
+Точные подстановки — в журнале, analysis_id `975a9a5f0b7e4a378e4aca5593d5d71e`, поле `replay[].overrides`.
 
 ## Ссылки на доказательства
 
 [Сохранённые значения](../../../traces/S30.json)
 
 - `search_documents.db.query.level` — `/trace/spans/search_documents/metadata/db/query/level` (SHA-256 `f717e7d817dbc0e03438173773012fc4130215c3d24c7c36c7cff8a9936b8301`)
-- `search_documents.latency` — `/trace/spans/search_documents/duration_ms` (SHA-256 `d287a11c277fb466a51444e339d3b21a46c5061d4282005e0665873fd815f33a`)
+- `search_documents.db.query.status_message` — `/trace/spans/search_documents/metadata/db/query/status_message` (SHA-256 `492bd0204b74443b7d8d36be9d38f139bd23776b1b1762051c15b89705768595`)
 - `search_documents.output.results` — `/trace/spans/search_documents/output/results` (SHA-256 `4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945`)
 - `search_documents.output.status` — `/trace/spans/search_documents/output/status` (SHA-256 `c48b5b1a9776c84602de2306d7903a7241158a5077e7a8519af75c33441b8334`)
 - `build_parse_prompt.output` — `/trace/spans/build_parse_prompt/output` (SHA-256 `1dc9501f97db57d581b8e165d75cd770066e530b2870e02372d8f9a664b595d8`)
@@ -49,12 +50,12 @@
 
 | Запуск | Вид / шаг / статус | Задержка, мс | Стоимость, USD |
 |---|---|---:|---:|
-| 1 | tool / search_documents / confirmed | 4.77 | 0.000000 |
-| 2 | tool / search_documents / confirmed | 4.37 | 0.000000 |
-| 3 | tool / search_documents / confirmed | 4.38 | 0.000000 |
-| Консенсус | tool / search_documents / confirmed | 13.53 | 0.000000 |
+| 1 | tool / search_documents / confirmed | 4.37 | 0.000000 |
+| 2 | tool / search_documents / confirmed | 4.38 | 0.000000 |
+| 3 | tool / search_documents / confirmed | 4.24 | 0.000000 |
+| Консенсус | tool / search_documents / confirmed | 12.99 | 0.000000 |
 
-Один запуск, мс: среднее 4.508400, min–max 4.368000–4.773400, σ 0.187494.
+Один запуск, мс: среднее 4.329528, min–max 4.236292–4.384584, σ 0.066287.
 
 Один запуск, USD: среднее 0.000000, min–max 0.000000–0.000000, σ 0.000000.
 

@@ -1,7 +1,7 @@
 # Диагностика сбоя агента
 
-- Разбор `eaa6564f712d4e8eb64dde80d1c1fb01`
-- Трейс `082f5b07ee3a4aa8a71ffb6d61e638e6`
+- Разбор `f6738a4eb8824f559abfa4aed7bc38df`
+- Трейс `bae661ae404b470591fda5e9c4a2c764`
 - Статус подтверждено (`confirmed`)
 - Вид сбоя `retrieval`
 - Корневой шаг `search_documents.rank`
@@ -20,15 +20,16 @@
 
 Попытки запуска агента — 6.
 
-План — до 6 попыток, 0.060 с, 0.00000 USD. Факт — 6 попыток, 0.003 с, 0.00000 USD.
+План — до 12 попыток, 0.120 с, 0.00000 USD. Факт — 6 попыток, 0.004 с, 0.00000 USD.
 
+Основной план — 6, резерв на ретраи — 6.
 | Подстановка | Повторов | Неверный корень | Неверный итог до | Неверный итог после |
 | --- | ---: | ---: | ---: | ---: |
 | search_documents.rank | 3 | 3 | 3 | 0/3 |
 
 Эталон ранжирования по источнику и фильтрам: `['doc_009', 'doc_010', 'doc_011', 'doc_012', 'doc_013']` (count=74).
 
-Точные подстановки — в журнале, analysis_id `eaa6564f712d4e8eb64dde80d1c1fb01`, поле `replay[].overrides`.
+Точные подстановки — в журнале, analysis_id `f6738a4eb8824f559abfa4aed7bc38df`, поле `replay[].overrides`.
 
 ## Ссылки на доказательства
 
@@ -62,12 +63,12 @@
 
 | Запуск | Вид / шаг / статус | Задержка, мс | Стоимость, USD |
 |---|---|---:|---:|
-| 1 | retrieval / search_documents.rank / confirmed | 7.73 | 0.000000 |
-| 2 | retrieval / search_documents.rank / confirmed | 7.66 | 0.000000 |
-| 3 | retrieval / search_documents.rank / confirmed | 7.93 | 0.000000 |
-| Консенсус | retrieval / search_documents.rank / confirmed | 23.32 | 0.000000 |
+| 1 | retrieval / search_documents.rank / confirmed | 7.28 | 0.000000 |
+| 2 | retrieval / search_documents.rank / confirmed | 7.01 | 0.000000 |
+| 3 | retrieval / search_documents.rank / confirmed | 6.86 | 0.000000 |
+| Консенсус | retrieval / search_documents.rank / confirmed | 21.15 | 0.000000 |
 
-Один запуск, мс: среднее 7.773867, min–max 7.656700–7.933000, σ 0.116637.
+Один запуск, мс: среднее 7.049055, min–max 6.864458–7.275333, σ 0.170309.
 
 Один запуск, USD: среднее 0.000000, min–max 0.000000–0.000000, σ 0.000000.
 

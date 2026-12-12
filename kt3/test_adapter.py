@@ -3,7 +3,7 @@ from pathlib import Path
 import unittest
 from uuid import uuid4
 
-from .adapter import AgentDescription, ReplayEstimate
+from .adapter import AgentDescription, ConfirmationRule, ReplayEstimate, STOCHASTIC_RULE
 from .diagnosis import analyze
 from .runtime import Limits, ToolError
 from .score import render, valid_report
@@ -101,3 +101,25 @@ class AdapterTests(unittest.TestCase):
                 self.assertEqual(report["termination"], "replay_budget_insufficient")
                 self.assertEqual(report["replay_actual"]["attempts"], 0)
                 self.assertEqual(report["replay_plan"]["deferred_candidates"], ["count"])
+
+    def test_stochastic_rule_comes_from_description(self):
+        class Stochastic(CounterAdapter):
+            def is_deterministic(self, trace): return False
+
+        report = analyze("counter", "", Stochastic())
+        test = report["replay"][-1]
+        self.assertEqual((test["n"], test["high"], test["low"]), (7, 6, 1))
+        self.assertEqual(report["replay_plan"]["rule"], {"n": 7, "high": 6, "low": 1})
+        self.assertEqual(report["status"], "confirmed")
+        self.assertTrue(valid_report(report))
+        forged = dict(report, replay=[dict(test, low=3)])
+        self.assertFalse(valid_report(forged))
+
+    def test_junkie_ref_keeps_kt3_control_rule(self):
+        from .adapters.junkie_ref import DESCRIPTION
+        self.assertEqual(DESCRIPTION.stochastic_rule, ConfirmationRule(5, 4, 1))
+        self.assertEqual(DESCRIPTION.deterministic_rule, ConfirmationRule(3, 3, 0))
+        self.assertEqual(STOCHASTIC_RULE, ConfirmationRule(7, 6, 1))
+        for bad in ((5, 1, 4), (3, 4, 0), (3, 3, 3)):
+            with self.assertRaises(ValueError):
+                ConfirmationRule(*bad)

@@ -1,7 +1,7 @@
 # Диагностика сбоя агента
 
-- Разбор `4dc7b964dd174aa685ac4ff9e05e16e4`
-- Трейс `01f59920352045ceb890d995af3c411c`
+- Разбор `cd58ee5c9c5b40d6b6823dfbf738ae1a`
+- Трейс `c25a1f942ba048248e09a298631bbf73`
 - Статус вероятно (`probable`)
 - Вид сбоя `tool`
 - Корневой шаг `search_documents`
@@ -16,7 +16,7 @@
 | `build_parse_prompt` | ok | Наблюдаемый выход прошёл применимые проверки контракта этого шага. `build_parse_prompt.output` |
 | `parse_query` | ok | Наблюдаемый выход прошёл применимые проверки контракта этого шага. `parse_query.output` |
 | `search_documents.rank` | ok | Наблюдаемый выход прошёл применимые проверки контракта этого шага. `search_documents.rank.output` |
-| `search_documents` | fail | Дочерний вызов базы вернул ошибку, хотя инструмент сообщил об успехе. `search_documents.db.query.level`, `search_documents.latency`, `search_documents.output.results`, `search_documents.output.status` |
+| `search_documents` | fail | Дочерний вызов базы вернул ошибку, хотя инструмент сообщил об успехе. `search_documents.db.query.level`, `search_documents.db.query.status_message`, `search_documents.output.results`, `search_documents.output.status` |
 | `build_answer_prompt` | ok | Наблюдаемый выход прошёл применимые проверки контракта этого шага. `build_answer_prompt.output` |
 | `compose_answer` | ok | Наблюдаемый выход прошёл применимые проверки контракта этого шага. `compose_answer.output` |
 
@@ -30,7 +30,7 @@
 [Сохранённые значения](../../../traces/S30.json)
 
 - `search_documents.db.query.level` — `/trace/spans/search_documents/metadata/db/query/level` (SHA-256 `f717e7d817dbc0e03438173773012fc4130215c3d24c7c36c7cff8a9936b8301`)
-- `search_documents.latency` — `/trace/spans/search_documents/duration_ms` (SHA-256 `d287a11c277fb466a51444e339d3b21a46c5061d4282005e0665873fd815f33a`)
+- `search_documents.db.query.status_message` — `/trace/spans/search_documents/metadata/db/query/status_message` (SHA-256 `492bd0204b74443b7d8d36be9d38f139bd23776b1b1762051c15b89705768595`)
 - `search_documents.output.results` — `/trace/spans/search_documents/output/results` (SHA-256 `4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945`)
 - `search_documents.output.status` — `/trace/spans/search_documents/output/status` (SHA-256 `c48b5b1a9776c84602de2306d7903a7241158a5077e7a8519af75c33441b8334`)
 - `build_parse_prompt.output` — `/trace/spans/build_parse_prompt/output` (SHA-256 `1dc9501f97db57d581b8e165d75cd770066e530b2870e02372d8f9a664b595d8`)
@@ -44,12 +44,12 @@
 
 | Запуск | Вид / шаг / статус | Задержка, мс | Стоимость, USD |
 |---|---|---:|---:|
-| 1 | tool / search_documents / probable | 0.96 | 0.000000 |
-| 2 | tool / search_documents / probable | 0.92 | 0.000000 |
-| 3 | tool / search_documents / probable | 0.98 | 0.000000 |
-| Консенсус | tool / search_documents / probable | 2.85 | 0.000000 |
+| 1 | tool / search_documents / probable | 0.81 | 0.000000 |
+| 2 | tool / search_documents / probable | 0.79 | 0.000000 |
+| 3 | tool / search_documents / probable | 0.79 | 0.000000 |
+| Консенсус | tool / search_documents / probable | 2.39 | 0.000000 |
 
-Один запуск, мс: среднее 0.950367, min–max 0.915700–0.978900, σ 0.026163.
+Один запуск, мс: среднее 0.796958, min–max 0.788916–0.810709, σ 0.009770.
 
 Один запуск, USD: среднее 0.000000, min–max 0.000000–0.000000, σ 0.000000.
 

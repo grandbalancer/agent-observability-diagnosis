@@ -1,7 +1,7 @@
 # Диагностика сбоя агента
 
-- Разбор `c0a9510d81eb4c5f91074160161b3939`
-- Трейс `62fbbdaab3524219a34c6071afd33f60`
+- Разбор `483475fb5df84366b63dd9358a2f59c2`
+- Трейс `435506b6317f446b9f7b7efea9de24b7`
 - Статус вероятно (`probable`)
 - Вид сбоя `model`
 - Корневой шаг `compose_answer`
@@ -41,12 +41,12 @@
 
 | Запуск | Вид / шаг / статус | Задержка, мс | Стоимость, USD |
 |---|---|---:|---:|
-| 1 | model / compose_answer / probable | 0.67 | 0.000000 |
-| 2 | model / compose_answer / probable | 0.60 | 0.000000 |
-| 3 | model / compose_answer / probable | 0.57 | 0.000000 |
-| Консенсус | model / compose_answer / probable | 1.84 | 0.000000 |
+| 1 | model / compose_answer / probable | 0.55 | 0.000000 |
+| 2 | model / compose_answer / probable | 0.53 | 0.000000 |
+| 3 | model / compose_answer / probable | 0.54 | 0.000000 |
+| Консенсус | model / compose_answer / probable | 1.62 | 0.000000 |
 
-Один запуск, мс: среднее 0.613900, min–max 0.571000–0.671200, σ 0.042155.
+Один запуск, мс: среднее 0.539931, min–max 0.534792–0.546125, σ 0.004687.
 
 Один запуск, USD: среднее 0.000000, min–max 0.000000–0.000000, σ 0.000000.
 

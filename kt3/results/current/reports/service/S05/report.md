@@ -1,7 +1,7 @@
 # Диагностика сбоя агента
 
-- Разбор `b126c2f74f284d3697f82e9177c58de1`
-- Трейс `9f1374faacc045a59169e217177685bc`
+- Разбор `937abde38cb14a95a60828c23afcdfd7`
+- Трейс `fe81140b85284ad390ed9e49ba0e362b`
 - Статус подтверждено (`confirmed`)
 - Вид сбоя `retrieval`
 - Корневой шаг `search_documents.rank`
@@ -22,15 +22,16 @@
 
 Попытки запуска агента — 6.
 
-План — до 6 попыток, 0.060 с, 0.00000 USD. Факт — 6 попыток, 0.003 с, 0.00000 USD.
+План — до 12 попыток, 0.120 с, 0.00000 USD. Факт — 6 попыток, 0.003 с, 0.00000 USD.
 
+Основной план — 6, резерв на ретраи — 6.
 | Подстановка | Повторов | Неверный корень | Неверный итог до | Неверный итог после |
 | --- | ---: | ---: | ---: | ---: |
 | search_documents.rank | 3 | 3 | 3 | 0/3 |
 
 Эталон ранжирования по источнику и фильтрам: `['doc_012']` (count=1).
 
-Точные подстановки — в журнале, analysis_id `b126c2f74f284d3697f82e9177c58de1`, поле `replay[].overrides`.
+Точные подстановки — в журнале, analysis_id `937abde38cb14a95a60828c23afcdfd7`, поле `replay[].overrides`.
 
 ## Ссылки на доказательства
 
@@ -56,12 +57,12 @@
 
 | Запуск | Вид / шаг / статус | Задержка, мс | Стоимость, USD |
 |---|---|---:|---:|
-| 1 | retrieval / search_documents.rank / confirmed | 7.03 | 0.000000 |
-| 2 | retrieval / search_documents.rank / confirmed | 7.10 | 0.000000 |
-| 3 | retrieval / search_documents.rank / confirmed | 6.84 | 0.000000 |
-| Консенсус | retrieval / search_documents.rank / confirmed | 20.98 | 0.000000 |
+| 1 | retrieval / search_documents.rank / confirmed | 6.58 | 0.000000 |
+| 2 | retrieval / search_documents.rank / confirmed | 6.30 | 0.000000 |
+| 3 | retrieval / search_documents.rank / confirmed | 6.41 | 0.000000 |
+| Консенсус | retrieval / search_documents.rank / confirmed | 19.29 | 0.000000 |
 
-Один запуск, мс: среднее 6.992167, min–max 6.843600–7.101700, σ 0.108924.
+Один запуск, мс: среднее 6.430250, min–max 6.299708–6.578708, σ 0.114604.
 
 Один запуск, USD: среднее 0.000000, min–max 0.000000–0.000000, σ 0.000000.
 

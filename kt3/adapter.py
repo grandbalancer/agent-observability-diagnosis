@@ -13,6 +13,24 @@ class ReferenceContract:
 
 
 @dataclass(frozen=True)
+class ConfirmationRule:
+    """Серия из n запусков: подтверждение, если до подстановки ошибок не меньше high, после — не больше low."""
+    n: int
+    high: int
+    low: int
+
+    def __post_init__(self):
+        if not (isinstance(self.n, int) and isinstance(self.high, int) and isinstance(self.low, int)
+                and 0 <= self.low < self.high <= self.n):
+            raise ValueError("Правило подтверждения требует 0 <= low < high <= n")
+
+
+# §8.2: 3/3/0 для воспроизводимого агента, 7/6/1 по умолчанию для стохастического.
+DETERMINISTIC_RULE = ConfirmationRule(3, 3, 0)
+STOCHASTIC_RULE = ConfirmationRule(7, 6, 1)
+
+
+@dataclass(frozen=True)
 class AgentDescription:
     steps: tuple[str, ...]
     failure_types: dict[str, str]
@@ -21,6 +39,11 @@ class AgentDescription:
     consumers: dict[str, tuple[str, ...]] = field(default_factory=dict)
     reference: ReferenceContract | None = None
     equivalent: Callable | None = None
+    deterministic_rule: ConfirmationRule = DETERMINISTIC_RULE
+    stochastic_rule: ConfirmationRule = STOCHASTIC_RULE
+
+    def confirmation_rule(self, deterministic):
+        return self.deterministic_rule if deterministic else self.stochastic_rule
 
     def missing_io(self, trace, *, prompts=(), required=()):
         spans = trace["spans"]

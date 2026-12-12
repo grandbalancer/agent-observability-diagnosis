@@ -1,7 +1,7 @@
 {
   "kind": "saved_trace_regression",
-  "code_sha256": "e28db7f9a25c38a7bc065681bd0e80e0edda681da523cb760d6ade459f3e0f15",
-  "source_run_code_sha256": "4610e426d517b6d027c2a05d5aa4627cdeef8cb6eaff53eed9996c83b38a0aab",
+  "code_sha256": "513061b3bf989bc99c0349d0339136b0261faad61e30689d8c3263356661205d",
+  "source_run_code_sha256": "513061b3bf989bc99c0349d0339136b0261faad61e30689d8c3263356661205d",
   "preflight": "reused",
   "full_corpus": false,
   "scenarios": {
@@ -276,6 +276,11 @@
     "replay_count": 15,
     "replay_plan": {
       "series_size": 3,
+      "rule": {
+        "n": 3,
+        "high": 3,
+        "low": 0
+      },
       "per_attempt": {
         "usd": 0.0,
         "seconds": 0.01
@@ -350,6 +355,11 @@
         "replay_count": 0,
         "replay_plan": {
           "series_size": 3,
+          "rule": {
+            "n": 3,
+            "high": 3,
+            "low": 0
+          },
           "per_attempt": {
             "usd": 0.0,
             "seconds": 0.01
@@ -389,6 +399,11 @@
         "replay_count": 7,
         "replay_plan": {
           "series_size": 3,
+          "rule": {
+            "n": 3,
+            "high": 3,
+            "low": 0
+          },
           "per_attempt": {
             "usd": 0.0,
             "seconds": 0.01
@@ -439,6 +454,11 @@
         "replay_count": 15,
         "replay_plan": {
           "series_size": 3,
+          "rule": {
+            "n": 3,
+            "high": 3,
+            "low": 0
+          },
           "per_attempt": {
             "usd": 0.0,
             "seconds": 0.01
@@ -487,6 +507,11 @@
         "replay_count": 15,
         "replay_plan": {
           "series_size": 3,
+          "rule": {
+            "n": 3,
+            "high": 3,
+            "low": 0
+          },
           "per_attempt": {
             "usd": 0.0,
             "seconds": 0.01
@@ -548,6 +573,11 @@
         "replay_count": 21,
         "replay_plan": {
           "series_size": 3,
+          "rule": {
+            "n": 3,
+            "high": 3,
+            "low": 0
+          },
           "per_attempt": {
             "usd": 0.0,
             "seconds": 0.01
@@ -609,6 +639,11 @@
         "replay_count": 21,
         "replay_plan": {
           "series_size": 3,
+          "rule": {
+            "n": 3,
+            "high": 3,
+            "low": 0
+          },
           "per_attempt": {
             "usd": 0.0,
             "seconds": 0.01

@@ -1,7 +1,7 @@
 # Диагностика сбоя агента
 
-- Разбор `dcda0ee9a47e47e88d2836b8d276c8be`
-- Трейс `70380ddc4f70451ca19685f8480712e4`
+- Разбор `95cbf25be7454a0da6ec93381aecf37b`
+- Трейс `58a6e32404e1402d9b3b15da2d0ef624`
 - Статус вероятно (`probable`)
 - Вид сбоя `prompt`
 - Корневой шаг `build_parse_prompt`
@@ -9,7 +9,7 @@
 
 Эталон итога — явные ограничения запроса; фильтры `{'format': 'docx'}`.
 
-Вторые причины — `search_documents`
+Вторые причины — `search_documents` (unchecked)
 
 B0 выдаёт диагноз по чек-листу. Повторы и подстановка эталона доступны в системе.
 
@@ -54,12 +54,12 @@ B0 выдаёт диагноз по чек-листу. Повторы и под�
 
 | Запуск | Вид / шаг / статус | Задержка, мс | Стоимость, USD |
 |---|---|---:|---:|
-| 1 | prompt / build_parse_prompt / probable | 0.65 | 0.000000 |
-| 2 | prompt / build_parse_prompt / probable | 0.56 | 0.000000 |
-| 3 | prompt / build_parse_prompt / probable | 0.52 | 0.000000 |
-| Консенсус | prompt / build_parse_prompt / probable | 1.73 | 0.000000 |
+| 1 | prompt / build_parse_prompt / probable | 0.44 | 0.000000 |
+| 2 | prompt / build_parse_prompt / probable | 0.41 | 0.000000 |
+| 3 | prompt / build_parse_prompt / probable | 0.40 | 0.000000 |
+| Консенсус | prompt / build_parse_prompt / probable | 1.25 | 0.000000 |
 
-Один запуск, мс: среднее 0.576733, min–max 0.520600–0.645300, σ 0.051662.
+Один запуск, мс: среднее 0.416722, min–max 0.397417–0.441667, σ 0.018500.
 
 Один запуск, USD: среднее 0.000000, min–max 0.000000–0.000000, σ 0.000000.
 
