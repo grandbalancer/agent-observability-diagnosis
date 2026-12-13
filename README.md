@@ -18,16 +18,17 @@
 | Проверка переноса | [Десять публичных трейсов Junkie](kt4/real-junkie.md) |
 | Локальный повтор на коде Junkie | [Запуск и результаты](pilot/README.md), [пример с PDF](pilot/measurements/full-02/E45.md) |
 | Подключение другого агента | [Настройки проекта](profiles/), [проверка переноса](measurements/README.md) |
-| Итоговые числа | [design doc §8.3](design_doc.md#83-замер-на-dev) |
+| КТ-4, holdout | [Открытие и прогон](kt4/holdout-run.md), [разборы провалов](kt4/failures.md), [дашборд](kt4/dashboard-holdout-sol.md) |
+| Итоговые числа | [dev, §8.3](design_doc.md#83-замер-на-dev), [holdout, §8.5](design_doc.md#85-прогон-на-holdout) |
 
 ## Структура
 
 ```
-design_doc.md                  design doc (версия 0.17)
+design_doc.md                  design doc (версия 1.0)
 adr/                           архитектурные решения
 kt2/                           методика оценивания (КТ-2)
 ├── agent_eval/                копия eval-сета Junkie на закреплённом коммите
-└── service_eval/              наш eval-сет: dev.jsonl (54), holdout/manifest.json (26, сам набор вне git),
+└── service_eval/              наш eval-сет: dev.jsonl (54), holdout/ (26, открыт на КТ-4),
     ├── taxonomy.md            шаги агента и виды сбоев
     ├── evidence_checks.jsonl  условия на сохранённых значениях для проверки доказательств
     ├── annotation/            слепые карточки, форма разметки, две разметки, согласие и разбор расхождений
@@ -41,10 +42,11 @@ kt3/                           харнесс и прототип (КТ-3)
 ├── results/kt4-freeze*/       замеры до подключения трейсинга
 ├── results/kt4-rules/         правила с трейсингом
 ├── results/kt4-sol/           GPT 6.2 Sol с трейсингом
+├── results/kt4-holdout-*/     holdout: правила, Sol, правила после исправлений
 ├── h0.md, h0-cards/           пилот замера времени инженера (H0)
 └── m7-human.md                ручная проверка доказательств
 kt4/                           Langfuse, сводки и проверка переноса
-dashboard/                     дашборд по трейсам dev
+dashboard/                     дашборд по трейсам dev и holdout
 pilot/                         локальный повтор поиска Junkie
 diagnose/                      разбор по настройкам проекта
 profiles/                      таксономии, правила и доступные участки кода

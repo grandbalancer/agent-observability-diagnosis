@@ -89,7 +89,9 @@ H19 и H26 — неполные трейсы (`incomplete_inputs`).
 
 ## Прогон с моделью
 
-Команду запускает Тимофей: шлюз CLIProxyAPI настроен у него.
+Прогон с GPT 6.2 Sol выполнен 13.12.2026 через шлюз CLIProxyAPI: [сводка](../kt3/results/kt4-holdout-sol/summary.json), [дашборд](dashboard-holdout-sol.md). Сервис с Sol: M1 14/21, M3 10/21, ложных подтверждений 0/10, M8 24/26. Сравнение всех конфигураций и разбор промахов — в §8.5 [design doc](../design_doc.md#85-прогон-на-holdout).
+
+Команды прогона и проверки:
 
 ```sh
 holdout="--suite holdout --cases-file kt2/service_eval/holdout/holdout-1.4.jsonl --evidence-checks kt2/service_eval/holdout/evidence_checks.jsonl"
