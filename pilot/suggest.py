@@ -11,7 +11,7 @@ from pydantic import BaseModel
 from kt3.common import ROOT, jsonl
 from kt3.model import HypothesisModel, RecordedModel, append_row
 from kt3.runtime import ToolError
-from .traces import load, pick
+from .traces import load, pick, read
 
 
 class Proposal(BaseModel, extra="forbid"):
@@ -58,24 +58,33 @@ def client(recording=None):
     config["max_output_tokens"] = 1024
     if recording:
         return RecordedModel(dict(config, responses=str(recording.resolve())))
+    if (config["model_version"] != "gpt-6.2-sol"
+            or config["endpoint"] != "http://127.0.0.1:8317/v1/chat/completions"):
+        raise ValueError("Для пилота нужен локальный CLIProxyAPI и gpt-6.2-sol")
     return HypothesisModel(config)
 
 
-def ask(model, trace):
+def ask(model, trace, complaint=""):
     call = model.for_analysis(trace["trace_id"])
-    request, tokens = call._request(PROMPT, payload(trace), Proposal)
+    data = payload(trace)
+    if complaint:
+        data["complaint"] = complaint
+    request, tokens = call._request(PROMPT, data, Proposal)
     content, usage = call._ask(request, tokens, timeout=60)
     return Proposal.model_validate_json(content), usage
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--archives", type=Path, required=True)
+    group = parser.add_mutually_exclusive_group(required=True)
+    group.add_argument("--archives", type=Path)
+    group.add_argument("--traces", type=Path)
     parser.add_argument("--out", type=Path, required=True)
     parser.add_argument("--workers", type=int, choices=(1, 2, 3), default=2)
     parser.add_argument("--limit", type=int)
     args = parser.parse_args()
-    traces = load(args.archives)[:args.limit]
+    traces = load(args.archives) if args.archives else [read(p) for p in sorted(args.traces.glob("*.json"))]
+    traces = traces[:args.limit]
     done = {r["analysis_id"] for r in jsonl(args.out)} if args.out.exists() else set()
     pending = [t for t in traces if t["trace_id"] not in done]
     model = client()
