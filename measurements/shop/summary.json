@@ -1,0 +1,100 @@
+{
+  "commit": "b3448fee526eb235b318284f26941875ed52b9fa",
+  "predictions_sha256": "897b67f311bae1a5a48ed5a944673e4f52d6fd6abe64987d85ab769c5e4ba68b",
+  "n": 90,
+  "detection": {
+    "TP": 17,
+    "FP": 32,
+    "TN": 41,
+    "FN": 0,
+    "precision": 0.3469387755102041,
+    "recall": 1.0
+  },
+  "tool_error_baseline": {
+    "TP": 5,
+    "FP": 13,
+    "TN": 60,
+    "FN": 12,
+    "precision": 0.2777777777777778,
+    "recall": 0.29411764705882354
+  },
+  "adjudicated": 28,
+  "adjudicated_step": {
+    "n": 17,
+    "matches": 9,
+    "last_tool_error_matches": 3,
+    "last_step_matches": 8
+  },
+  "divergence_step": {
+    "n": 29,
+    "matches": 13,
+    "last_tool_error_matches": 8,
+    "last_step_matches": 11
+  },
+  "versions": {
+    "v1": {
+      "n": 45,
+      "detection": {
+        "TP": 12,
+        "FP": 14,
+        "TN": 19,
+        "FN": 0,
+        "precision": 0.46153846153846156,
+        "recall": 1.0
+      },
+      "tool_error_baseline": {
+        "TP": 4,
+        "FP": 5,
+        "TN": 28,
+        "FN": 8,
+        "precision": 0.4444444444444444,
+        "recall": 0.3333333333333333
+      },
+      "adjudicated": 24,
+      "adjudicated_step": {
+        "n": 14,
+        "matches": 8,
+        "last_tool_error_matches": 3,
+        "last_step_matches": 8
+      },
+      "divergence_step": {
+        "n": 18,
+        "matches": 9,
+        "last_tool_error_matches": 4,
+        "last_step_matches": 9
+      }
+    },
+    "v2": {
+      "n": 45,
+      "detection": {
+        "TP": 5,
+        "FP": 18,
+        "TN": 22,
+        "FN": 0,
+        "precision": 0.21739130434782608,
+        "recall": 1.0
+      },
+      "tool_error_baseline": {
+        "TP": 1,
+        "FP": 8,
+        "TN": 32,
+        "FN": 4,
+        "precision": 0.1111111111111111,
+        "recall": 0.2
+      },
+      "adjudicated": 4,
+      "adjudicated_step": {
+        "n": 3,
+        "matches": 1,
+        "last_tool_error_matches": 0,
+        "last_step_matches": 0
+      },
+      "divergence_step": {
+        "n": 11,
+        "matches": 4,
+        "last_tool_error_matches": 4,
+        "last_step_matches": 2
+      }
+    }
+  }
+}
