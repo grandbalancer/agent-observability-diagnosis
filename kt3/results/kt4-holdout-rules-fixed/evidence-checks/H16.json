@@ -1,0 +1,18 @@
+[
+  {
+    "check": [
+      "search_documents.output.results[doc_073].source",
+      "ne_ref",
+      "source:doc_073.path"
+    ],
+    "passed": true
+  },
+  {
+    "check": [
+      "search_documents.metadata.cache_hit",
+      "eq",
+      true
+    ],
+    "passed": true
+  }
+]

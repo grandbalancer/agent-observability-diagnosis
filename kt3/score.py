@@ -244,6 +244,8 @@ def render(report, artifact_link=None):
     reference = report.get("reference")
     if report["failure_type"] == "none":
         lines += ["Сбой не найден: итог совпал с эталоном.", ""]
+    elif report["termination"] == "service_error":
+        lines += ["Разбор прервался ошибкой диагноста, шаги не проверены. Это отказ сервиса, а не вывод о трейсе.", ""]
     elif report["termination"] == "no_consensus":
         lines += ["Запуски разошлись, ни один диагноз не набрал большинства. Доказательства отдельных "
                   "запусков в журнале повторов.", ""]

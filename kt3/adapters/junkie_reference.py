@@ -150,7 +150,8 @@ def replacement(step, trace, source, required, reference=None):
     if step in {"search_documents", "search_documents.rank"}:
         arguments = tool.get("input", {})
         eligible = eligible_documents(trace, source, arguments.get("filters", {}))
-        existing = {row["doc_id"]: row for row in tool.get("output", {}).get("results", [])}
+        rows = tool.get("output", {}).get("results", [])
+        existing = {row["doc_id"]: row for row in rows} if isinstance(rows, list) else {}
         candidates = [doc_id for doc_id in ranked.get("doc_ids", []) if doc_id in eligible]
         required_eligible = sorted(required & eligible.keys())
         if not arguments.get("query") and not arguments.get("selected_ids"):

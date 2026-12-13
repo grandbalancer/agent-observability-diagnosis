@@ -80,5 +80,26 @@ class HoldoutAgentTest(unittest.TestCase):
         self.assertTrue(complaint_visible("overflow", search, trace("search", [row] * 1 + [dict(row, doc_id=f"d{i}") for i in range(6)]), gold, docs))
 
 
+
+class HoldoutFixesTest(unittest.TestCase):
+    """Исправления после разборов 3.6 на сохранённых трейсах holdout."""
+
+    def observe(self, case):
+        from kt3.adapters.junkie_ref import observe
+        from kt3.common import ROOT
+        artifact = json.loads((ROOT / "kt3/results/kt4-holdout-rules/traces" / f"{case}.json").read_text(encoding="utf-8"))
+        return observe(artifact["trace"], artifact["source_manifest"], artifact["index_snapshot"],
+                       artifact["request"]["complaint"], advanced=True)
+
+    def test_h24_string_results_is_tool_finding(self):
+        findings = self.observe("H24")
+        self.assertIn("invalid_tool_results", findings["search_documents"]["reasons"])
+
+    def test_h15_no_retry_claim_without_second_attempt(self):
+        findings = self.observe("H15")
+        self.assertNotIn("invalid_arguments_retry", findings["search_documents"]["reasons"])
+        self.assertIn("tool_error", findings["search_documents"]["reasons"])
+
+
 if __name__ == "__main__":
     unittest.main()

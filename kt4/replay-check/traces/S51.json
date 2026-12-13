@@ -1,7 +1,7 @@
 {
   "trace": {
-    "trace_id": "126422c59ded4e0886575e0f601ec579",
-    "started_at": "2026-12-13T13:01:10.090696+00:00",
+    "trace_id": "3c91d9deec904b7dba90b8e2c80beb49",
+    "started_at": "2026-12-13T23:27:03.039061+00:00",
     "metadata": {
       "git_sha": "252590ea85add0d1d26926eaa75ac5d0df6de572",
       "config_hash": "57902e3b89d2ab506dc63ba110b41327a6f257d5fe8cf51154aa15c4a0181826",
@@ -75,7 +75,7 @@
         },
         "level": "DEFAULT",
         "status_message": null,
-        "duration_ms": 0.014208024367690086,
+        "duration_ms": 0.014249933883547783,
         "model": "junkie-ref-rules-v1",
         "model_parameters": {
           "temperature": 0,
@@ -104,7 +104,7 @@
         },
         "level": "DEFAULT",
         "status_message": null,
-        "duration_ms": 0.0398330157622695
+        "duration_ms": 0.04233303479850292
       },
       "search_documents": {
         "name": "search_documents",
@@ -318,7 +318,7 @@
         },
         "level": "DEFAULT",
         "status_message": null,
-        "duration_ms": 0.04833308048546314
+        "duration_ms": 0.05125009920448065
       },
       "build_answer_prompt": {
         "name": "build_answer_prompt",
@@ -342,7 +342,7 @@
         },
         "level": "DEFAULT",
         "status_message": null,
-        "duration_ms": 0.011124997399747372
+        "duration_ms": 0.011750031262636185
       },
       "compose_answer": {
         "name": "compose_answer",
@@ -369,7 +369,7 @@
         },
         "level": "DEFAULT",
         "status_message": null,
-        "duration_ms": 0.012665987014770508,
+        "duration_ms": 0.012875068932771683,
         "model": "junkie-ref-rules-v1",
         "model_parameters": {
           "temperature": 0,
@@ -388,7 +388,7 @@
       "has_more": false,
       "error": null
     },
-    "duration_ms": 0.5221249302849174,
+    "duration_ms": 0.5072500789538026,
     "cost_usd": 0.0
   },
   "source_manifest": {

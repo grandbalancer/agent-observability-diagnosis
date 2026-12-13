@@ -81,7 +81,7 @@ def holds(claim, values, artifact):
     if reason in {"rank_error", "tool_error"}:
         return a == "ERROR"
     if reason == "invalid_tool_results":
-        return len(a) > 5 or any(not row.get("source") for row in a)
+        return not isinstance(a, list) or len(a) > 5 or any(not row.get("source") for row in a)
     if reason == "duplicate_tool_results":
         return len({row["doc_id"] for row in a}) < len(a)
     if reason == "overflow_mismatch":

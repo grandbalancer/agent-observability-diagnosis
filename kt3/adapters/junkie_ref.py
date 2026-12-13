@@ -21,6 +21,10 @@ def observe(trace, source, index, complaint, *, advanced, code_available=True, r
     metadata = rank.get("metadata", {})
     index_version = metadata.get("index_version")
     results = tool_out.get("results", [])
+    # Holdout H24: адаптер может вернуть не список. Это нарушение контракта инструмента, а не повод падать.
+    malformed = not isinstance(results, list)
+    if malformed:
+        results = []
     user = trace["metadata"]["user_id"]
     own = {i: d for i, d in (source or {}).items() if d["owner_id"] == user}
     findings = {}
@@ -71,7 +75,7 @@ def observe(trace, source, index, complaint, *, advanced, code_available=True, r
     filters = tool_input.get("filters", {})
     if tool_out:
         count = rank_out.get("count")
-        if any(not row.get("source") for row in results) or len(results) > 5:
+        if malformed or any(not row.get("source") for row in results) or len(results) > 5:
             add("search_documents", "invalid_tool_results", "search_documents.output.results")
         if len({d["doc_id"] for d in results}) < len(results):
             add("search_documents", "duplicate_tool_results", "search_documents.output.results")
@@ -96,7 +100,9 @@ def observe(trace, source, index, complaint, *, advanced, code_available=True, r
                 add("search_documents", "masked_db_error", "search_documents.db.query.level",
                     "search_documents.db.query.status_message", "search_documents.output.results")
             attempts = tool["metadata"]["attempts"]
-            if attempts[0]["status"] == "error" and attempts[0]["status_message"] == "invalid_arguments":
+            # Holdout H15: повтор есть, только если после ошибки аргументов была вторая попытка.
+            if (len(attempts) > 1 and attempts[0]["status"] == "error"
+                    and attempts[0]["status_message"] == "invalid_arguments"):
                 add("search_documents", "invalid_arguments_retry", "search_documents[1].status_message",
                     "search_documents[2].input")
             if any(db["input"].get(key) != tool_input.get(key) for key in ("query", "filters")):

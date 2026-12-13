@@ -1,7 +1,7 @@
 # Диагностика сбоя агента
 
 - Разбор `0b160a860c6f40c5858db9524c103763`
-- Трейс `5ad4b82fead043a4a9f47be9b25e5533`
+- Трейс `1381a3b48759456197ed0e593515c9df`
 - Статус вероятно (`probable`)
 - Вид сбоя `prompt`
 - Корневой шаг `build_answer_prompt`
@@ -43,11 +43,11 @@ B0 выдаёт диагноз по чек-листу. Повторы и под�
 | Запуск | Вид / шаг / статус | Задержка, мс | Стоимость, USD |
 |---|---|---:|---:|
 | 1 | prompt / build_answer_prompt / probable | 0.44 | 0.000000 |
-| 2 | prompt / build_answer_prompt / probable | 0.37 | 0.000000 |
-| 3 | prompt / build_answer_prompt / probable | 0.36 | 0.000000 |
-| Консенсус | prompt / build_answer_prompt / probable | 1.18 | 0.000000 |
+| 2 | prompt / build_answer_prompt / probable | 0.39 | 0.000000 |
+| 3 | prompt / build_answer_prompt / probable | 0.38 | 0.000000 |
+| Консенсус | prompt / build_answer_prompt / probable | 1.21 | 0.000000 |
 
-Один запуск, мс: среднее 0.392167, min–max 0.364208–0.441542, σ 0.035016.
+Один запуск, мс: среднее 0.402125, min–max 0.379750–0.439291, σ 0.026462.
 
 Один запуск, USD: среднее 0.000000, min–max 0.000000–0.000000, σ 0.000000.
 
