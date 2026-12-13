@@ -17,6 +17,7 @@
 | КТ-4, разбор по ID | [Запуск и реплей](kt4/README.md), [сводка](kt4/dashboard.md), [пример S39](kt3/results/kt4-sol/reports/service/S39/report.md) |
 | Проверка переноса | [Десять публичных трейсов Junkie](kt4/real-junkie.md) |
 | Локальный повтор на коде Junkie | [Запуск и результаты](pilot/README.md), [пример с PDF](pilot/measurements/full-02/E45.md) |
+| Подключение другого агента | [Настройки проекта](profiles/), [проверка переноса](measurements/README.md) |
 | Итоговые числа | [design doc §8.3](design_doc.md#83-замер-на-dev) |
 
 ## Структура
@@ -44,6 +45,11 @@ kt3/                           харнесс и прототип (КТ-3)
 └── m7-human.md                ручная проверка доказательств
 kt4/                           Langfuse, сводки и проверка переноса
 dashboard/                     дашборд по трейсам dev
+pilot/                         локальный повтор поиска Junkie
+diagnose/                      разбор по настройкам проекта
+profiles/                      таксономии, правила и доступные участки кода
+examples/                      примеры выгрузки и повтора
+measurements/                  результаты проверки переноса
 ```
 
 ## Запуск
