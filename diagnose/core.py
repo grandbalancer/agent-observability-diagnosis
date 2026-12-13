@@ -126,4 +126,3 @@ def analyze(row, profile, *, complaint="", repo=None, records=None, model=None, 
             "model_key": result["key"] if result else None, "usage": result["usage"] if result else None,
             "observation": proposal.reason if result and proposal.step == 0 else "",
             "next": proposal.next_check if result and proposal.step == 0 else ""}
-

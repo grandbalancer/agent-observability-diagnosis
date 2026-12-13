@@ -49,12 +49,13 @@ def run(runner, repo, trace, actions):
 
 def replay(runner, repo, trace, proposal, tools):
     actions = [{"name": s["name"], "input": s["input"]} for s in trace["steps"]]
-    trial = {"baseline": "error", "edit": None}
+    baseline = "error"
     try:
         original = run(runner, repo, trace, actions)
         if any(digest(original[key]) != digest(trace[key]) for key in ("steps", "final")):
             return {"baseline": "mismatch", "edit": None}
-        trial["baseline"] = "matched"
+        baseline = "matched"
+        trial = {"baseline": baseline, "edit": None}
         edited = change(actions, proposal, tools) if proposal else None
         if edited:
             after = run(runner, repo, trace, edited)
@@ -71,6 +72,5 @@ def replay(runner, repo, trace, proposal, tools):
                          errors_after=sum(s["error"] for s in after["steps"]),
                          final_changed=after["final"] != original["final"], after_sha256=digest(after))
     except (OSError, subprocess.SubprocessError, ValueError, AttributeError, TypeError, KeyError):
-        trial["problem"] = "Не удалось выполнить проверку в локальной среде"
+        return {"baseline": baseline, "edit": None, "problem": "Не удалось выполнить проверку в локальной среде"}
     return trial
-

@@ -7,6 +7,7 @@ from pathlib import Path
 from kt3.common import json_bytes, jsonl, write_json
 
 from .core import analyze
+from .langfuse import fetch
 from .model import cache, client
 from .project import Profile, normalize
 from .report import markdown
@@ -19,6 +20,19 @@ def prediction(report):
         trial = report["replay"]
         row["replay"] = {k: v for k, v in trial.items() if k not in {"call", "observed", "before_state", "after_state"}}
     return row
+
+
+def save_batch(reports, args):
+    if len({r["trace_id"] for r in reports}) != len(reports):
+        raise ValueError("Повторяется ID запуска")
+    if args.recorded and any(r["model_key"] is None for r in reports):
+        raise ValueError("Для части трейсов нет сохранённого ответа на этот запрос")
+    args.out.mkdir(parents=True, exist_ok=True)
+    temporary = args.out / "predictions.jsonl.part"
+    with temporary.open("wb") as out:
+        for report in reports:
+            out.write(json_bytes(prediction(report)) + b"\n")
+    temporary.replace(args.out / "predictions.jsonl")
 
 
 def main():
@@ -47,7 +61,6 @@ def main():
     try:
         profile = Profile.model_validate_json(args.project.read_bytes())
         if args.langfuse:
-            from .langfuse import fetch
             rows = [fetch(args.langfuse, args.env)]
         else:
             rows = jsonl(args.input) if args.input.suffix == ".jsonl" else [json.loads(args.input.read_bytes())]
@@ -68,14 +81,7 @@ def main():
             (args.out / "report.md").write_text(text, encoding="utf-8")
             print(text, end="")
             return
-        if len({r["trace_id"] for r in reports}) != len(reports):
-            parser.error("Повторяется ID запуска")
-        if args.recorded and any(r["model_key"] is None for r in reports):
-            parser.error("Для части трейсов нет сохранённого ответа на этот запрос")
-        args.out.mkdir(parents=True, exist_ok=True)
-        with (args.out / "predictions.jsonl").open("wb") as out:
-            for report in reports:
-                out.write(json_bytes(prediction(report)) + b"\n")
+        save_batch(reports, args)
     except (OSError, ValueError) as exc:
         parser.error(str(exc))
 

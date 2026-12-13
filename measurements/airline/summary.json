@@ -1,0 +1,11 @@
+{
+  "total": 70,
+  "covered": 32,
+  "coverage": 0.45714285714285713,
+  "exact": 14,
+  "exact_rate": 0.2,
+  "within_one": 14,
+  "within_one_rate": 0.2,
+  "last_reply_exact": 1,
+  "last_reply_rate": 0.014285714285714285
+}
