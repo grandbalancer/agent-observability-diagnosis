@@ -1,0 +1,13 @@
+id,ok,original,trace,rules,sol,diagnosis,probe,effect,after_ok,exact,after_exact
+N01,False,,,,parse_query,,model,changed,True,False,True
+N02,True,,,,parse_query,,,untested,,True,
+N03,False,,,,parse_query,,,untested,,False,
+N04,False,,,parse_query,parse_query,parse_query,explicit,changed,True,False,True
+N05,False,,,parse_query,parse_query,parse_query,filename,returned,True,False,True
+N06,False,parse_query,,parse_query,parse_query,parse_query,explicit,changed,True,False,True
+N07,False,,,,parse_query,,model,changed,True,False,True
+N08,True,,,,parse_query,,model,unchanged,True,True,True
+N09,False,,,,parse_query,,,untested,,False,
+N10,True,,,,parse_query,,model,changed,True,False,True
+N11,False,,,,parse_query,,model,returned,True,False,True
+N12,False,,,parse_query,parse_query,parse_query,explicit,changed,True,False,True
