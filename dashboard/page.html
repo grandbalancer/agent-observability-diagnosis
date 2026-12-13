@@ -3,35 +3,19 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
-  <title>Junkie · Диагностика</title>
+  <title>Разборы</title>
   <style>{{style.css}}</style>
 </head>
 <body>
   <header>
     <div class="wrap bar">
-      <div class="brand">
-        <svg width="29" height="29" viewBox="3 3 26 26" aria-hidden="true">
-          <path d="M6 9H19 M11 16H26 M6 23H14" stroke="#1e1f1c" stroke-width="3.5" stroke-linecap="round"/>
-          <circle cx="21" cy="23" r="2" fill="#bf4027"/>
-        </svg>
-        Junkie <span>Диагностика</span>
-      </div>
       <nav aria-label="Разделы">
         <button data-tab="overview">Разборы</button>
         <button data-tab="compare">Сравнение</button>
         <button data-tab="check">Проверка по шагам</button>
       </nav>
-      <a id="external" target="_blank" rel="noopener">Langfuse <span aria-hidden="true">↗</span></a>
-    </div>
-  </header>
-  <main class="wrap">
-    <div class="toolbar">
-      <div><h1></h1><div id="scope"></div></div>
       <div class="controls">
         <label class="select">
-          <svg width="17" height="17" viewBox="0 0 20 20" aria-hidden="true">
-            <path d="m2 6 8-4 8 4-8 4z M2 10l8 4 8-4 M2 14l8 4 8-4" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-width="1.6"/>
-          </svg>
           <select id="source" aria-label="Прогон">
             <option value="sol">GPT 6.2 Sol</option>
             <option value="rules">Без модели</option>
@@ -45,6 +29,8 @@
         </div>
       </div>
     </div>
+  </header>
+  <main class="wrap">
     <aside id="notice" hidden>Реплей на сохранённых ответах. Время измерено локально, стоимость взята из исходного прогона.</aside>
     <section id="overview">
       <div class="panel">
@@ -68,7 +54,7 @@
           <div class="outcomes">
             <div class="row"><h2>Статусы</h2><span id="total"></span></div>
             <div id="map" aria-label="Статусы по кейсам"></div>
-            <div class="map-caption"><span>Один столбец на кейс</span><span>3 повтора</span></div>
+            <div class="map-caption"><span>Один столбец на кейс</span><span id="scope"></span></div>
             <div id="statuses"></div>
           </div>
         </div>
@@ -120,7 +106,10 @@
     </section>
     <section id="compare" hidden></section>
     <section id="check" hidden></section>
-    <footer></footer>
+    <footer>
+      <span id="origin"></span>
+      <a id="external" target="_blank" rel="noopener">Все трейсы ↗</a>
+    </footer>
   </main>
   <dialog aria-labelledby="detail-title"></dialog>
   <div id="tip" role="tooltip" hidden></div>

@@ -4,7 +4,6 @@ const data = JSON.parse($('#data').textContent)
 const modes = {baseline:'B0', hypotheses:'Гипотезы', service:'Сервис'}
 const statuses = {confirmed:'Подтверждено', probable:'Нужна проверка', unresolved:'Без диагноза'}
 const kinds = {retrieval:'Поиск', tool:'Инструмент', prompt:'Промпт', model:'Модель', none:'Нет сбоя'}
-const titles = {overview:'Разборы агента', compare:'Сравнение режимов', check:'Проверка по шагам'}
 const labels = ['P50','P95','Максимум']
 const pageSize = 12
 let tab = 'overview', mode = 'service', source = 'sol'
@@ -19,7 +18,7 @@ const pct = (n,total) => num(100*n/total,1)+'%'
 const esc = s => String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
 const metric = () => $('#measure').value
 const statusText = s => `<span class="status ${s}">${statuses[s]}</span>`
-const diagnosis = (step,kind) => step ? `<code>${esc(step)}</code> · ${kinds[kind]}` : kinds[kind] || 'Нет диагноза'
+const diagnosis = (step,kind) => step ? `${kinds[kind]} (<code>${esc(step)}</code>)` : kinds[kind] || 'Нет диагноза'
 function miss(r) {
   const gold = data[source].gold[r.case_id]
   return gold && (r.step!==gold[0] || r.kind!==gold[1])
@@ -79,6 +78,7 @@ function drawChart() {
 
 function drawStatuses() {
   $('#total').textContent = num(runs.length)+' разборов'
+  $('#scope').textContent = `${groups.length} кейса × ${groups[0].length} повтора`
   $('#map').innerHTML = groups.map((group,i) =>
     `<button data-group="${i}" data-id="${group[0].analysis_id}" aria-label="${group[0].case_id}  ${group.map(r => statuses[r.status]).join(', ')}">
       ${group.map(r => `<i data-id="${r.analysis_id}" class="${r.status}"></i>`).join('')}
@@ -97,7 +97,7 @@ function drawRail() {
   const repeats = runs.map(r => r.replay_count)
   const items = [
     ['Цена в среднем', money(sum(costs)/runs.length), 'Всего '+money(sum(costs))],
-    ['Шагов в среднем', num(sum(steps)/runs.length,2), `P95  ${quantile(steps,0.95)} · макс. ${Math.max(...steps)}`],
+    ['Шагов в среднем', num(sum(steps)/runs.length,2), `P95 ${quantile(steps,0.95)}, макс. ${Math.max(...steps)}`],
     ['Ошибки инструментов', num(100*errors/sum(steps),2)+'%', `${errors} из ${num(sum(steps))} вызовов`],
     ['Запуски агента', num(sum(repeats)), `По ${num(sum(repeats)/runs.length,2)} на разбор`],
     ['Остановки по бюджету', num(stops), `Из ${runs.length} разборов`]
@@ -136,7 +136,7 @@ function drawList() {
   $('#list tbody').innerHTML = part.map(r => `<tr data-id="${r.analysis_id}">
     <td><button aria-label="Разбор ${r.case_id}, повтор ${r.repeat}">${r.case_id}</button></td>
     <td>${r.repeat}</td><td>${statusText(r.status)}</td>
-    <td>${kinds[r.kind] || '·'}</td><td><code>${esc(r.step || '·')}</code></td>
+    <td>${kinds[r.kind] || 'Не определён'}</td><td><code>${esc(r.step || 'Не выбран')}</code></td>
     <td>${r.steps}</td><td class="${r.tool_errors?'bad':''}">${r.tool_errors}</td>
     <td>${num(r.cost_usd,6)}</td>
     <td><div class="duration">${time(r.duration_ms)}<span><i class="${r.duration_ms>threshold?'high':''}" style="width:${r.duration_ms*100/maxTime}%"></i></span></div></td>
@@ -167,16 +167,16 @@ function showRun(id) {
   const steps = r.spans.map(([name,start,duration,error]) => {
     const left = Math.min(99.5,100*start/r.duration_ms)
     const width = Math.min(100-left,100*duration/r.duration_ms)
-    return `<div class="span-row ${error?'bad':''}"><code>${esc(name)}${error?' · '+esc(error):''}</code>
+    return `<div class="span-row ${error?'bad':''}"><code>${esc(name)}${error?' ('+esc(error)+')':''}</code>
       <span><i style="left:${left}%;width:${width}%"></i></span><span>${time(duration)}</span></div>`
   })
   const gold = data[source].gold[r.case_id]
   const expected = !gold ? 'Кейс вне M1' : miss(r)
-    ? `<span class="bad">По разметке dev · ${diagnosis(...gold)}</span>` : 'Шаг и вид сбоя совпали с разметкой dev'
+    ? `<span class="bad">В dev ожидается ${diagnosis(...gold)}</span>` : 'Шаг и вид сбоя совпали с разметкой dev'
   const buttons = group.map(row =>
     `<button data-id="${row.analysis_id}" aria-pressed="${row===r}">Повтор ${row.repeat}<b>${time(row.duration_ms)}</b></button>`)
   dialog.innerHTML = `<div class="dialog-head row">
-      <h2 id="detail-title">${r.case_id} · Повтор ${r.repeat}</h2>
+      <h2 id="detail-title">${r.case_id}, повтор ${r.repeat}</h2>
       <button aria-label="Закрыть" id="close">×</button></div>
     <div class="detail">
       <div class="row report">${statusText(r.status)} <div>${diagnosis(r.step,r.kind)}</div></div>
@@ -186,11 +186,11 @@ function showRun(id) {
         <span>Приём <b>${time(r.intake_ms)}</b></span><span>Цена <b>${money(r.cost_usd)}</b></span>
         <span>Вызовов инструментов <b>${r.steps}</b></span><span>Ошибок <b>${r.tool_errors}</b></span>
       </div>
-      <h3>Трейс разбора <small>Спанов · ${steps.length}</small></h3>
+      <h3>Трейс разбора <small>(${steps.length})</small></h3>
       <div class="timeline">${steps.join('')}</div>
       <div class="ids"><div>analysis_id <code>${esc(r.analysis_id)}</code></div>
         <div>trace_id <code>${esc(r.trace_id)}</code></div></div>
-      <div class="links">${link(data.project+'/traces/'+r.analysis_id,'Разбор в Langfuse')}
+      <div class="links">${link(data.project+'/traces/'+r.analysis_id,'Трейс разбора')}
         ${link(data.agent+'/traces/'+r.agent,'Трейс агента')}</div>
     </div>`
   if (!dialog.open) dialog.showModal()
@@ -218,7 +218,7 @@ function compare() {
     line(label.replaceAll('\x60',''),sets.map(s => formatCell(s.metrics[label]))))
   const ttft = source==='sol'?'Модель возвращает ответ целиком, без потока токенов.':'Модель отключена.'
   $('#compare').innerHTML = `<div class="panel scroll"><table class="matrix">
-      <thead>${line('Совпали шаг и вид сбоя · M1',names)}</thead>
+      <thead>${line('Совпали шаг и вид сбоя (M1)',names)}</thead>
       <tbody>${quality.join('')}${line('Разброс между повторами',spread)}${line('Кейсы с ошибкой M1 хотя бы в одном повторе',misses)}</tbody>
       <thead>${line('Телеметрия',names)}</thead>
       <tbody>${metrics.join('')}</tbody>
@@ -246,7 +246,7 @@ function check() {
   })
   $('#check').innerHTML = `<div class="notes">
     <p>Для первого повтора сервиса восстанавливаем диагноз по выходам <code>rules</code> и <code>replay</code>. С отчётом сверяем шаг, вид сбоя и статус. С разметкой dev сравниваем шаг и вид сбоя из отчёта.</p>
-    <h2>Совпало с отчётом ${matches}/${checks.length} · с разметкой ${correct}/${checks.length}</h2></div>
+    <h2>Совпало с отчётом ${matches}/${checks.length}, с разметкой ${correct}/${checks.length}</h2></div>
     <div class="panel scroll"><table class="checks"><thead><tr><th>Кейс</th><th>Наблюдение</th>
     <th>Прогноз</th><th>Отчёт</th><th>Разметка dev</th></tr></thead><tbody>${rows.join('')}</tbody></table></div>`
 }
@@ -258,15 +258,12 @@ function render() {
   groups = cases.map(id => runs.filter(r => r.case_id===id))
   threshold = quantile(runs.map(r => r.duration_ms),0.95)
   maxTime = Math.max(...runs.map(r => r.duration_ms))
-  $('h1').textContent = titles[tab]
-  $('#scope').textContent = tab==='check'?'Сервис · первый повтор · dev':
-    `dev · ${cases.length} кейса × ${groups[0].length} повтора`
+  document.title = $(`[data-tab="${tab}"]`).textContent
   $('#notice').hidden = source!=='replay'
   $('.modes').hidden = tab!=='overview'
   all('[data-mode]').forEach(b => b.setAttribute('aria-pressed',b.dataset.mode===mode))
   all('[data-tab]').forEach(b => b.setAttribute('aria-pressed',b.dataset.tab===tab))
   all('main section').forEach(s => s.hidden = s.id!==tab)
-  $('footer').textContent = (data.source==='Langfuse'?'Метрики из Langfuse · шаги из журналов':'Метрики и шаги из журналов')+' · M10 сверен с summary.json'
   if (tab==='compare') return compare()
   if (tab==='check') return check()
   drawChart()
@@ -293,6 +290,7 @@ function reset() {
   $('#filter').value='all'
 }
 
+$('#origin').textContent = data.source==='Langfuse' ? 'Выборка dev. Метрики из Langfuse, шаги из журналов.' : 'Выборка dev. Метрики и шаги из журналов.'
 $('#external').href = data.project+'/traces'
 $('#source').onchange = e => { source=e.target.value; reset(); render() }
 $('#measure').onchange = drawChart
