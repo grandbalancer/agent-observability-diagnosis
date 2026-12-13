@@ -105,5 +105,5 @@ uv run python -m kt4.pack kt3/results/kt4-holdout-sol kt4/logs/holdout-sol.jsonl
 for mode in baseline hypotheses service; do uv run python -m kt3.claims kt3/results/kt4-holdout-sol --mode $mode; done
 uv run python -m kt3.run --junkie "$JUNKIE_ZIP" --cache .venv/corpus.json --mode ablation --repeats 3 $holdout --recorded-from kt3/results/kt4-holdout-sol --out /tmp/holdout-replay
 uv run python -m kt4.check_replay --source kt3/results/kt4-holdout-sol --replay /tmp/holdout-replay
-uv run python -m kt4.dashboard holdout-sol --summary kt3/results/kt4-holdout-sol/summary.json --log kt4/logs/holdout-sol.jsonl.gz --out kt4/dashboard-holdout-sol.md
+uv run python -m kt4.dashboard holdout-sol --summary kt3/results/kt4-holdout-sol/summary.json --log kt4/logs/holdout-sol.jsonl.gz --examples H01 H14 H18 H20 H24 --out kt4/dashboard-holdout-sol.md
 ```
