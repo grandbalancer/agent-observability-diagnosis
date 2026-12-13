@@ -1,0 +1,32 @@
+[
+  {
+    "check": [
+      "search_documents.status_message",
+      "eq",
+      "timeout"
+    ],
+    "passed": true
+  },
+  {
+    "check": [
+      "build_answer_prompt.output.data.error",
+      "eq",
+      "timeout"
+    ],
+    "passed": true
+  },
+  {
+    "check": [
+      "compose_answer.output.error",
+      "empty"
+    ],
+    "passed": true
+  },
+  {
+    "check": [
+      "compose_answer.output.results",
+      "nonempty"
+    ],
+    "passed": true
+  }
+]
