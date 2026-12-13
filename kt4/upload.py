@@ -9,6 +9,7 @@ from dotenv import dotenv_values
 
 from kt3.common import ROOT, sha256
 from .restore_path import records
+from .prompts import sync
 
 
 def uid(*parts):
@@ -60,7 +61,7 @@ def events(row, trace_id, name, session, versions, *, agent=False, links=None):
                 usage["totalCost"] = span["cost_usd"]
             body.update(model=span["model"], usage=usage)
             prompt = span.get("prompt")
-            if prompt in versions and versions[prompt]["sha256"] == span["prompt_sha256"]:
+            if prompt and versions[prompt]["sha256"] == span["prompt_sha256"]:
                 body.update(promptName=prompt, promptVersion=versions[prompt]["version"])
         yield event(kind, body, time)
 
@@ -98,7 +99,7 @@ def send(client, batch):
 
 
 def upload(path):
-    versions = {}
+    versions = sync()
     env = dotenv_values(ROOT / ".env")
     for prefix in ("LANGFUSE_AGENT_", "LANGFUSE_"):
         auth = (env[prefix + "PUBLIC_KEY"], env[prefix + "SECRET_KEY"])

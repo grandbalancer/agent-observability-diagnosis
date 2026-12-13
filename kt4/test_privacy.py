@@ -43,7 +43,7 @@ class PrivacyTest(unittest.TestCase):
             record_analysis(log, "test", summary, "S01", 1, trace["trace_id"], secret, adapter, mode="baseline")
             self.assertNotIn(secret, log.read_text())
             env = {"LANGFUSE_HOST": "http://127.0.0.1", "LANGFUSE_PROJECT_ID": "a", "LANGFUSE_AGENT_PROJECT_ID": "b"}
-            versions = {}
+            versions = json.loads(Path(__file__).with_name("prompt-versions.json").read_bytes())
             payload = [list(group) for _, group in batches(jsonl(log), env, versions)]
             self.assertEqual(len(payload), 2)
             self.assertIn("snippet_sha256", json.dumps(payload))
