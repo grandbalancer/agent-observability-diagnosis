@@ -23,7 +23,7 @@
 ## Структура
 
 ```
-design_doc.md                  design doc (версия 0.14)
+design_doc.md                  design doc (версия 0.15)
 adr/                           архитектурные решения
 kt2/                           методика оценивания (КТ-2)
 ├── agent_eval/                копия eval-сета Junkie на закреплённом коммите

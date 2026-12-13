@@ -13,6 +13,8 @@ def load(folder):
     if len(indexed) != len(rows):
         raise ValueError("Дублируются номера повторов")
     for mode in ("baseline", "service"):
+        if not (folder / f"scenarios-{mode}.json").exists():
+            continue
         for i, row in enumerate(scenario_reports(folder, mode), 1):
             indexed["scenario", mode, i] = row
     return indexed

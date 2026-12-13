@@ -6,7 +6,7 @@
         kt2/service_eval/annotation/labels_B.csv
 
 Вход: CSV с колонками id, failure_type, root_step, replay_readiness или JSONL с теми же полями.
-Результат печатается и сохраняется в annotation/agreement.json.
+Результат печатается и сохраняется в annotation/agreement.json или в файл, переданный третьим аргументом.
 """
 import csv
 import json
@@ -68,7 +68,7 @@ def cohen_kappa(a, b):
     return po, (None if pe == 1 else (po - pe) / (1 - pe))
 
 
-def main(path_a, path_b):
+def main(path_a, path_b, out=None):
     la, lb = load(path_a), load(path_b)
     ids = sorted(la)
     result = {"n": len(ids), "fields": {}, "disagreements": []}
@@ -84,14 +84,14 @@ def main(path_a, path_b):
         diff = {f: [la[i].get(f), lb[i].get(f)] for f in FIELDS if la[i].get(f) != lb[i].get(f)}
         if diff:
             result["disagreements"].append({"id": i, **diff})
-    out = Path(__file__).resolve().parents[1] / "annotation/agreement.json"
+    out = Path(out) if out else Path(__file__).resolve().parents[1] / "annotation/agreement.json"
     out.write_text(json.dumps(result, ensure_ascii=False, indent=2), encoding="utf-8")
     print(json.dumps(result, ensure_ascii=False, indent=2))
 
 
 if __name__ == "__main__":
-    if len(sys.argv) != 3:
+    if len(sys.argv) not in (3, 4):
         sys.exit(__doc__)
     if Path(sys.argv[1]).resolve() == Path(sys.argv[2]).resolve():
         sys.exit("Передайте два отдельных файла разметки")
-    main(sys.argv[1], sys.argv[2])
+    main(sys.argv[1], sys.argv[2], sys.argv[3] if len(sys.argv) == 4 else None)

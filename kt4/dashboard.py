@@ -1,4 +1,4 @@
-"""Дашборд dev из Langfuse со сверкой по summary.json."""
+"""Дашборд прогона из Langfuse или журнала разборов со сверкой по summary.json."""
 import argparse
 import json
 import os
@@ -13,8 +13,10 @@ import httpx
 from dotenv import load_dotenv
 
 from kt3.adapters.junkie_schema import TYPES
-from kt3.common import ROOT, SERVICE_EVAL, jsonl, sha256
+from kt3.common import ROOT, jsonl, sha256
+from kt3.suite import case_file
 from kt3.score import percentile
+from kt4.restore_path import records
 
 
 TRACES = "/api/public/traces"
@@ -45,6 +47,21 @@ def read_traces(client: httpx.Client, name: str) -> list[dict]:
     if len({r["execution"] for r in rows}) != 1:
         raise ValueError("В одном прогоне смешаны живые разборы и локальный реплей.")
     return rows
+
+
+def from_log(record) -> dict:
+    timestamp = datetime.fromisoformat(record["timestamp"].replace("Z", "+00:00"))
+    return dict(record["metadata"], diagnosis=record["output"], start_ms=timestamp.timestamp() * 1000)
+
+
+def read_log(path: Path, name: str) -> tuple[list[dict], dict[str, dict]]:
+    logs = {r["analysis_id"]: r for r in records(path) if r["name"] == name}
+    if not logs:
+        raise ValueError(f"В журнале нет разборов {name}")
+    rows = [from_log(r) for r in logs.values()]
+    if len({(r["mode"], r["case_id"], r["repeat"]) for r in rows}) != len(rows):
+        raise ValueError("Повторяются разборы в журнале")
+    return rows, logs
 
 
 def m10(rows) -> dict[str, float]:
@@ -161,7 +178,7 @@ def predict(rules, runs, rule) -> tuple[str | None, str, str]:
     return root, "confirmed" if confirmed else "probable", evidence
 
 
-def self_check(client, rows, expected) -> list[str]:
+def self_check(rows, expected, observations, link, examples=EXAMPLES) -> list[str]:
     cases = {r["case_id"]: r for r in rows if r["mode"] == "service" and r["repeat"] == 1}
     lines = ["## Проверка по шагам", "",
              "Берём первый запуск сервиса. Для прогноза доступны только выходы `rules` и `replay` "
@@ -170,32 +187,31 @@ def self_check(client, rows, expected) -> list[str]:
              "| Кейс | Наблюдение | Прогноз | Отчёт | Проверка по dev |",
              "|---|---|---|---|---|"]
     matches = checked = correct_count = 0
-    for case_id in EXAMPLES:
+    for case_id in examples:
         if case_id not in cases:
             continue
         row = cases[case_id]
-        trace = client.get(f"{TRACES}/{row['analysis_id']}").raise_for_status().json()
-        spans = trace["observations"]
+        spans, actual = observations(row)
         rules = next((s["output"] for s in spans if s["name"] == "rules"), None)
         if rules is None:
             raise ValueError(f"{case_id}. В трейсе нет выхода шага rules")
         runs = [s["output"] for s in spans if s["name"] == "replay" and s["output"] and "correct" in s["output"]]
         root, status, evidence = predict(rules, runs, row["rule"])
-        actual = trace["output"]
         gold = expected[case_id]
         matches += (root, TYPES.get(root), status) == (actual["root_step"], actual["failure_type"], actual["status"])
         checked += 1
-        url = client.base_url.join(trace["htmlPath"])
+        url = link(row)
         forecast = f"{root or 'нет шага'}, {TYPES.get(root, 'нет вида')}, {status}"
         report = f"{actual['root_step'] or 'нет шага'}, {actual['failure_type'] or 'нет вида'}, {actual['status']}"
         correct = (actual["root_step"], actual["failure_type"]) == (gold["root_step"], gold["failure_type"])
         correct_count += correct
-        lines.append(f"| [{case_id}]({url}) | {evidence} | {forecast} | {report} | "
+        name = f"[{case_id}]({url})" if url else case_id
+        lines.append(f"| {name} | {evidence} | {forecast} | {report} | "
                      f"{'верно' if correct else 'расхождение'} ({gold['root_step']}, {gold['failure_type']}) |")
     if not checked:
         return ["Проверка по шагам недоступна, в прогоне нет выбранных разборов сервиса."]
     lines.extend(["", f"Совпадений с отчётом {matches}/{checked}, с разметкой dev {correct_count}/{checked}. "
-                  f"Проверено {checked} из {len(EXAMPLES)} выбранных трейсов."])
+                  f"Проверено {checked} из {len(examples)} выбранных трейсов."])
     return lines
 
 
@@ -206,17 +222,36 @@ def validate(rows, summary):
     if any(row["code_sha256"] != summary["code_sha256"] for row in rows):
         raise ValueError("Версия кода в Langfuse расходится со сводкой")
     check_summary(groups, summary)
-    dev = SERVICE_EVAL / "dev.jsonl"
-    if sha256(dev.read_bytes()) != summary["service_dev_sha256"]:
-        raise ValueError("Версия разметки dev отличается от сводки")
-    expected = {case["id"]: case["expected"] for case in jsonl(dev)}
+    cases = case_file(summary)
+    if sha256(cases.read_bytes()) != summary["service_dev_sha256"]:
+        raise ValueError("Версия разметки отличается от сводки")
+    expected = {case["id"]: case["expected"] for case in jsonl(cases)}
     if any(row["case_id"] not in expected for row in rows):
-        raise ValueError("Среди трейсов встретился кейс вне dev")
+        raise ValueError("Среди трейсов встретился кейс вне набора прогона")
     return groups, expected
 
 
-def dashboard(client, name, summary) -> str:
-    rows = read_traces(client, name)
+def dashboard(client, name, summary, log=None, examples=EXAMPLES) -> str:
+    if log is not None:
+        rows, logs = read_log(log, name)
+
+        def observations(row):
+            record = logs[row["analysis_id"]]
+            return record["spans"], record["output"]
+
+        def link(row):
+            return None
+    else:
+        rows = read_traces(client, name)
+        fetched = {}
+
+        def observations(row):
+            trace = client.get(f"{TRACES}/{row['analysis_id']}").raise_for_status().json()
+            fetched[row["analysis_id"]] = trace
+            return trace["observations"], trace["output"]
+
+        def link(row):
+            return client.base_url.join(fetched[row["analysis_id"]]["htmlPath"])
     groups, expected = validate(rows, summary)
     model = summary["diagnosis_model"]
     if rows[0]["execution"] == "replay":
@@ -229,7 +264,9 @@ def dashboard(client, name, summary) -> str:
     else:
         raise ValueError("Неизвестный тип запуска")
     modes = list(summary["dev"])
-    lines = [f"# Dev в Langfuse, {name}", "",
+    suite = "Holdout" if summary.get("service_eval_split") == "holdout" else "Dev"
+    where = "в Langfuse" if log is None else "по журналу разборов"
+    lines = [f"# {suite} {where}, {name}", "",
              f"Источник `{name}`, {execution}. Один трейс соответствует одному разбору. "
              "Сценарии исключены. Время приёма измеряем до выдачи `analysis_id`, полное время до готовности данных отчёта. Загрузку в Langfuse выполняем после замера.", "",
              "| Показатель | " + " | ".join(modes) + " |",
@@ -243,26 +280,32 @@ def dashboard(client, name, summary) -> str:
               "Повторы агента включают неудачные попытки. Стоимость рассчитана по ставкам конфигурации. В итог входит резерв за вызовы без данных о расходе.", "",
               "Время всех повторов считаем от старта первого до конца последнего. Все поля M10 совпали с `summary.json` "
               "по режимам и каждому повтору.", ""]
-    lines += self_check(client, rows, expected)
+    lines += self_check(rows, expected, observations, link, examples)
     return "\n".join(lines) + "\n"
 
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("run", help="Имя прогона dev, например sol, rules или replay")
+    parser.add_argument("run", help="Имя прогона, например sol, rules, replay или holdout-rules")
     parser.add_argument("--summary", type=Path, required=True)
     parser.add_argument("--out", type=Path, help="Записать Markdown в файл")
+    parser.add_argument("--examples", nargs="+", default=list(EXAMPLES),
+                        help="Кейсы для проверки прогноза по шагам")
+    parser.add_argument("--log", type=Path, help="Журнал разборов (.jsonl или .jsonl.gz) вместо Langfuse")
     args = parser.parse_args()
     load_dotenv(ROOT / ".env")
     name = "kt4-" + args.run.removeprefix("kt4-")
     try:
-        host = os.environ["LANGFUSE_HOST"]
-        if urlsplit(host).hostname not in {"127.0.0.1", "localhost", "::1"}:
-            raise ValueError("Для дашборда нужен локальный адрес Langfuse")
-        auth = (os.environ["LANGFUSE_PUBLIC_KEY"], os.environ["LANGFUSE_SECRET_KEY"])
         summary = json.loads(args.summary.read_text(encoding="utf-8"))
-        with httpx.Client(base_url=host, auth=auth, timeout=30, trust_env=False) as client:
-            report = dashboard(client, name, summary)
+        if args.log:
+            report = dashboard(None, name, summary, log=args.log, examples=args.examples)
+        else:
+            host = os.environ["LANGFUSE_HOST"]
+            if urlsplit(host).hostname not in {"127.0.0.1", "localhost", "::1"}:
+                raise ValueError("Для дашборда нужен локальный адрес Langfuse")
+            auth = (os.environ["LANGFUSE_PUBLIC_KEY"], os.environ["LANGFUSE_SECRET_KEY"])
+            with httpx.Client(base_url=host, auth=auth, timeout=30, trust_env=False) as client:
+                report = dashboard(client, name, summary, examples=args.examples)
         if args.out:
             args.out.write_text(report, encoding="utf-8")
         else:

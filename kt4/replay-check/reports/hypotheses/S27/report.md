@@ -1,7 +1,7 @@
 # Диагностика сбоя агента
 
 - Разбор `34911608a7d04d17b44bebc1d2dee151`
-- Трейс `6cabea9f7f964155b046b39f944065d9`
+- Трейс `8cda34df212d43cabaffbcf0d3007a66`
 - Статус вероятно (`probable`)
 - Вид сбоя `model`
 - Корневой шаг `parse_query`
@@ -41,12 +41,12 @@
 
 | Запуск | Вид / шаг / статус | Задержка, мс | Стоимость, USD |
 |---|---|---:|---:|
-| 1 | model / parse_query / probable | 3.16 | 0.008060 |
-| 2 | model / parse_query / probable | 3.09 | 0.008060 |
-| 3 | model / parse_query / probable | 2.87 | 0.008060 |
-| Консенсус | model / parse_query / probable | 9.12 | 0.024180 |
+| 1 | model / parse_query / probable | 3.22 | 0.008060 |
+| 2 | model / parse_query / probable | 2.99 | 0.008060 |
+| 3 | model / parse_query / probable | 2.89 | 0.008060 |
+| Консенсус | model / parse_query / probable | 9.09 | 0.024180 |
 
-Один запуск, мс: среднее 3.040000, min–max 2.865375–3.160208, σ 0.126366.
+Один запуск, мс: среднее 3.030084, min–max 2.885834–3.218125, σ 0.139146.
 
 Один запуск, USD: среднее 0.008060, min–max 0.008060–0.008060, σ 0.000000.
 

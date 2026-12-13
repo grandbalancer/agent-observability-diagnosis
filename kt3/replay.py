@@ -6,8 +6,9 @@ from pathlib import Path
 
 from .adapters.junkie_ref import Sandbox
 from .agent import JunkieRef
-from .common import (AGENT_EVAL, JUNKIE_COMMIT, KT3, PROMPTS, SERVICE_EVAL, jsonl,
+from .common import (AGENT_EVAL, JUNKIE_COMMIT, KT3, PROMPTS, jsonl,
                      load_agent_inputs, sha256)
+from .suite import case_file
 from .corpus import Corpus
 from .diagnosis import analyze
 from .model import RecordedModel
@@ -57,7 +58,11 @@ def differences(old, new):
 
 def replay_dev(folder, original, agent, gold, model):
     case_id = original["id"]
-    case = next(c for c in jsonl(SERVICE_EVAL / "dev.jsonl") if c["id"] == case_id)
+    summary = json.loads((folder / "summary.json").read_bytes())
+    cases = case_file(summary)
+    if sha256(cases.read_bytes()) != summary["service_dev_sha256"]:
+        raise ValueError(f"Набор кейсов {cases} отличается от сводки")
+    case = next(c for c in jsonl(cases) if c["id"] == case_id)
     request = load_agent_inputs(gold[case["agent_case"]["junkie_id"]])
     adapter = Sandbox(agent, request, injection_ids(case), variant=case["trace_variant"])
     data = (folder / "traces" / f"{case_id}.json").read_bytes()

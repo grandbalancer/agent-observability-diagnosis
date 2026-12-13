@@ -16,6 +16,7 @@ from .agent import JunkieRef
 from .adapters.junkie_schema import AGENT_MODEL, SCHEMA
 from .common import (AGENT_EVAL, JUNKIE_COMMIT, PROMPTS, SEED, SERVICE_EVAL,
                      jsonl, load_agent_inputs, sha256, source_version, write_json)
+from .suite import portable_path
 from .corpus import Corpus
 from .telemetry import record_analysis
 from .evidence import evidence_artifact
@@ -58,7 +59,7 @@ def run_dev(args, cases, gold, agent, modes, model, summary):
     if args.recorded_from:
         ids = {(r["id"], r["mode"], r["repeat"]): r["analysis_id"]
                for r in jsonl(args.recorded_from / "predictions.jsonl")}
-    rules = {row["id"]: row["checks"] for row in jsonl(SERVICE_EVAL / "evidence_checks.jsonl")}
+    rules = {row["id"]: row["checks"] for row in jsonl(args.evidence_checks)}
     preflight = [gold_check(case, gold[case["agent_case"]["junkie_id"]], agent) for case in cases]
     write_json(args.out / "preflight.json", preflight)
     qualified = {item["id"]: item for item in preflight if item["admitted"]}
@@ -146,7 +147,11 @@ def main():
                         help="ZIP указанного коммита или путь к корню распакованного Junkie")
     parser.add_argument("--out", type=Path, required=True)
     parser.add_argument("--cache", type=Path, help="Необязательный локальный кэш текста")
-    parser.add_argument("--suite", choices=("all", "dev", "scenarios"), default="all")
+    parser.add_argument("--suite", choices=("all", "dev", "scenarios", "holdout"), default="all",
+                        help="all — dev и сценарии; holdout — кейсы из --cases-file без сценариев")
+    parser.add_argument("--cases-file", type=Path, help="Набор кейсов, по умолчанию dev.jsonl")
+    parser.add_argument("--evidence-checks", type=Path,
+                        help="Условия проверки доказательств, по умолчанию evidence_checks.jsonl для dev")
     parser.add_argument("--mode", choices=("both", "ablation", "baseline", "service", "hypotheses", "known"), default="both")
     parser.add_argument("--repeats", type=int, choices=(1, 3), default=3)
     parser.add_argument("--case", action="append", help="Запустить указанный ID dev. Можно повторять")
@@ -165,12 +170,24 @@ def main():
         parser.error("--out должен указывать на пустой или новый каталог")
     if args.model_config and args.mode == "baseline":
         parser.error("--model-config применим к системе")
-    service_path, agent_path = SERVICE_EVAL / "dev.jsonl", AGENT_EVAL / "dev.jsonl"
+    if args.suite == "holdout" and not (args.cases_file and args.evidence_checks):
+        parser.error("Для holdout укажите --cases-file и --evidence-checks")
+    if args.suite != "holdout" and (args.cases_file or args.evidence_checks):
+        parser.error("--cases-file и --evidence-checks применяются к holdout")
+    service_path = args.cases_file or SERVICE_EVAL / "dev.jsonl"
+    args.evidence_checks = args.evidence_checks or SERVICE_EVAL / "evidence_checks.jsonl"
+    agent_path = AGENT_EVAL / "dev.jsonl"
     cases = jsonl(service_path)
+    split = "holdout" if args.suite == "holdout" else "dev"
+    if any(case["split"] != split for case in cases):
+        parser.error(f"В наборе есть кейсы не из {split}")
+    checked = {row["id"] for row in jsonl(args.evidence_checks)}
+    if checked != {case["id"] for case in cases}:
+        parser.error("Условия доказательств должны покрывать ровно кейсы набора")
     if args.case:
         invalid = set(args.case) - {case["id"] for case in cases}
         if invalid:
-            parser.error("Неизвестные ID dev: " + ", ".join(sorted(invalid)))
+            parser.error("Неизвестные ID набора: " + ", ".join(sorted(invalid)))
         cases = [case for case in cases if case["id"] in args.case]
     gold = {row["id"]: row for row in jsonl(agent_path)}
     if args.recorded_from and args.model_config:
@@ -190,9 +207,12 @@ def main():
     summary = {"schema_version": 8, "workers": args.workers, "started_at": timestamp, "python": platform.python_version(),
                "platform": platform.system(), "pypdf": corpus.pdf_version,
                "code_sha256": code_version, "junkie_commit": JUNKIE_COMMIT, "agent_code_fingerprint": agent.version,
-               "corpus_sha256": corpus.digest, "service_dev_version": "1.4.1",
+               "corpus_sha256": corpus.digest,
+               "service_dev_version": "1.4.1" if split == "dev" else "holdout-1.4",
+               "service_eval_split": split, "service_eval_file": portable_path(service_path),
                "service_dev_sha256": sha256(service_path.read_bytes()),
-               "evidence_checks_sha256": sha256((SERVICE_EVAL / "evidence_checks.jsonl").read_bytes()),
+               "evidence_checks_sha256": sha256(args.evidence_checks.read_bytes()),
+               "evidence_checks_file": portable_path(args.evidence_checks),
                "diagnostic_injection_sha256": sha256((SERVICE_EVAL / "diagnostic_injection.json").read_bytes()),
                "agent_dev_sha256": sha256(agent_path.read_bytes()),
                "tool_contract_sha256": sha256((AGENT_EVAL / "fixtures" / "tool_contract.json").read_bytes()),
@@ -234,7 +254,7 @@ def main():
     summary["setup_duration_ms"] = (perf_counter() - started) * 1000
     args.out.mkdir(parents=True, exist_ok=True)
     valid = True
-    if args.suite in {"all", "dev"}:
+    if args.suite in {"all", "dev", "holdout"}:
         valid = run_dev(args, cases, gold, agent, modes, model, summary)
     if args.suite in {"all", "scenarios"}:
         summary["scenarios"] = {}
