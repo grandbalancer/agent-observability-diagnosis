@@ -1,5 +1,6 @@
 """Проверки на одном трейсе. Вход модели и оценка результата разделены."""
 
+from diagnose.core import decision
 from kt3.common import json_bytes, sha256
 
 from . import turion
@@ -12,6 +13,7 @@ from .index import index_finding
 from .prepare import FILES
 from .report import NEXT, REASONS
 from .search import comparison, inputs, ranking_finding, variants
+from .settings import settings
 
 
 def constraint(trace, engine, before, target, policy, plan):
@@ -169,9 +171,7 @@ def investigate(trace, engine=None, plan=None, scores=None, *, complaint="", exp
         report["findings"].insert(0, dict(
             step=failed, status="probable", reason="В записи нарушен контракт шага.",
             next="Проверить вход и код ошибки вызова.", evidence={"step": failed}))
-    confident = [f for f in report["findings"] if f["status"] == "probable"]
-    if len({f["step"] for f in confident}) == 1:
-        report.update(status="probable", root_step=confident[0]["step"])
+    report.update(decision(report["findings"], set(settings.steps)))
     for trial in report["trials"]:
         trial["effect"] = outcome(before, trial["after"], report["target"])
     report.update(observation=observe(trace, before), checks=checks, references=references(trace, checks))

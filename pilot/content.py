@@ -1,7 +1,8 @@
 """Проверка, встречаются ли нужные понятия вместе в выдаче и в архиве владельца."""
 
-# Диагностический размер фрагмента в токенах поискового индекса.
-WINDOW = 128
+from .settings import settings
+
+WINDOW = settings.window
 
 
 def nearest(tokens, groups):

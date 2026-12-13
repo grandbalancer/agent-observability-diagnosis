@@ -10,7 +10,6 @@ from kt3.common import write_json
 from kt3.runtime import ToolError
 from . import rank, summary, turion
 from .diagnose import diagnose
-from .investigate import investigate
 from .plan import cached, get_plan, jobs
 from .engine import Engine
 from .report import markdown
@@ -19,7 +18,9 @@ from .traces import load, read, select
 
 
 def arguments():
-    parser = argparse.ArgumentParser(description=__doc__)
+    parser = argparse.ArgumentParser(
+        description=__doc__, epilog="Настройки Junkie в pilot/settings.json. Для другого агента укажите --project."
+    )
     source = parser.add_mutually_exclusive_group(required=True)
     source.add_argument("--input", type=Path, help="запись с полями run, session, row")
     source.add_argument("--archives", type=Path)
@@ -70,6 +71,8 @@ def analyze(trace, engine, args):
         report.update(usage=usage, model_saw_complaint=False)
         return report, markdown(trace, report)
 
+    from .investigate import investigate
+
     plans = cached()
     try:
         plan = get_plan(trace, plans, args.complaint, client() if args.live else None)
@@ -89,6 +92,10 @@ def analyze(trace, engine, args):
 
 
 def main():
+    if any(arg == "--project" or arg.startswith("--project=") for arg in sys.argv[1:]):
+        from diagnose.__main__ import main as project_main
+
+        return project_main()
     parser, args = arguments()
     try:
         trace = source_trace(args)

@@ -2,6 +2,8 @@
 
 import re
 
+from .settings import settings
+
 
 def join_letters(doc):
     # Сначала проверяем частоты в индексе. Полный текст разбираем только при явном перекосе.
@@ -10,7 +12,7 @@ def join_letters(doc):
         return None
     words = re.findall(r"[a-zа-яё]+", doc["text"], re.I)
     single = sum(len(w) == 1 for w in words)
-    if single < 100 or single < 0.9 * len(words):
+    if single < settings.pdf_min_letters or single < settings.pdf_min_fraction * len(words):
         return None
     # В разорванном PDF буквы разделены одним пробелом, слова двумя.
     fixed = re.sub(r"(?<=\S) (?=\S)", "", doc["text"])
@@ -57,8 +59,9 @@ def pdf_finding(trace, engine, docs, translations):
 
 
 def checklist_finding(trace, engine, docs, plan, before):
-    query = plan["terms"].get("en")
-    if not query:
+    query = plan["terms"].get(settings.checklist_language)
+    suffix = settings.checklist_suffix.strip()
+    if not query or not suffix:
         return None
     words = set(engine.tokenize(query))
     candidates = []
@@ -69,12 +72,12 @@ def checklist_finding(trace, engine, docs, plan, before):
         if doc["doc_id"] in before["result_doc_ids"]:
             return None
         hits = words.intersection(doc["terms"])
-        if not hits - {"pending", "check", "unchecked", "task", "checklist", "test", "qa"}:
+        if not hits - settings.checklist_common:
             continue
-        if "mac" in words and "mac" not in hits:
-            if "Mach-O" not in doc["text"] or "Finder" not in doc["text"]:
-                continue
-            hits.update(("Mach-O", "Finder"))
+        markers = [s for word in words - hits for s in settings.checklist_markers.get(word, [])]
+        if not all(s in doc["text"] for s in markers):
+            continue
+        hits.update(markers)
         if len(hits) >= 2:
             candidates.append({"doc_id": doc["doc_id"], "unchecked": count, "matches": sorted(hits)})
     if len(candidates) != 1:
@@ -83,13 +86,13 @@ def checklist_finding(trace, engine, docs, plan, before):
     candidate = candidates[0]
     doc_id = candidate["doc_id"]
     trials = []
-    for kind, text in (("translation", query), ("checklist", query + " QA checklist")):
+    for kind, text in (("translation", query), ("checklist", query + " " + suffix)):
         change = {"query": text}
         trials.append({"kind": kind, "change": change, "after": engine.run(trace, change)})
     hits = [doc_id in trial["after"]["result_doc_ids"] for trial in trials]
     specific = hits == [False, True]
     reason = f"В {doc_id} есть признаки темы и незакрытые пункты списка ({candidate['unchecked']}). "
-    reason += ("Перевод не вернул файл. После добавления QA checklist файл попал в выдачу." if specific else
+    reason += (f"Перевод не вернул файл. После добавления {suffix} файл попал в выдачу." if specific else
                "Влияние уточнения формата списка не установлено.")
     return {
         "step": "search_documents.rank", "status": "probable" if specific else "unresolved",

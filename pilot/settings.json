@@ -1,0 +1,20 @@
+{
+  "steps": {
+    "parse_query": "Разбор запроса и фильтров",
+    "search_documents": "Вызов поиска",
+    "search_documents.rank": "Отбор и порядок документов",
+    "build_answer_prompt": "Подготовка контекста для выбора",
+    "choose": "Выбор документа",
+    "get_document": "Открытие документа",
+    "metadata": "Извлечение текста и разметка документов"
+  },
+  "window": 128,
+  "pdf_min_letters": 100,
+  "pdf_min_fraction": 0.9,
+  "checklist_language": "en",
+  "checklist_suffix": "QA checklist",
+  "checklist_common": ["pending", "check", "unchecked", "task", "checklist", "test", "qa"],
+  "checklist_markers": {
+    "mac": ["Mach-O", "Finder"]
+  }
+}
