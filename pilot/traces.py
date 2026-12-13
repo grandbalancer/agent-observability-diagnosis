@@ -76,6 +76,9 @@ def normalize(row, session, run):
     session["context"] = history(session["context"])
     trace = import_trace(clean, session, run)
     trace["metadata"]["fixture_id"] = session.get("fixture_id")
+    cards = [pick(c, ("doc_id", "title", "snippet")) for c in row.get("results", [])]
+    if cards and [c.get("doc_id") for c in cards] == row.get("result_doc_ids"):
+        trace["cards"] = cards
     trace["model_steps"] = steps
     trace["calls"] = calls
     trace["complete"] = raw.get("complete") is True
