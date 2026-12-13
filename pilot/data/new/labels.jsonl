@@ -1,0 +1,12 @@
+{"id":"N01","action":"search","relevant_doc_ids":["doc_006","doc_007","doc_008"],"basis":"Фильтры по манифесту user_a среди доступных для поиска документов. format = docx, uploaded_at >= 2026-10-16, uploaded_at <= 2026-10-19."}
+{"id":"N02","action":"search","relevant_doc_ids":["doc_034"],"basis":"Фильтры по манифесту user_a среди доступных для поиска документов. имя файла точно совпадает с 026_XPolicyLab_guide_ru.pdf."}
+{"id":"N03","action":"no_result","relevant_doc_ids":[],"basis":"Фильтры по манифесту user_a среди доступных для поиска документов. source_type = url, uploaded_at <= 2026-10-22."}
+{"id":"N04","action":"search","relevant_doc_ids":["doc_001"],"basis":"Фильтры по манифесту user_a среди доступных для поиска документов. format = txt, source_type = file, uploaded_at <= 2026-10-17."}
+{"id":"N05","action":"search","relevant_doc_ids":["doc_036"],"basis":"Фильтры по манифесту user_a среди доступных для поиска документов. имя файла точно совпадает с 028_vr_offline_rgb_30hz_ru_fixed.pptx."}
+{"id":"N06","action":"no_result","relevant_doc_ids":[],"basis":"Фильтры по манифесту user_a среди доступных для поиска документов. source_type = url, format = docx."}
+{"id":"N07","action":"search","relevant_doc_ids":["doc_002","doc_003","doc_004","doc_005"],"basis":"Фильтры по манифесту user_a среди доступных для поиска документов. format = pdf, source_type = file, uploaded_at >= 2026-10-15, uploaded_at <= 2026-10-18."}
+{"id":"N08","action":"search","relevant_doc_ids":["doc_064"],"basis":"Фильтры по манифесту user_a среди доступных для поиска документов. имя файла точно совпадает с 064_04-cross-game-contract.md."}
+{"id":"N09","action":"no_result","relevant_doc_ids":[],"basis":"Фильтры по манифесту user_a среди доступных для поиска документов. format = md, uploaded_at >= 2026-10-16, uploaded_at <= 2026-10-22."}
+{"id":"N10","action":"search","relevant_doc_ids":["doc_027","doc_028","doc_036","doc_037","doc_046"],"basis":"Фильтры по манифесту user_a среди доступных для поиска документов. format = pptx, uploaded_at >= 2026-10-23, uploaded_at <= 2026-10-23."}
+{"id":"N11","action":"search","relevant_doc_ids":["doc_066"],"basis":"Фильтры по манифесту user_a среди доступных для поиска документов. имя файла точно совпадает с 066_HOWTO.md."}
+{"id":"N12","action":"no_result","relevant_doc_ids":[],"basis":"Фильтры по манифесту user_a среди доступных для поиска документов. format = txt, source_type = file, uploaded_at >= 2026-10-18, uploaded_at <= 2026-10-18."}
