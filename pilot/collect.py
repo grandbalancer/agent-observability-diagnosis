@@ -17,6 +17,27 @@ REQUESTS_SHA = "63fbf89a18abb984d036d80b9b1cb08bc0ff67c9d7a2cd4d61a5d92d0bcd6618
 CONTROL_SHA = "319fe6ba5a76ffdef7557fb249df76af457393e5460699a4a390fe84da305e6d"
 
 
+def public_choice(data):
+    names = {d["doc_id"]: Path(d["path"]).name for d in DOCUMENTS}
+    ids = [item["doc_id"] for item in data["candidates"]]
+    return dict(data, candidates=[{"doc_id": i, "filename": names[i]} for i in ids])
+
+
+def verify_choices(folder):
+    calls = [r for r in jsonl(folder / "usage.jsonl") if r["purpose"] == "choose"]
+    for call in calls:
+        case = call["analysis_id"].rsplit("/", 1)[-1]
+        data = json.loads((folder / "traces" / f"{case}.json").read_text(encoding="utf-8"))
+        run = data["run"]
+        prompt = next(p["text"] for p in run["prompts"] if p["name"] == "choose")
+        step = next(s for s in data["row"]["trace"]["model_steps"] if s["purpose"] == "choose")
+        messages = [{"role": "system", "content": prompt},
+                    {"role": "user", "content": json.dumps(public_choice(step["input"]), ensure_ascii=False)}]
+        request = dict(run["parameters"], messages=messages, response_format={"type": "json_object"})
+        if sha256(json_bytes(request)) != call["request_sha256"]:
+            raise ValueError(f"Не совпал фактический запрос выбора {case}")
+
+
 class Sol:
     def __init__(self, model, trace_id, journal):
         self.model = model.for_analysis(trace_id)
@@ -28,10 +49,7 @@ class Sol:
             raise ValueError("Поддерживаются только разбор и выбор файла")
         if purpose == "choose":
             # Названия из текста документов остаются локально.
-            names = {d["doc_id"]: Path(d["path"]).name for d in DOCUMENTS}
-            data = json.loads(messages[-1]["content"])
-            ids = [item["doc_id"] for item in data["candidates"]]
-            data["candidates"] = [{"doc_id": i, "filename": names[i]} for i in ids]
+            data = public_choice(json.loads(messages[-1]["content"]))
             messages = [messages[0], {"role": "user", "content": json.dumps(data, ensure_ascii=False)}]
         request = dict(self.model.parameters, messages=messages,
                        response_format={"type": "json_object"}, max_tokens=max(1024, max_tokens))
