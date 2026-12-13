@@ -1,0 +1,102 @@
+"""Отчёт по одной жалобе. Подробные данные каждого повтора остаются в JSON."""
+
+from html import escape
+
+from .report import LOCATION, inline
+
+LABELS = {
+    "mixed": "Два языка", "translation": "Перевод", "pdf_repair": "Склейка букв",
+    "pdf_repair_translation": "Склейка и перевод", "selection": "Подстановка выбора",
+    "checklist": "Поиск списка задач", "year": "Год обращения", "duplicate": "Без дублирования",
+    "extra_filter": "Без лишнего фильтра", "explicit": "Условие из запроса",
+    "filename": "Имя из запроса", "unsupported_filter": "Без неподдерживаемого фильтра",
+    "empty_filter": "Без пустого фильтра",
+}
+FILES = {
+    "metadata": "junkie/archive.py, junkie/rules.py",
+    "parse_query": "junkie/prompts/query.txt",
+    "choose": "junkie/prompts/choose.txt",
+    "build_answer_prompt": "junkie/service.py, подготовка входа choose",
+    "search_documents.rank": "junkie/archive.py, Archive.search",
+}
+
+
+def explain(evidence):
+    if "before_count" in evidence:
+        return f"После фильтров было {evidence['before_count']} файлов, стало {evidence['after_count']}."
+    if "new_logit" in evidence:
+        return (f"Оценки BGE для исходного и нового кандидата {evidence['old_logit']:.3f} "
+                f"и {evidence['new_logit']:.3f}. Новые совпадения {inline(evidence['new_terms'])}.")
+    if "versions" in evidence:
+        return "Найденные версии " + inline(evidence["versions"]) + "."
+    if "closest" in evidence:
+        return "Число документов по группам слов " + inline(evidence["document_counts"]) + "."
+    if "recovered_terms" in evidence:
+        return "После извлечения появились слова " + inline(evidence["recovered_terms"]) + "."
+    if "matches" in evidence:
+        return "Совпадения " + inline(evidence["matches"]) + "."
+    return ""
+
+
+def table_row(name, action, ids):
+    return f"| {name} | {inline(action)} | {inline(', '.join(ids) or 'пусто')} |"
+
+
+def markdown(trace, report):
+    step = report["root_step"]
+    lines = ["# Разбор " + inline(trace["trace_id"]), "", inline(trace["session"]["query"]), ""]
+    if report["complaint"]:
+        lines += ["Жалоба " + inline(report["complaint"]), ""]
+    if step:
+        lines += ["Вероятный шаг " + inline(step), ""]
+    else:
+        lines += ["Причина не установлена.", ""]
+    for item in report["findings"]:
+        if item["status"] == "unresolved":
+            lines += ["Открытый вопрос по шагу " + inline(item["step"]), ""]
+        lines += [escape(item["reason"]), ""]
+        details = explain(item["evidence"])
+        if details:
+            lines += [details, ""]
+    if report["location"]:
+        lines += ["Проверяемые файлы " + inline(report["target"]["ids"]), LOCATION[report["location"]], ""]
+    if "result_doc_ids" in trace["final"]:
+        original = trace["final"]
+        lines += ["## Что проверили", "", "| Запуск | Действие | Документы по порядку |",
+                  "| --- | --- | --- |", table_row("Запись", original["action"], original["result_doc_ids"])]
+        for trial in report["trials"]:
+            row = trial["after"]
+            action = row["action"] if row else "до выбора"
+            ids = row["result_doc_ids"] if row else trial["ids"]
+            lines.append(table_row(LABELS[trial["kind"]], action, ids))
+        lines.append("")
+    if report["before"]:
+        lines += ["Локальный повтор совпал с исходным запуском.", ""]
+    if any(t.get("scope") == "candidates" for t in report["trials"]):
+        lines += ["С другим списком кандидатов нужен новый вызов `choose`. Итог для него неизвестен.", ""]
+    if any(t["kind"] == "selection" for t in report["trials"]):
+        lines += ["Подставили ID вручную. Открытие файла проверено, поведение модели с новым контекстом пока нет.", ""]
+    parsed = trace["spans"].get("parse_query", {}).get("output")
+    if parsed:
+        lines += ["План `/spans/parse_query/output` " + inline(parsed), ""]
+    for t in report["trials"]:
+        if t.get("change"):
+            lines += [LABELS[t["kind"]] + " " + inline(t["change"]), ""]
+    if report["before"] and report["before"]["attempts"]:
+        for i, attempt in enumerate(report["before"]["attempts"], 1):
+            lines += [f"Поиск {i}. Фильтры пропустили {attempt['after_filters']} документов. "
+                      f"До выбора дошли {inline(attempt['ids'])}.", ""]
+    if trace["spans"].get("choose"):
+        lines += ["Решение `/spans/choose/output` " + inline(trace["spans"]["choose"].get("output")), ""]
+    if not report["findings"]:
+        lines += [report["observation"], ""]
+    lines += ["## Что проверить дальше", ""]
+    if step in FILES:
+        lines += ["Код " + inline(FILES[step]), ""]
+    for item in report["findings"]:
+        lines += [escape(item["next"]), ""]
+    if not report["findings"] and not report["missing"]:
+        lines += ["Уточнить ожидаемое действие или ID файла, который искал пользователь.", ""]
+    for missing in report["missing"]:
+        lines += [escape(missing) + ".", ""]
+    return "\n".join(lines).rstrip() + "\n"
