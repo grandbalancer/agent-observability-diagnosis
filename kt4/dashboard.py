@@ -1,0 +1,257 @@
+"""Дашборд dev из Langfuse со сверкой по summary.json."""
+import argparse
+import json
+import os
+from collections import Counter, defaultdict
+from math import isclose
+from pathlib import Path
+from statistics import mean
+from urllib.parse import urlsplit
+
+import httpx
+from dotenv import load_dotenv
+
+from kt3.adapters.junkie_schema import TYPES
+from kt3.common import ROOT, SERVICE_EVAL, jsonl, sha256
+from kt3.score import percentile
+
+
+TRACES = "/api/public/traces"
+EXAMPLES = ("S01", "S24", "S30", "S36", "S39")
+
+
+def read_traces(client: httpx.Client, name: str) -> list[dict]:
+    rows = []
+    page = 1
+    while True:
+        params = {"name": name, "page": page, "limit": 100}
+        result = client.get(TRACES, params=params).raise_for_status().json()
+        for trace in result["data"]:
+            row = trace["metadata"] or {}
+            if trace["name"] != name or trace["id"] != row.get("analysis_id"):
+                raise ValueError(f"Неверное имя или analysis_id у трейса {trace['id']}")
+            rows.append(row)
+        if page >= result["meta"]["totalPages"]:
+            break
+        page += 1
+    if not rows:
+        raise ValueError(f"В проекте нет трейсов {name}")
+    keys = {(r["mode"], r["case_id"], r["repeat"]) for r in rows}
+    if len(keys) != len(rows) or len(rows) != result["meta"]["totalItems"]:
+        raise ValueError("Повторяются разборы или изменилось число трейсов. Проверьте имя и завершение загрузки.")
+    if len({r["execution"] for r in rows}) != 1:
+        raise ValueError("В одном прогоне смешаны живые разборы и локальный реплей.")
+    return rows
+
+
+def m10(rows) -> dict[str, float]:
+    elapsed = [r["duration_ms"] for r in rows]
+    costs = [r["cost_usd"] for r in rows]
+    return {
+        "n": len(rows), "p50_ms": percentile(elapsed, .50), "p95_ms": percentile(elapsed, .95),
+        "total_ms": sum(elapsed), "total_cost_usd": sum(costs), "mean_cost_usd": mean(costs),
+        "max_replays": max(r["replay_count"] for r in rows), "max_steps": max(r["steps"] for r in rows),
+    }
+
+
+def check_summary(groups, summary) -> None:
+    if set(groups) != set(summary["dev"]):
+        raise ValueError("Набор режимов в Langfuse отличается от summary.json")
+    for mode, rows in groups.items():
+        dev = summary["dev"][mode]
+        batches = [("все", rows, dev["consensus"])]
+        for i, metrics in enumerate(dev["repeats"], 1):
+            batches.append((i, [r for r in rows if r["repeat"] == i], metrics))
+        for label, batch, metrics in batches:
+            expected = metrics["M10"]
+            if len(batch) != expected["n"]:
+                raise ValueError(f"{mode}, повтор {label}. Получено {len(batch)} из {expected['n']} разборов")
+            for key, value in m10(batch).items():
+                if not isclose(value, expected[key], abs_tol=1e-9):
+                    raise ValueError(f"{mode}, повтор {label}, {key}. Langfuse {value}, сводка {expected[key]}")
+
+
+def share(count, total) -> str:
+    return f"{count}/{total} ({count / total:.1%})" if total else "нет вызовов"
+
+
+def indicators(rows) -> dict[str, str | int]:
+    stats = m10(rows)
+    intake = [r["intake_ms"] for r in rows]
+    steps = [r["steps"] for r in rows]
+    replays = [r["replay_count"] for r in rows]
+    statuses = Counter(r["status"] for r in rows)
+    if set(statuses) - {"confirmed", "probable", "unresolved"}:
+        raise ValueError("В Langfuse встретился неизвестный статус разбора")
+    errors = sum(r["tool_errors"] for r in rows)
+    stopped = sum("budget" in r["termination"] for r in rows)
+    return {
+        "Разборов": len(rows),
+        "Приём заявки, P50 / P95, мс": f"{percentile(intake, .50):.4f} / {percentile(intake, .95):.4f}",
+        "Полный разбор, P50 / P95, мс": f"{stats['p50_ms']:.3f} / {stats['p95_ms']:.3f}",
+        "Стоимость разбора, средняя / максимум, USD":
+            f"{stats['mean_cost_usd']:.6f} / {max(r['cost_usd'] for r in rows):.6f}",
+        "Попыток вызова модели": sum(r["model_calls"] for r in rows),
+        "По расходу токенов, USD": f"{sum(r['usage_usd'] for r in rows):.6f}",
+        "Резерв при ошибках, USD": f"{sum(r['reserved_usd'] for r in rows):.6f}",
+        "Суммарная стоимость, USD": f"{stats['total_cost_usd']:.6f}",
+        "Отказ от диагноза (`unresolved`)": share(statuses["unresolved"], len(rows)),
+        "Эскалации инженеру (`probable`)": share(statuses["probable"], len(rows)),
+        "Подтверждено (`confirmed`)": share(statuses["confirmed"], len(rows)),
+        "Остановки по бюджету": share(stopped, len(rows)),
+        "Ошибки вызовов инструментов": share(errors, sum(steps)),
+        "Шагов на разбор, среднее / P95 / максимум":
+            f"{mean(steps):.2f} / {percentile(steps, .95)} / {max(steps)}",
+        "Запусков агента на разбор, среднее / P95 / максимум":
+            f"{mean(replays):.2f} / {percentile(replays, .95)} / {max(replays)}",
+        "Всего запусков агента": sum(replays),
+    }
+
+
+def replay_series(runs, root) -> tuple[list, list, list]:
+    # Порядок спанов в API может меняться. Для сравнения берём самую полную подстановку.
+    series = defaultdict(list)
+    omitted = []
+    for run in runs:
+        if run["phase"] == "confirmation":
+            series[tuple(run["substitutions"])].append(run)
+        elif run["phase"] == "necessity" and run["omitted"] == root:
+            omitted.append(run)
+    control = series.pop((), [])
+    last = max(series, key=len, default=())
+    return control, series[last], omitted
+
+
+def predict(rules, runs, rule) -> tuple[str | None, str, str]:
+    """Восстанавливаем диагноз на выбранных кейсах по наблюдениям и сериям подстановок."""
+    if not rules["findings"]:
+        return None, "unresolved", "Недостающие поля " + ", ".join(rules["missing"])
+    finding = rules["findings"][0]
+    root = finding["step"]
+    evidence = ", ".join(finding["reasons"])
+    if not rule:
+        return root, "probable", evidence
+    n = rule["n"]
+    control, repaired, omitted = replay_series(runs, root)
+    if not control or not repaired:
+        return root, "probable", evidence + ". Нет двух серий повторов"
+    last = repaired[0]["substitutions"]
+    before = sum(root in r["failed_steps"] and not r["correct"] for r in control)
+    after = sum(not r["correct"] for r in repaired)
+    evidence += f". Ошибки до {before}/{len(control)}, после {after}/{len(repaired)}"
+    confirmed = all((len(control) == len(repaired) == n, root in last,
+                     before >= rule["high"], after <= rule["low"]))
+    if len(last) > 1:
+        if not omitted:
+            return root, "probable", evidence + ". Не проверена необходимость исправления корня"
+        wrong = sum(not r["correct"] for r in omitted)
+        evidence += f", без исправления корня {wrong}/{len(omitted)}"
+        confirmed = confirmed and len(omitted) == n and wrong >= rule["high"]
+    return root, "confirmed" if confirmed else "probable", evidence
+
+
+def self_check(client, rows, expected) -> list[str]:
+    cases = {r["case_id"]: r for r in rows if r["mode"] == "service" and r["repeat"] == 1}
+    lines = ["## Проверка по шагам", "",
+             "Берём первый запуск сервиса. Для прогноза доступны только выходы `rules` и `replay` "
+             "и пороги подтверждения. Шаг, вид сбоя и статус сверяем с отчётом после прогноза. "
+             "Отдельно сравниваем шаг и вид сбоя из отчёта с разметкой dev.", "",
+             "| Кейс | Наблюдение | Прогноз | Отчёт | Проверка по dev |",
+             "|---|---|---|---|---|"]
+    matches = checked = correct_count = 0
+    for case_id in EXAMPLES:
+        if case_id not in cases:
+            continue
+        row = cases[case_id]
+        trace = client.get(f"{TRACES}/{row['analysis_id']}").raise_for_status().json()
+        spans = trace["observations"]
+        rules = next((s["output"] for s in spans if s["name"] == "rules"), None)
+        if rules is None:
+            raise ValueError(f"{case_id}. В трейсе нет выхода шага rules")
+        runs = [s["output"] for s in spans if s["name"] == "replay" and s["output"] and "correct" in s["output"]]
+        root, status, evidence = predict(rules, runs, row["rule"])
+        actual = trace["output"]
+        gold = expected[case_id]
+        matches += (root, TYPES.get(root), status) == (actual["root_step"], actual["failure_type"], actual["status"])
+        checked += 1
+        url = client.base_url.join(trace["htmlPath"])
+        forecast = f"{root or 'нет шага'}, {TYPES.get(root, 'нет вида')}, {status}"
+        report = f"{actual['root_step'] or 'нет шага'}, {actual['failure_type'] or 'нет вида'}, {actual['status']}"
+        correct = (actual["root_step"], actual["failure_type"]) == (gold["root_step"], gold["failure_type"])
+        correct_count += correct
+        lines.append(f"| [{case_id}]({url}) | {evidence} | {forecast} | {report} | "
+                     f"{'верно' if correct else 'расхождение'} ({gold['root_step']}, {gold['failure_type']}) |")
+    if not checked:
+        return ["Проверка по шагам недоступна, в прогоне нет выбранных разборов сервиса."]
+    lines.extend(["", f"Совпадений с отчётом {matches}/{checked}, с разметкой dev {correct_count}/{checked}. "
+                  f"Проверено {checked} из {len(EXAMPLES)} выбранных трейсов."])
+    return lines
+
+
+def dashboard(client, name, summary) -> str:
+    rows = read_traces(client, name)
+    groups = defaultdict(list)
+    for row in rows:
+        groups[row["mode"]].append(row)
+    check_summary(groups, summary)
+    dev = SERVICE_EVAL / "dev.jsonl"
+    if sha256(dev.read_bytes()) != summary["service_dev_sha256"]:
+        raise ValueError("Версия разметки dev отличается от сводки")
+    expected = {case["id"]: case["expected"] for case in jsonl(dev)}
+    if any(row["case_id"] not in expected for row in rows):
+        raise ValueError("Среди трейсов встретился кейс вне dev")
+    model = summary["diagnosis_model"]
+    if rows[0]["execution"] == "replay":
+        execution = "локальный реплей"
+        ttft = ("Модель отключена, ответы читаются из журнала. Стоимость модели взята "
+                "из исходного запуска, время относится к локальному воспроизведению.")
+    elif rows[0]["execution"] == "live":
+        execution = f"живой запуск с {model}" if model else "живой запуск без модели"
+        ttft = "Клиент получает ответ целиком, без потока токенов." if model else "Модель отключена."
+    else:
+        raise ValueError("Неизвестный тип запуска")
+    modes = list(summary["dev"])
+    lines = [f"# Dev в Langfuse, {name}", "",
+             f"Источник `{name}`, {execution}. Один трейс соответствует одному разбору. "
+             "Сценарии исключены. Время приёма измеряем до выдачи `analysis_id`, полное время до готовности данных отчёта. Загрузку в Langfuse выполняем после замера.", "",
+             "| Показатель | " + " | ".join(modes) + " |",
+             "|---|" + "---:|" * len(modes)]
+    columns = [indicators(groups[mode]) for mode in modes]
+    for label in columns[0]:
+        lines.append(f"| {label} | " + " | ".join(str(c[label]) for c in columns) + " |")
+    lines += ["", f"Время до первого токена (TTFT), P50 и P95 неприменимы. {ttft}", "",
+              "Статусы и остановки считаем от числа разборов. Знаменатель для ошибок инструментов "
+              "включает все вызовы `Runtime.call`, в том числе обращения к модели. "
+              "Повторы агента включают неудачные попытки. Стоимость рассчитана по ставкам конфигурации. В итог входит резерв за вызовы без данных о расходе.", "",
+              "Все поля M10 совпали с `summary.json` "
+              "по режимам и каждому повтору.", ""]
+    lines += self_check(client, rows, expected)
+    return "\n".join(lines) + "\n"
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("run", help="Имя прогона dev, например sol, rules или replay")
+    parser.add_argument("--summary", type=Path, required=True)
+    parser.add_argument("--out", type=Path, help="Записать Markdown в файл")
+    args = parser.parse_args()
+    load_dotenv(ROOT / ".env")
+    name = "kt4-" + args.run.removeprefix("kt4-")
+    try:
+        host = os.environ["LANGFUSE_HOST"]
+        if urlsplit(host).hostname not in {"127.0.0.1", "localhost", "::1"}:
+            raise ValueError("Для дашборда нужен локальный адрес Langfuse")
+        auth = (os.environ["LANGFUSE_PUBLIC_KEY"], os.environ["LANGFUSE_SECRET_KEY"])
+        summary = json.loads(args.summary.read_text(encoding="utf-8"))
+        with httpx.Client(base_url=host, auth=auth, timeout=30, trust_env=False) as client:
+            report = dashboard(client, name, summary)
+        if args.out:
+            args.out.write_text(report, encoding="utf-8")
+        else:
+            print(report, end="")
+    except (KeyError, ValueError, OSError, httpx.HTTPError) as exc:
+        parser.error(str(exc))
+
+
+if __name__ == "__main__":
+    main()
