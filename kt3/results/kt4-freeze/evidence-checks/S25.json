@@ -1,0 +1,17 @@
+[
+  {
+    "check": [
+      "search_documents.output.results",
+      "nonempty"
+    ],
+    "passed": true
+  },
+  {
+    "check": [
+      "build_answer_prompt.output.data.results",
+      "any_missing",
+      "title"
+    ],
+    "passed": true
+  }
+]

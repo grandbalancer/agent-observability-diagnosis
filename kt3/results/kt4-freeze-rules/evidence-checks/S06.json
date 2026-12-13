@@ -1,0 +1,16 @@
+[
+  {
+    "check": [
+      "build_parse_prompt.output.context",
+      "empty"
+    ],
+    "passed": true
+  },
+  {
+    "check": [
+      "session.context",
+      "nonempty"
+    ],
+    "passed": true
+  }
+]
