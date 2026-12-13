@@ -37,7 +37,7 @@ def local(items, model_path, python=sys.executable):
         raise ValueError(f"Укажите каталог снимка BAAI/bge-reranker-v2-m3 {REVISION}")
     result = subprocess.run(
         [python, __file__, str(model_path)], input=json.dumps(items), text=True,
-        stdout=subprocess.PIPE, check=True, env=dict(os.environ, HF_HUB_OFFLINE="1",
+        stdout=subprocess.PIPE, timeout=1800, check=True, env=dict(os.environ, HF_HUB_OFFLINE="1",
             TRANSFORMERS_OFFLINE="1", HF_HUB_DISABLE_TELEMETRY="1", TOKENIZERS_PARALLELISM="false")
     )
     return json.loads(result.stdout)

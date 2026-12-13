@@ -60,6 +60,11 @@ def content_finding(trace, engine, before, intent):
 
     # Не считаем обязательным понятие, которого нет в исходной формулировке.
     question = set(engine.tokenize(trace["session"]["query"]))
+    # В формах на «ие» и «ия» индексатор иногда оставляет разную основу.
+    for group in groups:
+        for word in question:
+            if word.endswith("и") and len(word) >= 6 and [word[:-1]] in group:
+                group.append([word])
     if not all(any(set(phrase) <= question for phrase in group) for group in groups):
         return
 
@@ -108,8 +113,17 @@ def content_finding(trace, engine, before, intent):
             "next": "По смещению в тексте проверить, это сам документ или пример с его упоминанием.",
             "evidence": evidence,
         }
-    if supported_headers or (not missing and not distances):
+    if supported_headers:
         return
+    if not missing and not distances:
+        if task != "artifact":
+            return
+        return {
+            "step": "search_documents.rank", "status": "unresolved",
+            "reason": "Понятия из запроса встретились по отдельности. В одном тексте все сразу не нашлись.",
+            "next": "Проверить, есть ли в архиве сам документ, и сверить варианты написания.",
+            "evidence": evidence,
+        }
     if missing:
         reason = "В индексе владельца нет совпадений для " + ", ".join(f"«{word}»" for word in missing) + "."
     else:

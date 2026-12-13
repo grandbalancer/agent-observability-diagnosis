@@ -9,9 +9,9 @@ from zipfile import ZipFile
 from kt3.common import json_bytes, jsonl, write_json
 from kt4.real_junkie import archive_bytes
 
-from . import rank, search
+from . import rank, search, turion
 from .engine import Engine
-from .plan import DATA, cached, get_plan
+from .plan import cached, get_plan
 from .score import passes
 from .traces import load
 
@@ -19,7 +19,7 @@ from .traces import load
 def predict(traces, engine):
     plans = cached()
     scores = {"bge": rank.recorded(),
-              "turion": {r["key"]: r["logit"] for r in jsonl(DATA / "turion.jsonl")}}
+              "turion": turion.recorded()}
     for trace in traces:
         plan = get_plan(trace, plans)
         if not plan.get("terms") or trace["spans"]["parse_query"]["output"].get("open_first"):

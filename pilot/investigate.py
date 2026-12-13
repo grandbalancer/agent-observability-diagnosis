@@ -2,6 +2,7 @@
 
 from kt3.common import json_bytes, sha256
 
+from . import turion
 from .checks import change_for, expectation, inspect_steps
 from .choice import choice_finding
 from .constraints import constraint_probe
@@ -66,7 +67,19 @@ def constraint(trace, engine, before, target, policy, plan):
                 reason=probe["reason"], next=probe["next"], evidence=probe["evidence"], trials=trials)
 
 
-def search_findings(trace, engine, before, plan, scores, report, scorer):
+def second_opinion(content, options, judge):
+    scores = judge(inputs(options)) if callable(judge) else judge
+    compared = comparison(options, scores)
+    if not compared or not all(compared):
+        return
+    maxima = [max(page.values()) for page in compared]
+    content["evidence"]["turion"] = {"max_logits": maxima, "revision": turion.REVISION}
+    if max(maxima) < 0:
+        content["status"] = "probable"
+        content["reason"] += " Turion отклонила все карточки исходной и расширенной выдачи."
+
+
+def search_findings(trace, engine, before, plan, scores, report, scorer, judge):
     args = trace["spans"].get("parse_query", {}).get("output", {})
     if not before["attempts"] or args.get("action") != "search":
         return
@@ -100,6 +113,11 @@ def search_findings(trace, engine, before, plan, scores, report, scorer):
     index = index_finding(trace, engine, before, plan)
     ranking = ranking_finding(engine, intent, options, compared)
     content = content_finding(trace, engine, before, intent)
+    if ranking and ranking["status"] == "probable":
+        content = None
+    elif (content and content["status"] == "unresolved" and intent.get("task") == "artifact"
+          and options and judge):
+        second_opinion(content, options, judge)
     findings = [item for item in (choice, index, ranking, content) if item]
     report["trials"].extend(checks)
     for found in findings:
@@ -107,7 +125,7 @@ def search_findings(trace, engine, before, plan, scores, report, scorer):
     return findings
 
 
-def inspect_replay(trace, engine, plan, scores, report, policy, scorer):
+def inspect_replay(trace, engine, plan, scores, report, policy, scorer, judge):
     before = engine.run(trace)
     report["before"] = before
     target = expectation(trace, engine, report["expected_doc"])
@@ -121,7 +139,7 @@ def inspect_replay(trace, engine, plan, scores, report, policy, scorer):
         report["findings"].append(probe)
         if probe["status"] == "probable":
             return
-    more = search_findings(trace, engine, before, plan, scores, report, scorer)
+    more = search_findings(trace, engine, before, plan, scores, report, scorer, judge)
     if target and target["basis"] in {"complaint", "name"}:
         # При известном ID посторонний кандидат не объясняет пропажу.
         for item in more or []:
@@ -132,14 +150,14 @@ def inspect_replay(trace, engine, plan, scores, report, policy, scorer):
 
 
 def investigate(trace, engine=None, plan=None, scores=None, *, complaint="", expected_doc=None,
-                year_policy="current", scorer=None):
+                year_policy="current", scorer=None, judge=None):
     plan = plan or {}
     report = dict(trace_id=trace["trace_id"], complaint=complaint, expected_doc=expected_doc,
                   status="unresolved", root_step=None, before=None, target=None, location=None,
                   trials=[], findings=[], missing=[], plan=plan, year_policy=year_policy)
     if engine and trace["complete"]:
         try:
-            inspect_replay(trace, engine, plan, scores or {}, report, year_policy, scorer)
+            inspect_replay(trace, engine, plan, scores or {}, report, year_policy, scorer, judge)
         except ValueError as exc:
             report["missing"].append(str(exc))
     else:

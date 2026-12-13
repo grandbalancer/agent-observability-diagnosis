@@ -32,7 +32,13 @@ def explain(evidence):
     if "versions" in evidence:
         return "Найденные версии " + inline(evidence["versions"]) + "."
     if "closest" in evidence:
-        return "Число документов по группам слов " + inline(evidence["document_counts"]) + "."
+        groups = [f"«{words[0]}» ({count})" for words, count in
+                  zip(evidence["concepts"], evidence["document_counts"], strict=True)]
+        text = "Число файлов по группам слов " + ", ".join(groups) + "."
+        if evidence["closest"]:
+            doc, pair = min(evidence["closest"].items(), key=lambda item: item[1]["distance"])
+            text += f" Ближайшие упоминания в {doc}, позиция {pair['offset']} в токенах индекса."
+        return escape(text)
     if "recovered_terms" in evidence:
         return "После извлечения появились слова " + inline(evidence["recovered_terms"]) + "."
     if "matches" in evidence:
@@ -55,9 +61,10 @@ def markdown(trace, report):
         lines += ["Вероятный шаг " + inline(step), ""]
     else:
         lines += ["Причина не установлена.", ""]
-    for item in report["findings"]:
+    findings = sorted(report["findings"], key=lambda item: item["status"] != "probable")
+    for item in findings:
         if item["status"] == "unresolved":
-            lines += ["Открытый вопрос по шагу " + inline(item["step"]), ""]
+            lines += ["Дополнительная проверка" if step else "Проверили шаг " + inline(item["step"]), ""]
         lines += [escape(item["reason"]), ""]
         details = explain(item["evidence"])
         if details:
@@ -96,9 +103,15 @@ def markdown(trace, report):
         lines += [report["observation"], ""]
     lines += ["## Что проверить дальше", ""]
     if step in FILES:
-        lines += ["Код " + inline(FILES[step]), ""]
-    for item in report["findings"]:
-        lines += [escape(item["next"]), ""]
+        source = FILES[step]
+        if step == "metadata" and any(t["kind"] == "pdf_repair" for t in report["trials"]):
+            source = "eval/ingestion/source_text.py, junkie/archive.py"
+        elif step == "metadata":
+            source = "junkie/prompts/query.txt, junkie/rules.py"
+        lines += ["Код " + inline(source), ""]
+    for item in findings:
+        if not step or item["status"] == "probable":
+            lines += [escape(item["next"]), ""]
     if not report["findings"] and not report["missing"]:
         lines += ["Уточнить ожидаемое действие или ID файла, который искал пользователь.", ""]
     for missing in report["missing"]:

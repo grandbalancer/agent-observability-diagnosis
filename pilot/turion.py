@@ -41,7 +41,7 @@ def local(items, model_path, python=sys.executable):
         return {}
     result = subprocess.run(
         [python, __file__, str(model_path)], input=json.dumps(items), text=True,
-        stdout=subprocess.PIPE, check=True
+        stdout=subprocess.PIPE, timeout=1800, check=True
     )
     return json.loads(result.stdout)
 
