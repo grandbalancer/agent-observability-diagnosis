@@ -7,6 +7,7 @@ from pathlib import Path
 from kt3.common import json_bytes, jsonl, sha256, write_json
 from kt3.model import append_row
 
+from .checks import DOCUMENTS
 from .engine import Engine
 from .prepare import COMMIT
 from .traces import pick, read
@@ -26,12 +27,19 @@ class Sol:
         if purpose not in ("query", "choose"):
             raise ValueError("Поддерживаются только разбор и выбор файла")
         if purpose == "choose":
-            raise ValueError("Публичный прогон ограничен запросами без передачи названий файлов")
+            # Названия из текста документов остаются локально.
+            names = {d["doc_id"]: Path(d["path"]).name for d in DOCUMENTS}
+            data = json.loads(messages[-1]["content"])
+            ids = [item["doc_id"] for item in data["candidates"]]
+            data["candidates"] = [{"doc_id": i, "filename": names[i]} for i in ids]
+            messages = [messages[0], {"role": "user", "content": json.dumps(data, ensure_ascii=False)}]
         request = dict(self.model.parameters, messages=messages,
                        response_format={"type": "json_object"}, max_tokens=max(1024, max_tokens))
         estimate = len(self.model.encoding.encode_ordinary(json_bytes(request).decode()))
         content, usage = self.model._ask(request, estimate, timeout=60)
         record = dict(analysis_id=self.model.analysis_id, purpose=purpose, **usage)
+        if purpose == "choose":
+            record["candidate_fields"] = ["doc_id", "filename"]
         self.calls.append(record)
         append_row(self.journal, record)
         value = json.loads(content)
