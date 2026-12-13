@@ -65,12 +65,34 @@ class ReplayTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             check_public_trace(trace)
 
+    def test_consensus_tie_drops_single_run_evidence(self):
+        # Три разных итога: подтверждённый составной сбой, другой шаг и нехватка данных.
+        picked = {}
+        with (KT3 / "results" / "kt4-sol" / "predictions.jsonl").open(encoding="utf-8") as rows:
+            for line in rows:
+                row = json.loads(line)
+                if row["mode"] == "service" and row["repeat"] == 1 and row["id"] in {"S39", "S01", "S36"}:
+                    picked[row["id"]] = row
+        reports = [picked["S39"], picked["S01"], picked["S36"]]
+        self.assertEqual(len({(r["failure_type"], r["root_step"], r["status"]) for r in reports}), 3)
+        voted = consensus(reports)
+        self.assertEqual((voted["status"], voted["failure_type"], voted["root_step"]), ("unresolved", None, None))
+        self.assertEqual(voted["termination"], "no_consensus")
+        for key in ("evidence", "citations", "findings", "secondary", "replay", "replay_runs"):
+            self.assertEqual(voted[key], [], key)
+        self.assertIsNone(voted["reference"])
+        self.assertEqual(set(voted["step_verdicts"].values()), {"unverified"})
+        self.assertEqual(voted["missing"], sorted(set(picked["S36"]["missing"])))
+        self.assertTrue(valid_report(voted))
+        self.assertTrue(picked["S39"]["evidence"])  # исходные запуски не изменились
+
     def test_consensus_and_runtime_budgets(self):
         a = {"root_step": "parse_query", "failure_type": "model", "status": "probable"}
         b = dict(a, root_step="compose_answer")
         c = dict(a, root_step=None, failure_type=None, status="unresolved")
         self.assertEqual(consensus([a, b, a]), a)
         self.assertEqual(consensus([a, b, c])["status"], "unresolved")
+        self.assertEqual(consensus([a, b, c])["termination"], "no_consensus")
         for limits, name, reserve, reason in [
             (Limits(steps=0), "get_trace", 0, "step_budget"),
             (Limits(replays=0), "replay", 0, "replay_budget"),

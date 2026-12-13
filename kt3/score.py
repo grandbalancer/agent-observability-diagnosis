@@ -60,9 +60,19 @@ def signature(report):
 def consensus(reports):
     key, n = Counter(map(signature, reports)).most_common(1)[0]
     result = next(report for report in reports if signature(report) == key)
-    if n <= len(reports) // 2:
-        return dict(result, status="unresolved", failure_type=None, root_step=None, secondary=[])
-    return result
+    if n > len(reports) // 2:
+        return result
+    # Большинства нет: обоснование любого одного запуска не описывает итог, поэтому его не переносим.
+    # Оставляем только то, чего не хватало хотя бы в одном запуске.
+    problems = []
+    for report in reports:
+        problems += [p for p in report.get("problems", []) if p not in problems]
+    return dict(result, status="unresolved", failure_type=None, root_step=None, secondary=[],
+                step_verdicts={step: "unverified" for step in result.get("step_verdicts", {})},
+                findings=[], evidence=[], citations=[], reference=None, replay=[], replay_runs=[],
+                replay_count=0, events=[e for e in result.get("events", []) if e.get("name") != "replay"],
+                missing=sorted({field for report in reports for field in report.get("missing", [])}),
+                problems=problems, termination="no_consensus")
 
 
 def valid_report(report, *, schema_version=7):
@@ -234,6 +244,9 @@ def render(report, artifact_link=None):
     reference = report.get("reference")
     if report["failure_type"] == "none":
         lines += ["Сбой не найден: итог совпал с эталоном.", ""]
+    elif report["termination"] == "no_consensus":
+        lines += ["Запуски разошлись, ни один диагноз не набрал большинства. Доказательства отдельных "
+                  "запусков в журнале повторов.", ""]
     elif report["status"] == "unresolved" and not report["findings"] and not report["missing"]:
         lines += ["Нарушений контракта по шагам не найдено, но полного эталона итога нет: жалоба не называет "
                   "проверяемый документ, а модель не подключена или её предложение не прошло проверку. "

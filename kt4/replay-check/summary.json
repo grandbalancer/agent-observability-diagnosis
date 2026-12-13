@@ -1,11 +1,11 @@
 {
   "schema_version": 8,
   "workers": 1,
-  "started_at": "2026-12-13T06:28:47.225960+00:00",
-  "python": "3.12.3",
+  "started_at": "2026-12-13T12:17:35.019104+00:00",
+  "python": "3.12.5",
   "platform": "Darwin",
   "pypdf": "6.10.0",
-  "code_sha256": "8082c67fabf8a84164ff8321733d8ce29a6da0d678a450798b1e3f6b395c28ce",
+  "code_sha256": "7e6f3156af5f78ad9ea7dd0bba5530796ffd674ef7022c4f4c26ed3d5c897c62",
   "junkie_commit": "8f890da7a2e0f978eaf2ae74bf4b448334a420fb",
   "agent_code_fingerprint": "252590ea85add0d1d26926eaa75ac5d0df6de572",
   "corpus_sha256": "e8fc9d883cc8a8e21ed5c5e57d6a6c25873bc4c26ae78b49098e03a006597411",
@@ -133,7 +133,7 @@
     "replay": 30
   },
   "recorded_from": "kt4-freeze",
-  "setup_duration_ms": 901.3327500142623,
+  "setup_duration_ms": 796.6860000742599,
   "preflight": {
     "total": 54,
     "admitted": 52,
@@ -157,7 +157,7 @@
         "trials": [
           {
             "clean": {
-              "trace_id": "07deefae8c284a1898fa9f879e78d25c",
+              "trace_id": "744988acbe3f418a83a9098466142612",
               "final_sha256": "1e80c70ecfbd8cda7beee5da4cd2cdc7d7763afacca94e5e3b607a39e4c51930",
               "root_sha256": "fcaa38c7bdd3448e1582d160bd7484136cfd389627cfc60672a8da5d1b75da23"
             },
@@ -167,12 +167,12 @@
             "symptom_group": "wrong_docs",
             "symptom_observed": false,
             "broken": {
-              "trace_id": "3b600e7a22b647379241b57652f21349",
+              "trace_id": "fb4de63875364500936f88532255d5c0",
               "final_sha256": "71b861a0ee342ca6a5d5589abe9894e339bee8c8509596ff0d774fe042de30b4",
               "root_sha256": "f7ad164d81e1331ed977ccdb6488dcfb686becddb6f0db1d785b59f3b3f26fca"
             },
             "substituted": {
-              "trace_id": "af4e2aae83c7488c9bb2121a1a116e67",
+              "trace_id": "81db1bd16ec44c6f9c3d6ac625fe3425",
               "final_sha256": "1e80c70ecfbd8cda7beee5da4cd2cdc7d7763afacca94e5e3b607a39e4c51930",
               "root_sha256": "fcaa38c7bdd3448e1582d160bd7484136cfd389627cfc60672a8da5d1b75da23"
             },
@@ -185,7 +185,7 @@
           },
           {
             "clean": {
-              "trace_id": "8e1d83f092544dabaa1f2ae295fdd82e",
+              "trace_id": "5831e4e696ae4ea1a78e000d8c99b040",
               "final_sha256": "1e80c70ecfbd8cda7beee5da4cd2cdc7d7763afacca94e5e3b607a39e4c51930",
               "root_sha256": "fcaa38c7bdd3448e1582d160bd7484136cfd389627cfc60672a8da5d1b75da23"
             },
@@ -195,12 +195,12 @@
             "symptom_group": "wrong_docs",
             "symptom_observed": false,
             "broken": {
-              "trace_id": "b1f36441567c46608698cb803c2abf8a",
+              "trace_id": "938f413361b6406a8c58b39463541e31",
               "final_sha256": "71b861a0ee342ca6a5d5589abe9894e339bee8c8509596ff0d774fe042de30b4",
               "root_sha256": "f7ad164d81e1331ed977ccdb6488dcfb686becddb6f0db1d785b59f3b3f26fca"
             },
             "substituted": {
-              "trace_id": "0b4eef8941b44681aacabfb478329993",
+              "trace_id": "01132795daab42f4aa58cd2e314810c8",
               "final_sha256": "1e80c70ecfbd8cda7beee5da4cd2cdc7d7763afacca94e5e3b607a39e4c51930",
               "root_sha256": "fcaa38c7bdd3448e1582d160bd7484136cfd389627cfc60672a8da5d1b75da23"
             },
@@ -213,7 +213,7 @@
           },
           {
             "clean": {
-              "trace_id": "5d287152c4d048a78e8601566c115027",
+              "trace_id": "5182d1555f194da597d5b32f8018412e",
               "final_sha256": "1e80c70ecfbd8cda7beee5da4cd2cdc7d7763afacca94e5e3b607a39e4c51930",
               "root_sha256": "fcaa38c7bdd3448e1582d160bd7484136cfd389627cfc60672a8da5d1b75da23"
             },
@@ -223,12 +223,12 @@
             "symptom_group": "wrong_docs",
             "symptom_observed": false,
             "broken": {
-              "trace_id": "26c4e61e2c224c769c95945d28fd4074",
+              "trace_id": "2db1ee498114488eb6421b1945642972",
               "final_sha256": "71b861a0ee342ca6a5d5589abe9894e339bee8c8509596ff0d774fe042de30b4",
               "root_sha256": "f7ad164d81e1331ed977ccdb6488dcfb686becddb6f0db1d785b59f3b3f26fca"
             },
             "substituted": {
-              "trace_id": "5cdd4ad92f7c4cd1b2e3d18766cd105c",
+              "trace_id": "6b2b3b54b2b54b2fa7b46e6ccf9f90c2",
               "final_sha256": "1e80c70ecfbd8cda7beee5da4cd2cdc7d7763afacca94e5e3b607a39e4c51930",
               "root_sha256": "fcaa38c7bdd3448e1582d160bd7484136cfd389627cfc60672a8da5d1b75da23"
             },
@@ -241,7 +241,7 @@
           },
           {
             "clean": {
-              "trace_id": "079ea5f39248451d8d63eb0bcde12da1",
+              "trace_id": "dc54f269a8e0496f8d8e1e1d4dbb6d4f",
               "final_sha256": "1e80c70ecfbd8cda7beee5da4cd2cdc7d7763afacca94e5e3b607a39e4c51930",
               "root_sha256": "fcaa38c7bdd3448e1582d160bd7484136cfd389627cfc60672a8da5d1b75da23"
             },
@@ -251,12 +251,12 @@
             "symptom_group": "wrong_docs",
             "symptom_observed": false,
             "broken": {
-              "trace_id": "8c1a3e15ed6c4adab8e32565670de0be",
+              "trace_id": "32110287b23942b49aedd1b2c8b2e2ff",
               "final_sha256": "71b861a0ee342ca6a5d5589abe9894e339bee8c8509596ff0d774fe042de30b4",
               "root_sha256": "f7ad164d81e1331ed977ccdb6488dcfb686becddb6f0db1d785b59f3b3f26fca"
             },
             "substituted": {
-              "trace_id": "b372ed2f9fe7498094b4689f804f2c60",
+              "trace_id": "61062ae3ccb2497592d7258403908007",
               "final_sha256": "1e80c70ecfbd8cda7beee5da4cd2cdc7d7763afacca94e5e3b607a39e4c51930",
               "root_sha256": "fcaa38c7bdd3448e1582d160bd7484136cfd389627cfc60672a8da5d1b75da23"
             },
@@ -269,7 +269,7 @@
           },
           {
             "clean": {
-              "trace_id": "dc1246b605cc4329af84964fb9e21e13",
+              "trace_id": "9656343754a2493c941d6904797c3864",
               "final_sha256": "1e80c70ecfbd8cda7beee5da4cd2cdc7d7763afacca94e5e3b607a39e4c51930",
               "root_sha256": "fcaa38c7bdd3448e1582d160bd7484136cfd389627cfc60672a8da5d1b75da23"
             },
@@ -279,12 +279,12 @@
             "symptom_group": "wrong_docs",
             "symptom_observed": false,
             "broken": {
-              "trace_id": "36c2715c561b4e93bf015494c886c6ff",
+              "trace_id": "3c529a8d83df46e28cc736223ba34e53",
               "final_sha256": "71b861a0ee342ca6a5d5589abe9894e339bee8c8509596ff0d774fe042de30b4",
               "root_sha256": "f7ad164d81e1331ed977ccdb6488dcfb686becddb6f0db1d785b59f3b3f26fca"
             },
             "substituted": {
-              "trace_id": "bcabeab4b7f743afa56486ec34c32519",
+              "trace_id": "1330c7ec012e4e559197f665f07013e7",
               "final_sha256": "1e80c70ecfbd8cda7beee5da4cd2cdc7d7763afacca94e5e3b607a39e4c51930",
               "root_sha256": "fcaa38c7bdd3448e1582d160bd7484136cfd389627cfc60672a8da5d1b75da23"
             },
@@ -324,7 +324,7 @@
         "trials": [
           {
             "clean": {
-              "trace_id": "fe6081dbe82340e99e3a843072fda024",
+              "trace_id": "57f48aa92bf64c67b3c18a9a1ad8bbb2",
               "final_sha256": "94c676f094d83b2a5e1f545a53e63e5376892d026f1684d26b265510129c4f3c",
               "root_sha256": "cb1b565be03852dd52ddebc3e4f7e6328518b5ffbc50c82278af37ae13c5264b"
             },
@@ -334,12 +334,12 @@
             "symptom_group": "wrong_docs",
             "symptom_observed": false,
             "broken": {
-              "trace_id": "9c1b6ced28644d119e49f98187cffcb4",
+              "trace_id": "68f9184c55cd4457ba64f28a3e23eac3",
               "final_sha256": "680269798b1f825bb1ebcd978a16dde9938a91a4d13f58d468e3d8b439e4c43e",
               "root_sha256": "cb1b565be03852dd52ddebc3e4f7e6328518b5ffbc50c82278af37ae13c5264b"
             },
             "substituted": {
-              "trace_id": "281452af6f2e4b3c8d11de3cbd5e9407",
+              "trace_id": "d8607c8a8dda4864bc116c7ad0707569",
               "final_sha256": "94c676f094d83b2a5e1f545a53e63e5376892d026f1684d26b265510129c4f3c",
               "root_sha256": "cb1b565be03852dd52ddebc3e4f7e6328518b5ffbc50c82278af37ae13c5264b"
             },
@@ -353,7 +353,7 @@
           },
           {
             "clean": {
-              "trace_id": "ae82901e1e624089a415eff506a3707c",
+              "trace_id": "f27924d9fe25449d87b54914229ef185",
               "final_sha256": "94c676f094d83b2a5e1f545a53e63e5376892d026f1684d26b265510129c4f3c",
               "root_sha256": "cb1b565be03852dd52ddebc3e4f7e6328518b5ffbc50c82278af37ae13c5264b"
             },
@@ -363,12 +363,12 @@
             "symptom_group": "wrong_docs",
             "symptom_observed": false,
             "broken": {
-              "trace_id": "388bd50a5f634224a2d2933d476ef8c4",
+              "trace_id": "7b60558272394fe082e682deb823111a",
               "final_sha256": "680269798b1f825bb1ebcd978a16dde9938a91a4d13f58d468e3d8b439e4c43e",
               "root_sha256": "cb1b565be03852dd52ddebc3e4f7e6328518b5ffbc50c82278af37ae13c5264b"
             },
             "substituted": {
-              "trace_id": "6d27e499e00441989dd168c4c0c5c2b2",
+              "trace_id": "b73e8f306b984941b6e00c35722ac04c",
               "final_sha256": "94c676f094d83b2a5e1f545a53e63e5376892d026f1684d26b265510129c4f3c",
               "root_sha256": "cb1b565be03852dd52ddebc3e4f7e6328518b5ffbc50c82278af37ae13c5264b"
             },
@@ -382,7 +382,7 @@
           },
           {
             "clean": {
-              "trace_id": "70ee8253779d4287b35510c2bf987732",
+              "trace_id": "39edade60acf4a39ad033cb9e0af88a6",
               "final_sha256": "94c676f094d83b2a5e1f545a53e63e5376892d026f1684d26b265510129c4f3c",
               "root_sha256": "cb1b565be03852dd52ddebc3e4f7e6328518b5ffbc50c82278af37ae13c5264b"
             },
@@ -392,12 +392,12 @@
             "symptom_group": "wrong_docs",
             "symptom_observed": false,
             "broken": {
-              "trace_id": "26ae02cc00344d589c75b14406b006a6",
+              "trace_id": "01d8812a1a764e069cb2563530b30826",
               "final_sha256": "680269798b1f825bb1ebcd978a16dde9938a91a4d13f58d468e3d8b439e4c43e",
               "root_sha256": "cb1b565be03852dd52ddebc3e4f7e6328518b5ffbc50c82278af37ae13c5264b"
             },
             "substituted": {
-              "trace_id": "c11231ad60dd423ab364b44690fcec42",
+              "trace_id": "d4f98bcaa90d4300bc0980eb9d7888a1",
               "final_sha256": "94c676f094d83b2a5e1f545a53e63e5376892d026f1684d26b265510129c4f3c",
               "root_sha256": "cb1b565be03852dd52ddebc3e4f7e6328518b5ffbc50c82278af37ae13c5264b"
             },
@@ -411,7 +411,7 @@
           },
           {
             "clean": {
-              "trace_id": "a883d172f6354609bfcc27492d8c7be2",
+              "trace_id": "b98fa01dbdaf48098d9c55c399ad7d15",
               "final_sha256": "94c676f094d83b2a5e1f545a53e63e5376892d026f1684d26b265510129c4f3c",
               "root_sha256": "cb1b565be03852dd52ddebc3e4f7e6328518b5ffbc50c82278af37ae13c5264b"
             },
@@ -421,12 +421,12 @@
             "symptom_group": "wrong_docs",
             "symptom_observed": false,
             "broken": {
-              "trace_id": "8012bee7d7fe4dcca4881a6c942ae25c",
+              "trace_id": "819074d0651a4cb987a09340520c09bb",
               "final_sha256": "680269798b1f825bb1ebcd978a16dde9938a91a4d13f58d468e3d8b439e4c43e",
               "root_sha256": "cb1b565be03852dd52ddebc3e4f7e6328518b5ffbc50c82278af37ae13c5264b"
             },
             "substituted": {
-              "trace_id": "78e3fe4ac8784338984a1205273d658b",
+              "trace_id": "b901d51c8bf849ecb05fb47788929eab",
               "final_sha256": "94c676f094d83b2a5e1f545a53e63e5376892d026f1684d26b265510129c4f3c",
               "root_sha256": "cb1b565be03852dd52ddebc3e4f7e6328518b5ffbc50c82278af37ae13c5264b"
             },
@@ -440,7 +440,7 @@
           },
           {
             "clean": {
-              "trace_id": "2bf183dceb7143fb99dfabb5bb2ea323",
+              "trace_id": "783dcdaf929941dfb1b1d5aeb7879356",
               "final_sha256": "94c676f094d83b2a5e1f545a53e63e5376892d026f1684d26b265510129c4f3c",
               "root_sha256": "cb1b565be03852dd52ddebc3e4f7e6328518b5ffbc50c82278af37ae13c5264b"
             },
@@ -450,12 +450,12 @@
             "symptom_group": "wrong_docs",
             "symptom_observed": false,
             "broken": {
-              "trace_id": "144b374163cc43e495557c7f5c313706",
+              "trace_id": "8832fbb5c6c74d3fae1e104bc1216863",
               "final_sha256": "680269798b1f825bb1ebcd978a16dde9938a91a4d13f58d468e3d8b439e4c43e",
               "root_sha256": "cb1b565be03852dd52ddebc3e4f7e6328518b5ffbc50c82278af37ae13c5264b"
             },
             "substituted": {
-              "trace_id": "8ae6929b656d46cb837a7e8b99c655b9",
+              "trace_id": "6259d178bb9d47d9a6be2ae098f1a50d",
               "final_sha256": "94c676f094d83b2a5e1f545a53e63e5376892d026f1684d26b265510129c4f3c",
               "root_sha256": "cb1b565be03852dd52ddebc3e4f7e6328518b5ffbc50c82278af37ae13c5264b"
             },
@@ -479,7 +479,7 @@
       }
     ]
   },
-  "trace_manifest_sha256": "a2b9b118b682854979ddbc07edb717fc48b4e59fbaf865528a805748d0cff6fe",
+  "trace_manifest_sha256": "af683ae838caef2f92125820d939db3b847969c2414431a3ab1257ba9ec42d49",
   "dev": {
     "baseline": {
       "consensus": {
@@ -1101,9 +1101,9 @@
         },
         "M10": {
           "n": 156,
-          "p50_ms": 1.0073750017909333,
-          "p95_ms": 1.784749998478219,
-          "total_ms": 167.4698760471074,
+          "p50_ms": 0.7990839658305049,
+          "p95_ms": 1.3586659915745258,
+          "total_ms": 129.21213160734624,
           "total_cost_usd": 0.0,
           "mean_cost_usd": 0.0,
           "max_replays": 0,
@@ -1190,9 +1190,9 @@
           },
           "M10": {
             "n": 52,
-            "p50_ms": 1.120040993555449,
-            "p95_ms": 2.0263750047888607,
-            "total_ms": 62.63254200166557,
+            "p50_ms": 0.8862080285325646,
+            "p95_ms": 1.483249943703413,
+            "total_ms": 46.3911653496325,
             "total_cost_usd": 0.0,
             "mean_cost_usd": 0.0,
             "max_replays": 0,
@@ -1278,9 +1278,9 @@
           },
           "M10": {
             "n": 52,
-            "p50_ms": 0.9681670053396374,
-            "p95_ms": 1.6322500014211982,
-            "total_ms": 53.60808603290934,
+            "p50_ms": 0.7822500774636865,
+            "p95_ms": 1.3007500674575567,
+            "total_ms": 41.930380044505,
             "total_cost_usd": 0.0,
             "mean_cost_usd": 0.0,
             "max_replays": 0,
@@ -1366,9 +1366,9 @@
           },
           "M10": {
             "n": 52,
-            "p50_ms": 0.9089580125873908,
-            "p95_ms": 1.5895419928710908,
-            "total_ms": 51.22924801253248,
+            "p50_ms": 0.7719999412074685,
+            "p95_ms": 1.2865840690210462,
+            "total_ms": 40.890586213208735,
             "total_cost_usd": 0.0,
             "mean_cost_usd": 0.0,
             "max_replays": 0,
@@ -1474,18 +1474,18 @@
       "resources_per_case": {
         "duration_ms": {
           "single": {
-            "mean": 1.0735248464558167,
-            "min": 0.07695899694226682,
-            "max": 3.2899169891607016,
-            "range": 3.212957992218435,
-            "std": 0.5426776878342315
+            "mean": 0.8282828949188862,
+            "min": 0.06420898716896772,
+            "max": 1.7729169921949506,
+            "range": 1.7087080050259829,
+            "std": 0.38331398378288195
           },
           "consensus": {
-            "mean": 3.22057453936745,
-            "min": 0.30550100200343877,
-            "max": 8.244458978879265,
-            "range": 7.938957976875827,
-            "std": 1.5732850731766008
+            "mean": 2.4848486847566584,
+            "min": 0.2121669240295887,
+            "max": 4.4650849886238575,
+            "range": 4.252918064594269,
+            "std": 1.1352833692281958
           }
         },
         "cost_usd": {
@@ -2126,9 +2126,9 @@
         },
         "M10": {
           "n": 156,
-          "p50_ms": 1.3738330017076805,
-          "p95_ms": 4.300333006540313,
-          "total_ms": 274.28366809908766,
+          "p50_ms": 0.981958000920713,
+          "p95_ms": 3.039833973161876,
+          "total_ms": 196.10412151087075,
           "total_cost_usd": 0.348112,
           "mean_cost_usd": 0.0022314871794871793,
           "max_replays": 0,
@@ -2215,9 +2215,9 @@
           },
           "M10": {
             "n": 52,
-            "p50_ms": 1.4078750100452453,
-            "p95_ms": 4.347416994278319,
-            "total_ms": 96.0202110290993,
+            "p50_ms": 1.0497919283807278,
+            "p95_ms": 3.160207998007536,
+            "total_ms": 68.4799583395943,
             "total_cost_usd": 0.137468,
             "mean_cost_usd": 0.0026436153846153844,
             "max_replays": 0,
@@ -2303,9 +2303,9 @@
           },
           "M10": {
             "n": 52,
-            "p50_ms": 1.2753329938277602,
-            "p95_ms": 4.332334006903693,
-            "total_ms": 89.97712604468688,
+            "p50_ms": 0.9526660433039069,
+            "p95_ms": 3.037374932318926,
+            "total_ms": 64.57670871168375,
             "total_cost_usd": 0.103012,
             "mean_cost_usd": 0.001981,
             "max_replays": 0,
@@ -2391,9 +2391,9 @@
           },
           "M10": {
             "n": 52,
-            "p50_ms": 1.343083000392653,
-            "p95_ms": 3.9507500041509047,
-            "total_ms": 88.28633102530148,
+            "p50_ms": 0.9423330193385482,
+            "p95_ms": 2.865375019609928,
+            "total_ms": 63.0474544595927,
             "total_cost_usd": 0.10763199999999999,
             "mean_cost_usd": 0.002069846153846154,
             "max_replays": 0,
@@ -2499,18 +2499,18 @@
       "resources_per_case": {
         "duration_ms": {
           "single": {
-            "mean": 1.7582286416608184,
-            "min": 0.09099999442696571,
-            "max": 4.758499999297783,
-            "range": 4.667500004870817,
-            "std": 1.1495625128971476
+            "mean": 1.2570777019927613,
+            "min": 0.0677499920129776,
+            "max": 3.2851669238880277,
+            "range": 3.21741693187505,
+            "std": 0.8003430569252775
           },
           "consensus": {
-            "mean": 5.274685924982455,
-            "min": 0.30820901156403124,
-            "max": 13.490167009877041,
-            "range": 13.18195799831301,
-            "std": 3.390839684864262
+            "mean": 3.7712331059782835,
+            "min": 0.21570792887359858,
+            "max": 9.43766685668379,
+            "range": 9.221958927810192,
+            "std": 2.3901229614340447
           }
         },
         "cost_usd": {
@@ -3151,9 +3151,9 @@
         },
         "M10": {
           "n": 156,
-          "p50_ms": 6.495416993857361,
-          "p95_ms": 15.181958995526657,
-          "total_ms": 1110.3906669886783,
+          "p50_ms": 5.320832948200405,
+          "p95_ms": 11.788957985118032,
+          "total_ms": 869.8859590804204,
           "total_cost_usd": 0.319858,
           "mean_cost_usd": 0.0020503717948717947,
           "max_replays": 15,
@@ -3240,9 +3240,9 @@
           },
           "M10": {
             "n": 52,
-            "p50_ms": 6.358458995237015,
-            "p95_ms": 14.755791999050416,
-            "total_ms": 363.2047969731502,
+            "p50_ms": 5.350999999791384,
+            "p95_ms": 11.788957985118032,
+            "total_ms": 291.8105808785185,
             "total_cost_usd": 0.11637399999999999,
             "mean_cost_usd": 0.0022379615384615385,
             "max_replays": 15,
@@ -3328,9 +3328,9 @@
           },
           "M10": {
             "n": 52,
-            "p50_ms": 6.341916989185847,
-            "p95_ms": 16.934541999944486,
-            "total_ms": 375.30236996826716,
+            "p50_ms": 5.31825004145503,
+            "p95_ms": 11.848916998133063,
+            "total_ms": 289.3218779936433,
             "total_cost_usd": 0.101642,
             "mean_cost_usd": 0.001954653846153846,
             "max_replays": 15,
@@ -3416,9 +3416,9 @@
           },
           "M10": {
             "n": 52,
-            "p50_ms": 6.655208999291062,
-            "p95_ms": 15.181958995526657,
-            "total_ms": 371.8835000472609,
+            "p50_ms": 5.2857090486213565,
+            "p95_ms": 11.712874984368682,
+            "total_ms": 288.75350020825863,
             "total_cost_usd": 0.101842,
             "mean_cost_usd": 0.0019585,
             "max_replays": 15,
@@ -3530,18 +3530,18 @@
       "resources_per_case": {
         "duration_ms": {
           "single": {
-            "mean": 7.117888890953066,
-            "min": 0.0797079992480576,
-            "max": 21.081708997371607,
-            "range": 21.00200099812355,
-            "std": 3.6163856149954596
+            "mean": 5.576192045387311,
+            "min": 0.07349997758865356,
+            "max": 12.346790987066925,
+            "range": 12.273291009478271,
+            "std": 2.6075640107977933
           },
           "consensus": {
-            "mean": 21.353666672859198,
-            "min": 0.26591600908432156,
-            "max": 48.3180830051424,
-            "range": 48.05216699605808,
-            "std": 10.440464038687379
+            "mean": 16.72857613616193,
+            "min": 0.23016706109046936,
+            "max": 36.68129211291671,
+            "range": 36.45112505182624,
+            "std": 7.818469553009872
           }
         },
         "cost_usd": {
@@ -3567,7 +3567,7 @@
     "baseline": {
       "passed": 1,
       "n": 8,
-      "duration_ms": 17.015664008795284,
+      "duration_ms": 13.358414056710899,
       "cost_usd": 0.0,
       "checks": {
         "MS01": {
@@ -3633,7 +3633,7 @@
     "service": {
       "passed": 8,
       "n": 8,
-      "duration_ms": 146.42266498412937,
+      "duration_ms": 133.8751692092046,
       "cost_usd": 0.024826,
       "checks": {
         "MS01": {
@@ -3699,6 +3699,6 @@
       }
     }
   },
-  "run_duration_ms": 4450.709916010965,
+  "run_duration_ms": 3542.182834004052,
   "run_cost_usd": 0.692796
 }

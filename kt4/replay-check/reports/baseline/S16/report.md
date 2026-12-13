@@ -1,7 +1,7 @@
 # Диагностика сбоя агента
 
 - Разбор `c0c0c3f8a9ee434eaaa0f30b3cc3950a`
-- Трейс `dddd2c5b435f4ff19e319b28576a83af`
+- Трейс `d0bb9f6f27934f8ca2ca14ba8d2ff6c2`
 - Статус вероятно (`probable`)
 - Вид сбоя `tool`
 - Корневой шаг `search_documents`
@@ -50,12 +50,12 @@ B0 выдаёт диагноз по чек-листу. Повторы и под�
 
 | Запуск | Вид / шаг / статус | Задержка, мс | Стоимость, USD |
 |---|---|---:|---:|
-| 1 | tool / search_documents / probable | 0.61 | 0.000000 |
-| 2 | tool / search_documents / probable | 0.47 | 0.000000 |
-| 3 | tool / search_documents / probable | 0.46 | 0.000000 |
-| Консенсус | tool / search_documents / probable | 1.54 | 0.000000 |
+| 1 | tool / search_documents / probable | 0.48 | 0.000000 |
+| 2 | tool / search_documents / probable | 0.41 | 0.000000 |
+| 3 | tool / search_documents / probable | 0.40 | 0.000000 |
+| Консенсус | tool / search_documents / probable | 1.29 | 0.000000 |
 
-Один запуск, мс: среднее 0.514153, min–max 0.459625–0.609042, σ 0.067345.
+Один запуск, мс: среднее 0.429111, min–max 0.397959–0.484208, σ 0.039070.
 
 Один запуск, USD: среднее 0.000000, min–max 0.000000–0.000000, σ 0.000000.
 
