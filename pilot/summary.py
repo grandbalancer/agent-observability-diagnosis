@@ -23,11 +23,12 @@ FILES = {
 
 def explain(evidence):
     if "before_count" in evidence:
-        return f"После фильтров было {evidence['before_count']} файлов, стало {evidence['after_count']}."
+        return (f"Число файлов после фильтрации в исходном запуске {evidence['before_count']}, "
+                f"после замены {evidence['after_count']}.")
     if "new_logit" in evidence:
         return (f"Оценки BGE для исходного и нового кандидата {evidence['old_logit']:.3f} "
                 f"и {evidence['new_logit']:.3f}. Новые совпадения {inline(evidence['new_terms'])}. "
-                + (f"Минимальный интервал между ними в тексте {evidence['gap']} токенов."
+                + (f"Минимальное расстояние между совпадениями в токенах {evidence['gap']}."
                    if evidence.get("gap") is not None else "Совпадения в заголовке и описании " + inline(evidence["header_hits"]) + "."))
     if "versions" in evidence:
         return "Найденные версии " + inline(evidence["versions"]) + "."
@@ -70,7 +71,8 @@ def markdown(trace, report):
         if details:
             lines += [details, ""]
     if report["location"]:
-        lines += ["Проверяемые файлы " + inline(report["target"]["ids"]), LOCATION[report["location"]], ""]
+        lines += ["Проверяем " + inline(", ".join(report["target"]["ids"])) + ". "
+                  + LOCATION[report["location"]], ""]
     if "result_doc_ids" in trace["final"]:
         original = trace["final"]
         lines += ["## Что проверили", "", "| Запуск | Действие | Документы по порядку |",
@@ -95,8 +97,8 @@ def markdown(trace, report):
             lines += [LABELS[t["kind"]] + " " + inline(t["change"]), ""]
     if report["before"] and report["before"]["attempts"]:
         for i, attempt in enumerate(report["before"]["attempts"], 1):
-            lines += [f"Поиск {i}. После фильтров осталось файлов {attempt['after_filters']}. "
-                      f"Первая страница {inline(attempt['ids'])}.", ""]
+            lines += [f"Поиск {i}. Файлов после фильтрации {attempt['after_filters']}. "
+                      f"Первая страница {inline(', '.join(attempt['ids']) or 'пусто')}.", ""]
     if trace["spans"].get("choose"):
         lines += ["Решение `/spans/choose/output` " + inline(trace["spans"]["choose"].get("output")), ""]
     if not report["findings"]:
