@@ -130,7 +130,7 @@ function render(full = true){
   const ordered = STEPS.filter(s => s in steps).concat(Object.keys(steps).filter(s => !STEPS.includes(s)));
   const owner = (c.metadata||{}).user_id;
   document.getElementById('main').innerHTML = `
-  <section class="panel"><div class="label">${c.id} · жалоба инженера</div><p class="complaint">${esc(c.complaint)}</p></section>
+  <section class="panel"><div class="label">Жалоба инженера (${c.id})</div><p class="complaint">${esc(c.complaint)}</p></section>
   <section class="panel"><div class="form">
     <label>Вид сбоя<select id="ft"><option value="">—</option>${['retrieval','prompt','model','tool','none'].map(v=>`<option ${a.failure_type===v?'selected':''}>${v}</option>`).join('')}</select></label>
     <label>Корневой шаг<select id="rs"><option value="">—</option>${STEPS.map(v=>`<option ${a.root_step===v?'selected':''}>${v}</option>`).join('')}</select></label>
