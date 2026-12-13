@@ -48,7 +48,7 @@ def result(row):
     return f"{inline(row['action'])} | {inline(ids)} | {more}"
 
 
-def markdown(trace, report):
+def markdown(trace, report, show_names=True):
     complaint = report["complaint"]
     step = report["root_step"]
     lines = ["# Разбор запроса", "", inline(trace["session"]["query"]), ""]
@@ -66,7 +66,8 @@ def markdown(trace, report):
                   "Этот файл уже был в прошлой выдаче. В названиях кандидатов слова нет. "
                   "Совпадение по слову даёт гипотезу о нужном файле.", ""]
     elif target and target["ids"]:
-        lines += ["Условиям соответствуют " + inline(target["ids"]) + ".", ""]
+        label = "Файл из жалобы " if target["basis"] == "complaint" else "Файлы по запросу "
+        lines += [label + inline(target["ids"]) + ".", ""]
     if report["location"]:
         lines += [LOCATION[report["location"]], ""]
     if report["change"]:
@@ -86,7 +87,8 @@ def markdown(trace, report):
     choice = trace["spans"].get("choose")
     if choice:
         for pos, item in enumerate(choice.get("input", {}).get("candidates", []), 1):
-            lines.append(f"{pos}. {inline(item['doc_id'])} {inline(item.get('filename', ''))}")
+            name = " " + inline(item["filename"]) if show_names and item.get("filename") else ""
+            lines.append(f"{pos}. {inline(item['doc_id'])}{name}")
         lines += ["", "Выход `choose` " + inline(choice.get("output")), ""]
         if trace["session"]["context"] and "context" not in choice.get("input", {}):
             lines += ["В запросе есть история диалога. В `choose` она не передана.", ""]
@@ -99,6 +101,8 @@ def markdown(trace, report):
     if report["verdicts"].get("choose") == "unverified":
         lines.extend(["Правильность выбора файла не установлена.", ""])
     for message in report["missing"]:
+        if message == "Изменился вход choose":
+            message += ". Старое решение модели к новому запросу неприменимо"
         lines.extend([message + ".", ""])
     suggestion = report["proposal"]
     if suggestion and suggestion["step"] != "unknown":

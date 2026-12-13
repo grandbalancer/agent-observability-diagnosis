@@ -92,17 +92,21 @@ def main():
     def generate(trace):
         try:
             answer, usage = ask(model, trace)
-        except (ValueError, ToolError) as exc:
-            print(trace["trace_id"], str(exc)[:60], flush=True)
+        except (ValueError, ToolError):
             return
         return dict(analysis_id=trace["trace_id"], call=1, request_sha256=usage["request_sha256"],
                     usage=usage, content=answer.model_dump_json())
 
+    failures = []
     with ThreadPoolExecutor(args.workers) as pool:
-        for row in pool.map(generate, pending):
+        for index, row in enumerate(pool.map(generate, pending), 1):
             if row:
                 append_row(args.out, row)
-                print(row["analysis_id"], row["usage"]["output_tokens"], flush=True)
+            else:
+                failures.append(index)
+            print(f"{index}/{len(pending)}", flush=True)
+    if failures:
+        parser.error(f"Нужно повторить запросы с номерами {failures}")
 
 
 if __name__ == "__main__":

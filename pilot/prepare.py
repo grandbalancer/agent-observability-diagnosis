@@ -6,6 +6,7 @@ import sys
 from pathlib import Path
 
 from kt3.common import sha256
+from kt4.real_junkie import ARCHIVES, archive_bytes
 
 COMMIT = "73638022aa5c53a38137cfa95ca4efa3eaba7026"
 FILES = {
@@ -52,4 +53,9 @@ def load_code(source: Path, private: Path):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("folder", type=Path)
-    prepare(parser.parse_args().folder)
+    parser.add_argument("--archives", action="store_true", help="скачать также архивы открытых запусков")
+    args = parser.parse_args()
+    prepare(args.folder)
+    if args.archives:
+        for name in ARCHIVES:
+            (args.folder / f"{name}.zip").write_bytes(archive_bytes(name, None))

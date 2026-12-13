@@ -45,14 +45,21 @@ def main():
                 versions = (args.version,)
             traces = [t for version in versions for t in load(args.archives, version)]
             trace = select(traces, key)
-        proposal = usage = None
+        proposal = usage = model_error = None
         if args.live or args.recorded:
             complaint = args.complaint if args.live else ""
-            proposal, usage = ask(client(args.recorded), trace, complaint)
+            try:
+                proposal, usage = ask(client(args.recorded), trace, complaint)
+            except (ToolError, ValueError):
+                if args.recorded:
+                    raise
+                model_error = "Гипотеза Sol недоступна. Проверьте подключение и ответ модели"
         engine = Engine(args.code, args.corpus) if args.code else None
         report = diagnose(trace, args.complaint, engine, proposal, args.expected_doc)
     except (ValueError, OSError, ToolError) as exc:
         parser.error(str(exc))
+    if model_error:
+        report["missing"].append(model_error)
     if usage:
         report["usage"] = usage
         report["model_saw_complaint"] = bool(complaint)

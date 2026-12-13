@@ -54,27 +54,51 @@ def expectation(trace, engine, expected_doc):
     return {"basis": "filters", "ids": ids, "filters": filters}
 
 
+def selected_file(trace, target, filters):
+    if not target or target["basis"] not in ("name", "complaint", "history"):
+        return
+    doc_id = target["ids"][0]
+    if doc_id in trace["final"]["result_doc_ids"]:
+        return
+    choice = trace["spans"].get("choose", {})
+    options = choice.get("input", {}).get("candidates", [])
+    if (choice.get("output", {}).get("action") in ("open", "no_result")
+            and doc_id in {c["doc_id"] for c in options}):
+        return "selection", {"choose": doc_id}
+    if target["basis"] == "name":
+        path = next(d["path"] for d in DOCUMENTS if d["doc_id"] == doc_id)
+        name = Path(path).name
+        if filters.get("filename") not in (None, name, re.sub(r"^\d{3}_", "", name)):
+            return "filename", {"filters": filters | {"filename": name}}
+
+
+def date_change(trace, query, filters):
+    interval = filters.get("uploaded_at", {})
+    if (trace["final"]["action"] == "no_result" and interval and not trace["session"]["context"]
+            and not re.search(r"\b\d{4}\b", query) and re.search(r"\b\d{1,2}\s+[а-я]+", query.lower())):
+        try:
+            year = date.fromisoformat(trace["metadata"]["now"][:10]).year
+            shifted = {k: date.fromisoformat(v).replace(year=year).isoformat() for k, v in interval.items()}
+            if shifted != interval:
+                return "year", {"filters": filters | {"uploaded_at": shifted}}
+        except ValueError:
+            return None
+
+
 def change_for(trace, target, proposal):
     plan = trace["spans"].get("parse_query", {}).get("output", {})
     if plan.get("action") != "search":
         return
     query = trace["session"]["query"]
     filters = plan.get("filters", {})
-    if target and target["basis"] in ("name", "complaint", "history"):
-        doc_id = target["ids"][0]
-        choice = trace["spans"].get("choose", {})
-        options = choice.get("input", {}).get("candidates", [])
-        if (choice.get("output", {}).get("action") in ("open", "no_result")
-                and doc_id in {c["doc_id"] for c in options} and doc_id not in trace["final"]["result_doc_ids"]):
-            return "selection", {"choose": doc_id}
-    if target and target["basis"] == "name" and target["ids"][0] not in trace["final"]["result_doc_ids"]:
-        path = next(d["path"] for d in DOCUMENTS if d["doc_id"] == doc_id)
-        name = Path(path).name
-        if filters.get("filename") not in (None, name, re.sub(r"^\d{3}_", "", name)):
-            return "filename", {"filters": filters | {"filename": name}}
+    selection = selected_file(trace, target, filters)
+    if selection:
+        return selection
     explicit = stated_filters(query, trace["metadata"]["now"])
     formats = set(re.findall(r"(?<![\w.])(?:pdf|docx|pptx|md|txt|html|tex)(?![\w.])", query.casefold()))
-    if len(formats) == 1 and not re.search(r"\b(не|кроме|вместо|not|except)\b", query, re.I):
+    if re.search(r"\b(не|кроме|вместо|not|except)\b", query, re.I):
+        explicit.pop("format", None)
+    elif len(formats) == 1:
         explicit["format"] = formats.pop()
     for key, value in explicit.items():
         if filters.get(key) != value:
@@ -87,16 +111,9 @@ def change_for(trace, target, proposal):
         for key in ("format", "source_type"):
             if key in filters and key not in explicit and doc[key] != filters[key]:
                 return "extra_filter", {"filters": {k: v for k, v in filters.items() if k != key}}
-    interval = filters.get("uploaded_at", {})
-    if (trace["final"]["action"] == "no_result" and interval and not trace["session"]["context"]
-            and not re.search(r"\b\d{4}\b", query) and re.search(r"\b\d{1,2}\s+[а-я]+", query.lower())):
-        try:
-            year = date.fromisoformat(trace["metadata"]["now"][:10]).year
-            shifted = {k: date.fromisoformat(v).replace(year=year).isoformat() for k, v in interval.items()}
-            if shifted != interval:
-                return "year", {"filters": filters | {"uploaded_at": shifted}}
-        except ValueError:
-            pass
+    shift = date_change(trace, query, filters)
+    if shift:
+        return shift
     if not proposal:
         return
     value = proposal.value.strip()
