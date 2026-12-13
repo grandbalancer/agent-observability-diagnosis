@@ -1,11 +1,16 @@
 """Разобрать один запрос Junkie и сохранить отчёт с доказательствами."""
 
 import argparse
+import sys
+from subprocess import CalledProcessError
 from pathlib import Path
 
 from kt3.common import write_json
 from kt3.runtime import ToolError
+from . import rank, summary
 from .diagnose import diagnose
+from .investigate import investigate
+from .plan import cached, get_plan, jobs
 from .engine import Engine
 from .report import markdown
 from .suggest import ask, client
@@ -26,6 +31,10 @@ def main():
     model = parser.add_mutually_exclusive_group()
     model.add_argument("--recorded", type=Path)
     model.add_argument("--live", action="store_true", help="отправить поля запроса и жалобу в CLIProxyAPI")
+    parser.add_argument("--year-policy", choices=("current", "unknown"), default="current")
+    parser.add_argument("--bge", type=Path, help="локальный снимок BAAI/bge-reranker-v2-m3")
+    parser.add_argument("--python", default=sys.executable, help="интерпретатор с torch и transformers")
+    parser.add_argument("--include-text", action="store_true", help="оставить фрагменты в локальном trace.json")
     parser.add_argument("--out", type=Path)
     args = parser.parse_args()
     if bool(args.code) != bool(args.corpus):
@@ -45,26 +54,36 @@ def main():
                 versions = (args.version,)
             traces = [t for version in versions for t in load(args.archives, version)]
             trace = select(traces, key)
-        proposal = usage = model_error = None
-        if args.live or args.recorded:
-            complaint = args.complaint if args.live else ""
-            try:
-                proposal, usage = ask(client(args.recorded), trace, complaint)
-            except (ToolError, ValueError):
-                if args.recorded:
-                    raise
-                model_error = "Гипотеза Sol недоступна. Проверьте подключение и ответ модели"
         engine = Engine(args.code, args.corpus) if args.code else None
-        report = diagnose(trace, args.complaint, engine, proposal, args.expected_doc)
-    except (ValueError, OSError, ToolError) as exc:
+        if args.recorded:
+            if args.bge or args.year_policy != "current":
+                parser.error("--recorded запускает первую версию диагностики")
+            proposal, usage = ask(client(args.recorded), trace, "")
+            report = diagnose(trace, args.complaint, engine, proposal, args.expected_doc)
+            report.update(usage=usage, model_saw_complaint=False)
+            text = markdown(trace, report)
+        else:
+            try:
+                plan = get_plan(trace, cached(), args.complaint, client() if args.live else None)
+            except (ToolError, ValueError):
+                plan = get_plan(trace, cached(), args.complaint)
+                plan["fallback"] = True
+            scorer = None
+            if args.bge:
+                def scorer(items):
+                    return rank.local(items, args.bge, args.python)
+            report = investigate(trace, engine, plan, rank.recorded(), complaint=args.complaint,
+                                 expected_doc=args.expected_doc, year_policy=args.year_policy, scorer=scorer)
+            if plan.get("fallback"):
+                report["missing"].append("Sol недоступна, использовали сохранённые ответы при наличии")
+            if len(plan["calls"]) < len(list(jobs(trace, args.complaint))):
+                report["missing"].append("Для нового плана запроса нужен запуск с --live")
+            text = summary.markdown(trace, report)
+    except (ValueError, OSError, CalledProcessError, ToolError) as exc:
         parser.error(str(exc))
-    if model_error:
-        report["missing"].append(model_error)
-    if usage:
-        report["usage"] = usage
-        report["model_saw_complaint"] = bool(complaint)
-    text = markdown(trace, report)
     if args.out:
+        if not args.include_text:
+            trace.pop("cards", None)
         write_json(args.out / "trace.json", trace)
         write_json(args.out / "report.json", report)
         (args.out / "report.md").write_text(text, encoding="utf-8")
