@@ -7,18 +7,24 @@ def markdown(report, profile):
     lines = [f"# {profile.name}. Разбор {report['trace_id']}"]
     if report["complaint"]:
         lines.append(report["complaint"])
+    category = None
     step = report["root_step"]
     if step:
         category = profile.taxonomy.get(report["failure_type"], "Тип сбоя требует уточнения")
-        lines.append(f"**Вероятная причина на шаге {step}.** {category}.")
+        title = "Гипотеза" if all(f["basis"] == "model" for f in report["findings"]) else "Нарушение правила"
+        lines.append(f"**{title} на шаге {step}.** {category}.")
     else:
         lines.append("**Причина не установлена.**")
     if report["files"]:
         lines.append(f"Версия кода `{report['git_sha']}`.")
     for finding in report["findings"]:
         evidence = finding["evidence"]
-        lines.append(f"Шаг {finding['step']}, `{finding['name']}`. {finding['reason']}")
-        for item in [evidence["source"], evidence] if "source" in evidence else [evidence]:
+        reason = finding["reason"] if not step or finding["reason"] != category else ""
+        lines.append(f"Шаг {finding['step']}, `{finding['name']}`. {reason}".strip())
+        if finding.get("observation_id"):
+            lines.append(f"ID наблюдения `{finding['observation_id']}`.")
+        facts = [evidence["source"], evidence] if "source" in evidence else [evidence]
+        for item in facts + evidence.get("related", []):
             lines.append(f"`{item['path']}`\n\n> " + item["quote"].replace("\n", "\n> "))
         if evidence.get("field") == "name":
             lines.append("Цитата подтверждает только выбор инструмента.")

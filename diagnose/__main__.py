@@ -24,7 +24,10 @@ def prediction(report):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--project", type=Path, required=True)
-    parser.add_argument("--input", type=Path, required=True)
+    data = parser.add_mutually_exclusive_group(required=True)
+    data.add_argument("--input", type=Path)
+    data.add_argument("--langfuse", help="ID или ссылка на трейс агента")
+    parser.add_argument("--env", type=Path, default=Path(".env"), help="Настройки Langfuse")
     parser.add_argument("--repo", type=Path)
     parser.add_argument("--model-config", type=Path, help="Настройки модели для --live")
     parser.add_argument("--runner", type=Path, help="Локальный скрипт для повтора в тестовой среде")
@@ -37,11 +40,17 @@ def main():
     source.add_argument("--live", action="store_true", help="Передать выбранные поля и код модели")
     source.add_argument("--recorded", type=Path)
     args = parser.parse_args()
+    if args.langfuse and (args.batch or args.trace):
+        parser.error("Для --langfuse достаточно ссылки или ID")
     if args.batch and (args.live or args.complaint):
         parser.error("Для пакета сначала запишите ответы командой python -m diagnose.record")
     try:
         profile = Profile.model_validate_json(args.project.read_bytes())
-        rows = jsonl(args.input) if args.input.suffix == ".jsonl" else [json.loads(args.input.read_bytes())]
+        if args.langfuse:
+            from .langfuse import fetch
+            rows = [fetch(args.langfuse, args.env)]
+        else:
+            rows = jsonl(args.input) if args.input.suffix == ".jsonl" else [json.loads(args.input.read_bytes())]
         if args.trace:
             rows = [r for r in rows if normalize(r, profile)["id"] == args.trace]
         if not rows or (len(rows) != 1 and not args.batch):

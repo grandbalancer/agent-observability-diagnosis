@@ -16,6 +16,12 @@ class Link(BaseModel, extra="forbid"):
     category: str
 
 
+class Violation(BaseModel, extra="forbid"):
+    when: dict[str, str] = Field(min_length=1)
+    category: str
+    next_check: str
+
+
 class Profile(BaseModel, extra="forbid"):
     name: str
     guidance: str
@@ -25,10 +31,14 @@ class Profile(BaseModel, extra="forbid"):
     source: dict[str, tuple[int, int]] = {}
     tools: list[str] = []
     links: list[Link] = []
+    violations: list[Violation] = []
     terminal_error: str | None = None
 
     @model_validator(mode="after")
     def validate_rules(self):
+        for rule in self.violations:
+            if rule.category not in self.taxonomy or not all(k.startswith("/") for k in rule.when):
+                raise ValueError("Проверьте категорию и пути полей в правиле")
         for check in self.links:
             if not re.fullmatch(r"/steps/(0|[1-9][0-9]*)/(input|output)(/.*)?", check.target):
                 raise ValueError(f"Неверный путь {check.target}")

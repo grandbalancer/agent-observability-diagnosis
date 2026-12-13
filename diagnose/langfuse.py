@@ -44,4 +44,4 @@ def fetch(key: str, env_file: Path) -> dict:
         raise ValueError("Langfuse вернул другой трейс или проект")
     if not isinstance(row.get("observations"), list):
         raise ValueError("В трейсе нет списка наблюдений")
-    return {k: row.get(k) for k in ("id", "input", "output", "observations")}
+    return {k: row.get(k) for k in ("id", "input", "output", "observations", "metadata", "release")}

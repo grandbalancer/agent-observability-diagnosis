@@ -25,6 +25,15 @@ def proof(row, profile, path):
 
 def rules(row, trace, profile, missing):
     steps = trace["steps"]
+    base = profile.fields.get("steps", "/steps")
+    for i, item in enumerate(field(row, base)):
+        for rule in profile.violations:
+            if all(field(item, path) == value for path, value in rule.when.items()):
+                facts = [dict(path=f"{base}/{i}{path}", quote=value, sha256=digest(value))
+                         for path, value in rule.when.items()]
+                yield dict(step=i + 1, category=rule.category, status="probable", reason=profile.taxonomy[rule.category],
+                           observation_id=item.get("id"),
+                           evidence=dict(facts[0], related=facts[1:]), next=rule.next_check)
     if profile.terminal_error and steps and steps[-1]["error"]:
         evidence = proof(row, profile, f"/steps/{len(steps)-1}/error")
         yield dict(step=len(steps), category=profile.terminal_error, status="probable",
@@ -82,7 +91,7 @@ def analyze(row, profile, *, complaint="", repo=None, records=None, model=None, 
     files, problem = snapshot(repo, trace["sha"], profile.source)
     missing = [problem] if problem else []
     findings = list(rules(row, trace, profile, missing))
-    if model is None and records is None and not profile.links and not profile.terminal_error:
+    if model is None and records is None and not (profile.links or profile.terminal_error or profile.violations):
         missing.append("В профиле нет локальных правил. Для разбора нужны --live или --recorded")
     proposed = result = None
     if model or records is not None:
@@ -99,6 +108,7 @@ def analyze(row, profile, *, complaint="", repo=None, records=None, model=None, 
             missing.append(f"Нет ответа модели ({exc.code})")
     for finding in findings:
         finding["name"] = trace["steps"][finding["step"] - 1]["name"]
+        finding["basis"] = "model" if "offset" in finding["evidence"] else "rule"
     verdict = decision(findings, range(1, len(trace["steps"]) + 1))
     if findings and verdict["root_step"] is None:
         missing.append("Проверки указывают на разные шаги")

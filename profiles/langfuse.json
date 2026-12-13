@@ -7,5 +7,10 @@
     "result": "Переданный результат противоречит данным вызова"
   },
   "fields": {"id": "/id", "query": "/input", "steps": "/observations", "final": "/output"},
-  "call": {"error": "/metadata/db/level", "output": "/output"}
+  "call": {"error": "/level"},
+  "violations": [{
+    "when": {"/metadata/db/level": "ERROR", "/output/status": "ok"},
+    "category": "status",
+    "next_check": "Сверить ошибку БД и обработку исключения в инструменте. Позиция в ответе Langfuse не задаёт порядок вызовов."
+  }]
 }
