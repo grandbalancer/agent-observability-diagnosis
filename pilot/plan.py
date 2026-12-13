@@ -80,6 +80,11 @@ def get_plan(trace, cache, complaint="", model=None):
     for job in jobs(trace, complaint):
         name, prompt, data, schema = job
         row = generate(model, job) if model else cache.get(key_for(prompt, data, schema))
+        if not row and "complaint" in data:
+            query_only = {k: v for k, v in data.items() if k != "complaint"}
+            row = cache.get(key_for(prompt, query_only, schema))
+            if row:
+                result["query_only"] = True
         if row:
             result[name] = schema.model_validate(row["value"]).model_dump()
             result["calls"].append({k:v for k,v in row.items() if k != "value"})

@@ -13,7 +13,7 @@ from .report import NEXT, REASONS
 from .search import comparison, inputs, ranking_finding, variants
 
 
-def constraint(trace, engine, before, target, policy):
+def constraint(trace, engine, before, target, policy, plan):
     fallback = change_for(trace, target, None)
     probe = constraint_probe(trace, engine, before, policy)
     if fallback and (not probe or fallback[0] == "selection"):
@@ -32,26 +32,38 @@ def constraint(trace, engine, before, target, policy):
     )
     if kind in {"unsupported_filter", "empty_filter", "year", "duplicate"}:
         confirmed = confirmed and bool(trial["after"]["result_doc_ids"])
+    trials = [trial]
     step = "choose" if kind == "selection" else "parse_query"
     if kind == "unsupported_filter":
-        step = "metadata"
         probe["next"] = "Согласовать типы в промпте разбора и в правилах индексации."
         value = probe["evidence"]["actual"]
         prompt = trace["spans"]["parse_query"].get("metadata", {}).get("prompt_sha256")
         if prompt == FILES["junkie/prompts/query.txt"]:
             text = (engine.archive.root / "src/junkie/prompts/query.txt").read_text(encoding="utf-8")
             if value in text:
+                step = "metadata"
                 probe["reason"] += f" При этом {value} есть в подсказке к запросу."
+        # Отдельно проверяем язык при исходном фильтре и после его снятия.
+        args = trace["spans"]["parse_query"]["output"]
+        options = variants(trace, engine, plan)
+        if options and not args.get("open_first"):
+            query = options[1]["query"]
+            for label, fields in (("mixed", {}), ("filter_mixed", change)):
+                patch = dict(fields, query=query)
+                trials.append(dict(kind=label, change=patch, after=engine.run(trace, patch)))
+            probe["reason"] += " Снятие фильтра открывает поиск. Релевантность результатов проверяется отдельно."
     if kind == "year":
         probe["next"] = "Сверить год обращения с правилом проекта для неполной даты."
     elif kind == "duplicate":
         probe["next"] = NEXT[kind]
     elif kind == "explicit":
         probe["next"] = "Проверить разбор явного условия на запросах с тем же фильтром."
+    if target and target["basis"] in {"name", "complaint"} and effect != "returned":
+        confirmed = False
     if effect == "unchanged":
         probe["reason"] += " Замена не повлияла на итог."
     return dict(step=step, status="probable" if confirmed else "unresolved",
-                reason=probe["reason"], next=probe["next"], evidence=probe["evidence"], trials=[trial])
+                reason=probe["reason"], next=probe["next"], evidence=probe["evidence"], trials=trials)
 
 
 def search_findings(trace, engine, before, plan, scores, report, scorer):
@@ -101,15 +113,21 @@ def inspect_replay(trace, engine, plan, scores, report, policy, scorer):
     target = expectation(trace, engine, report["expected_doc"])
     report["target"] = target
     report["location"] = locate(trace, engine, before, target)
-    probe = constraint(trace, engine, before, target, policy)
+    if target and target["basis"] in {"complaint", "name"} and report["location"] == "present":
+        return
+    probe = constraint(trace, engine, before, target, policy, plan)
     if probe:
         report["trials"].extend(probe.pop("trials"))
         report["findings"].append(probe)
         if probe["status"] == "probable":
             return
-    if target and target["basis"] in {"complaint", "name"} and report["location"] == "present":
-        return
     more = search_findings(trace, engine, before, plan, scores, report, scorer)
+    if target and target["basis"] in {"complaint", "name"}:
+        # При известном ID посторонний кандидат не объясняет пропажу.
+        for item in more or []:
+            doc = item["evidence"].get("candidate") or item["evidence"].get("doc_id")
+            if doc not in target["ids"]:
+                item["status"] = "unresolved"
     report["findings"].extend(more or [])
 
 

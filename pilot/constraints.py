@@ -14,7 +14,7 @@ def upload_range(text, now, year_policy):
         return None
     if re.search(r"\b(?:семинар|экзамен|лекци|событи)", text):
         return None
-    if re.search(r"\b(?:не раньше|не позже|между|с начала)\b", text):
+    if re.search(r"\b(?:не раньше|не позже|не позднее|не ранее|не старше|между|с начала|начиная|заканчивая)\b", text):
         return None
     found = list(_dates(text, date.fromisoformat(now[:10]).year))
     if len(found) != 1:
@@ -35,6 +35,8 @@ def upload_range(text, now, year_policy):
         if first >= last:
             return None
         bounds = {"gte": first.isoformat(), "lt": last.isoformat()}
+    elif re.search(r"\bпо$", prefix):
+        bounds = {"lt": tomorrow.isoformat()}
     elif re.search(r"\bпосле$", prefix):
         bounds = {"gte": tomorrow.isoformat()}
     elif re.search(r"\b(?:до|раньше)$", prefix):

@@ -95,8 +95,8 @@ class Engine:
                 or metadata.get("fixture_id") != "base"):
             raise ValueError("Нужна версия и окружение full-02 base")
         if change is not None:
-            if set(change) not in ({"query"}, {"filters"}, {"choose"}):
-                raise ValueError("Меняем одно поле запроса")
+            if set(change) not in ({"query"}, {"filters"}, {"choose"}, {"filters", "query"}):
+                raise ValueError("Нужна строка поиска, замена фильтра или выбор кандидата")
             self.run(trace)
             plan = trace["model_steps"][0]["output"]
             if plan["action"] != "search":

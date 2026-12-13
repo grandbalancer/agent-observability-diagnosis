@@ -10,7 +10,7 @@ LABELS = {
     "checklist": "Поиск списка задач", "year": "Год обращения", "duplicate": "Без дублирования",
     "extra_filter": "Без лишнего фильтра", "explicit": "Условие из запроса",
     "filename": "Имя из запроса", "unsupported_filter": "Без неподдерживаемого фильтра",
-    "empty_filter": "Без пустого фильтра",
+    "empty_filter": "Без пустого фильтра", "filter_mixed": "Два языка без фильтра",
 }
 FILES = {
     "metadata": "junkie/archive.py, junkie/rules.py",
@@ -26,7 +26,9 @@ def explain(evidence):
         return f"После фильтров было {evidence['before_count']} файлов, стало {evidence['after_count']}."
     if "new_logit" in evidence:
         return (f"Оценки BGE для исходного и нового кандидата {evidence['old_logit']:.3f} "
-                f"и {evidence['new_logit']:.3f}. Новые совпадения {inline(evidence['new_terms'])}.")
+                f"и {evidence['new_logit']:.3f}. Новые совпадения {inline(evidence['new_terms'])}. "
+                + (f"Минимальный интервал между ними в тексте {evidence['gap']} токенов."
+                   if evidence.get("gap") is not None else "Совпадения в заголовке и описании " + inline(evidence["header_hits"]) + "."))
     if "versions" in evidence:
         return "Найденные версии " + inline(evidence["versions"]) + "."
     if "closest" in evidence:
@@ -47,6 +49,8 @@ def markdown(trace, report):
     lines = ["# Разбор " + inline(trace["trace_id"]), "", inline(trace["session"]["query"]), ""]
     if report["complaint"]:
         lines += ["Жалоба " + inline(report["complaint"]), ""]
+    if report["plan"].get("query_only"):
+        lines += ["Использован сохранённый разбор запроса. Модель не видела текст жалобы.", ""]
     if step:
         lines += ["Вероятный шаг " + inline(step), ""]
     else:
@@ -75,7 +79,7 @@ def markdown(trace, report):
     if any(t.get("scope") == "candidates" for t in report["trials"]):
         lines += ["С другим списком кандидатов нужен новый вызов `choose`. Итог для него неизвестен.", ""]
     if any(t["kind"] == "selection" for t in report["trials"]):
-        lines += ["Подставили ID вручную. Открытие файла проверено, поведение модели с новым контекстом пока нет.", ""]
+        lines += ["Подставили ID вместо ответа модели. Проверили доступность файла. Выбор модели с новым контекстом остаётся открытым.", ""]
     parsed = trace["spans"].get("parse_query", {}).get("output")
     if parsed:
         lines += ["План `/spans/parse_query/output` " + inline(parsed), ""]
@@ -84,8 +88,8 @@ def markdown(trace, report):
             lines += [LABELS[t["kind"]] + " " + inline(t["change"]), ""]
     if report["before"] and report["before"]["attempts"]:
         for i, attempt in enumerate(report["before"]["attempts"], 1):
-            lines += [f"Поиск {i}. Фильтры пропустили {attempt['after_filters']} документов. "
-                      f"До выбора дошли {inline(attempt['ids'])}.", ""]
+            lines += [f"Поиск {i}. После фильтров осталось файлов {attempt['after_filters']}. "
+                      f"Первая страница {inline(attempt['ids'])}.", ""]
     if trace["spans"].get("choose"):
         lines += ["Решение `/spans/choose/output` " + inline(trace["spans"]["choose"].get("output")), ""]
     if not report["findings"]:

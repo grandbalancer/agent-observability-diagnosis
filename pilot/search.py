@@ -3,6 +3,7 @@
 import re
 
 from . import rank
+from .content import WINDOW
 
 
 def variants(trace, engine, plan):
@@ -34,6 +35,17 @@ def comparison(variants, scores):
     return [{doc: scores[rank.key(pair)] for doc, pair in v["pairs"].items()} for v in variants]
 
 
+def closest_words(tokens, words):
+    prior = None
+    gaps = []
+    for offset, word in enumerate(tokens):
+        if word in words:
+            if prior and prior[0] != word:
+                gaps.append(offset - prior[1])
+            prior = word, offset
+    return min(gaps, default=None)
+
+
 def ranking_finding(engine, intent, variants, compared):
     if not compared or intent.get("task") in {"outside", "ambiguous", "open", None}:
         return
@@ -56,15 +68,19 @@ def ranking_finding(engine, intent, variants, compared):
         matches = [word for word in group if (tokens := set(engine.tokenize(word))) and tokens <= doc["terms"].keys()]
         if matches:
             hits.append(matches[0])
-    strong = len(hits) >= 2 or len(new_words) >= 2
+    header = set(engine.tokenize(doc["title"] + " " + doc["description"]))
+    header_hits = sorted(header.intersection(new_words))
+    gap = closest_words(engine.tokenize(doc["text"]), set(new_words))
+    strong = len(header_hits) >= 2 or gap is not None and gap < WINDOW
+    caution = "" if strong else " В одном фрагменте не нашлось двух новых слов. Кандидат сомнительный."
     return {
         "status": "probable" if strong else "unresolved", "step": "search_documents.rank",
         "reason": f"В исходной пятёрке не было {candidate}. После расширения запроса он попал на "
                   f"место {variants[1]['ids'].index(candidate) + 1}. По оценке BGE его фрагмент "
-                  f"ближе к вопросу, чем лучший из исходных ({first}).",
+                  f"ближе к вопросу, чем лучший из исходных ({first}).{caution}",
         "evidence": {"candidate": candidate, "old_best": first, "old_logit": base[first],
                      "new_logit": fresh[candidate], "old_terms": old_words, "new_terms": new_words,
-                     "concepts": hits, "revision": rank.REVISION},
+                     "concepts": hits, "header_hits": header_hits, "gap": gap, "revision": rank.REVISION},
         "next": f"Проверить, решает ли {candidate} задачу пользователя. Сравнить смешанный поиск "
                 "с исходным на соседних запросах до изменения ранжирования.",
     }
