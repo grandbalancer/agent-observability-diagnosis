@@ -1,6 +1,7 @@
 """Локальный повтор поиска и формирования ответа без обращений к модели."""
 
 import json
+from collections import Counter
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from zipfile import ZipFile
@@ -86,7 +87,7 @@ class Engine:
         if any(self.archive.documents[d["doc_id"]]["searchable"] != d["searchable"] for d in documents):
             raise ValueError("Не удалось восстановить индекс")
 
-    def run(self, trace: dict, change: dict | None = None) -> dict:
+    def run(self, trace: dict, change: dict | None = None, *, repair=None) -> dict:
         metadata = trace["metadata"]
         if not trace.get("model_steps"):
             raise ValueError("Нет записи модели")
@@ -110,6 +111,18 @@ class Engine:
                     raise ValueError("Меняем только один фильтр")
 
         archive = self.archive.clone()
+        if repair is not None:
+            if change is None:
+                self.run(trace)
+            if len(repair) != 1:
+                raise ValueError("За один запуск меняем текст одного файла")
+            doc_id, text = next(iter(repair.items()))
+            doc = archive.documents.get(doc_id)
+            if not doc or doc["owner_id"] != metadata["user_id"] or not doc["searchable"]:
+                raise ValueError("Файл недоступен")
+            doc["text"] = text
+            doc["terms"] = Counter(self.tokenize(Path(doc["path"]).name + " " + text))
+            doc["length"] = sum(doc["terms"].values())
         search = archive.search
         attempts = []
 
@@ -131,7 +144,7 @@ class Engine:
             raise ValueError("Ошибка локального запуска")
         if change and "choose" in change and "choose" not in client.calls:
             raise ValueError("Шаг выбора не был вызван")
-        if change is None:
+        if change is None and repair is None:
             verify(trace, result, attempts)
         return {"action": result["action"], "result_doc_ids": result["result_doc_ids"],
                 "has_more": result.get("has_more"), "attempts": attempts}
