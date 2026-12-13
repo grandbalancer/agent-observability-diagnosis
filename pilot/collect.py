@@ -13,7 +13,7 @@ from .traces import pick, read
 from .suggest import client as sol_client
 
 REQUESTS_SHA = "63fbf89a18abb984d036d80b9b1cb08bc0ff67c9d7a2cd4d61a5d92d0bcd6618"
-RUN = "new-" + REQUESTS_SHA[:12]
+CONTROL_SHA = "319fe6ba5a76ffdef7557fb249df76af457393e5460699a4a390fe84da305e6d"
 
 
 class Sol:
@@ -25,6 +25,8 @@ class Sol:
     def complete_json(self, messages, *, purpose, max_tokens):
         if purpose not in ("query", "choose"):
             raise ValueError("Поддерживаются только разбор и выбор файла")
+        if purpose == "choose":
+            raise ValueError("Публичный прогон ограничен запросами без передачи названий файлов")
         request = dict(self.model.parameters, messages=messages,
                        response_format={"type": "json_object"}, max_tokens=max(1024, max_tokens))
         estimate = len(self.model.encoding.encode_ordinary(json_bytes(request).decode()))
@@ -68,24 +70,26 @@ def main():
         parser.add_argument("--" + option, type=Path, required=True)
     args = parser.parse_args()
     sessions = jsonl(args.requests)
-    if sha256(json_bytes(sessions)) != REQUESTS_SHA:
-        parser.error("Сетевой запуск разрешён только для исходных 12 учебных запросов")
+    digest = sha256(json_bytes(sessions))
+    if digest not in {REQUESTS_SHA, CONTROL_SHA}:
+        parser.error("Сетевой запуск разрешён только для зафиксированных учебных запросов")
 
+    run_id = "new-" + digest[:12]
     model = sol_client()
     engine = Engine(args.code, args.corpus)
     prompts = Path(engine.folder.name) / "src/junkie/prompts"
-    run = {"run_id": RUN, "git_commit": COMMIT, "parameters": model.parameters,
+    run = {"run_id": run_id, "git_commit": COMMIT, "parameters": model.parameters,
            "prompts": [{"name": name, "text": (prompts / f"{name}.txt").read_text()}
                        for name in ("query", "choose")]}
     for session in sessions:
         case = session["id"]
         path = args.out / "traces" / f"{case}.json"
         if not path.exists():
-            client = Sol(model, f"{RUN}/{case}", args.out / "usage.jsonl")
+            client = Sol(model, f"{run_id}/{case}", args.out / "usage.jsonl")
             row = collect(engine, client, session)
             write_json(path, {"run": run, "session": session, "row": row})
         trace = read(path)
-        if trace["trace_id"] != f"{RUN}/{case}" or trace["session"]["query"] != session["query"]:
+        if trace["trace_id"] != f"{run_id}/{case}" or trace["session"]["query"] != session["query"]:
             raise ValueError(f"Запись {case} относится к другому запросу")
         result = engine.run(trace)
         print(trace["trace_id"], result["action"], flush=True)

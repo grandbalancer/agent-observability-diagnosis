@@ -1,0 +1,20 @@
+{"id":"C01","query":"Which of my files gives an apple cake recipe for eight servings with three eggs?","user_id":"user_a","now":"2026-10-24T12:00:00+03:00","timezone":"Europe/Moscow","context":[],"fixture_id":"base"}
+{"id":"C02","query":"Нужен мой оплаченный счёт за ремонт экрана телефона.","user_id":"user_a","now":"2026-10-24T12:00:00+03:00","timezone":"Europe/Moscow","context":[],"fixture_id":"base"}
+{"id":"C03","query":"Покажи PDF, которые я загрузил после 17 октября 2026 года, но до 19 октября 2026 года.","user_id":"user_a","now":"2026-10-24T12:00:00+03:00","timezone":"Europe/Moscow","context":[],"fixture_id":"base"}
+{"id":"C04","query":"Найди файл с точным именем 045_hdfs_cluster_3_datanodes_ubuntu24.md","user_id":"user_a","now":"2026-10-24T12:00:00+03:00","timezone":"Europe/Moscow","context":[],"fixture_id":"base"}
+{"id":"C05","query":"Ищу разбор ошибки, при которой запись сохраняет лишний эпизод, а обучение его молча пропускает.","user_id":"user_a","now":"2026-10-24T12:00:00+03:00","timezone":"Europe/Moscow","context":[],"fixture_id":"base"}
+{"id":"C06","query":"Найди подписанный мною трудовой договор с работодателем.","user_id":"user_a","now":"2026-10-24T12:00:00+03:00","timezone":"Europe/Moscow","context":[],"fixture_id":"base"}
+{"id":"C07","query":"Где была домашка про виртуального курьера на четыре ноды с максимумом в 120 баллов?","user_id":"user_a","now":"2026-10-24T12:00:00+03:00","timezone":"Europe/Moscow","context":[],"fixture_id":"base"}
+{"id":"C08","query":"Find the form asking the dean to update my personal records because my details changed.","user_id":"user_a","now":"2026-10-24T12:00:00+03:00","timezone":"Europe/Moscow","context":[],"fixture_id":"base"}
+{"id":"C09","query":"Нужна моя квитанция за оплату общежития за сентябрь 2026 года.","user_id":"user_a","now":"2026-10-24T12:00:00+03:00","timezone":"Europe/Moscow","context":[],"fixture_id":"base"}
+{"id":"C10","query":"Какие документы PDF были загружены раньше 16 октября 2026 года?","user_id":"user_a","now":"2026-10-24T12:00:00+03:00","timezone":"Europe/Moscow","context":[],"fixture_id":"base"}
+{"id":"C11","query":"Найди матрицу проверок сборки, в которой запуск из Finder ещё не проверили, а прямой запуск уже работает.","user_id":"user_a","now":"2026-10-24T12:00:00+03:00","timezone":"Europe/Moscow","context":[],"fixture_id":"base"}
+{"id":"C12","query":"Could you find 072_PROVENANCE.md in my archive?","user_id":"user_a","now":"2026-10-24T12:00:00+03:00","timezone":"Europe/Moscow","context":[],"fixture_id":"base"}
+{"id":"C13","query":"Найди лицензионное соглашение «Тайп Тудэй» для десктопа.","user_id":"user_a","now":"2026-10-24T12:00:00+03:00","timezone":"Europe/Moscow","context":[],"fixture_id":"base"}
+{"id":"C14","query":"Покажи мой студенческий билет, нужен скан обеих сторон.","user_id":"user_a","now":"2026-10-24T12:00:00+03:00","timezone":"Europe/Moscow","context":[],"fixture_id":"base"}
+{"id":"C15","query":"Which file explains how to tap M6 threads on both ends of the 20 by 20 profiles?","user_id":"user_a","now":"2026-10-24T12:00:00+03:00","timezone":"Europe/Moscow","context":[],"fixture_id":"base"}
+{"id":"C16","query":"Найди план занятия на 80 минут по Lichtblick и движению робота с записью MCAP.","user_id":"user_a","now":"2026-10-24T12:00:00+03:00","timezone":"Europe/Moscow","context":[],"fixture_id":"base"}
+{"id":"C17","query":"В каких файлах из загрузок 18 октября 2026 года формат DOCX?","user_id":"user_a","now":"2026-10-24T12:00:00+03:00","timezone":"Europe/Moscow","context":[],"fixture_id":"base"}
+{"id":"C18","query":"Где у меня электронный билет на концерт в консерватории?","user_id":"user_a","now":"2026-10-24T12:00:00+03:00","timezone":"Europe/Moscow","context":[],"fixture_id":"base"}
+{"id":"C19","query":"Покажи 050_Памятка_по_корректному_цитированию.pdf","user_id":"user_a","now":"2026-10-24T12:00:00+03:00","timezone":"Europe/Moscow","context":[],"fixture_id":"base"}
+{"id":"C20","query":"Ищу сохранённую страницу справки R с измерениями крабов Leptograpsus.","user_id":"user_a","now":"2026-10-24T12:00:00+03:00","timezone":"Europe/Moscow","context":[],"fixture_id":"base"}
