@@ -1,8 +1,8 @@
 """Проверяем, что указанный шаг, цитата и ссылка на исходный код существуют."""
 
 import json
-import re
 
+from kt3.common import json_bytes
 from kt3.runtime import ToolError
 
 from .model import obtain
@@ -17,20 +17,29 @@ def decision(findings, allowed_steps):
     return {"status": "unresolved", "root_step": None}
 
 
-def rules(trace, profile, missing):
+def proof(row, profile, path):
+    pointer = original_path(profile, path)
+    value = field(row, pointer)
+    return dict(path=pointer, sha256=digest(value), quote=json.dumps(value, ensure_ascii=False))
+
+
+def rules(row, trace, profile, missing):
     steps = trace["steps"]
     if profile.terminal_error and steps and steps[-1]["error"]:
-        yield len(steps), profile.terminal_error, "Последний вызов вернул ошибку.", f"/steps/{len(steps)-1}/error"
+        evidence = proof(row, profile, f"/steps/{len(steps)-1}/error")
+        yield dict(step=len(steps), category=profile.terminal_error, status="probable",
+                   reason="Последний вызов вернул ошибку.", evidence=evidence,
+                   next="Проверить ответ инструмента и условия повторного вызова.")
     for link in profile.links:
-        target = re.fullmatch(r"/steps/([0-9]+)/(input|output)(/.*)?", link.target)
-        if not target:
-            raise ValueError(f"Неверный путь {link.target}")
         left, right = field(trace, link.source), field(trace, link.target)
         if left is None or right is None:
             missing.append(f"Для сравнения нужны оба поля {link.source} и {link.target}")
         elif digest(left) != digest(right):
-            reason = f"Значение из {link.source} изменилось в {link.target}."
-            yield int(target[1]) + 1, link.category, reason, link.target
+            evidence = proof(row, profile, link.target)
+            evidence["source"] = proof(row, profile, link.source)
+            yield dict(step=int(link.target.split("/")[2]) + 1, category=link.category, status="probable",
+                       reason="Следующий шаг получил другое значение.", evidence=evidence,
+                       next="Сверить вход вызова с результатом предыдущего шага.")
 
 
 def citation(trace, proposal):
@@ -41,10 +50,10 @@ def citation(trace, proposal):
         value = step[name]
         if value is None:
             continue
-        text = value if isinstance(value, str) else json.dumps(value, ensure_ascii=False)
+        text = value if isinstance(value, str) else json_bytes(value).decode()
         position = text.find(proposal.quote)
         if position >= 0:
-            return {"path": f"/steps/{proposal.step - 1}/{name}", "field": name,
+            return {"path": f"/steps/{proposal.step - 1}/{name}", "field": name, "sha256": digest(value),
                     "quote": proposal.quote, "offset": position}
     return None
 
@@ -56,6 +65,7 @@ def from_model(trace, proposal, profile, files, missing):
     if not evidence or proposal.category not in profile.taxonomy or not proposal.reason.strip():
         missing.append("Не удалось проверить шаг, цитату или тип сбоя из ответа модели")
         return None
+    evidence["path"] = original_path(profile, evidence["path"])
     if proposal.file or proposal.line:
         src = files.get(proposal.file)
         if src and 0 <= proposal.line - src["start"] < len(src["lines"]):
@@ -71,14 +81,9 @@ def analyze(row, profile, *, complaint="", repo=None, records=None, model=None, 
     trace = normalize(row, profile)
     files, problem = snapshot(repo, trace["sha"], profile.source)
     missing = [problem] if problem else []
-    findings = []
-    for step, category, reason, path in rules(trace, profile, missing):
-        if category not in profile.taxonomy:
-            raise ValueError(f"Неизвестный тип сбоя {category}")
-        evidence = {"path": path}
-        findings.append(dict(step=step, category=category, status="probable", reason=reason,
-                             next="Сверить контракт шага и переданные значения.", evidence=evidence))
-
+    findings = list(rules(row, trace, profile, missing))
+    if model is None and records is None and not profile.links and not profile.terminal_error:
+        missing.append("В профиле нет локальных правил. Для разбора нужны --live или --recorded")
     proposed = result = None
     if model or records is not None:
         data = model_data(trace, profile, complaint, files)
@@ -88,15 +93,12 @@ def analyze(row, profile, *, complaint="", repo=None, records=None, model=None, 
             if finding:
                 findings.append(finding)
                 proposed = proposal
+        except ValueError:
+            missing.append("Ответ модели не соответствует формату диагноза")
         except ToolError as exc:
             missing.append(f"Нет ответа модели ({exc.code})")
     for finding in findings:
-        evidence = finding["evidence"]
-        evidence["path"] = original_path(profile, evidence["path"])
-        raw = field(row, evidence["path"])
-        evidence["sha256"] = digest(raw)
-        if "offset" not in evidence:
-            evidence["quote"] = json.dumps(raw, ensure_ascii=False)
+        finding["name"] = trace["steps"][finding["step"] - 1]["name"]
     verdict = decision(findings, range(1, len(trace["steps"]) + 1))
     if findings and verdict["root_step"] is None:
         missing.append("Проверки указывают на разные шаги")

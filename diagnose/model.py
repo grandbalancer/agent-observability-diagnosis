@@ -6,7 +6,7 @@ from typing import Literal
 
 from pydantic import BaseModel
 
-from kt3.common import ROOT, jsonl
+from kt3.common import jsonl
 from kt3.model import HypothesisModel, response_format
 from kt3.runtime import ToolError
 
@@ -46,13 +46,9 @@ repeat повторяет текущий, replace заменяет его, inser
 Не подменяй финальный ответ. Не называй предполагаемое исправление проверенным."""
 
 
-def client():
-    config = json.loads((ROOT / "kt3/model_runs/gpt-6.2-sol/config.json").read_text())
-    if (config["endpoint"] != "http://127.0.0.1:8317/v1/chat/completions"
-            or config["model_version"] != "gpt-6.2-sol"):
-        raise ValueError("Для этого прогона нужен локальный CLIProxyAPI с gpt-6.2-sol")
-    config.update(max_input_tokens=48000, max_output_tokens=1536)
-    return HypothesisModel(config)
+def client(path=None):
+    config = json.loads((path or Path(__file__).with_name("sol.json")).read_bytes())
+    return HypothesisModel(dict(config, kind="api"))
 
 
 def fingerprint(data):

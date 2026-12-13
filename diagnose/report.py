@@ -17,13 +17,14 @@ def markdown(report, profile):
         lines.append(f"Версия кода `{report['git_sha']}`.")
     for finding in report["findings"]:
         evidence = finding["evidence"]
-        lines += [finding["reason"], f"`{evidence['path']}`\n\n> " + evidence["quote"].replace("\n", "\n> ")]
+        lines.append(f"Шаг {finding['step']}, `{finding['name']}`. {finding['reason']}")
+        for item in [evidence["source"], evidence] if "source" in evidence else [evidence]:
+            lines.append(f"`{item['path']}`\n\n> " + item["quote"].replace("\n", "\n> "))
         if evidence.get("field") == "name":
             lines.append("Цитата подтверждает только выбор инструмента.")
         if code := evidence.get("code"):
             lines.append(f"Место для проверки в коде `{code['file']}#{code['line']}`\n\n    {code['text'].strip()}")
-        if finding["next"]:
-            lines.append("## Что проверить\n\n" + finding["next"])
+
     if report["observation"]:
         lines.append(report["observation"])
     if report["next"]:
@@ -49,4 +50,7 @@ def markdown(report, profile):
         if trial.get("problem"):
             lines.append(trial["problem"])
     lines.extend(report["missing"])
+    checks = [f["next"] for f in report["findings"] if f["next"]]
+    if checks:
+        lines += ["## Что проверить", *checks]
     return "\n\n".join(lines) + "\n"

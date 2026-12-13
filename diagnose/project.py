@@ -4,7 +4,7 @@ import re
 import subprocess
 from pathlib import Path
 
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, model_validator
 
 from kt3.common import json_bytes, sha256
 from kt3.evidence import resolve
@@ -26,6 +26,17 @@ class Profile(BaseModel, extra="forbid"):
     tools: list[str] = []
     links: list[Link] = []
     terminal_error: str | None = None
+
+    @model_validator(mode="after")
+    def validate_rules(self):
+        for check in self.links:
+            if not re.fullmatch(r"/steps/(0|[1-9][0-9]*)/(input|output)(/.*)?", check.target):
+                raise ValueError(f"Неверный путь {check.target}")
+            if check.category not in self.taxonomy:
+                raise ValueError(f"В таксономии нет {check.category}")
+        if self.terminal_error is not None and self.terminal_error not in self.taxonomy:
+            raise ValueError(f"В таксономии нет {self.terminal_error}")
+        return self
 
 
 def field(obj, pointer, default=None):

@@ -26,6 +26,7 @@ def main():
     parser.add_argument("--project", type=Path, required=True)
     parser.add_argument("--input", type=Path, required=True)
     parser.add_argument("--repo", type=Path)
+    parser.add_argument("--model-config", type=Path, help="Настройки модели для --live")
     parser.add_argument("--runner", type=Path, help="Локальный скрипт для повтора в тестовой среде")
     parser.add_argument("--complaint", default="")
     parser.add_argument("--out", type=Path, required=True)
@@ -48,7 +49,7 @@ def main():
         if args.recorded and not args.recorded.is_file():
             parser.error("Файл ответов не найден")
         records = cache(args.recorded) if args.recorded else None
-        model = client() if args.live else None
+        model = client(args.model_config) if args.live else None
         reports = [analyze(r, profile, complaint=args.complaint, repo=args.repo, records=records,
                            model=model, runner=args.runner) for r in rows]
         if not args.batch:

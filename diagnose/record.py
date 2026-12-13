@@ -16,6 +16,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--project", type=Path, required=True)
     parser.add_argument("--repo", type=Path)
+    parser.add_argument("--model-config", type=Path, help="Настройки модели для --live")
     parser.add_argument("--input", type=Path, required=True)
     parser.add_argument("--out", type=Path, required=True)
     parser.add_argument("--workers", type=int, choices=range(1, 5), default=3)
@@ -35,7 +36,7 @@ def main():
             pending[key] = data
     if not pending:
         return
-    model = client()
+    model = client(args.model_config)
 
     def propose(data):
         try:
