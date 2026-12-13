@@ -5,8 +5,8 @@
     "chain": [
       {
         "trace": {
-          "trace_id": "d70563ef8e0341438c62e4360dc63de3",
-          "started_at": "2026-12-13T12:33:43.940959+00:00",
+          "trace_id": "e7e0f27e6d174d698eeb6c0781001ac8",
+          "started_at": "2026-12-13T13:01:10.365151+00:00",
           "metadata": {
             "git_sha": "252590ea85add0d1d26926eaa75ac5d0df6de572",
             "config_hash": "57902e3b89d2ab506dc63ba110b41327a6f257d5fe8cf51154aa15c4a0181826",
@@ -49,7 +49,7 @@
               },
               "level": "DEFAULT",
               "status_message": null,
-              "duration_ms": 0.016000005416572094
+              "duration_ms": 0.016415957361459732
             },
             "parse_query": {
               "name": "parse_query",
@@ -80,7 +80,7 @@
               },
               "level": "DEFAULT",
               "status_message": null,
-              "duration_ms": 0.02237502485513687,
+              "duration_ms": 0.02254103310406208,
               "model": "junkie-ref-rules-v1",
               "model_parameters": {
                 "temperature": 0,
@@ -112,7 +112,7 @@
               },
               "level": "DEFAULT",
               "status_message": null,
-              "duration_ms": 0.040790997445583344
+              "duration_ms": 0.04083290696144104
             },
             "search_documents": {
               "name": "search_documents",
@@ -341,7 +341,7 @@
               },
               "level": "DEFAULT",
               "status_message": null,
-              "duration_ms": 0.0588749535381794
+              "duration_ms": 0.05933293141424656
             },
             "build_answer_prompt": {
               "name": "build_answer_prompt",
@@ -395,7 +395,7 @@
               },
               "level": "DEFAULT",
               "status_message": null,
-              "duration_ms": 0.027165981009602547
+              "duration_ms": 0.027499976567924023
             },
             "compose_answer": {
               "name": "compose_answer",
@@ -452,7 +452,7 @@
               },
               "level": "DEFAULT",
               "status_message": null,
-              "duration_ms": 0.02758402843028307,
+              "duration_ms": 0.028458074666559696,
               "model": "junkie-ref-rules-v1",
               "model_parameters": {
                 "temperature": 0,
@@ -486,14 +486,14 @@
             "has_more": false,
             "error": null
           },
-          "duration_ms": 0.5661249160766602,
+          "duration_ms": 0.5554170347750187,
           "cost_usd": 0.0
         }
       },
       {
         "trace": {
-          "trace_id": "faf4d5196b1e426cb1bd3e6ef1250ac2",
-          "started_at": "2026-12-13T12:33:43.942005+00:00",
+          "trace_id": "1e868ff82be8487894f0a1e654108f67",
+          "started_at": "2026-12-13T13:01:10.366219+00:00",
           "metadata": {
             "git_sha": "252590ea85add0d1d26926eaa75ac5d0df6de572",
             "config_hash": "57902e3b89d2ab506dc63ba110b41327a6f257d5fe8cf51154aa15c4a0181826",
@@ -575,7 +575,7 @@
               },
               "level": "DEFAULT",
               "status_message": null,
-              "duration_ms": 0.02774992026388645
+              "duration_ms": 0.02820801455527544
             },
             "parse_query": {
               "name": "parse_query",
@@ -621,7 +621,7 @@
               },
               "level": "DEFAULT",
               "status_message": null,
-              "duration_ms": 0.016167061403393745,
+              "duration_ms": 0.01666706521064043,
               "model": "junkie-ref-rules-v1",
               "model_parameters": {
                 "temperature": 0,
@@ -652,7 +652,7 @@
               },
               "level": "DEFAULT",
               "status_message": null,
-              "duration_ms": 0.03774999640882015
+              "duration_ms": 0.0374580267816782
             },
             "search_documents": {
               "name": "search_documents",
@@ -876,7 +876,7 @@
               },
               "level": "DEFAULT",
               "status_message": null,
-              "duration_ms": 0.05112495273351669
+              "duration_ms": 0.050749978981912136
             },
             "build_answer_prompt": {
               "name": "build_answer_prompt",
@@ -916,7 +916,7 @@
               },
               "level": "DEFAULT",
               "status_message": null,
-              "duration_ms": 0.018291990272700787
+              "duration_ms": 0.018915976397693157
             },
             "compose_answer": {
               "name": "compose_answer",
@@ -959,7 +959,7 @@
               },
               "level": "DEFAULT",
               "status_message": null,
-              "duration_ms": 0.022124964743852615,
+              "duration_ms": 0.021915999241173267,
               "model": "junkie-ref-rules-v1",
               "model_parameters": {
                 "temperature": 0,
@@ -986,7 +986,7 @@
             "has_more": false,
             "error": null
           },
-          "duration_ms": 0.5218751030042768,
+          "duration_ms": 0.5267499946057796,
           "cost_usd": 0.0
         },
         "report": {
@@ -1015,10 +1015,10 @@
           "replay_actual": {
             "attempts": 6,
             "usd": 0.0,
-            "seconds": 0.003286624909378588
+            "seconds": 0.003402874805033207
           },
           "analysis_id": "b98ba35fedaf42fcbd3ab4f079d30206",
-          "trace_id": "faf4d5196b1e426cb1bd3e6ef1250ac2",
+          "trace_id": "1e868ff82be8487894f0a1e654108f67",
           "mode": "service",
           "status": "confirmed",
           "failure_type": "prompt",
@@ -1175,7 +1175,7 @@
           ],
           "replay_runs": [
             {
-              "trace_id": "24a5c559128345feb37231d99a4a8d84",
+              "trace_id": "950a3fa06d56407096392b3b6923390d",
               "substitutions": [],
               "phase": "confirmation",
               "omitted": null,
@@ -1187,7 +1187,7 @@
               "correct": false
             },
             {
-              "trace_id": "a8fa955da8764541a5d8d23d7d7350dd",
+              "trace_id": "81630a6dbbef463ba45b4d9fd931d25b",
               "substitutions": [],
               "phase": "confirmation",
               "omitted": null,
@@ -1199,7 +1199,7 @@
               "correct": false
             },
             {
-              "trace_id": "87f95f52b19340e0aedc51b38351ea7c",
+              "trace_id": "3c6aac3092ee45e0adde649b61a5d993",
               "substitutions": [],
               "phase": "confirmation",
               "omitted": null,
@@ -1211,7 +1211,7 @@
               "correct": false
             },
             {
-              "trace_id": "3aee9f34f89243558b509fc97ce661d6",
+              "trace_id": "81c4a12f3a1147d39632dc8d5d52c840",
               "substitutions": [
                 "build_parse_prompt"
               ],
@@ -1223,7 +1223,7 @@
               "correct": true
             },
             {
-              "trace_id": "e24ae26cbb5c4f29b27e8f36d67e9661",
+              "trace_id": "3ac2f684bc60478e8421bd4bf7841b8a",
               "substitutions": [
                 "build_parse_prompt"
               ],
@@ -1235,7 +1235,7 @@
               "correct": true
             },
             {
-              "trace_id": "b699d73e427e49d3b18feb2bd00fbb25",
+              "trace_id": "64c35c20be6a4048bde6650d3c490bd8",
               "substitutions": [
                 "build_parse_prompt"
               ],
@@ -1248,7 +1248,7 @@
             }
           ],
           "termination": "completed",
-          "duration_ms": 7.332458975724876,
+          "duration_ms": 7.581708952784538,
           "cost_usd": 0.000594,
           "events": [
             {
@@ -1258,7 +1258,7 @@
               "input_tokens": 0,
               "output_tokens": 0,
               "cost_usd": 0.0,
-              "duration_ms": 0.0008749775588512421
+              "duration_ms": 0.0007499475032091141
             },
             {
               "name": "check_version",
@@ -1267,7 +1267,7 @@
               "input_tokens": 0,
               "output_tokens": 0,
               "cost_usd": 0.0,
-              "duration_ms": 0.000584055669605732
+              "duration_ms": 0.0005419133231043816
             },
             {
               "name": "read_source",
@@ -1276,7 +1276,7 @@
               "input_tokens": 0,
               "output_tokens": 0,
               "cost_usd": 0.0,
-              "duration_ms": 0.0008330680429935455
+              "duration_ms": 0.000625033862888813
             },
             {
               "name": "read_index",
@@ -1285,7 +1285,7 @@
               "input_tokens": 0,
               "output_tokens": 0,
               "cost_usd": 0.0,
-              "duration_ms": 0.029957969672977924
+              "duration_ms": 0.02716702874749899
             },
             {
               "name": "select_hypotheses",
@@ -1302,7 +1302,7 @@
               "request_sha256": "6312b1e3c5d3eb7ba9bf1e1f05440a070f3772f91f39152e007c9680a625899b",
               "response_model": "gpt-6.2-sol",
               "complaint_included": true,
-              "duration_ms": 0.32591703347861767
+              "duration_ms": 0.32179197296500206
             },
             {
               "name": "replay",
@@ -1311,7 +1311,7 @@
               "input_tokens": 0,
               "output_tokens": 0,
               "cost_usd": 0.0,
-              "duration_ms": 0.536999898031354
+              "duration_ms": 0.59104198589921
             },
             {
               "name": "replay",
@@ -1320,7 +1320,7 @@
               "input_tokens": 0,
               "output_tokens": 0,
               "cost_usd": 0.0,
-              "duration_ms": 0.5714159924536943
+              "duration_ms": 0.5362499505281448
             },
             {
               "name": "replay",
@@ -1329,7 +1329,7 @@
               "input_tokens": 0,
               "output_tokens": 0,
               "cost_usd": 0.0,
-              "duration_ms": 0.5303750513121486
+              "duration_ms": 0.5378329660743475
             },
             {
               "name": "replay",
@@ -1338,7 +1338,7 @@
               "input_tokens": 0,
               "output_tokens": 0,
               "cost_usd": 0.0,
-              "duration_ms": 0.5616670241579413
+              "duration_ms": 0.5836249329149723
             },
             {
               "name": "replay",
@@ -1347,7 +1347,7 @@
               "input_tokens": 0,
               "output_tokens": 0,
               "cost_usd": 0.0,
-              "duration_ms": 0.5312919383868575
+              "duration_ms": 0.5782499210909009
             },
             {
               "name": "replay",
@@ -1356,7 +1356,7 @@
               "input_tokens": 0,
               "output_tokens": 0,
               "cost_usd": 0.0,
-              "duration_ms": 0.5548750050365925
+              "duration_ms": 0.5758750485256314
             }
           ],
           "replay_count": 6,
@@ -1384,8 +1384,8 @@
     "chain": [
       {
         "trace": {
-          "trace_id": "88da4eef051f4416b85bf0d44a1e2841",
-          "started_at": "2026-12-13T12:33:43.951129+00:00",
+          "trace_id": "14198b385a514abf86f477899155e7f2",
+          "started_at": "2026-12-13T13:01:10.375573+00:00",
           "metadata": {
             "git_sha": "252590ea85add0d1d26926eaa75ac5d0df6de572",
             "config_hash": "57902e3b89d2ab506dc63ba110b41327a6f257d5fe8cf51154aa15c4a0181826",
@@ -1428,7 +1428,7 @@
               },
               "level": "DEFAULT",
               "status_message": null,
-              "duration_ms": 0.015208031982183456
+              "duration_ms": 0.016459031030535698
             },
             "parse_query": {
               "name": "parse_query",
@@ -1459,7 +1459,7 @@
               },
               "level": "DEFAULT",
               "status_message": null,
-              "duration_ms": 0.012750038877129555,
+              "duration_ms": 0.013834098353981972,
               "model": "junkie-ref-rules-v1",
               "model_parameters": {
                 "temperature": 0,
@@ -1488,7 +1488,7 @@
               },
               "level": "DEFAULT",
               "status_message": null,
-              "duration_ms": 0.010292045772075653
+              "duration_ms": 0.010915915481746197
             },
             "search_documents": {
               "name": "search_documents",
@@ -1537,7 +1537,7 @@
               },
               "level": "ERROR",
               "status_message": "unavailable",
-              "duration_ms": 0.019834027625620365
+              "duration_ms": 0.020832987502217293
             },
             "build_answer_prompt": {
               "name": "build_answer_prompt",
@@ -1563,7 +1563,7 @@
               },
               "level": "DEFAULT",
               "status_message": null,
-              "duration_ms": 0.012249918654561043
+              "duration_ms": 0.01329102087765932
             },
             "compose_answer": {
               "name": "compose_answer",
@@ -1591,7 +1591,7 @@
               },
               "level": "DEFAULT",
               "status_message": null,
-              "duration_ms": 0.012415926903486252,
+              "duration_ms": 0.01366704236716032,
               "model": "junkie-ref-rules-v1",
               "model_parameters": {
                 "temperature": 0,
@@ -1610,7 +1610,7 @@
             "has_more": false,
             "error": "unavailable"
           },
-          "duration_ms": 0.46179210767149925,
+          "duration_ms": 0.49645896069705486,
           "cost_usd": 0.0
         },
         "report": {
@@ -1639,10 +1639,10 @@
           "replay_actual": {
             "attempts": 7,
             "usd": 0.0,
-            "seconds": 0.0031055002473294735
+            "seconds": 0.0031036227010190487
           },
           "analysis_id": "1730d3326f0743f9b4c7bb2135ba1282",
-          "trace_id": "88da4eef051f4416b85bf0d44a1e2841",
+          "trace_id": "14198b385a514abf86f477899155e7f2",
           "mode": "service",
           "status": "confirmed",
           "failure_type": "tool",
@@ -1788,7 +1788,7 @@
           ],
           "replay_runs": [
             {
-              "trace_id": "71e9b575edc3450bbf5e30b8369753ed",
+              "trace_id": "28052b407b334b61a3b069f9201c53f1",
               "substitutions": [],
               "phase": "confirmation",
               "omitted": null,
@@ -1800,7 +1800,7 @@
               "correct": false
             },
             {
-              "trace_id": "4f6d332391f043a9b5f0f66b28ae288e",
+              "trace_id": "71f9f58bd3474fef889044bebbf94acd",
               "substitutions": [],
               "phase": "confirmation",
               "omitted": null,
@@ -1812,7 +1812,7 @@
               "correct": false
             },
             {
-              "trace_id": "e3a5375671454347b81cf023830724ca",
+              "trace_id": "0733de0df10946d0875397f5222107c6",
               "substitutions": [],
               "phase": "confirmation",
               "omitted": null,
@@ -1824,7 +1824,7 @@
               "correct": false
             },
             {
-              "trace_id": "d74fbd65dfa3455987aee9de57023b17",
+              "trace_id": "efc96600c69c47c4b5f5698b39130f5a",
               "substitutions": [
                 "search_documents"
               ],
@@ -1838,7 +1838,7 @@
               "correct": true
             },
             {
-              "trace_id": "d2f840b09db347a893222e0ba62fdfd7",
+              "trace_id": "710e3023348244db89808f4946481244",
               "substitutions": [
                 "search_documents"
               ],
@@ -1852,7 +1852,7 @@
               "correct": true
             },
             {
-              "trace_id": "ae222ee4f2b244a786f7f60b80253f7b",
+              "trace_id": "2e8462c4c00948618429ca5b142be3c7",
               "substitutions": [
                 "search_documents"
               ],
@@ -1867,7 +1867,7 @@
             }
           ],
           "termination": "completed",
-          "duration_ms": 5.216500023379922,
+          "duration_ms": 5.354625056497753,
           "cost_usd": 0.00058,
           "events": [
             {
@@ -1886,7 +1886,7 @@
               "input_tokens": 0,
               "output_tokens": 0,
               "cost_usd": 0.0,
-              "duration_ms": 0.0005830079317092896
+              "duration_ms": 0.000625033862888813
             },
             {
               "name": "read_source",
@@ -1895,7 +1895,7 @@
               "input_tokens": 0,
               "output_tokens": 0,
               "cost_usd": 0.0,
-              "duration_ms": 0.0006670597940683365
+              "duration_ms": 0.000750063918530941
             },
             {
               "name": "read_index",
@@ -1904,7 +1904,7 @@
               "input_tokens": 0,
               "output_tokens": 0,
               "cost_usd": 0.0,
-              "duration_ms": 0.027042115107178688
+              "duration_ms": 0.02929195761680603
             },
             {
               "name": "select_hypotheses",
@@ -1921,7 +1921,7 @@
               "request_sha256": "a97689b91f3e8f7eca6b67982be069c47aa5ebc731bb15739c11d89f7ecf8bc5",
               "response_model": "gpt-6.2-sol",
               "complaint_included": true,
-              "duration_ms": 0.19858404994010925
+              "duration_ms": 0.20587502513080835
             },
             {
               "name": "replay",
@@ -1930,7 +1930,7 @@
               "input_tokens": 0,
               "output_tokens": 0,
               "cost_usd": 0.0,
-              "duration_ms": 0.0035830307751893997
+              "duration_ms": 0.0034580007195472717
             },
             {
               "name": "replay",
@@ -1939,7 +1939,7 @@
               "input_tokens": 0,
               "output_tokens": 0,
               "cost_usd": 0.0,
-              "duration_ms": 0.4640830447897315
+              "duration_ms": 0.465832999907434
             },
             {
               "name": "replay",
@@ -1948,7 +1948,7 @@
               "input_tokens": 0,
               "output_tokens": 0,
               "cost_usd": 0.0,
-              "duration_ms": 0.7061670767143369
+              "duration_ms": 0.6932499818503857
             },
             {
               "name": "replay",
@@ -1957,7 +1957,7 @@
               "input_tokens": 0,
               "output_tokens": 0,
               "cost_usd": 0.0,
-              "duration_ms": 0.4611250478774309
+              "duration_ms": 0.4637909587472677
             },
             {
               "name": "replay",
@@ -1966,7 +1966,7 @@
               "input_tokens": 0,
               "output_tokens": 0,
               "cost_usd": 0.0,
-              "duration_ms": 0.476334011182189
+              "duration_ms": 0.4784999182447791
             },
             {
               "name": "replay",
@@ -1975,7 +1975,7 @@
               "input_tokens": 0,
               "output_tokens": 0,
               "cost_usd": 0.0,
-              "duration_ms": 0.47870806884020567
+              "duration_ms": 0.4862499190494418
             },
             {
               "name": "replay",
@@ -1984,7 +1984,7 @@
               "input_tokens": 0,
               "output_tokens": 0,
               "cost_usd": 0.0,
-              "duration_ms": 0.5154999671503901
+              "duration_ms": 0.5125409225001931
             }
           ],
           "replay_count": 7,
@@ -1999,8 +1999,8 @@
       },
       {
         "trace": {
-          "trace_id": "990cc9ae68a04b33a825c2d083826c97",
-          "started_at": "2026-12-13T12:33:43.957815+00:00",
+          "trace_id": "d428eff8cf224a19bc636852793abf24",
+          "started_at": "2026-12-13T13:01:10.382515+00:00",
           "metadata": {
             "git_sha": "252590ea85add0d1d26926eaa75ac5d0df6de572",
             "config_hash": "57902e3b89d2ab506dc63ba110b41327a6f257d5fe8cf51154aa15c4a0181826",
@@ -2043,7 +2043,7 @@
               },
               "level": "DEFAULT",
               "status_message": null,
-              "duration_ms": 0.015166937373578548
+              "duration_ms": 0.016249949112534523
             },
             "parse_query": {
               "name": "parse_query",
@@ -2074,7 +2074,7 @@
               },
               "level": "DEFAULT",
               "status_message": null,
-              "duration_ms": 0.01237494871020317,
+              "duration_ms": 0.013375072740018368,
               "model": "junkie-ref-rules-v1",
               "model_parameters": {
                 "temperature": 0,
@@ -2103,7 +2103,7 @@
               },
               "level": "DEFAULT",
               "status_message": null,
-              "duration_ms": 0.0100000761449337
+              "duration_ms": 0.010792049579322338
             },
             "search_documents": {
               "name": "search_documents",
@@ -2152,7 +2152,7 @@
               },
               "level": "ERROR",
               "status_message": "unavailable",
-              "duration_ms": 0.0189170241355896
+              "duration_ms": 0.02037500962615013
             },
             "build_answer_prompt": {
               "name": "build_answer_prompt",
@@ -2178,7 +2178,7 @@
               },
               "level": "DEFAULT",
               "status_message": null,
-              "duration_ms": 0.012125005014240742
+              "duration_ms": 0.01325004268437624
             },
             "compose_answer": {
               "name": "compose_answer",
@@ -2206,7 +2206,7 @@
               },
               "level": "DEFAULT",
               "status_message": null,
-              "duration_ms": 0.012167030945420265,
+              "duration_ms": 0.012999982573091984,
               "model": "junkie-ref-rules-v1",
               "model_parameters": {
                 "temperature": 0,
@@ -2225,7 +2225,7 @@
             "has_more": false,
             "error": "unavailable"
           },
-          "duration_ms": 0.4612080520018935,
+          "duration_ms": 0.4953340394422412,
           "cost_usd": 0.0
         },
         "report": {
@@ -2254,10 +2254,10 @@
           "replay_actual": {
             "attempts": 2,
             "usd": 0.0,
-            "seconds": 4.500034265220165e-06
+            "seconds": 4.624947905540466e-06
           },
           "analysis_id": "48b1ffce6ec84b36ae20f6fc0d2ca97d",
-          "trace_id": "990cc9ae68a04b33a825c2d083826c97",
+          "trace_id": "d428eff8cf224a19bc636852793abf24",
           "mode": "service",
           "status": "probable",
           "failure_type": "tool",
@@ -2382,7 +2382,7 @@
           "replay": [],
           "replay_runs": [],
           "termination": "replay_failed",
-          "duration_ms": 0.9436249965801835,
+          "duration_ms": 0.9427500190213323,
           "cost_usd": 0.000576,
           "events": [
             {
@@ -2401,7 +2401,7 @@
               "input_tokens": 0,
               "output_tokens": 0,
               "cost_usd": 0.0,
-              "duration_ms": 0.000500003807246685
+              "duration_ms": 0.0005409820005297661
             },
             {
               "name": "read_source",
@@ -2410,7 +2410,7 @@
               "input_tokens": 0,
               "output_tokens": 0,
               "cost_usd": 0.0,
-              "duration_ms": 0.0008749775588512421
+              "duration_ms": 0.000750063918530941
             },
             {
               "name": "read_index",
@@ -2419,7 +2419,7 @@
               "input_tokens": 0,
               "output_tokens": 0,
               "cost_usd": 0.0,
-              "duration_ms": 0.02674991264939308
+              "duration_ms": 0.026875059120357037
             },
             {
               "name": "select_hypotheses",
@@ -2436,7 +2436,7 @@
               "request_sha256": "d1b53cf457e3563d028615ecfc9e0ef52c98a91750446a96fdb3cbd6d72535f2",
               "response_model": "gpt-6.2-sol",
               "complaint_included": true,
-              "duration_ms": 0.17970800399780273
+              "duration_ms": 0.18133397679775953
             },
             {
               "name": "replay",
@@ -2445,7 +2445,7 @@
               "input_tokens": 0,
               "output_tokens": 0,
               "cost_usd": 0.0,
-              "duration_ms": 0.002749962732195854
+              "duration_ms": 0.0028329668566584587
             },
             {
               "name": "replay",
@@ -2454,7 +2454,7 @@
               "input_tokens": 0,
               "output_tokens": 0,
               "cost_usd": 0.0,
-              "duration_ms": 0.001750071533024311
+              "duration_ms": 0.0017919810488820076
             }
           ],
           "replay_count": 2,
@@ -2481,8 +2481,8 @@
     "chain": [
       {
         "trace": {
-          "trace_id": "38912f979ebb4a09ba334ccf6f1f18de",
-          "started_at": "2026-12-13T12:33:43.959717+00:00",
+          "trace_id": "2940f925890d4fc3bc4b54460e169366",
+          "started_at": "2026-12-13T13:01:10.384324+00:00",
           "metadata": {
             "git_sha": "252590ea85add0d1d26926eaa75ac5d0df6de572",
             "config_hash": "57902e3b89d2ab506dc63ba110b41327a6f257d5fe8cf51154aa15c4a0181826",
@@ -2525,7 +2525,7 @@
               },
               "level": "DEFAULT",
               "status_message": null,
-              "duration_ms": 0.01662492286413908
+              "duration_ms": 0.015208031982183456
             },
             "parse_query": {
               "name": "parse_query",
@@ -2558,7 +2558,7 @@
               },
               "level": "DEFAULT",
               "status_message": null,
-              "duration_ms": 0.029250048100948334,
+              "duration_ms": 0.025875051505863667,
               "model": "junkie-ref-rules-v1",
               "model_parameters": {
                 "temperature": 0,
@@ -2595,7 +2595,7 @@
               },
               "level": "DEFAULT",
               "status_message": null,
-              "duration_ms": 0.05583302117884159
+              "duration_ms": 0.04158401861786842
             },
             "search_documents": {
               "name": "search_documents",
@@ -2703,7 +2703,7 @@
               },
               "level": "DEFAULT",
               "status_message": null,
-              "duration_ms": 0.09470805525779724
+              "duration_ms": 0.07383397314697504
             },
             "build_answer_prompt": {
               "name": "build_answer_prompt",
@@ -2798,7 +2798,7 @@
               },
               "level": "DEFAULT",
               "status_message": null,
-              "duration_ms": 0.051709008403122425
+              "duration_ms": 0.04929094575345516
             },
             "compose_answer": {
               "name": "compose_answer",
@@ -2896,7 +2896,7 @@
               },
               "level": "DEFAULT",
               "status_message": null,
-              "duration_ms": 0.05612499080598354,
+              "duration_ms": 0.05166593473404646,
               "model": "junkie-ref-rules-v1",
               "model_parameters": {
                 "temperature": 0,
@@ -2951,7 +2951,7 @@
             "has_more": false,
             "error": null
           },
-          "duration_ms": 0.6785410223528743,
+          "duration_ms": 0.6069169612601399,
           "cost_usd": 0.0
         },
         "report": {
@@ -2983,7 +2983,7 @@
             "seconds": 0.0
           },
           "analysis_id": "eda675037b9a47aab1a2610b7de5b64d",
-          "trace_id": "38912f979ebb4a09ba334ccf6f1f18de",
+          "trace_id": "2940f925890d4fc3bc4b54460e169366",
           "mode": "service",
           "status": "probable",
           "failure_type": "prompt",
@@ -3103,7 +3103,7 @@
           "replay": [],
           "replay_runs": [],
           "termination": "replay_budget_insufficient",
-          "duration_ms": 0.4099590005353093,
+          "duration_ms": 0.3975839354097843,
           "cost_usd": 0.0,
           "events": [
             {
@@ -3113,7 +3113,7 @@
               "input_tokens": 0,
               "output_tokens": 0,
               "cost_usd": 0.0,
-              "duration_ms": 0.000750063918530941
+              "duration_ms": 0.0006670597940683365
             },
             {
               "name": "check_version",
@@ -3122,7 +3122,7 @@
               "input_tokens": 0,
               "output_tokens": 0,
               "cost_usd": 0.0,
-              "duration_ms": 0.0005409820005297661
+              "duration_ms": 0.0005419133231043816
             },
             {
               "name": "read_source",
@@ -3131,7 +3131,7 @@
               "input_tokens": 0,
               "output_tokens": 0,
               "cost_usd": 0.0,
-              "duration_ms": 0.000584055669605732
+              "duration_ms": 0.000625033862888813
             },
             {
               "name": "read_index",
@@ -3140,7 +3140,7 @@
               "input_tokens": 0,
               "output_tokens": 0,
               "cost_usd": 0.0,
-              "duration_ms": 0.02804200630635023
+              "duration_ms": 0.026916968636214733
             }
           ],
           "replay_count": 0,
@@ -3155,8 +3155,8 @@
       },
       {
         "trace": {
-          "trace_id": "a8fd82ca658f488ea4a6327911aeed24",
-          "started_at": "2026-12-13T12:33:43.961161+00:00",
+          "trace_id": "5fa1edb587a74301aea0b769f92e77da",
+          "started_at": "2026-12-13T13:01:10.385754+00:00",
           "metadata": {
             "git_sha": "252590ea85add0d1d26926eaa75ac5d0df6de572",
             "config_hash": "57902e3b89d2ab506dc63ba110b41327a6f257d5fe8cf51154aa15c4a0181826",
@@ -3199,7 +3199,7 @@
               },
               "level": "DEFAULT",
               "status_message": null,
-              "duration_ms": 0.01491699367761612
+              "duration_ms": 0.014916062355041504
             },
             "parse_query": {
               "name": "parse_query",
@@ -3232,7 +3232,7 @@
               },
               "level": "DEFAULT",
               "status_message": null,
-              "duration_ms": 0.024084001779556274,
+              "duration_ms": 0.0249580480158329,
               "model": "junkie-ref-rules-v1",
               "model_parameters": {
                 "temperature": 0,
@@ -3269,7 +3269,7 @@
               },
               "level": "DEFAULT",
               "status_message": null,
-              "duration_ms": 0.04083395469933748
+              "duration_ms": 0.04083302337676287
             },
             "search_documents": {
               "name": "search_documents",
@@ -3377,7 +3377,7 @@
               },
               "level": "DEFAULT",
               "status_message": null,
-              "duration_ms": 0.07283396553248167
+              "duration_ms": 0.07266702596098185
             },
             "build_answer_prompt": {
               "name": "build_answer_prompt",
@@ -3472,7 +3472,7 @@
               },
               "level": "DEFAULT",
               "status_message": null,
-              "duration_ms": 0.04920794162899256
+              "duration_ms": 0.04979094956070185
             },
             "compose_answer": {
               "name": "compose_answer",
@@ -3570,7 +3570,7 @@
               },
               "level": "DEFAULT",
               "status_message": null,
-              "duration_ms": 0.051749986596405506,
+              "duration_ms": 0.05183403845876455,
               "model": "junkie-ref-rules-v1",
               "model_parameters": {
                 "temperature": 0,
@@ -3625,7 +3625,7 @@
             "has_more": false,
             "error": null
           },
-          "duration_ms": 0.6040839944034815,
+          "duration_ms": 0.6085420027375221,
           "cost_usd": 0.0
         },
         "report": {
@@ -3654,10 +3654,10 @@
           "replay_actual": {
             "attempts": 7,
             "usd": 0.0,
-            "seconds": 0.015026540961116552
+            "seconds": 0.013677208102308214
           },
           "analysis_id": "bf8da1e4fea34987ba2a2eb54843e70d",
-          "trace_id": "a8fd82ca658f488ea4a6327911aeed24",
+          "trace_id": "5fa1edb587a74301aea0b769f92e77da",
           "mode": "service",
           "status": "probable",
           "failure_type": "prompt",
@@ -3845,7 +3845,7 @@
           ],
           "replay_runs": [
             {
-              "trace_id": "960ddcb037134466971ca4bf2d405beb",
+              "trace_id": "026509922cc143648706e6e1903c3a98",
               "substitutions": [],
               "phase": "confirmation",
               "omitted": null,
@@ -3857,7 +3857,7 @@
               "correct": false
             },
             {
-              "trace_id": "a753a88e275f4f0ab982aa271ace5c8b",
+              "trace_id": "255dca9684534ea982d5bf979b9af09c",
               "substitutions": [],
               "phase": "confirmation",
               "omitted": null,
@@ -3869,7 +3869,7 @@
               "correct": false
             },
             {
-              "trace_id": "fa9b10414aef4a16a07714ca77d96b9b",
+              "trace_id": "10b366a4817940b4bee5f97f208b3d7e",
               "substitutions": [],
               "phase": "confirmation",
               "omitted": null,
@@ -3881,7 +3881,7 @@
               "correct": false
             },
             {
-              "trace_id": "54957b5d95374effa168150dce2eecdf",
+              "trace_id": "77bb58d2621c4562b622c43c6b285c45",
               "substitutions": [
                 "build_answer_prompt"
               ],
@@ -3893,7 +3893,7 @@
               "correct": true
             },
             {
-              "trace_id": "cb1f58bd888044baaaec755fc2870c7a",
+              "trace_id": "ae2476c7063142b989863f4c235969a7",
               "substitutions": [
                 "build_answer_prompt"
               ],
@@ -3906,7 +3906,7 @@
             }
           ],
           "termination": "step_budget",
-          "duration_ms": 16.158165992237628,
+          "duration_ms": 14.784083003178239,
           "cost_usd": 0.0,
           "events": [
             {
@@ -3916,7 +3916,7 @@
               "input_tokens": 0,
               "output_tokens": 0,
               "cost_usd": 0.0,
-              "duration_ms": 0.0006669433787465096
+              "duration_ms": 0.0006660120561718941
             },
             {
               "name": "check_version",
@@ -3925,7 +3925,7 @@
               "input_tokens": 0,
               "output_tokens": 0,
               "cost_usd": 0.0,
-              "duration_ms": 0.0005419133231043816
+              "duration_ms": 0.0005420297384262085
             },
             {
               "name": "read_source",
@@ -3934,7 +3934,7 @@
               "input_tokens": 0,
               "output_tokens": 0,
               "cost_usd": 0.0,
-              "duration_ms": 0.000583939254283905
+              "duration_ms": 0.000625033862888813
             },
             {
               "name": "read_index",
@@ -3943,7 +3943,7 @@
               "input_tokens": 0,
               "output_tokens": 0,
               "cost_usd": 0.0,
-              "duration_ms": 0.030250055715441704
+              "duration_ms": 0.026709050871431828
             },
             {
               "name": "replay",
@@ -3952,7 +3952,7 @@
               "input_tokens": 0,
               "output_tokens": 0,
               "cost_usd": 0.0,
-              "duration_ms": 12.506542028859258
+              "duration_ms": 11.183750000782311
             },
             {
               "name": "replay",
@@ -3961,7 +3961,7 @@
               "input_tokens": 0,
               "output_tokens": 0,
               "cost_usd": 0.0,
-              "duration_ms": 0.6230829749256372
+              "duration_ms": 0.6291249301284552
             },
             {
               "name": "replay",
@@ -3970,7 +3970,7 @@
               "input_tokens": 0,
               "output_tokens": 0,
               "cost_usd": 0.0,
-              "duration_ms": 0.6490829400718212
+              "duration_ms": 0.6122080376371741
             },
             {
               "name": "replay",
@@ -3979,7 +3979,7 @@
               "input_tokens": 0,
               "output_tokens": 0,
               "cost_usd": 0.0,
-              "duration_ms": 0.6106250220909715
+              "duration_ms": 0.6147089879959822
             },
             {
               "name": "replay",
@@ -3988,7 +3988,7 @@
               "input_tokens": 0,
               "output_tokens": 0,
               "cost_usd": 0.0,
-              "duration_ms": 0.004458008334040642
+              "duration_ms": 0.0038750004023313522
             },
             {
               "name": "replay",
@@ -3997,7 +3997,7 @@
               "input_tokens": 0,
               "output_tokens": 0,
               "cost_usd": 0.0,
-              "duration_ms": 0.6300000241026282
+              "duration_ms": 0.6308330921456218
             },
             {
               "name": "replay",
@@ -4006,7 +4006,7 @@
               "input_tokens": 0,
               "output_tokens": 0,
               "cost_usd": 0.0,
-              "duration_ms": 0.002749962732195854
+              "duration_ms": 0.0027080532163381577
             }
           ],
           "replay_count": 7,
@@ -4035,8 +4035,8 @@
     "chain": [
       {
         "trace": {
-          "trace_id": "e7060a37d240406cb0a7c7e8e0ca4b8d",
-          "started_at": "2026-12-13T12:33:43.980125+00:00",
+          "trace_id": "6c3004b117ad41dbb85f8ce7a125ff88",
+          "started_at": "2026-12-13T13:01:10.403324+00:00",
           "metadata": {
             "git_sha": "252590ea85add0d1d26926eaa75ac5d0df6de572",
             "config_hash": "57902e3b89d2ab506dc63ba110b41327a6f257d5fe8cf51154aa15c4a0181826",
@@ -4124,7 +4124,7 @@
               },
               "level": "DEFAULT",
               "status_message": null,
-              "duration_ms": 0.032957992516458035
+              "duration_ms": 0.03558408934623003
             },
             "parse_query": {
               "name": "parse_query",
@@ -4176,7 +4176,7 @@
               },
               "level": "DEFAULT",
               "status_message": null,
-              "duration_ms": 0.058458070270717144,
+              "duration_ms": 0.06162503268569708,
               "model": "junkie-ref-rules-v1",
               "model_parameters": {
                 "temperature": 0,
@@ -4215,7 +4215,7 @@
               },
               "level": "DEFAULT",
               "status_message": null,
-              "duration_ms": 0.054165953770279884
+              "duration_ms": 0.058415927924215794
             },
             "search_documents": {
               "name": "search_documents",
@@ -4311,7 +4311,7 @@
               },
               "level": "DEFAULT",
               "status_message": null,
-              "duration_ms": 0.07883296348154545
+              "duration_ms": 0.08491589687764645
             },
             "build_answer_prompt": {
               "name": "build_answer_prompt",
@@ -4379,7 +4379,7 @@
               },
               "level": "DEFAULT",
               "status_message": null,
-              "duration_ms": 0.034667085856199265
+              "duration_ms": 0.03745791036635637
             },
             "compose_answer": {
               "name": "compose_answer",
@@ -4450,7 +4450,7 @@
               },
               "level": "DEFAULT",
               "status_message": null,
-              "duration_ms": 0.03562506753951311,
+              "duration_ms": 0.03841693978756666,
               "model": "junkie-ref-rules-v1",
               "model_parameters": {
                 "temperature": 0,
@@ -4491,14 +4491,14 @@
             "has_more": false,
             "error": null
           },
-          "duration_ms": 0.6388340843841434,
+          "duration_ms": 0.686999992467463,
           "cost_usd": 0.0
         }
       },
       {
         "trace": {
-          "trace_id": "fc911555895845259bc21ba715779e2c",
-          "started_at": "2026-12-13T12:33:43.980745+00:00",
+          "trace_id": "a0a7a81840634e9aa31044eadd35da3a",
+          "started_at": "2026-12-13T13:01:10.403992+00:00",
           "metadata": {
             "git_sha": "252590ea85add0d1d26926eaa75ac5d0df6de572",
             "config_hash": "57902e3b89d2ab506dc63ba110b41327a6f257d5fe8cf51154aa15c4a0181826",
@@ -4625,7 +4625,7 @@
               },
               "level": "DEFAULT",
               "status_message": null,
-              "duration_ms": 0.04454096779227257
+              "duration_ms": 0.04837499000132084
             },
             "parse_query": {
               "name": "parse_query",
@@ -4690,7 +4690,7 @@
               },
               "level": "DEFAULT",
               "status_message": null,
-              "duration_ms": 0.06441702134907246,
+              "duration_ms": 0.06975000724196434,
               "model": "junkie-ref-rules-v1",
               "model_parameters": {
                 "temperature": 0,
@@ -4727,7 +4727,7 @@
               },
               "level": "DEFAULT",
               "status_message": null,
-              "duration_ms": 0.05162495654076338
+              "duration_ms": 0.05604198668152094
             },
             "search_documents": {
               "name": "search_documents",
@@ -4805,7 +4805,7 @@
               },
               "level": "DEFAULT",
               "status_message": null,
-              "duration_ms": 0.0666249543428421
+              "duration_ms": 0.0719169620424509
             },
             "build_answer_prompt": {
               "name": "build_answer_prompt",
@@ -4845,7 +4845,7 @@
               },
               "level": "DEFAULT",
               "status_message": null,
-              "duration_ms": 0.018958933651447296
+              "duration_ms": 0.020165927708148956
             },
             "compose_answer": {
               "name": "compose_answer",
@@ -4888,7 +4888,7 @@
               },
               "level": "DEFAULT",
               "status_message": null,
-              "duration_ms": 0.019832979887723923,
+              "duration_ms": 0.021499930880963802,
               "model": "junkie-ref-rules-v1",
               "model_parameters": {
                 "temperature": 0,
@@ -4915,14 +4915,14 @@
             "has_more": false,
             "error": null
           },
-          "duration_ms": 0.6133329588919878,
+          "duration_ms": 0.6628750124946237,
           "cost_usd": 0.0
         }
       },
       {
         "trace": {
-          "trace_id": "dac601659c6f490da729ecc1509698de",
-          "started_at": "2026-12-13T12:33:43.981376+00:00",
+          "trace_id": "3f79d35b0c0d4c91a4433c6de8abd63b",
+          "started_at": "2026-12-13T13:01:10.404633+00:00",
           "metadata": {
             "git_sha": "252590ea85add0d1d26926eaa75ac5d0df6de572",
             "config_hash": "57902e3b89d2ab506dc63ba110b41327a6f257d5fe8cf51154aa15c4a0181826",
@@ -5021,7 +5021,7 @@
               },
               "level": "DEFAULT",
               "status_message": null,
-              "duration_ms": 0.03224995452910662
+              "duration_ms": 0.03416603431105614
             },
             "parse_query": {
               "name": "parse_query",
@@ -5054,7 +5054,7 @@
               },
               "level": "DEFAULT",
               "status_message": null,
-              "duration_ms": 0.02174999099224806,
+              "duration_ms": 0.02308306284248829,
               "model": "junkie-ref-rules-v1",
               "model_parameters": {
                 "temperature": 0,
@@ -5091,7 +5091,7 @@
               },
               "level": "DEFAULT",
               "status_message": null,
-              "duration_ms": 0.042541068978607655
+              "duration_ms": 0.04437495954334736
             },
             "search_documents": {
               "name": "search_documents",
@@ -5261,7 +5261,7 @@
               },
               "level": "DEFAULT",
               "status_message": null,
-              "duration_ms": 0.07337506394833326
+              "duration_ms": 0.07591699250042439
             },
             "build_answer_prompt": {
               "name": "build_answer_prompt",
@@ -5357,7 +5357,7 @@
               },
               "level": "DEFAULT",
               "status_message": null,
-              "duration_ms": 0.050166971050202847
+              "duration_ms": 0.05091691855341196
             },
             "compose_answer": {
               "name": "compose_answer",
@@ -5456,7 +5456,7 @@
               },
               "level": "DEFAULT",
               "status_message": null,
-              "duration_ms": 0.05095789674669504,
+              "duration_ms": 0.05141599103808403,
               "model": "junkie-ref-rules-v1",
               "model_parameters": {
                 "temperature": 0,
@@ -5511,7 +5511,7 @@
             "has_more": true,
             "error": null
           },
-          "duration_ms": 0.6241248920559883,
+          "duration_ms": 0.6317499792203307,
           "cost_usd": 0.0
         },
         "report": {
@@ -5540,10 +5540,10 @@
           "replay_actual": {
             "attempts": 3,
             "usd": 0.0,
-            "seconds": 0.0020041679963469505
+            "seconds": 0.001992458011955023
           },
           "analysis_id": "f9d6f8509dca40419b5c2170b02da226",
-          "trace_id": "dac601659c6f490da729ecc1509698de",
+          "trace_id": "3f79d35b0c0d4c91a4433c6de8abd63b",
           "mode": "service",
           "status": "probable",
           "failure_type": "prompt",
@@ -5733,7 +5733,7 @@
           ],
           "replay_runs": [
             {
-              "trace_id": "48adb81ce2324c008a262bc3cfd519e0",
+              "trace_id": "09de5f76bfea488eaedfedeae22dad9b",
               "substitutions": [],
               "phase": "confirmation",
               "omitted": null,
@@ -5745,7 +5745,7 @@
               "correct": true
             },
             {
-              "trace_id": "788d5a87655e47b883c021fea6b31b9a",
+              "trace_id": "34eab6b6203b434a8394cea597684da3",
               "substitutions": [],
               "phase": "confirmation",
               "omitted": null,
@@ -5757,7 +5757,7 @@
               "correct": true
             },
             {
-              "trace_id": "160af4245e8d4948b37b360a0ddd9381",
+              "trace_id": "b82028731ed44df6aab6b513811e2547",
               "substitutions": [],
               "phase": "confirmation",
               "omitted": null,
@@ -5770,7 +5770,7 @@
             }
           ],
           "termination": "completed",
-          "duration_ms": 3.9512920193374157,
+          "duration_ms": 3.9650830440223217,
           "cost_usd": 0.00061,
           "events": [
             {
@@ -5780,7 +5780,7 @@
               "input_tokens": 0,
               "output_tokens": 0,
               "cost_usd": 0.0,
-              "duration_ms": 0.0008749775588512421
+              "duration_ms": 0.0007499475032091141
             },
             {
               "name": "check_version",
@@ -5789,7 +5789,7 @@
               "input_tokens": 0,
               "output_tokens": 0,
               "cost_usd": 0.0,
-              "duration_ms": 0.000500003807246685
+              "duration_ms": 0.0005830079317092896
             },
             {
               "name": "read_source",
@@ -5798,7 +5798,7 @@
               "input_tokens": 0,
               "output_tokens": 0,
               "cost_usd": 0.0,
-              "duration_ms": 0.0006669433787465096
+              "duration_ms": 0.0008330680429935455
             },
             {
               "name": "read_index",
@@ -5807,7 +5807,7 @@
               "input_tokens": 0,
               "output_tokens": 0,
               "cost_usd": 0.0,
-              "duration_ms": 0.026999972760677338
+              "duration_ms": 0.02745899837464094
             },
             {
               "name": "select_hypotheses",
@@ -5824,7 +5824,7 @@
               "request_sha256": "486bdfd73f791196deb83bbfbf380a83e1b417810c041cc6fd5d4f30079d869d",
               "response_model": "gpt-6.2-sol",
               "complaint_included": true,
-              "duration_ms": 0.3136669984087348
+              "duration_ms": 0.2755420282483101
             },
             {
               "name": "replay",
@@ -5833,7 +5833,7 @@
               "input_tokens": 0,
               "output_tokens": 0,
               "cost_usd": 0.0,
-              "duration_ms": 0.6885840557515621
+              "duration_ms": 0.7041250355541706
             },
             {
               "name": "replay",
@@ -5842,7 +5842,7 @@
               "input_tokens": 0,
               "output_tokens": 0,
               "cost_usd": 0.0,
-              "duration_ms": 0.6847089389339089
+              "duration_ms": 0.6385829765349627
             },
             {
               "name": "replay",
@@ -5851,7 +5851,7 @@
               "input_tokens": 0,
               "output_tokens": 0,
               "cost_usd": 0.0,
-              "duration_ms": 0.6308750016614795
+              "duration_ms": 0.6497499998658895
             }
           ],
           "replay_count": 3,
@@ -5866,8 +5866,8 @@
       },
       {
         "trace": {
-          "trace_id": "edb00f5dc773480faab7527958e0334a",
-          "started_at": "2026-12-13T12:33:43.987334+00:00",
+          "trace_id": "2d5a5c11fc3a4a579c0e28bb5d6b6a7d",
+          "started_at": "2026-12-13T13:01:10.410760+00:00",
           "metadata": {
             "git_sha": "252590ea85add0d1d26926eaa75ac5d0df6de572",
             "config_hash": "57902e3b89d2ab506dc63ba110b41327a6f257d5fe8cf51154aa15c4a0181826",
@@ -5941,7 +5941,7 @@
               },
               "level": "DEFAULT",
               "status_message": null,
-              "duration_ms": 0.024000066332519054,
+              "duration_ms": 0.024333014152944088,
               "model": "junkie-ref-rules-v1",
               "model_parameters": {
                 "temperature": 0,
@@ -5970,7 +5970,7 @@
               },
               "level": "DEFAULT",
               "status_message": null,
-              "duration_ms": 0.03954092971980572
+              "duration_ms": 0.04008400719612837
             },
             "search_documents": {
               "name": "search_documents",
@@ -6184,7 +6184,7 @@
               },
               "level": "DEFAULT",
               "status_message": null,
-              "duration_ms": 0.04829093813896179
+              "duration_ms": 0.04850002005696297
             },
             "build_answer_prompt": {
               "name": "build_answer_prompt",
@@ -6208,7 +6208,7 @@
               },
               "level": "DEFAULT",
               "status_message": null,
-              "duration_ms": 0.011082971468567848
+              "duration_ms": 0.010916031897068024
             },
             "compose_answer": {
               "name": "compose_answer",
@@ -6235,7 +6235,7 @@
               },
               "level": "DEFAULT",
               "status_message": null,
-              "duration_ms": 0.012083095498383045,
+              "duration_ms": 0.01229101326316595,
               "model": "junkie-ref-rules-v1",
               "model_parameters": {
                 "temperature": 0,
@@ -6254,7 +6254,7 @@
             "has_more": false,
             "error": null
           },
-          "duration_ms": 0.5072919884696603,
+          "duration_ms": 0.5237499717622995,
           "cost_usd": 0.0
         },
         "complaint": "Посмотрите, правильно ли отработал поиск.",
@@ -6284,10 +6284,10 @@
           "replay_actual": {
             "attempts": 6,
             "usd": 0.0,
-            "seconds": 0.0031722491839900613
+            "seconds": 0.0032222910085693
           },
           "analysis_id": "ebedf0b54de84bc4a02dd806752f2d03",
-          "trace_id": "edb00f5dc773480faab7527958e0334a",
+          "trace_id": "2d5a5c11fc3a4a579c0e28bb5d6b6a7d",
           "mode": "service",
           "status": "probable",
           "failure_type": "retrieval",
@@ -6447,7 +6447,7 @@
           ],
           "replay_runs": [
             {
-              "trace_id": "683661c5405d4b85b9c58fb694cf6b9f",
+              "trace_id": "70e098dfdd40446495b1a95930b329d0",
               "substitutions": [],
               "phase": "confirmation",
               "omitted": null,
@@ -6459,7 +6459,7 @@
               "correct": false
             },
             {
-              "trace_id": "c74d69c5b7a940b6835ea31038bd2d12",
+              "trace_id": "d312e9fff4424983897fb8b05265862f",
               "substitutions": [],
               "phase": "confirmation",
               "omitted": null,
@@ -6471,7 +6471,7 @@
               "correct": false
             },
             {
-              "trace_id": "46c9dfc516e94e49a936d82ee87cdf42",
+              "trace_id": "b7490e4b89c242c3b579e9736f2ed0d3",
               "substitutions": [],
               "phase": "confirmation",
               "omitted": null,
@@ -6483,7 +6483,7 @@
               "correct": false
             },
             {
-              "trace_id": "4093b8feca564c92a44d3a4876722d56",
+              "trace_id": "61575e7540e14b838c71bd4a6ac93dc8",
               "substitutions": [
                 "search_documents.rank"
               ],
@@ -6495,7 +6495,7 @@
               "correct": true
             },
             {
-              "trace_id": "a3d8b6fdb3914b7595a0b8dee435538c",
+              "trace_id": "2c915d37797b4eee8e4cfe948de913cc",
               "substitutions": [
                 "search_documents.rank"
               ],
@@ -6507,7 +6507,7 @@
               "correct": true
             },
             {
-              "trace_id": "46a5dcf0dd5841ea938c373a8532027c",
+              "trace_id": "50f13ffe6f754fc7b7a6cf8b3e1e47dd",
               "substitutions": [
                 "search_documents.rank"
               ],
@@ -6520,7 +6520,7 @@
             }
           ],
           "termination": "completed",
-          "duration_ms": 9.023499907925725,
+          "duration_ms": 9.061791934072971,
           "cost_usd": 0.008584000000000001,
           "events": [
             {
@@ -6530,7 +6530,7 @@
               "input_tokens": 0,
               "output_tokens": 0,
               "cost_usd": 0.0,
-              "duration_ms": 0.0007499475032091141
+              "duration_ms": 0.0006670597940683365
             },
             {
               "name": "check_version",
@@ -6539,7 +6539,7 @@
               "input_tokens": 0,
               "output_tokens": 0,
               "cost_usd": 0.0,
-              "duration_ms": 0.0005420297384262085
+              "duration_ms": 0.000584055669605732
             },
             {
               "name": "read_source",
@@ -6548,7 +6548,7 @@
               "input_tokens": 0,
               "output_tokens": 0,
               "cost_usd": 0.0,
-              "duration_ms": 0.0007919734343886375
+              "duration_ms": 0.0006249174475669861
             },
             {
               "name": "read_index",
@@ -6557,7 +6557,7 @@
               "input_tokens": 0,
               "output_tokens": 0,
               "cost_usd": 0.0,
-              "duration_ms": 0.026541994884610176
+              "duration_ms": 0.02687494270503521
             },
             {
               "name": "propose_reference",
@@ -6659,7 +6659,7 @@
                 "doc_081",
                 "doc_088"
               ],
-              "duration_ms": 1.308875042013824
+              "duration_ms": 1.3034169096499681
             },
             {
               "name": "select_hypotheses",
@@ -6676,7 +6676,7 @@
               "request_sha256": "1da38ba6ff058b0065a35afa81794423bb0681edad484c290b74c601f9693e86",
               "response_model": "gpt-6.2-sol",
               "complaint_included": true,
-              "duration_ms": 0.18037494737654924
+              "duration_ms": 0.17991696950048208
             },
             {
               "name": "replay",
@@ -6685,7 +6685,7 @@
               "input_tokens": 0,
               "output_tokens": 0,
               "cost_usd": 0.0,
-              "duration_ms": 0.5179159343242645
+              "duration_ms": 0.5149159114807844
             },
             {
               "name": "replay",
@@ -6694,7 +6694,7 @@
               "input_tokens": 0,
               "output_tokens": 0,
               "cost_usd": 0.0,
-              "duration_ms": 0.49775000661611557
+              "duration_ms": 0.5304160295054317
             },
             {
               "name": "replay",
@@ -6703,7 +6703,7 @@
               "input_tokens": 0,
               "output_tokens": 0,
               "cost_usd": 0.0,
-              "duration_ms": 0.5680420435965061
+              "duration_ms": 0.5484169814735651
             },
             {
               "name": "replay",
@@ -6712,7 +6712,7 @@
               "input_tokens": 0,
               "output_tokens": 0,
               "cost_usd": 0.0,
-              "duration_ms": 0.5250830436125398
+              "duration_ms": 0.5749170668423176
             },
             {
               "name": "replay",
@@ -6721,7 +6721,7 @@
               "input_tokens": 0,
               "output_tokens": 0,
               "cost_usd": 0.0,
-              "duration_ms": 0.5291660781949759
+              "duration_ms": 0.5313330329954624
             },
             {
               "name": "replay",
@@ -6730,7 +6730,7 @@
               "input_tokens": 0,
               "output_tokens": 0,
               "cost_usd": 0.0,
-              "duration_ms": 0.5342920776456594
+              "duration_ms": 0.522291986271739
             }
           ],
           "replay_count": 6,
@@ -6771,10 +6771,10 @@
           "replay_actual": {
             "attempts": 6,
             "usd": 0.0,
-            "seconds": 0.0030961238080635667
+            "seconds": 0.0032891249284148216
           },
           "analysis_id": "eb53fbe2e79c4f2bb540edfa644b030c",
-          "trace_id": "edb00f5dc773480faab7527958e0334a",
+          "trace_id": "2d5a5c11fc3a4a579c0e28bb5d6b6a7d",
           "mode": "service",
           "status": "confirmed",
           "failure_type": "retrieval",
@@ -6966,7 +6966,7 @@
           ],
           "replay_runs": [
             {
-              "trace_id": "2152278155c04cd3b4d8441df70b8568",
+              "trace_id": "1b72ff284ea14389bda5a2c7e5289dea",
               "substitutions": [],
               "phase": "confirmation",
               "omitted": null,
@@ -6978,7 +6978,7 @@
               "correct": false
             },
             {
-              "trace_id": "9e9fdc159fde4c3a9a8772447b315a7e",
+              "trace_id": "4a6755e0ccde4af493140d6f3b08bbf3",
               "substitutions": [],
               "phase": "confirmation",
               "omitted": null,
@@ -6990,7 +6990,7 @@
               "correct": false
             },
             {
-              "trace_id": "27f28c26c6104056a422070d936909bd",
+              "trace_id": "9008b07e4a5640b1b72a79b24d1fa906",
               "substitutions": [],
               "phase": "confirmation",
               "omitted": null,
@@ -7002,7 +7002,7 @@
               "correct": false
             },
             {
-              "trace_id": "2f3d864dd3d44af1b385c0552a7d4bfc",
+              "trace_id": "dbb639bf6c0c4921b1037c414459e1bc",
               "substitutions": [
                 "search_documents.rank"
               ],
@@ -7014,7 +7014,7 @@
               "correct": true
             },
             {
-              "trace_id": "f1cf01f78a2d4b9ea597a5bd5e6bac65",
+              "trace_id": "4682f674134b458a8870163525022c29",
               "substitutions": [
                 "search_documents.rank"
               ],
@@ -7026,7 +7026,7 @@
               "correct": true
             },
             {
-              "trace_id": "63066f6a5f33431b91bbc3f71dabe4bb",
+              "trace_id": "7a4c76b83a9d497f9101cf38a419eb8f",
               "substitutions": [
                 "search_documents.rank"
               ],
@@ -7039,7 +7039,7 @@
             }
           ],
           "termination": "completed",
-          "duration_ms": 6.989917019382119,
+          "duration_ms": 7.266541011631489,
           "cost_usd": 0.00059,
           "events": [
             {
@@ -7049,7 +7049,7 @@
               "input_tokens": 0,
               "output_tokens": 0,
               "cost_usd": 0.0,
-              "duration_ms": 0.0008749775588512421
+              "duration_ms": 0.000708969309926033
             },
             {
               "name": "check_version",
@@ -7058,7 +7058,7 @@
               "input_tokens": 0,
               "output_tokens": 0,
               "cost_usd": 0.0,
-              "duration_ms": 0.000500003807246685
+              "duration_ms": 0.0005409820005297661
             },
             {
               "name": "read_source",
@@ -7067,7 +7067,7 @@
               "input_tokens": 0,
               "output_tokens": 0,
               "cost_usd": 0.0,
-              "duration_ms": 0.0005420297384262085
+              "duration_ms": 0.0006670597940683365
             },
             {
               "name": "read_index",
@@ -7076,7 +7076,7 @@
               "input_tokens": 0,
               "output_tokens": 0,
               "cost_usd": 0.0,
-              "duration_ms": 0.030833063647150993
+              "duration_ms": 0.027333036996424198
             },
             {
               "name": "select_hypotheses",
@@ -7093,7 +7093,7 @@
               "request_sha256": "62d3370bba073b521cf8bda1de002b8228e00bf146520ad3b4d3a5b87a73b5e5",
               "response_model": "gpt-6.2-sol",
               "complaint_included": true,
-              "duration_ms": 0.24558405857533216
+              "duration_ms": 0.19087502732872963
             },
             {
               "name": "replay",
@@ -7102,7 +7102,7 @@
               "input_tokens": 0,
               "output_tokens": 0,
               "cost_usd": 0.0,
-              "duration_ms": 0.5055000074207783
+              "duration_ms": 0.5490840412676334
             },
             {
               "name": "replay",
@@ -7111,7 +7111,7 @@
               "input_tokens": 0,
               "output_tokens": 0,
               "cost_usd": 0.0,
-              "duration_ms": 0.4980829544365406
+              "duration_ms": 0.5398329813033342
             },
             {
               "name": "replay",
@@ -7120,7 +7120,7 @@
               "input_tokens": 0,
               "output_tokens": 0,
               "cost_usd": 0.0,
-              "duration_ms": 0.4986249841749668
+              "duration_ms": 0.5028329323977232
             },
             {
               "name": "replay",
@@ -7129,7 +7129,7 @@
               "input_tokens": 0,
               "output_tokens": 0,
               "cost_usd": 0.0,
-              "duration_ms": 0.5171250086277723
+              "duration_ms": 0.526249990798533
             },
             {
               "name": "replay",
@@ -7138,7 +7138,7 @@
               "input_tokens": 0,
               "output_tokens": 0,
               "cost_usd": 0.0,
-              "duration_ms": 0.5562909645959735
+              "duration_ms": 0.6041249725967646
             },
             {
               "name": "replay",
@@ -7147,7 +7147,7 @@
               "input_tokens": 0,
               "output_tokens": 0,
               "cost_usd": 0.0,
-              "duration_ms": 0.5204998888075352
+              "duration_ms": 0.5670000100508332
             }
           ],
           "replay_count": 6,
@@ -7176,8 +7176,8 @@
     "chain": [
       {
         "trace": {
-          "trace_id": "ccae5ce2169d43a8a27c84b84e8d2f7d",
-          "started_at": "2026-12-13T12:33:44.006174+00:00",
+          "trace_id": "0c3dadc237e04adfaaebdf3f74872a55",
+          "started_at": "2026-12-13T13:01:10.429788+00:00",
           "metadata": {
             "git_sha": "252590ea85add0d1d26926eaa75ac5d0df6de572",
             "config_hash": "57902e3b89d2ab506dc63ba110b41327a6f257d5fe8cf51154aa15c4a0181826",
@@ -7220,7 +7220,7 @@
               },
               "level": "DEFAULT",
               "status_message": null,
-              "duration_ms": 0.015583005733788013
+              "duration_ms": 0.015374971553683281
             },
             "parse_query": {
               "name": "parse_query",
@@ -7253,7 +7253,7 @@
               },
               "level": "DEFAULT",
               "status_message": null,
-              "duration_ms": 0.024875043891370296,
+              "duration_ms": 0.02550007775425911,
               "model": "junkie-ref-rules-v1",
               "model_parameters": {
                 "temperature": 0,
@@ -7290,7 +7290,7 @@
               },
               "level": "DEFAULT",
               "status_message": null,
-              "duration_ms": 0.04191603511571884
+              "duration_ms": 0.042458996176719666
             },
             "search_documents": {
               "name": "search_documents",
@@ -7398,7 +7398,7 @@
               },
               "level": "DEFAULT",
               "status_message": null,
-              "duration_ms": 0.07375003769993782
+              "duration_ms": 0.07475004531443119
             },
             "build_answer_prompt": {
               "name": "build_answer_prompt",
@@ -7493,7 +7493,7 @@
               },
               "level": "DEFAULT",
               "status_message": null,
-              "duration_ms": 0.05000003147870302
+              "duration_ms": 0.051749986596405506
             },
             "compose_answer": {
               "name": "compose_answer",
@@ -7555,7 +7555,7 @@
               },
               "level": "DEFAULT",
               "status_message": null,
-              "duration_ms": 0.032540992833673954,
+              "duration_ms": 0.033084070309996605,
               "model": "junkie-ref-rules-v1",
               "model_parameters": {
                 "temperature": 0,
@@ -7574,7 +7574,7 @@
             "has_more": false,
             "error": null
           },
-          "duration_ms": 0.5874999333173037,
+          "duration_ms": 0.6033329991623759,
           "cost_usd": 0.0
         },
         "report": {
@@ -7604,10 +7604,10 @@
           "replay_actual": {
             "attempts": 15,
             "usd": 0.0,
-            "seconds": 0.009053122950717807
+            "seconds": 0.009292999049648643
           },
           "analysis_id": "955246e7603f462fb9fa4dd027f56daf",
-          "trace_id": "ccae5ce2169d43a8a27c84b84e8d2f7d",
+          "trace_id": "0c3dadc237e04adfaaebdf3f74872a55",
           "mode": "service",
           "status": "probable",
           "failure_type": "prompt",
@@ -7939,7 +7939,7 @@
           ],
           "replay_runs": [
             {
-              "trace_id": "e8182c7f0fd24a879a4f70bae02d8620",
+              "trace_id": "49db07c306054a29b54b06280a08fed2",
               "substitutions": [],
               "phase": "confirmation",
               "omitted": null,
@@ -7952,7 +7952,7 @@
               "correct": false
             },
             {
-              "trace_id": "91607ef3c2a448208eab3c70cb308d81",
+              "trace_id": "39c0db7072f6426ab57e9dc64681611b",
               "substitutions": [],
               "phase": "confirmation",
               "omitted": null,
@@ -7965,7 +7965,7 @@
               "correct": false
             },
             {
-              "trace_id": "fe48d50bc5fa4040a8b473f1f13566e2",
+              "trace_id": "8f51fb62e37f46c6aac1c1e8a7b60f36",
               "substitutions": [],
               "phase": "confirmation",
               "omitted": null,
@@ -7978,7 +7978,7 @@
               "correct": false
             },
             {
-              "trace_id": "7801c191f63a41c1953ed8989e415b2a",
+              "trace_id": "342349b34da3422fa1e852959a1cf25a",
               "substitutions": [
                 "build_answer_prompt"
               ],
@@ -7992,7 +7992,7 @@
               "correct": false
             },
             {
-              "trace_id": "fb29b5329ef64d1ba3283bf7605e150e",
+              "trace_id": "b953a2dde037468aa7a9d881ff2e723e",
               "substitutions": [
                 "build_answer_prompt"
               ],
@@ -8006,7 +8006,7 @@
               "correct": false
             },
             {
-              "trace_id": "a3696dedca3c44a8ace044919d277363",
+              "trace_id": "9e4783adbdf1449caa06adfd50d61a9e",
               "substitutions": [
                 "build_answer_prompt"
               ],
@@ -8020,7 +8020,7 @@
               "correct": false
             },
             {
-              "trace_id": "71f7090ca8e643dabc3565a1cd1148db",
+              "trace_id": "944e7f941689426ab91cd2a5be92e457",
               "substitutions": [
                 "build_answer_prompt",
                 "compose_answer"
@@ -8033,7 +8033,7 @@
               "correct": true
             },
             {
-              "trace_id": "e1a1d57247674bf3be6b409d2f38a350",
+              "trace_id": "08dd728477ec4c788a82cecbdf228cc6",
               "substitutions": [
                 "build_answer_prompt",
                 "compose_answer"
@@ -8046,7 +8046,7 @@
               "correct": true
             },
             {
-              "trace_id": "dae3a63a7bbf43d4a963cfd986672102",
+              "trace_id": "898a9141f914457092ff31211c6f3fe7",
               "substitutions": [
                 "build_answer_prompt",
                 "compose_answer"
@@ -8059,7 +8059,7 @@
               "correct": true
             },
             {
-              "trace_id": "5ba7efb851b04c85baa04ec4d3a2dab4",
+              "trace_id": "7d571dbad26b4171adb1e64708d32417",
               "substitutions": [
                 "compose_answer"
               ],
@@ -8077,7 +8077,7 @@
               ]
             },
             {
-              "trace_id": "fd7423c502d04dba850da03762e88d42",
+              "trace_id": "367da1e2763c455a808ae09eb50f5723",
               "substitutions": [
                 "compose_answer"
               ],
@@ -8095,7 +8095,7 @@
               ]
             },
             {
-              "trace_id": "4e605519b58c4c158ed7e5ea9b99281c",
+              "trace_id": "8833fcb820204a5ca2d964708393befc",
               "substitutions": [
                 "compose_answer"
               ],
@@ -8113,7 +8113,7 @@
               ]
             },
             {
-              "trace_id": "374e5047c5d5439ba87da468cb450448",
+              "trace_id": "9fde85f95b824c7585cef4cce3205b2f",
               "substitutions": [
                 "build_answer_prompt"
               ],
@@ -8128,7 +8128,7 @@
               "masked_by": []
             },
             {
-              "trace_id": "12efbdbe96e14f4b89690bcecd57eed1",
+              "trace_id": "ed79df6afb0247deb7239ba806ec19a5",
               "substitutions": [
                 "build_answer_prompt"
               ],
@@ -8143,7 +8143,7 @@
               "masked_by": []
             },
             {
-              "trace_id": "e2641f2d5924477792769f16de24daaa",
+              "trace_id": "7a17da0ecf7e4808ac417b41194ad188",
               "substitutions": [
                 "build_answer_prompt"
               ],
@@ -8159,7 +8159,7 @@
             }
           ],
           "termination": "completed",
-          "duration_ms": 11.819499894045293,
+          "duration_ms": 12.11020804475993,
           "cost_usd": 0.000662,
           "events": [
             {
@@ -8169,7 +8169,7 @@
               "input_tokens": 0,
               "output_tokens": 0,
               "cost_usd": 0.0,
-              "duration_ms": 0.0006669433787465096
+              "duration_ms": 0.0006660120561718941
             },
             {
               "name": "check_version",
@@ -8187,7 +8187,7 @@
               "input_tokens": 0,
               "output_tokens": 0,
               "cost_usd": 0.0,
-              "duration_ms": 0.0005409820005297661
+              "duration_ms": 0.000584055669605732
             },
             {
               "name": "read_index",
@@ -8196,7 +8196,7 @@
               "input_tokens": 0,
               "output_tokens": 0,
               "cost_usd": 0.0,
-              "duration_ms": 0.026499968953430653
+              "duration_ms": 0.027708010748028755
             },
             {
               "name": "select_hypotheses",
@@ -8213,7 +8213,7 @@
               "request_sha256": "e6fa0938d8b571c3c97ee40237b2252433d39c9e9242e744c1980452f4c060dc",
               "response_model": "gpt-6.2-sol",
               "complaint_included": true,
-              "duration_ms": 0.18524995539337397
+              "duration_ms": 0.18445798195898533
             },
             {
               "name": "replay",
@@ -8222,7 +8222,7 @@
               "input_tokens": 0,
               "output_tokens": 0,
               "cost_usd": 0.0,
-              "duration_ms": 0.6376660894602537
+              "duration_ms": 0.6424590246751904
             },
             {
               "name": "replay",
@@ -8231,7 +8231,7 @@
               "input_tokens": 0,
               "output_tokens": 0,
               "cost_usd": 0.0,
-              "duration_ms": 0.586083042435348
+              "duration_ms": 0.5936669185757637
             },
             {
               "name": "replay",
@@ -8240,7 +8240,7 @@
               "input_tokens": 0,
               "output_tokens": 0,
               "cost_usd": 0.0,
-              "duration_ms": 0.5964159499853849
+              "duration_ms": 0.6147080566734076
             },
             {
               "name": "replay",
@@ -8249,7 +8249,7 @@
               "input_tokens": 0,
               "output_tokens": 0,
               "cost_usd": 0.0,
-              "duration_ms": 0.6030839867889881
+              "duration_ms": 0.6369589827954769
             },
             {
               "name": "replay",
@@ -8258,7 +8258,7 @@
               "input_tokens": 0,
               "output_tokens": 0,
               "cost_usd": 0.0,
-              "duration_ms": 0.5858750082552433
+              "duration_ms": 0.6341659463942051
             },
             {
               "name": "replay",
@@ -8267,7 +8267,7 @@
               "input_tokens": 0,
               "output_tokens": 0,
               "cost_usd": 0.0,
-              "duration_ms": 0.5816670600324869
+              "duration_ms": 0.5899160169064999
             },
             {
               "name": "replay",
@@ -8276,7 +8276,7 @@
               "input_tokens": 0,
               "output_tokens": 0,
               "cost_usd": 0.0,
-              "duration_ms": 0.6179580232128501
+              "duration_ms": 0.6069160299375653
             },
             {
               "name": "replay",
@@ -8285,7 +8285,7 @@
               "input_tokens": 0,
               "output_tokens": 0,
               "cost_usd": 0.0,
-              "duration_ms": 0.6357909878715873
+              "duration_ms": 0.629749963991344
             },
             {
               "name": "replay",
@@ -8294,7 +8294,7 @@
               "input_tokens": 0,
               "output_tokens": 0,
               "cost_usd": 0.0,
-              "duration_ms": 0.6017499836161733
+              "duration_ms": 0.6394590018317103
             },
             {
               "name": "replay",
@@ -8303,7 +8303,7 @@
               "input_tokens": 0,
               "output_tokens": 0,
               "cost_usd": 0.0,
-              "duration_ms": 0.6026249611750245
+              "duration_ms": 0.6492079701274633
             },
             {
               "name": "replay",
@@ -8312,7 +8312,7 @@
               "input_tokens": 0,
               "output_tokens": 0,
               "cost_usd": 0.0,
-              "duration_ms": 0.601499923504889
+              "duration_ms": 0.6505409255623817
             },
             {
               "name": "replay",
@@ -8321,7 +8321,7 @@
               "input_tokens": 0,
               "output_tokens": 0,
               "cost_usd": 0.0,
-              "duration_ms": 0.6017499836161733
+              "duration_ms": 0.6224580574780703
             },
             {
               "name": "replay",
@@ -8330,7 +8330,7 @@
               "input_tokens": 0,
               "output_tokens": 0,
               "cost_usd": 0.0,
-              "duration_ms": 0.5864159902557731
+              "duration_ms": 0.5896249786019325
             },
             {
               "name": "replay",
@@ -8339,7 +8339,7 @@
               "input_tokens": 0,
               "output_tokens": 0,
               "cost_usd": 0.0,
-              "duration_ms": 0.5802089581266046
+              "duration_ms": 0.5866250721737742
             },
             {
               "name": "replay",
@@ -8348,7 +8348,7 @@
               "input_tokens": 0,
               "output_tokens": 0,
               "cost_usd": 0.0,
-              "duration_ms": 0.6343330023810267
+              "duration_ms": 0.6065421039238572
             }
           ],
           "replay_count": 15,
@@ -8363,8 +8363,8 @@
       },
       {
         "trace": {
-          "trace_id": "3d61db09a8244f27a8b798acd8ddc099",
-          "started_at": "2026-12-13T12:33:44.023007+00:00",
+          "trace_id": "37662d60d0354282938239e133387d61",
+          "started_at": "2026-12-13T13:01:10.447143+00:00",
           "metadata": {
             "git_sha": "252590ea85add0d1d26926eaa75ac5d0df6de572",
             "config_hash": "57902e3b89d2ab506dc63ba110b41327a6f257d5fe8cf51154aa15c4a0181826",
@@ -8407,7 +8407,7 @@
               },
               "level": "DEFAULT",
               "status_message": null,
-              "duration_ms": 0.015374971553683281
+              "duration_ms": 0.01637497916817665
             },
             "parse_query": {
               "name": "parse_query",
@@ -8440,7 +8440,7 @@
               },
               "level": "DEFAULT",
               "status_message": null,
-              "duration_ms": 0.02362497616559267,
+              "duration_ms": 0.025499961338937283,
               "model": "junkie-ref-rules-v1",
               "model_parameters": {
                 "temperature": 0,
@@ -8477,7 +8477,7 @@
               },
               "level": "DEFAULT",
               "status_message": null,
-              "duration_ms": 0.03987492527812719
+              "duration_ms": 0.043665990233421326
             },
             "search_documents": {
               "name": "search_documents",
@@ -8584,7 +8584,7 @@
               },
               "level": "DEFAULT",
               "status_message": null,
-              "duration_ms": 0.07041695062071085
+              "duration_ms": 0.07675006054341793
             },
             "build_answer_prompt": {
               "name": "build_answer_prompt",
@@ -8678,7 +8678,7 @@
               },
               "level": "DEFAULT",
               "status_message": null,
-              "duration_ms": 0.04920794162899256
+              "duration_ms": 0.05254102870821953
             },
             "compose_answer": {
               "name": "compose_answer",
@@ -8740,7 +8740,7 @@
               },
               "level": "DEFAULT",
               "status_message": null,
-              "duration_ms": 0.031542032957077026,
+              "duration_ms": 0.03395904786884785,
               "model": "junkie-ref-rules-v1",
               "model_parameters": {
                 "temperature": 0,
@@ -8759,7 +8759,7 @@
             "has_more": true,
             "error": null
           },
-          "duration_ms": 0.57516701053828,
+          "duration_ms": 0.6293749902397394,
           "cost_usd": 0.0
         },
         "report": {
@@ -8789,10 +8789,10 @@
           "replay_actual": {
             "attempts": 15,
             "usd": 0.0,
-            "seconds": 0.009254039963707328
+            "seconds": 0.009585078223608434
           },
           "analysis_id": "6984adb75e72433db477dbd0b1d78661",
-          "trace_id": "3d61db09a8244f27a8b798acd8ddc099",
+          "trace_id": "37662d60d0354282938239e133387d61",
           "mode": "service",
           "status": "confirmed",
           "failure_type": "tool",
@@ -9103,7 +9103,7 @@
           ],
           "replay_runs": [
             {
-              "trace_id": "7e0994e080cd473b8a1a6b2a42753640",
+              "trace_id": "5d562d59d9904635bc8dc306bb16a400",
               "substitutions": [],
               "phase": "confirmation",
               "omitted": null,
@@ -9116,7 +9116,7 @@
               "correct": false
             },
             {
-              "trace_id": "e4672541fa734d288bd97e3ac50fd1c4",
+              "trace_id": "78568d03701140c9a06a6c112a28eace",
               "substitutions": [],
               "phase": "confirmation",
               "omitted": null,
@@ -9129,7 +9129,7 @@
               "correct": false
             },
             {
-              "trace_id": "09d1fc90ed81444eab0c0dd68215732f",
+              "trace_id": "4dedd1e331734a1cabf01c926cb338ca",
               "substitutions": [],
               "phase": "confirmation",
               "omitted": null,
@@ -9142,7 +9142,7 @@
               "correct": false
             },
             {
-              "trace_id": "c52f2b7a7d1f43d29ca57e707b110243",
+              "trace_id": "f1beaca932de4babb8e4627fddde3008",
               "substitutions": [
                 "search_documents"
               ],
@@ -9156,7 +9156,7 @@
               "correct": false
             },
             {
-              "trace_id": "df940b1f3ab14846b0bcbeae8662514e",
+              "trace_id": "632244941e6a4371ac40d996c7232875",
               "substitutions": [
                 "search_documents"
               ],
@@ -9170,7 +9170,7 @@
               "correct": false
             },
             {
-              "trace_id": "f2d93b9c8bf94986b6434a1ae0bcfd46",
+              "trace_id": "2bca845d62a44f9ba7e41046a7d992ac",
               "substitutions": [
                 "search_documents"
               ],
@@ -9184,7 +9184,7 @@
               "correct": false
             },
             {
-              "trace_id": "c91342b0e89b4bca88bc5d60a4b4b6cf",
+              "trace_id": "a2f0acdb198a4d7b985cbc3107196831",
               "substitutions": [
                 "search_documents",
                 "compose_answer"
@@ -9197,7 +9197,7 @@
               "correct": true
             },
             {
-              "trace_id": "f7f1bdf18ccb421bab6ebba5842b44f6",
+              "trace_id": "45637971df254e14b82b929b6538ac2b",
               "substitutions": [
                 "search_documents",
                 "compose_answer"
@@ -9210,7 +9210,7 @@
               "correct": true
             },
             {
-              "trace_id": "a0ba9ea0df9148408f7d3cda32e9c18b",
+              "trace_id": "37656c543490465ba05fa07481c5e0a4",
               "substitutions": [
                 "search_documents",
                 "compose_answer"
@@ -9223,7 +9223,7 @@
               "correct": true
             },
             {
-              "trace_id": "3be1860b652647cf99037438f8ccc64b",
+              "trace_id": "2a31a3d9fa1e4c00993e30af63ecef56",
               "substitutions": [
                 "compose_answer"
               ],
@@ -9241,7 +9241,7 @@
               ]
             },
             {
-              "trace_id": "307e3e26cf9c4d028c5d15d11264c742",
+              "trace_id": "f371a0ae2fc54fb393cb325bc7e491d5",
               "substitutions": [
                 "compose_answer"
               ],
@@ -9259,7 +9259,7 @@
               ]
             },
             {
-              "trace_id": "d475e7f9f5054ffa875e12cf4d5970ce",
+              "trace_id": "5fc9ea07bbe543abb56d6c00a860c123",
               "substitutions": [
                 "compose_answer"
               ],
@@ -9277,7 +9277,7 @@
               ]
             },
             {
-              "trace_id": "fc7b5467356340d2b550d08a31118b36",
+              "trace_id": "94f3399c56c24747b9848c1bb563f75e",
               "substitutions": [
                 "search_documents"
               ],
@@ -9292,7 +9292,7 @@
               "masked_by": []
             },
             {
-              "trace_id": "dd6215f8a68e43d0a641f46be29d94ce",
+              "trace_id": "73cad5695aee4d94840b461399c21bde",
               "substitutions": [
                 "search_documents"
               ],
@@ -9307,7 +9307,7 @@
               "masked_by": []
             },
             {
-              "trace_id": "ad8d7b473e18491eb80a8d7ad0379e6a",
+              "trace_id": "1febb792e87443cd9e4273415719478b",
               "substitutions": [
                 "search_documents"
               ],
@@ -9323,7 +9323,7 @@
             }
           ],
           "termination": "completed",
-          "duration_ms": 11.553750024177134,
+          "duration_ms": 11.972125037573278,
           "cost_usd": 0.000656,
           "events": [
             {
@@ -9351,7 +9351,7 @@
               "input_tokens": 0,
               "output_tokens": 0,
               "cost_usd": 0.0,
-              "duration_ms": 0.000583939254283905
+              "duration_ms": 0.0005830079317092896
             },
             {
               "name": "read_index",
@@ -9360,7 +9360,7 @@
               "input_tokens": 0,
               "output_tokens": 0,
               "cost_usd": 0.0,
-              "duration_ms": 0.02654106356203556
+              "duration_ms": 0.028250040486454964
             },
             {
               "name": "select_hypotheses",
@@ -9377,7 +9377,7 @@
               "request_sha256": "289c461c5c1cc1ea4b68a5bbe1dbcf66745bdf7b43b9a477a86209b730eb180b",
               "response_model": "gpt-6.2-sol",
               "complaint_included": true,
-              "duration_ms": 0.1772909890860319
+              "duration_ms": 0.18695800099521875
             },
             {
               "name": "replay",
@@ -9386,7 +9386,7 @@
               "input_tokens": 0,
               "output_tokens": 0,
               "cost_usd": 0.0,
-              "duration_ms": 0.6220829673111439
+              "duration_ms": 0.629125046543777
             },
             {
               "name": "replay",
@@ -9395,7 +9395,7 @@
               "input_tokens": 0,
               "output_tokens": 0,
               "cost_usd": 0.0,
-              "duration_ms": 0.5808749701827765
+              "duration_ms": 0.5873750196769834
             },
             {
               "name": "replay",
@@ -9404,7 +9404,7 @@
               "input_tokens": 0,
               "output_tokens": 0,
               "cost_usd": 0.0,
-              "duration_ms": 0.5886669969186187
+              "duration_ms": 0.5893330089747906
             },
             {
               "name": "replay",
@@ -9413,7 +9413,7 @@
               "input_tokens": 0,
               "output_tokens": 0,
               "cost_usd": 0.0,
-              "duration_ms": 0.6591250421479344
+              "duration_ms": 0.6015830440446734
             },
             {
               "name": "replay",
@@ -9422,7 +9422,7 @@
               "input_tokens": 0,
               "output_tokens": 0,
               "cost_usd": 0.0,
-              "duration_ms": 0.6000410066917539
+              "duration_ms": 0.6435830146074295
             },
             {
               "name": "replay",
@@ -9431,7 +9431,7 @@
               "input_tokens": 0,
               "output_tokens": 0,
               "cost_usd": 0.0,
-              "duration_ms": 0.6007920019328594
+              "duration_ms": 0.6306660361588001
             },
             {
               "name": "replay",
@@ -9440,7 +9440,7 @@
               "input_tokens": 0,
               "output_tokens": 0,
               "cost_usd": 0.0,
-              "duration_ms": 0.6294170161709189
+              "duration_ms": 0.6236659828573465
             },
             {
               "name": "replay",
@@ -9449,7 +9449,7 @@
               "input_tokens": 0,
               "output_tokens": 0,
               "cost_usd": 0.0,
-              "duration_ms": 0.6264999974519014
+              "duration_ms": 0.6464580073952675
             },
             {
               "name": "replay",
@@ -9458,7 +9458,7 @@
               "input_tokens": 0,
               "output_tokens": 0,
               "cost_usd": 0.0,
-              "duration_ms": 0.6011250661686063
+              "duration_ms": 0.6315830396488309
             },
             {
               "name": "replay",
@@ -9467,7 +9467,7 @@
               "input_tokens": 0,
               "output_tokens": 0,
               "cost_usd": 0.0,
-              "duration_ms": 0.5989159690216184
+              "duration_ms": 0.6627080729231238
             },
             {
               "name": "replay",
@@ -9476,7 +9476,7 @@
               "input_tokens": 0,
               "output_tokens": 0,
               "cost_usd": 0.0,
-              "duration_ms": 0.6139579927548766
+              "duration_ms": 0.6675409385934472
             },
             {
               "name": "replay",
@@ -9485,7 +9485,7 @@
               "input_tokens": 0,
               "output_tokens": 0,
               "cost_usd": 0.0,
-              "duration_ms": 0.6084159249439836
+              "duration_ms": 0.6326669827103615
             },
             {
               "name": "replay",
@@ -9494,7 +9494,7 @@
               "input_tokens": 0,
               "output_tokens": 0,
               "cost_usd": 0.0,
-              "duration_ms": 0.5792080191895366
+              "duration_ms": 0.6095410790294409
             },
             {
               "name": "replay",
@@ -9503,7 +9503,7 @@
               "input_tokens": 0,
               "output_tokens": 0,
               "cost_usd": 0.0,
-              "duration_ms": 0.5804999964311719
+              "duration_ms": 0.6081659812480211
             },
             {
               "name": "replay",
@@ -9512,7 +9512,7 @@
               "input_tokens": 0,
               "output_tokens": 0,
               "cost_usd": 0.0,
-              "duration_ms": 0.7644169963896275
+              "duration_ms": 0.8210829691961408
             }
           ],
           "replay_count": 15,
@@ -9543,8 +9543,8 @@
     "chain": [
       {
         "trace": {
-          "trace_id": "f1a103faa41946c3b9fdda4f5b413046",
-          "started_at": "2026-12-13T12:33:44.039543+00:00",
+          "trace_id": "4b9c11535e3e45c7a26fe51180626482",
+          "started_at": "2026-12-13T13:01:10.464660+00:00",
           "metadata": {
             "git_sha": "252590ea85add0d1d26926eaa75ac5d0df6de572",
             "config_hash": "57902e3b89d2ab506dc63ba110b41327a6f257d5fe8cf51154aa15c4a0181826",
@@ -9587,7 +9587,7 @@
               },
               "level": "DEFAULT",
               "status_message": null,
-              "duration_ms": 0.015125027857720852
+              "duration_ms": 0.01762493047863245
             },
             "parse_query": {
               "name": "parse_query",
@@ -9618,7 +9618,7 @@
               },
               "level": "DEFAULT",
               "status_message": null,
-              "duration_ms": 0.03004097379744053,
+              "duration_ms": 0.033041927963495255,
               "model": "junkie-ref-rules-v1",
               "model_parameters": {
                 "temperature": 0,
@@ -9649,7 +9649,7 @@
               },
               "level": "DEFAULT",
               "status_message": null,
-              "duration_ms": 0.03416696563363075
+              "duration_ms": 0.03662507515400648
             },
             "search_documents": {
               "name": "search_documents",
@@ -9829,7 +9829,7 @@
               },
               "level": "DEFAULT",
               "status_message": null,
-              "duration_ms": 0.0477079302072525
+              "duration_ms": 0.05083309952169657
             },
             "build_answer_prompt": {
               "name": "build_answer_prompt",
@@ -9869,7 +9869,7 @@
               },
               "level": "DEFAULT",
               "status_message": null,
-              "duration_ms": 0.018833903595805168
+              "duration_ms": 0.019832979887723923
             },
             "compose_answer": {
               "name": "compose_answer",
@@ -9912,7 +9912,7 @@
               },
               "level": "DEFAULT",
               "status_message": null,
-              "duration_ms": 0.019915984012186527,
+              "duration_ms": 0.02070807386189699,
               "model": "junkie-ref-rules-v1",
               "model_parameters": {
                 "temperature": 0,
@@ -9939,7 +9939,7 @@
             "has_more": false,
             "error": null
           },
-          "duration_ms": 0.5269170505926013,
+          "duration_ms": 0.5668749799951911,
           "cost_usd": 0.0
         },
         "report": {
@@ -9950,7 +9950,7 @@
             "seconds": 0.0
           },
           "analysis_id": "0249f5d7fbc341cf8614d38c46395a2a",
-          "trace_id": "f1a103faa41946c3b9fdda4f5b413046",
+          "trace_id": "4b9c11535e3e45c7a26fe51180626482",
           "mode": "service",
           "status": "probable",
           "failure_type": "retrieval",
@@ -10114,7 +10114,7 @@
           "replay": [],
           "replay_runs": [],
           "termination": "insufficient_data",
-          "duration_ms": 1.2449580244719982,
+          "duration_ms": 1.4518339885398746,
           "cost_usd": 0.000594,
           "events": [
             {
@@ -10124,7 +10124,7 @@
               "input_tokens": 0,
               "output_tokens": 0,
               "cost_usd": 0.0,
-              "duration_ms": 0.000708969309926033
+              "duration_ms": 0.0007499475032091141
             },
             {
               "name": "check_version",
@@ -10133,7 +10133,7 @@
               "input_tokens": 0,
               "output_tokens": 0,
               "cost_usd": 0.0,
-              "duration_ms": 0.000500003807246685
+              "duration_ms": 0.000625033862888813
             },
             {
               "name": "read_source",
@@ -10142,7 +10142,7 @@
               "input_tokens": 0,
               "output_tokens": 0,
               "cost_usd": 0.0,
-              "duration_ms": 0.0006670597940683365
+              "duration_ms": 0.000875093974173069
             },
             {
               "name": "read_index",
@@ -10151,7 +10151,7 @@
               "input_tokens": 0,
               "output_tokens": 0,
               "cost_usd": 0.0,
-              "duration_ms": 0.002750079147517681
+              "duration_ms": 0.0027909409254789352
             },
             {
               "name": "select_hypotheses",
@@ -10168,7 +10168,7 @@
               "request_sha256": "9209bd9eee9ea0a257fe4bdeea652a18a1f0151a2dbc9fcb08280586c2b3eb41",
               "response_model": "gpt-6.2-sol",
               "complaint_included": true,
-              "duration_ms": 0.18216692842543125
+              "duration_ms": 0.3116670995950699
             }
           ],
           "replay_count": 0,
@@ -10183,8 +10183,8 @@
       },
       {
         "trace": {
-          "trace_id": "2daa6231293b4136890a809b19b99d39",
-          "started_at": "2026-12-13T12:33:44.041542+00:00",
+          "trace_id": "d576129374e3445298c2ebd5fb85ebbc",
+          "started_at": "2026-12-13T13:01:10.466993+00:00",
           "metadata": {
             "git_sha": "252590ea85add0d1d26926eaa75ac5d0df6de572",
             "config_hash": "57902e3b89d2ab506dc63ba110b41327a6f257d5fe8cf51154aa15c4a0181826",
@@ -10227,7 +10227,7 @@
               },
               "level": "DEFAULT",
               "status_message": null,
-              "duration_ms": 0.015125027857720852
+              "duration_ms": 0.015749945305287838
             },
             "parse_query": {
               "name": "parse_query",
@@ -10258,7 +10258,7 @@
               },
               "level": "DEFAULT",
               "status_message": null,
-              "duration_ms": 0.013292068615555763,
+              "duration_ms": 0.013625016435980797,
               "model": "junkie-ref-rules-v1",
               "model_parameters": {
                 "temperature": 0.5,
@@ -10287,7 +10287,7 @@
               },
               "level": "DEFAULT",
               "status_message": null,
-              "duration_ms": 0.010041985660791397
+              "duration_ms": 0.010416959412395954
             },
             "search_documents": {
               "name": "search_documents",
@@ -10336,7 +10336,7 @@
               },
               "level": "ERROR",
               "status_message": "unavailable",
-              "duration_ms": 0.019625062122941017
+              "duration_ms": 0.022124964743852615
             },
             "build_answer_prompt": {
               "name": "build_answer_prompt",
@@ -10362,7 +10362,7 @@
               },
               "level": "DEFAULT",
               "status_message": null,
-              "duration_ms": 0.011999974958598614
+              "duration_ms": 0.016125035472214222
             },
             "compose_answer": {
               "name": "compose_answer",
@@ -10390,7 +10390,7 @@
               },
               "level": "DEFAULT",
               "status_message": null,
-              "duration_ms": 0.012542004697024822,
+              "duration_ms": 0.013750046491622925,
               "model": "junkie-ref-rules-v1",
               "model_parameters": {
                 "temperature": 0.5,
@@ -10409,7 +10409,7 @@
             "has_more": false,
             "error": "unavailable"
           },
-          "duration_ms": 0.45945902820676565,
+          "duration_ms": 0.5217080470174551,
           "cost_usd": 0.0
         },
         "report": {
@@ -10438,10 +10438,10 @@
           "replay_actual": {
             "attempts": 5,
             "usd": 0.0,
-            "seconds": 0.0024982510367408395
+            "seconds": 0.00271033204626292
           },
           "analysis_id": "479c2209d39c41d8acc421765d77496e",
-          "trace_id": "2daa6231293b4136890a809b19b99d39",
+          "trace_id": "d576129374e3445298c2ebd5fb85ebbc",
           "mode": "service",
           "status": "probable",
           "failure_type": "tool",
@@ -10582,7 +10582,7 @@
           ],
           "replay_runs": [
             {
-              "trace_id": "e5d81035bc7840be86f95e26a65c7735",
+              "trace_id": "17a3d73543684b399ad4f483d5e7d61b",
               "substitutions": [],
               "phase": "confirmation",
               "omitted": null,
@@ -10594,7 +10594,7 @@
               "correct": false
             },
             {
-              "trace_id": "6a9f31c05c7944abaa8663c5dbf24834",
+              "trace_id": "ad0a27f68e004ecb94def0f0f28b5e90",
               "substitutions": [],
               "phase": "confirmation",
               "omitted": null,
@@ -10604,7 +10604,7 @@
               "correct": true
             },
             {
-              "trace_id": "2eadc20c6d0f4c7eb0d28fe5e1dd85d9",
+              "trace_id": "f824654654a44188ba7f2af7db6feef1",
               "substitutions": [],
               "phase": "confirmation",
               "omitted": null,
@@ -10616,7 +10616,7 @@
               "correct": false
             },
             {
-              "trace_id": "95b0e6afe69c4aa29e1da9bcd9944dd1",
+              "trace_id": "80a22c1211464412bcd57561ef3a75b9",
               "substitutions": [],
               "phase": "confirmation",
               "omitted": null,
@@ -10626,7 +10626,7 @@
               "correct": true
             },
             {
-              "trace_id": "fb6a526f728846b793977384c1166f85",
+              "trace_id": "bf8895fece0e42ed933a58ad5a54adb0",
               "substitutions": [],
               "phase": "confirmation",
               "omitted": null,
@@ -10637,7 +10637,7 @@
             }
           ],
           "termination": "completed",
-          "duration_ms": 4.562583053484559,
+          "duration_ms": 4.937999998219311,
           "cost_usd": 0.000576,
           "events": [
             {
@@ -10647,7 +10647,7 @@
               "input_tokens": 0,
               "output_tokens": 0,
               "cost_usd": 0.0,
-              "duration_ms": 0.0007499475032091141
+              "duration_ms": 0.000833999365568161
             },
             {
               "name": "check_version",
@@ -10656,7 +10656,7 @@
               "input_tokens": 0,
               "output_tokens": 0,
               "cost_usd": 0.0,
-              "duration_ms": 0.000500003807246685
+              "duration_ms": 0.0005828915163874626
             },
             {
               "name": "read_source",
@@ -10665,7 +10665,7 @@
               "input_tokens": 0,
               "output_tokens": 0,
               "cost_usd": 0.0,
-              "duration_ms": 0.0006249174475669861
+              "duration_ms": 0.0007080379873514175
             },
             {
               "name": "read_index",
@@ -10674,7 +10674,7 @@
               "input_tokens": 0,
               "output_tokens": 0,
               "cost_usd": 0.0,
-              "duration_ms": 0.02637505531311035
+              "duration_ms": 0.031000003218650818
             },
             {
               "name": "select_hypotheses",
@@ -10691,7 +10691,7 @@
               "request_sha256": "d1b53cf457e3563d028615ecfc9e0ef52c98a91750446a96fdb3cbd6d72535f2",
               "response_model": "gpt-6.2-sol",
               "complaint_included": true,
-              "duration_ms": 0.18445798195898533
+              "duration_ms": 0.2091249916702509
             },
             {
               "name": "replay",
@@ -10700,7 +10700,7 @@
               "input_tokens": 0,
               "output_tokens": 0,
               "cost_usd": 0.0,
-              "duration_ms": 0.5014169728383422
+              "duration_ms": 0.5634999834001064
             },
             {
               "name": "replay",
@@ -10709,7 +10709,7 @@
               "input_tokens": 0,
               "output_tokens": 0,
               "cost_usd": 0.0,
-              "duration_ms": 0.5105420714244246
+              "duration_ms": 0.543333007954061
             },
             {
               "name": "replay",
@@ -10718,7 +10718,7 @@
               "input_tokens": 0,
               "output_tokens": 0,
               "cost_usd": 0.0,
-              "duration_ms": 0.4628750029951334
+              "duration_ms": 0.5163330351933837
             },
             {
               "name": "replay",
@@ -10727,7 +10727,7 @@
               "input_tokens": 0,
               "output_tokens": 0,
               "cost_usd": 0.0,
-              "duration_ms": 0.5165829788893461
+              "duration_ms": 0.561750028282404
             },
             {
               "name": "replay",
@@ -10736,7 +10736,7 @@
               "input_tokens": 0,
               "output_tokens": 0,
               "cost_usd": 0.0,
-              "duration_ms": 0.5068340105935931
+              "duration_ms": 0.5254159914329648
             }
           ],
           "replay_count": 5,
@@ -10751,8 +10751,8 @@
       },
       {
         "trace": {
-          "trace_id": "292213fe3ab8443f96bd9c33d1371b70",
-          "started_at": "2026-12-13T12:33:44.047487+00:00",
+          "trace_id": "b2c751e6247749aeadfeabf64aac789d",
+          "started_at": "2026-12-13T13:01:10.473379+00:00",
           "metadata": {
             "git_sha": "252590ea85add0d1d26926eaa75ac5d0df6de572",
             "config_hash": "57902e3b89d2ab506dc63ba110b41327a6f257d5fe8cf51154aa15c4a0181826",
@@ -10795,7 +10795,7 @@
               },
               "level": "DEFAULT",
               "status_message": null,
-              "duration_ms": 0.015125027857720852
+              "duration_ms": 0.015042023733258247
             },
             "parse_query": {
               "name": "parse_query",
@@ -10826,7 +10826,7 @@
               },
               "level": "DEFAULT",
               "status_message": null,
-              "duration_ms": 0.012459000572562218,
+              "duration_ms": 0.012584030628204346,
               "model": "junkie-ref-rules-v1",
               "model_parameters": {
                 "temperature": 0.5,
@@ -10855,7 +10855,7 @@
               },
               "level": "DEFAULT",
               "status_message": null,
-              "duration_ms": 0.009958050213754177
+              "duration_ms": 0.00995793379843235
             },
             "search_documents": {
               "name": "search_documents",
@@ -10904,7 +10904,7 @@
               },
               "level": "ERROR",
               "status_message": "unavailable",
-              "duration_ms": 0.018916092813014984
+              "duration_ms": 0.018874998204410076
             },
             "build_answer_prompt": {
               "name": "build_answer_prompt",
@@ -10930,7 +10930,7 @@
               },
               "level": "DEFAULT",
               "status_message": null,
-              "duration_ms": 0.01229101326316595
+              "duration_ms": 0.012417091056704521
             },
             "compose_answer": {
               "name": "compose_answer",
@@ -10958,7 +10958,7 @@
               },
               "level": "DEFAULT",
               "status_message": null,
-              "duration_ms": 0.012416043318808079,
+              "duration_ms": 0.01237494871020317,
               "model": "junkie-ref-rules-v1",
               "model_parameters": {
                 "temperature": 0.5,
@@ -10977,7 +10977,7 @@
             "has_more": false,
             "error": "unavailable"
           },
-          "duration_ms": 0.46591705176979303,
+          "duration_ms": 0.4696659743785858,
           "cost_usd": 0.0
         },
         "report": {
@@ -11006,10 +11006,10 @@
           "replay_actual": {
             "attempts": 10,
             "usd": 0.0,
-            "seconds": 0.004873417085036635
+            "seconds": 0.005116458865813911
           },
           "analysis_id": "63da74f909eb4bd9b4324d029504ffef",
-          "trace_id": "292213fe3ab8443f96bd9c33d1371b70",
+          "trace_id": "b2c751e6247749aeadfeabf64aac789d",
           "mode": "service",
           "status": "confirmed",
           "failure_type": "tool",
@@ -11150,7 +11150,7 @@
           ],
           "replay_runs": [
             {
-              "trace_id": "5d52fdffbffe4457a2b045ca6ca661fb",
+              "trace_id": "b18a417b62c84439b8f9671465e5d1f4",
               "substitutions": [],
               "phase": "confirmation",
               "omitted": null,
@@ -11162,7 +11162,7 @@
               "correct": false
             },
             {
-              "trace_id": "2b47cfe191fb4dd794c874ae3510b3e3",
+              "trace_id": "46a088d14f954c23b01d2afff3b094ec",
               "substitutions": [],
               "phase": "confirmation",
               "omitted": null,
@@ -11174,7 +11174,7 @@
               "correct": false
             },
             {
-              "trace_id": "580f79bdf1b14a3ebe3064bbf2da7d1d",
+              "trace_id": "62ac97aaae264683990fa98cb123ddf3",
               "substitutions": [],
               "phase": "confirmation",
               "omitted": null,
@@ -11184,7 +11184,7 @@
               "correct": true
             },
             {
-              "trace_id": "e1c9fb8a199a4a219c1f4e2296a3ca9c",
+              "trace_id": "e1b0558dcd1b421fa42596cf9425ebbe",
               "substitutions": [],
               "phase": "confirmation",
               "omitted": null,
@@ -11196,7 +11196,7 @@
               "correct": false
             },
             {
-              "trace_id": "814e771658be4c61a6d5b143445373bf",
+              "trace_id": "1512166e7b6140a9b3cec430db315d5b",
               "substitutions": [],
               "phase": "confirmation",
               "omitted": null,
@@ -11208,7 +11208,7 @@
               "correct": false
             },
             {
-              "trace_id": "62df0aa775a54473b50008a98ae76cda",
+              "trace_id": "c8d1316c7d2746ad8952600306b7ec2d",
               "substitutions": [
                 "search_documents"
               ],
@@ -11222,7 +11222,7 @@
               "correct": true
             },
             {
-              "trace_id": "3b87520cd78e4e5e97628fa9e470856c",
+              "trace_id": "250901a4bee94a0096a64e711ad872f1",
               "substitutions": [
                 "search_documents"
               ],
@@ -11236,7 +11236,7 @@
               "correct": true
             },
             {
-              "trace_id": "c598a31e98a44714ac211103475a07f0",
+              "trace_id": "a299b5f5d0d94751b7920d19506eecfe",
               "substitutions": [
                 "search_documents"
               ],
@@ -11248,7 +11248,7 @@
               "correct": true
             },
             {
-              "trace_id": "a6a82e70349f42e7bfa37515dcfa94c4",
+              "trace_id": "fa75235a2a46408298c8da80b92b6bde",
               "substitutions": [
                 "search_documents"
               ],
@@ -11262,7 +11262,7 @@
               "correct": true
             },
             {
-              "trace_id": "e0fc11802f1246e6819d62e166565f4f",
+              "trace_id": "3dfbf5b393384025aadb93934d379b0e",
               "substitutions": [
                 "search_documents"
               ],
@@ -11277,7 +11277,7 @@
             }
           ],
           "termination": "completed",
-          "duration_ms": 8.027750067412853,
+          "duration_ms": 8.530208026058972,
           "cost_usd": 0.000576,
           "events": [
             {
@@ -11287,7 +11287,7 @@
               "input_tokens": 0,
               "output_tokens": 0,
               "cost_usd": 0.0,
-              "duration_ms": 0.0007080379873514175
+              "duration_ms": 0.00070908572524786
             },
             {
               "name": "check_version",
@@ -11296,7 +11296,7 @@
               "input_tokens": 0,
               "output_tokens": 0,
               "cost_usd": 0.0,
-              "duration_ms": 0.000500003807246685
+              "duration_ms": 0.0005409820005297661
             },
             {
               "name": "read_source",
@@ -11305,7 +11305,7 @@
               "input_tokens": 0,
               "output_tokens": 0,
               "cost_usd": 0.0,
-              "duration_ms": 0.000584055669605732
+              "duration_ms": 0.000625033862888813
             },
             {
               "name": "read_index",
@@ -11314,7 +11314,7 @@
               "input_tokens": 0,
               "output_tokens": 0,
               "cost_usd": 0.0,
-              "duration_ms": 0.026582973077893257
+              "duration_ms": 0.026499968953430653
             },
             {
               "name": "select_hypotheses",
@@ -11331,70 +11331,7 @@
               "request_sha256": "d1b53cf457e3563d028615ecfc9e0ef52c98a91750446a96fdb3cbd6d72535f2",
               "response_model": "gpt-6.2-sol",
               "complaint_included": true,
-              "duration_ms": 0.16249995678663254
-            },
-            {
-              "name": "replay",
-              "status": "ok",
-              "error": null,
-              "input_tokens": 0,
-              "output_tokens": 0,
-              "cost_usd": 0.0,
-              "duration_ms": 0.46379200648516417
-            },
-            {
-              "name": "replay",
-              "status": "ok",
-              "error": null,
-              "input_tokens": 0,
-              "output_tokens": 0,
-              "cost_usd": 0.0,
-              "duration_ms": 0.49420795403420925
-            },
-            {
-              "name": "replay",
-              "status": "ok",
-              "error": null,
-              "input_tokens": 0,
-              "output_tokens": 0,
-              "cost_usd": 0.0,
-              "duration_ms": 0.5052919732406735
-            },
-            {
-              "name": "replay",
-              "status": "ok",
-              "error": null,
-              "input_tokens": 0,
-              "output_tokens": 0,
-              "cost_usd": 0.0,
-              "duration_ms": 0.5131250945851207
-            },
-            {
-              "name": "replay",
-              "status": "ok",
-              "error": null,
-              "input_tokens": 0,
-              "output_tokens": 0,
-              "cost_usd": 0.0,
-              "duration_ms": 0.46870799269527197
-            },
-            {
-              "name": "replay",
-              "status": "ok",
-              "error": null,
-              "input_tokens": 0,
-              "output_tokens": 0,
-              "cost_usd": 0.0,
-              "duration_ms": 0.4802080802619457
-            },
-            {
-              "name": "replay",
-              "status": "ok",
-              "error": null,
-              "input_tokens": 0,
-              "output_tokens": 0,
-              "cost_usd": 0.0,
-              "duration_ms": 0.4854169674217701
+              "duration_ms": 0.201541930437088
             },
             {
               "name": "replay",
@@ -11412,7 +11349,7 @@
               "input_tokens": 0,
               "output_tokens": 0,
               "cost_usd": 0.0,
-              "duration_ms": 0.4758749855682254
+              "duration_ms": 0.5390410078689456
             },
             {
               "name": "replay",
@@ -11421,7 +11358,70 @@
               "input_tokens": 0,
               "output_tokens": 0,
               "cost_usd": 0.0,
-              "duration_ms": 0.4813750274479389
+              "duration_ms": 0.5568329943343997
+            },
+            {
+              "name": "replay",
+              "status": "ok",
+              "error": null,
+              "input_tokens": 0,
+              "output_tokens": 0,
+              "cost_usd": 0.0,
+              "duration_ms": 0.4905840614810586
+            },
+            {
+              "name": "replay",
+              "status": "ok",
+              "error": null,
+              "input_tokens": 0,
+              "output_tokens": 0,
+              "cost_usd": 0.0,
+              "duration_ms": 0.4657499957829714
+            },
+            {
+              "name": "replay",
+              "status": "ok",
+              "error": null,
+              "input_tokens": 0,
+              "output_tokens": 0,
+              "cost_usd": 0.0,
+              "duration_ms": 0.48629206139594316
+            },
+            {
+              "name": "replay",
+              "status": "ok",
+              "error": null,
+              "input_tokens": 0,
+              "output_tokens": 0,
+              "cost_usd": 0.0,
+              "duration_ms": 0.5026250146329403
+            },
+            {
+              "name": "replay",
+              "status": "ok",
+              "error": null,
+              "input_tokens": 0,
+              "output_tokens": 0,
+              "cost_usd": 0.0,
+              "duration_ms": 0.5550408968701959
+            },
+            {
+              "name": "replay",
+              "status": "ok",
+              "error": null,
+              "input_tokens": 0,
+              "output_tokens": 0,
+              "cost_usd": 0.0,
+              "duration_ms": 0.5204589106142521
+            },
+            {
+              "name": "replay",
+              "status": "ok",
+              "error": null,
+              "input_tokens": 0,
+              "output_tokens": 0,
+              "cost_usd": 0.0,
+              "duration_ms": 0.4944169195368886
             }
           ],
           "replay_count": 10,
@@ -11450,8 +11450,8 @@
     "chain": [
       {
         "trace": {
-          "trace_id": "f50d175e36c44f64b88e656cfc6ce453",
-          "started_at": "2026-12-13T12:33:44.057582+00:00",
+          "trace_id": "c76d6b0e1c354b1cad4d243666a4db5d",
+          "started_at": "2026-12-13T13:01:10.484058+00:00",
           "metadata": {
             "git_sha": "252590ea85add0d1d26926eaa75ac5d0df6de572",
             "config_hash": "57902e3b89d2ab506dc63ba110b41327a6f257d5fe8cf51154aa15c4a0181826",
@@ -11494,7 +11494,7 @@
               },
               "level": "DEFAULT",
               "status_message": null,
-              "duration_ms": 0.014959019608795643
+              "duration_ms": 0.01591700129210949
             },
             "parse_query": {
               "name": "parse_query",
@@ -11525,7 +11525,7 @@
               },
               "level": "DEFAULT",
               "status_message": null,
-              "duration_ms": 0.012665987014770508,
+              "duration_ms": 0.012749922461807728,
               "model": "junkie-ref-rules-v1",
               "model_parameters": {
                 "temperature": 0,
@@ -11554,7 +11554,7 @@
               },
               "level": "DEFAULT",
               "status_message": null,
-              "duration_ms": 0.010082963854074478
+              "duration_ms": 0.010083080269396305
             },
             "search_documents": {
               "name": "search_documents",
@@ -11603,7 +11603,7 @@
               },
               "level": "ERROR",
               "status_message": "unavailable",
-              "duration_ms": 0.01916696783155203
+              "duration_ms": 0.01929106656461954
             },
             "build_answer_prompt": {
               "name": "build_answer_prompt",
@@ -11629,7 +11629,7 @@
               },
               "level": "DEFAULT",
               "status_message": null,
-              "duration_ms": 0.012333039194345474
+              "duration_ms": 0.012334086932241917
             },
             "compose_answer": {
               "name": "compose_answer",
@@ -11657,7 +11657,7 @@
               },
               "level": "DEFAULT",
               "status_message": null,
-              "duration_ms": 0.012416974641382694,
+              "duration_ms": 0.012375065125524998,
               "model": "junkie-ref-rules-v1",
               "model_parameters": {
                 "temperature": 0,
@@ -11676,7 +11676,7 @@
             "has_more": false,
             "error": "unavailable"
           },
-          "duration_ms": 0.46183308586478233,
+          "duration_ms": 0.46904105693101883,
           "cost_usd": 0.0
         },
         "report": {
@@ -11705,10 +11705,10 @@
           "replay_actual": {
             "attempts": 6,
             "usd": 0.0,
-            "seconds": 0.002968500950373709
+            "seconds": 0.003017831826582551
           },
           "analysis_id": "58a586ce6b104300b660fd551f96a296",
-          "trace_id": "f50d175e36c44f64b88e656cfc6ce453",
+          "trace_id": "c76d6b0e1c354b1cad4d243666a4db5d",
           "mode": "service",
           "status": "confirmed",
           "failure_type": "tool",
@@ -11849,7 +11849,7 @@
           ],
           "replay_runs": [
             {
-              "trace_id": "42a9396d758d40d4b902e23b4a6ecdef",
+              "trace_id": "ec9daafa240247bb8ec98d18a84a18ca",
               "substitutions": [],
               "phase": "confirmation",
               "omitted": null,
@@ -11861,7 +11861,7 @@
               "correct": false
             },
             {
-              "trace_id": "f74a038461ff4a1198c2806f795768a2",
+              "trace_id": "887b986f70b24fcbbaa2b563375504e6",
               "substitutions": [],
               "phase": "confirmation",
               "omitted": null,
@@ -11873,7 +11873,7 @@
               "correct": false
             },
             {
-              "trace_id": "4143bf6d571c475da9d9e9d66722e517",
+              "trace_id": "c3c18214958b48bc8d75655204639af5",
               "substitutions": [],
               "phase": "confirmation",
               "omitted": null,
@@ -11885,7 +11885,7 @@
               "correct": false
             },
             {
-              "trace_id": "140cd6b3706945f79aaab156ac7ce6ae",
+              "trace_id": "ad5c895d2d094c98beb7b163e9aecedb",
               "substitutions": [
                 "search_documents"
               ],
@@ -11899,7 +11899,7 @@
               "correct": true
             },
             {
-              "trace_id": "4f2369d5ef324e6daf9b782e706580f1",
+              "trace_id": "f95f0697f0d245b49b1e89a83a7e5031",
               "substitutions": [
                 "search_documents"
               ],
@@ -11913,7 +11913,7 @@
               "correct": true
             },
             {
-              "trace_id": "62cba547ee0849878cdac192c1063c42",
+              "trace_id": "0d2e3e2aa41b424eb4e80042998bd910",
               "substitutions": [
                 "search_documents"
               ],
@@ -11928,7 +11928,7 @@
             }
           ],
           "termination": "completed",
-          "duration_ms": 5.028625018894672,
+          "duration_ms": 5.16870804131031,
           "cost_usd": 0.000574,
           "events": [
             {
@@ -11938,7 +11938,7 @@
               "input_tokens": 0,
               "output_tokens": 0,
               "cost_usd": 0.0,
-              "duration_ms": 0.0006670597940683365
+              "duration_ms": 0.00070908572524786
             },
             {
               "name": "check_version",
@@ -11947,7 +11947,7 @@
               "input_tokens": 0,
               "output_tokens": 0,
               "cost_usd": 0.0,
-              "duration_ms": 0.0005830079317092896
+              "duration_ms": 0.0005420297384262085
             },
             {
               "name": "read_source",
@@ -11965,7 +11965,7 @@
               "input_tokens": 0,
               "output_tokens": 0,
               "cost_usd": 0.0,
-              "duration_ms": 0.026667024940252304
+              "duration_ms": 0.02662499900907278
             },
             {
               "name": "select_hypotheses",
@@ -11982,7 +11982,7 @@
               "request_sha256": "b4e090fce1ca07ae35562aa5a8640bbc9e811c159d3e03fffd02b5f930e45fb0",
               "response_model": "gpt-6.2-sol",
               "complaint_included": true,
-              "duration_ms": 0.16591697931289673
+              "duration_ms": 0.18858397379517555
             },
             {
               "name": "replay",
@@ -11991,7 +11991,7 @@
               "input_tokens": 0,
               "output_tokens": 0,
               "cost_usd": 0.0,
-              "duration_ms": 0.49695896450430155
+              "duration_ms": 0.5074579967185855
             },
             {
               "name": "replay",
@@ -12000,7 +12000,7 @@
               "input_tokens": 0,
               "output_tokens": 0,
               "cost_usd": 0.0,
-              "duration_ms": 0.5637920694425702
+              "duration_ms": 0.5392079474404454
             },
             {
               "name": "replay",
@@ -12009,7 +12009,7 @@
               "input_tokens": 0,
               "output_tokens": 0,
               "cost_usd": 0.0,
-              "duration_ms": 0.4719169810414314
+              "duration_ms": 0.5097499815747142
             },
             {
               "name": "replay",
@@ -12018,7 +12018,7 @@
               "input_tokens": 0,
               "output_tokens": 0,
               "cost_usd": 0.0,
-              "duration_ms": 0.47629198525100946
+              "duration_ms": 0.48354105092585087
             },
             {
               "name": "replay",
@@ -12027,7 +12027,7 @@
               "input_tokens": 0,
               "output_tokens": 0,
               "cost_usd": 0.0,
-              "duration_ms": 0.4783329786732793
+              "duration_ms": 0.4872919525951147
             },
             {
               "name": "replay",
@@ -12036,7 +12036,7 @@
               "input_tokens": 0,
               "output_tokens": 0,
               "cost_usd": 0.0,
-              "duration_ms": 0.48120797146111727
+              "duration_ms": 0.49058289732784033
             }
           ],
           "replay_count": 6,
@@ -12051,8 +12051,8 @@
       },
       {
         "trace": {
-          "trace_id": "aa3597093a474c63a305b41dbcce3575",
-          "started_at": "2026-12-13T12:33:44.064048+00:00",
+          "trace_id": "b2281e6aa803400fbb64cf2448e65e74",
+          "started_at": "2026-12-13T13:01:10.490798+00:00",
           "metadata": {
             "git_sha": "252590ea85add0d1d26926eaa75ac5d0df6de572",
             "config_hash": "57902e3b89d2ab506dc63ba110b41327a6f257d5fe8cf51154aa15c4a0181826",
@@ -12095,7 +12095,7 @@
               },
               "level": "DEFAULT",
               "status_message": null,
-              "duration_ms": 0.015042023733258247
+              "duration_ms": 0.016208039596676826
             },
             "parse_query": {
               "name": "parse_query",
@@ -12126,7 +12126,7 @@
               },
               "level": "DEFAULT",
               "status_message": null,
-              "duration_ms": 0.012665987014770508,
+              "duration_ms": 0.013375072740018368,
               "model": "junkie-ref-rules-v1",
               "model_parameters": {
                 "temperature": 0,
@@ -12155,7 +12155,7 @@
               },
               "level": "DEFAULT",
               "status_message": null,
-              "duration_ms": 0.010125106200575829
+              "duration_ms": 0.010874937288463116
             },
             "search_documents": {
               "name": "search_documents",
@@ -12205,7 +12205,7 @@
               },
               "level": "ERROR",
               "status_message": "unavailable",
-              "duration_ms": 0.01937500201165676
+              "duration_ms": 0.020540901459753513
             },
             "build_answer_prompt": {
               "name": "build_answer_prompt",
@@ -12231,7 +12231,7 @@
               },
               "level": "DEFAULT",
               "status_message": null,
-              "duration_ms": 0.012750038877129555
+              "duration_ms": 0.013291952200233936
             },
             "compose_answer": {
               "name": "compose_answer",
@@ -12259,7 +12259,7 @@
               },
               "level": "DEFAULT",
               "status_message": null,
-              "duration_ms": 0.01283304300159216,
+              "duration_ms": 0.013208948075771332,
               "model": "junkie-ref-rules-v1",
               "model_parameters": {
                 "temperature": 0,
@@ -12278,7 +12278,7 @@
             "has_more": false,
             "error": "unavailable"
           },
-          "duration_ms": 0.46262505929917097,
+          "duration_ms": 0.5022500408813357,
           "cost_usd": 0.0
         },
         "report": {
@@ -12307,10 +12307,10 @@
           "replay_actual": {
             "attempts": 6,
             "usd": 0.0,
-            "seconds": 0.0028529169503599405
+            "seconds": 0.0029976661317050457
           },
           "analysis_id": "288d4169ca2f4bda84dfa412029bbd89",
-          "trace_id": "aa3597093a474c63a305b41dbcce3575",
+          "trace_id": "b2281e6aa803400fbb64cf2448e65e74",
           "mode": "service",
           "status": "confirmed",
           "failure_type": "tool",
@@ -12451,7 +12451,7 @@
           ],
           "replay_runs": [
             {
-              "trace_id": "97bcfd796204421cbffda3d1ec3c2277",
+              "trace_id": "745babc1df5b4cccbfc23594e7680bb0",
               "substitutions": [],
               "phase": "confirmation",
               "omitted": null,
@@ -12463,7 +12463,7 @@
               "correct": false
             },
             {
-              "trace_id": "9b5ab9678eeb46aebea870ba99ba1efe",
+              "trace_id": "c21602bed48b4cefa70f007092f90db1",
               "substitutions": [],
               "phase": "confirmation",
               "omitted": null,
@@ -12475,7 +12475,7 @@
               "correct": false
             },
             {
-              "trace_id": "3a30c74c586e4c2bba6ea4c8218e2c34",
+              "trace_id": "00690fd01b7e4377afcf2caa6221fb70",
               "substitutions": [],
               "phase": "confirmation",
               "omitted": null,
@@ -12487,7 +12487,7 @@
               "correct": false
             },
             {
-              "trace_id": "72e1886fba5247d898e277d43fc488d7",
+              "trace_id": "33c38e7916684b509f8a43711a408902",
               "substitutions": [
                 "search_documents"
               ],
@@ -12501,7 +12501,7 @@
               "correct": true
             },
             {
-              "trace_id": "927208e56ed54ec5825aeb5b41148cde",
+              "trace_id": "870ef487f6174cd0b99345a54d5f74cc",
               "substitutions": [
                 "search_documents"
               ],
@@ -12515,7 +12515,7 @@
               "correct": true
             },
             {
-              "trace_id": "17e98cf7976844cb8f96e6acd6f5cea7",
+              "trace_id": "afe0ead7a65149ce8eee856bfda5fa70",
               "substitutions": [
                 "search_documents"
               ],
@@ -12530,7 +12530,7 @@
             }
           ],
           "termination": "completed",
-          "duration_ms": 4.996042000129819,
+          "duration_ms": 5.189041956327856,
           "cost_usd": 0.00063,
           "events": [
             {
@@ -12540,7 +12540,7 @@
               "input_tokens": 0,
               "output_tokens": 0,
               "cost_usd": 0.0,
-              "duration_ms": 0.0006670597940683365
+              "duration_ms": 0.000708969309926033
             },
             {
               "name": "check_version",
@@ -12549,7 +12549,7 @@
               "input_tokens": 0,
               "output_tokens": 0,
               "cost_usd": 0.0,
-              "duration_ms": 0.0005409820005297661
+              "duration_ms": 0.0005830079317092896
             },
             {
               "name": "read_source",
@@ -12558,7 +12558,7 @@
               "input_tokens": 0,
               "output_tokens": 0,
               "cost_usd": 0.0,
-              "duration_ms": 0.0005420297384262085
+              "duration_ms": 0.0006660120561718941
             },
             {
               "name": "read_index",
@@ -12567,7 +12567,7 @@
               "input_tokens": 0,
               "output_tokens": 0,
               "cost_usd": 0.0,
-              "duration_ms": 0.0338749960064888
+              "duration_ms": 0.028417096473276615
             },
             {
               "name": "select_hypotheses",
@@ -12584,7 +12584,7 @@
               "request_sha256": "85122615b548d97a825a75e908740a616a9837075b8ad3154a2879f6701130ab",
               "response_model": "gpt-6.2-sol",
               "complaint_included": true,
-              "duration_ms": 0.19220798276364803
+              "duration_ms": 0.1889999257400632
             },
             {
               "name": "replay",
@@ -12593,7 +12593,7 @@
               "input_tokens": 0,
               "output_tokens": 0,
               "cost_usd": 0.0,
-              "duration_ms": 0.4652090137824416
+              "duration_ms": 0.47579093370586634
             },
             {
               "name": "replay",
@@ -12602,7 +12602,7 @@
               "input_tokens": 0,
               "output_tokens": 0,
               "cost_usd": 0.0,
-              "duration_ms": 0.4956249613314867
+              "duration_ms": 0.5099590634927154
             },
             {
               "name": "replay",
@@ -12611,7 +12611,7 @@
               "input_tokens": 0,
               "output_tokens": 0,
               "cost_usd": 0.0,
-              "duration_ms": 0.45533303637057543
+              "duration_ms": 0.4746250342577696
             },
             {
               "name": "replay",
@@ -12620,7 +12620,7 @@
               "input_tokens": 0,
               "output_tokens": 0,
               "cost_usd": 0.0,
-              "duration_ms": 0.47500000800937414
+              "duration_ms": 0.4918749909847975
             },
             {
               "name": "replay",
@@ -12629,7 +12629,7 @@
               "input_tokens": 0,
               "output_tokens": 0,
               "cost_usd": 0.0,
-              "duration_ms": 0.4856669111177325
+              "duration_ms": 0.52641611546278
             },
             {
               "name": "replay",
@@ -12638,7 +12638,7 @@
               "input_tokens": 0,
               "output_tokens": 0,
               "cost_usd": 0.0,
-              "duration_ms": 0.4760830197483301
+              "duration_ms": 0.5189999938011169
             }
           ],
           "replay_count": 6,
@@ -12653,8 +12653,8 @@
       },
       {
         "trace": {
-          "trace_id": "25c3298ccadd4b898a3009df5d6da69d",
-          "started_at": "2026-12-13T12:33:44.070544+00:00",
+          "trace_id": "c28e3f25fab4415b94ad370517919e8c",
+          "started_at": "2026-12-13T13:01:10.497527+00:00",
           "metadata": {
             "git_sha": "252590ea85add0d1d26926eaa75ac5d0df6de572",
             "config_hash": "57902e3b89d2ab506dc63ba110b41327a6f257d5fe8cf51154aa15c4a0181826",
@@ -12697,7 +12697,7 @@
               },
               "level": "DEFAULT",
               "status_message": null,
-              "duration_ms": 0.015291967429220676
+              "duration_ms": 0.015416997484862804
             },
             "parse_query": {
               "name": "parse_query",
@@ -12728,7 +12728,7 @@
               },
               "level": "DEFAULT",
               "status_message": null,
-              "duration_ms": 0.01266703475266695,
+              "duration_ms": 0.012708012945950031,
               "model": "junkie-ref-rules-v1",
               "model_parameters": {
                 "temperature": 0,
@@ -12759,7 +12759,7 @@
               },
               "level": "DEFAULT",
               "status_message": null,
-              "duration_ms": 0.03875000402331352
+              "duration_ms": 0.03862509038299322
             },
             "search_documents": {
               "name": "search_documents",
@@ -12981,7 +12981,7 @@
               },
               "level": "DEFAULT",
               "status_message": null,
-              "duration_ms": 0.05262496415525675
+              "duration_ms": 0.05241704639047384
             },
             "build_answer_prompt": {
               "name": "build_answer_prompt",
@@ -13021,7 +13021,7 @@
               },
               "level": "DEFAULT",
               "status_message": null,
-              "duration_ms": 0.019332976080477238
+              "duration_ms": 0.019458006136119366
             },
             "compose_answer": {
               "name": "compose_answer",
@@ -13064,7 +13064,7 @@
               },
               "level": "DEFAULT",
               "status_message": null,
-              "duration_ms": 0.02058397512882948,
+              "duration_ms": 0.02037500962615013,
               "model": "junkie-ref-rules-v1",
               "model_parameters": {
                 "temperature": 0,
@@ -13091,7 +13091,7 @@
             "has_more": false,
             "error": null
           },
-          "duration_ms": 0.5130839999765158,
+          "duration_ms": 0.5175839178264141,
           "cost_usd": 0.0
         },
         "report": {
@@ -13102,7 +13102,7 @@
             "seconds": 0.0
           },
           "analysis_id": "9d97aef159ef4a5f9df0c0f946b7d815",
-          "trace_id": "25c3298ccadd4b898a3009df5d6da69d",
+          "trace_id": "c28e3f25fab4415b94ad370517919e8c",
           "mode": "service",
           "status": "probable",
           "failure_type": "none",
@@ -13195,7 +13195,7 @@
           "replay": [],
           "replay_runs": [],
           "termination": "completed",
-          "duration_ms": 2.7914169477298856,
+          "duration_ms": 2.831374993547797,
           "cost_usd": 0.007512,
           "events": [
             {
@@ -13205,7 +13205,7 @@
               "input_tokens": 0,
               "output_tokens": 0,
               "cost_usd": 0.0,
-              "duration_ms": 0.0006670597940683365
+              "duration_ms": 0.00070908572524786
             },
             {
               "name": "check_version",
@@ -13214,7 +13214,7 @@
               "input_tokens": 0,
               "output_tokens": 0,
               "cost_usd": 0.0,
-              "duration_ms": 0.000500003807246685
+              "duration_ms": 0.0004998873919248581
             },
             {
               "name": "read_source",
@@ -13223,7 +13223,7 @@
               "input_tokens": 0,
               "output_tokens": 0,
               "cost_usd": 0.0,
-              "duration_ms": 0.0005420297384262085
+              "duration_ms": 0.000583939254283905
             },
             {
               "name": "read_index",
@@ -13232,7 +13232,7 @@
               "input_tokens": 0,
               "output_tokens": 0,
               "cost_usd": 0.0,
-              "duration_ms": 0.02679100725799799
+              "duration_ms": 0.02662499900907278
             },
             {
               "name": "propose_reference",
@@ -13334,7 +13334,7 @@
                 "doc_081",
                 "doc_088"
               ],
-              "duration_ms": 1.2613330036401749
+              "duration_ms": 1.275458955205977
             }
           ],
           "replay_count": 0,
@@ -13366,8 +13366,8 @@
     "chain": [
       {
         "trace": {
-          "trace_id": "ee905d4a9b6641debc0d40424f13d033",
-          "started_at": "2026-12-13T12:33:44.074149+00:00",
+          "trace_id": "cae8e676085e4c47af74c25920d6bad7",
+          "started_at": "2026-12-13T13:01:10.501220+00:00",
           "metadata": {
             "git_sha": "252590ea85add0d1d26926eaa75ac5d0df6de572",
             "config_hash": "57902e3b89d2ab506dc63ba110b41327a6f257d5fe8cf51154aa15c4a0181826",
@@ -13410,7 +13410,7 @@
               },
               "level": "DEFAULT",
               "status_message": null,
-              "duration_ms": 0.01554097980260849
+              "duration_ms": 0.015457975678145885
             },
             "parse_query": {
               "name": "parse_query",
@@ -13441,7 +13441,7 @@
               },
               "level": "DEFAULT",
               "status_message": null,
-              "duration_ms": 0.012458069249987602,
+              "duration_ms": 0.012459000572562218,
               "model": "junkie-ref-rules-v1",
               "model_parameters": {
                 "temperature": 0,
@@ -13472,7 +13472,7 @@
               },
               "level": "DEFAULT",
               "status_message": null,
-              "duration_ms": 0.03891694359481335
+              "duration_ms": 0.038792029954493046
             },
             "search_documents": {
               "name": "search_documents",
@@ -13693,7 +13693,7 @@
               },
               "level": "DEFAULT",
               "status_message": null,
-              "duration_ms": 0.052541960030794144
+              "duration_ms": 0.05245895590633154
             },
             "build_answer_prompt": {
               "name": "build_answer_prompt",
@@ -13730,7 +13730,7 @@
               },
               "level": "DEFAULT",
               "status_message": null,
-              "duration_ms": 0.017499900422990322
+              "duration_ms": 0.017749960534274578
             },
             "compose_answer": {
               "name": "compose_answer",
@@ -13763,7 +13763,7 @@
               },
               "level": "DEFAULT",
               "status_message": null,
-              "duration_ms": 0.015874975360929966,
+              "duration_ms": 0.016291975043714046,
               "model": "junkie-ref-rules-v1",
               "model_parameters": {
                 "temperature": 0,
@@ -13782,7 +13782,7 @@
             "has_more": false,
             "error": null
           },
-          "duration_ms": 0.5070000188425183,
+          "duration_ms": 0.5138750420883298,
           "cost_usd": 0.0
         },
         "report": {
@@ -13813,10 +13813,10 @@
           "replay_actual": {
             "attempts": 21,
             "usd": 0.0,
-            "seconds": 0.010785622289404273
+            "seconds": 0.01128903974313289
           },
           "analysis_id": "2a03c62f4f7d46099f89ffdc9dcde44d",
-          "trace_id": "ee905d4a9b6641debc0d40424f13d033",
+          "trace_id": "cae8e676085e4c47af74c25920d6bad7",
           "mode": "service",
           "status": "confirmed",
           "failure_type": "tool",
@@ -14149,7 +14149,7 @@
           ],
           "replay_runs": [
             {
-              "trace_id": "0bffbfe359354ab1b04ae0b50450547f",
+              "trace_id": "66419c40fb3045dba74d9c4e06c86db5",
               "substitutions": [],
               "phase": "confirmation",
               "omitted": null,
@@ -14163,7 +14163,7 @@
               "correct": false
             },
             {
-              "trace_id": "80362eba5db74a44b0f58192b39d5a0a",
+              "trace_id": "db01a077f581478baff47ef96f011e4d",
               "substitutions": [],
               "phase": "confirmation",
               "omitted": null,
@@ -14177,7 +14177,7 @@
               "correct": false
             },
             {
-              "trace_id": "3876a8849335406fbbfe20eb78340b2f",
+              "trace_id": "80e9d4523a834afda3e16989dcef0acd",
               "substitutions": [],
               "phase": "confirmation",
               "omitted": null,
@@ -14191,7 +14191,7 @@
               "correct": false
             },
             {
-              "trace_id": "09714030104140b399d688b779dd445e",
+              "trace_id": "9430bd0882f24ae6affd079bc4b8693d",
               "substitutions": [
                 "search_documents"
               ],
@@ -14206,7 +14206,7 @@
               "correct": false
             },
             {
-              "trace_id": "bbb7db29a34d497ea7fb66e7f7ad9d4c",
+              "trace_id": "fa707415b5c84f2c8f2c8a419b7da8af",
               "substitutions": [
                 "search_documents"
               ],
@@ -14221,7 +14221,7 @@
               "correct": false
             },
             {
-              "trace_id": "2375046a852048aba5bd6334445e5a45",
+              "trace_id": "2790ebdd83d64ccba791d47f06ad6625",
               "substitutions": [
                 "search_documents"
               ],
@@ -14236,7 +14236,7 @@
               "correct": false
             },
             {
-              "trace_id": "7c4925a68b004c4d8abade9644a6a3b0",
+              "trace_id": "36a72fe180104a77962ba2ee6ff13afa",
               "substitutions": [
                 "search_documents",
                 "build_answer_prompt"
@@ -14251,7 +14251,7 @@
               "correct": false
             },
             {
-              "trace_id": "1143f69bfee54962955ffb8bb80c261b",
+              "trace_id": "a7b2314469b94e70abed19f2645e9f8f",
               "substitutions": [
                 "search_documents",
                 "build_answer_prompt"
@@ -14266,7 +14266,7 @@
               "correct": false
             },
             {
-              "trace_id": "682584ce4ecc43ef821a0050063fc372",
+              "trace_id": "fac4f91bb31648b19c180fa1fdd431f8",
               "substitutions": [
                 "search_documents",
                 "build_answer_prompt"
@@ -14281,7 +14281,7 @@
               "correct": false
             },
             {
-              "trace_id": "55b6708b0ad74ffb9dd458e2d8790e83",
+              "trace_id": "e4e53b7d52d14a18857841c14b9dd03a",
               "substitutions": [
                 "search_documents",
                 "build_answer_prompt",
@@ -14295,7 +14295,7 @@
               "correct": true
             },
             {
-              "trace_id": "a3a6024ed9eb4d9ca13bc9feee5face1",
+              "trace_id": "56617894253c434ba9486cc39af989f1",
               "substitutions": [
                 "search_documents",
                 "build_answer_prompt",
@@ -14309,7 +14309,7 @@
               "correct": true
             },
             {
-              "trace_id": "b41ae6b94d674e0db5672a946d14d325",
+              "trace_id": "1cf9a8f3e3c947b395e9bdaf54ebe81b",
               "substitutions": [
                 "search_documents",
                 "build_answer_prompt",
@@ -14323,7 +14323,7 @@
               "correct": true
             },
             {
-              "trace_id": "d9a40a0d33df45a19da835ab17befff7",
+              "trace_id": "266a44db6ff54246a5713bacce8a8cc3",
               "substitutions": [
                 "build_answer_prompt",
                 "compose_answer"
@@ -14343,7 +14343,7 @@
               ]
             },
             {
-              "trace_id": "43aab223fbe84acabbac91a378219d8f",
+              "trace_id": "3ba0e2ebe7e94e0bb85b5be78c36e2ce",
               "substitutions": [
                 "build_answer_prompt",
                 "compose_answer"
@@ -14363,7 +14363,7 @@
               ]
             },
             {
-              "trace_id": "da56bff9c10047a5bc063f5d382cbf21",
+              "trace_id": "edd0373ae47747c889eb6680ee2fab43",
               "substitutions": [
                 "build_answer_prompt",
                 "compose_answer"
@@ -14383,7 +14383,7 @@
               ]
             },
             {
-              "trace_id": "84045786eca347479bcd17da03039023",
+              "trace_id": "6fe65f84906b44b2b5b18c000d12c6f1",
               "substitutions": [
                 "search_documents",
                 "compose_answer"
@@ -14399,7 +14399,7 @@
               "masked_by": []
             },
             {
-              "trace_id": "5957e7513ef44df1b2edd8ce9ec0e8d8",
+              "trace_id": "0948cacca9b1428f8bdb20540bc5de1c",
               "substitutions": [
                 "search_documents",
                 "compose_answer"
@@ -14415,7 +14415,7 @@
               "masked_by": []
             },
             {
-              "trace_id": "7e4275012a5f49348e6b062bf4c59c85",
+              "trace_id": "75f0ec90737a436da79d2f651ba0e928",
               "substitutions": [
                 "search_documents",
                 "compose_answer"
@@ -14431,7 +14431,7 @@
               "masked_by": []
             },
             {
-              "trace_id": "f197cbf5b7ce4cc9b4d59c20622a3b74",
+              "trace_id": "da8afb61e9ae44f48bf6c1342b88da1f",
               "substitutions": [
                 "search_documents",
                 "build_answer_prompt"
@@ -14447,7 +14447,7 @@
               "masked_by": []
             },
             {
-              "trace_id": "79330f8104cc4dc786c58a0ff92a438e",
+              "trace_id": "3cddb741efa94c14a9859384cba99ba5",
               "substitutions": [
                 "search_documents",
                 "build_answer_prompt"
@@ -14463,7 +14463,7 @@
               "masked_by": []
             },
             {
-              "trace_id": "b2c9374d426e4df29c260e6dcb537836",
+              "trace_id": "0e848d97bbc44bef8d120fb5380695e4",
               "substitutions": [
                 "search_documents",
                 "build_answer_prompt"
@@ -14480,7 +14480,7 @@
             }
           ],
           "termination": "completed",
-          "duration_ms": 17.37045799382031,
+          "duration_ms": 18.237125012092292,
           "cost_usd": 0.00078,
           "events": [
             {
@@ -14499,7 +14499,7 @@
               "input_tokens": 0,
               "output_tokens": 0,
               "cost_usd": 0.0,
-              "duration_ms": 0.0005419133231043816
+              "duration_ms": 0.000500003807246685
             },
             {
               "name": "read_source",
@@ -14508,7 +14508,7 @@
               "input_tokens": 0,
               "output_tokens": 0,
               "cost_usd": 0.0,
-              "duration_ms": 0.000583939254283905
+              "duration_ms": 0.0005830079317092896
             },
             {
               "name": "read_index",
@@ -14517,7 +14517,7 @@
               "input_tokens": 0,
               "output_tokens": 0,
               "cost_usd": 0.0,
-              "duration_ms": 0.026416964828968048
+              "duration_ms": 0.026499968953430653
             },
             {
               "name": "select_hypotheses",
@@ -14534,7 +14534,7 @@
               "request_sha256": "5432eddff18f069fdd2e3e9700f83068e8702514a3941a9314ba05397b5754b1",
               "response_model": "gpt-6.2-sol",
               "complaint_included": true,
-              "duration_ms": 0.18083397299051285
+              "duration_ms": 0.18866604659706354
             },
             {
               "name": "replay",
@@ -14543,7 +14543,7 @@
               "input_tokens": 0,
               "output_tokens": 0,
               "cost_usd": 0.0,
-              "duration_ms": 0.5793749587610364
+              "duration_ms": 0.5634590052068233
             },
             {
               "name": "replay",
@@ -14552,7 +14552,7 @@
               "input_tokens": 0,
               "output_tokens": 0,
               "cost_usd": 0.0,
-              "duration_ms": 0.5026250146329403
+              "duration_ms": 0.5426249699667096
             },
             {
               "name": "replay",
@@ -14561,7 +14561,7 @@
               "input_tokens": 0,
               "output_tokens": 0,
               "cost_usd": 0.0,
-              "duration_ms": 0.4971669986844063
+              "duration_ms": 0.5396659253165126
             },
             {
               "name": "replay",
@@ -14570,7 +14570,7 @@
               "input_tokens": 0,
               "output_tokens": 0,
               "cost_usd": 0.0,
-              "duration_ms": 0.5077080568298697
+              "duration_ms": 0.5424999399110675
             },
             {
               "name": "replay",
@@ -14579,7 +14579,7 @@
               "input_tokens": 0,
               "output_tokens": 0,
               "cost_usd": 0.0,
-              "duration_ms": 0.5099580157548189
+              "duration_ms": 0.5499159451574087
             },
             {
               "name": "replay",
@@ -14588,7 +14588,7 @@
               "input_tokens": 0,
               "output_tokens": 0,
               "cost_usd": 0.0,
-              "duration_ms": 0.4990000743418932
+              "duration_ms": 0.5170420045033097
             },
             {
               "name": "replay",
@@ -14597,7 +14597,7 @@
               "input_tokens": 0,
               "output_tokens": 0,
               "cost_usd": 0.0,
-              "duration_ms": 0.5003750557079911
+              "duration_ms": 0.5124579183757305
             },
             {
               "name": "replay",
@@ -14606,7 +14606,7 @@
               "input_tokens": 0,
               "output_tokens": 0,
               "cost_usd": 0.0,
-              "duration_ms": 0.5007500294595957
+              "duration_ms": 0.51249994430691
             },
             {
               "name": "replay",
@@ -14615,7 +14615,7 @@
               "input_tokens": 0,
               "output_tokens": 0,
               "cost_usd": 0.0,
-              "duration_ms": 0.5059590330347419
+              "duration_ms": 0.5506670568138361
             },
             {
               "name": "replay",
@@ -14624,7 +14624,7 @@
               "input_tokens": 0,
               "output_tokens": 0,
               "cost_usd": 0.0,
-              "duration_ms": 0.5482909036800265
+              "duration_ms": 0.5531670758500695
             },
             {
               "name": "replay",
@@ -14633,7 +14633,7 @@
               "input_tokens": 0,
               "output_tokens": 0,
               "cost_usd": 0.0,
-              "duration_ms": 0.5082909483462572
+              "duration_ms": 0.5422919057309628
             },
             {
               "name": "replay",
@@ -14642,7 +14642,7 @@
               "input_tokens": 0,
               "output_tokens": 0,
               "cost_usd": 0.0,
-              "duration_ms": 0.5383749958127737
+              "duration_ms": 0.5135420942679048
             },
             {
               "name": "replay",
@@ -14651,7 +14651,7 @@
               "input_tokens": 0,
               "output_tokens": 0,
               "cost_usd": 0.0,
-              "duration_ms": 0.5033339839428663
+              "duration_ms": 0.5145409377291799
             },
             {
               "name": "replay",
@@ -14660,7 +14660,7 @@
               "input_tokens": 0,
               "output_tokens": 0,
               "cost_usd": 0.0,
-              "duration_ms": 0.504916999489069
+              "duration_ms": 0.5266659427434206
             },
             {
               "name": "replay",
@@ -14669,7 +14669,7 @@
               "input_tokens": 0,
               "output_tokens": 0,
               "cost_usd": 0.0,
-              "duration_ms": 0.5049160681664944
+              "duration_ms": 0.5474170902743936
             },
             {
               "name": "replay",
@@ -14678,7 +14678,7 @@
               "input_tokens": 0,
               "output_tokens": 0,
               "cost_usd": 0.0,
-              "duration_ms": 0.5061660194769502
+              "duration_ms": 0.5508330650627613
             },
             {
               "name": "replay",
@@ -14687,7 +14687,7 @@
               "input_tokens": 0,
               "output_tokens": 0,
               "cost_usd": 0.0,
-              "duration_ms": 0.5609580548480153
+              "duration_ms": 0.582040986046195
             },
             {
               "name": "replay",
@@ -14696,7 +14696,7 @@
               "input_tokens": 0,
               "output_tokens": 0,
               "cost_usd": 0.0,
-              "duration_ms": 0.5044999998062849
+              "duration_ms": 0.516125001013279
             },
             {
               "name": "replay",
@@ -14705,7 +14705,7 @@
               "input_tokens": 0,
               "output_tokens": 0,
               "cost_usd": 0.0,
-              "duration_ms": 0.4990000743418932
+              "duration_ms": 0.5167910130694509
             },
             {
               "name": "replay",
@@ -14714,7 +14714,7 @@
               "input_tokens": 0,
               "output_tokens": 0,
               "cost_usd": 0.0,
-              "duration_ms": 0.5025409627705812
+              "duration_ms": 0.5496669327840209
             },
             {
               "name": "replay",
@@ -14723,7 +14723,7 @@
               "input_tokens": 0,
               "output_tokens": 0,
               "cost_usd": 0.0,
-              "duration_ms": 0.5014160415157676
+              "duration_ms": 0.545124989002943
             }
           ],
           "replay_count": 21,
@@ -14738,8 +14738,8 @@
       },
       {
         "trace": {
-          "trace_id": "3773462c2bd843fc80d917833e53c3ed",
-          "started_at": "2026-12-13T12:33:44.095521+00:00",
+          "trace_id": "57a8e85a1c3543938fbd5feb1d2ea446",
+          "started_at": "2026-12-13T13:01:10.523453+00:00",
           "metadata": {
             "git_sha": "252590ea85add0d1d26926eaa75ac5d0df6de572",
             "config_hash": "57902e3b89d2ab506dc63ba110b41327a6f257d5fe8cf51154aa15c4a0181826",
@@ -14782,7 +14782,7 @@
               },
               "level": "DEFAULT",
               "status_message": null,
-              "duration_ms": 0.015249941498041153
+              "duration_ms": 0.01670804340392351
             },
             "parse_query": {
               "name": "parse_query",
@@ -14815,7 +14815,7 @@
               },
               "level": "DEFAULT",
               "status_message": null,
-              "duration_ms": 0.026833033189177513,
+              "duration_ms": 0.02962502185255289,
               "model": "junkie-ref-rules-v1",
               "model_parameters": {
                 "temperature": 0,
@@ -14852,7 +14852,7 @@
               },
               "level": "DEFAULT",
               "status_message": null,
-              "duration_ms": 0.0411659711971879
+              "duration_ms": 0.04541699308902025
             },
             "search_documents": {
               "name": "search_documents",
@@ -14959,7 +14959,7 @@
               },
               "level": "DEFAULT",
               "status_message": null,
-              "duration_ms": 0.07308297790586948
+              "duration_ms": 0.08029199671000242
             },
             "build_answer_prompt": {
               "name": "build_answer_prompt",
@@ -15052,7 +15052,7 @@
               },
               "level": "DEFAULT",
               "status_message": null,
-              "duration_ms": 0.05000003147870302
+              "duration_ms": 0.05329097621142864
             },
             "compose_answer": {
               "name": "compose_answer",
@@ -15113,7 +15113,7 @@
               },
               "level": "DEFAULT",
               "status_message": null,
-              "duration_ms": 0.03191700670868158,
+              "duration_ms": 0.03441702574491501,
               "model": "junkie-ref-rules-v1",
               "model_parameters": {
                 "temperature": 0,
@@ -15132,7 +15132,7 @@
             "has_more": false,
             "error": null
           },
-          "duration_ms": 0.5827919812873006,
+          "duration_ms": 0.6356659578159451,
           "cost_usd": 0.0
         },
         "report": {
@@ -15163,10 +15163,10 @@
           "replay_actual": {
             "attempts": 21,
             "usd": 0.0,
-            "seconds": 0.0126246630679816
+            "seconds": 0.013171621249057353
           },
           "analysis_id": "5d8a7e2e95804157a347a9dfebeb6645",
-          "trace_id": "3773462c2bd843fc80d917833e53c3ed",
+          "trace_id": "57a8e85a1c3543938fbd5feb1d2ea446",
           "mode": "service",
           "status": "confirmed",
           "failure_type": "tool",
@@ -15672,7 +15672,7 @@
           ],
           "replay_runs": [
             {
-              "trace_id": "84b462d3d3b54a0c978f679e114b2a62",
+              "trace_id": "edde1dd112a441b89a4da1952e866571",
               "substitutions": [],
               "phase": "confirmation",
               "omitted": null,
@@ -15686,7 +15686,7 @@
               "correct": false
             },
             {
-              "trace_id": "7d4c11bf71b84d63bf2c8a47db32c7e0",
+              "trace_id": "727af2cf043844b1b541cbf8188645be",
               "substitutions": [],
               "phase": "confirmation",
               "omitted": null,
@@ -15700,7 +15700,7 @@
               "correct": false
             },
             {
-              "trace_id": "81cd3e780e494425965b942ea072f50b",
+              "trace_id": "46fb1c8d92f94880b606dd4990a436ab",
               "substitutions": [],
               "phase": "confirmation",
               "omitted": null,
@@ -15714,7 +15714,7 @@
               "correct": false
             },
             {
-              "trace_id": "e116fe92369245349db3308ec2779b19",
+              "trace_id": "3eb5dfd570d84ba2a279ee1edc6a0ba9",
               "substitutions": [
                 "search_documents"
               ],
@@ -15729,7 +15729,7 @@
               "correct": false
             },
             {
-              "trace_id": "5010cfb185874f60977e5b0f3c741b89",
+              "trace_id": "9e4683c97200402fa15445de809cd2a2",
               "substitutions": [
                 "search_documents"
               ],
@@ -15744,7 +15744,7 @@
               "correct": false
             },
             {
-              "trace_id": "b149b31d4e0a44798168a76d7046b8f2",
+              "trace_id": "1f4f888c943e489e9a39e92254f1fe10",
               "substitutions": [
                 "search_documents"
               ],
@@ -15759,7 +15759,7 @@
               "correct": false
             },
             {
-              "trace_id": "f6713f8c75a348c998a627173e031ddd",
+              "trace_id": "f2cd92bf86c84b4aa74c3ef41a3d79a5",
               "substitutions": [
                 "search_documents",
                 "build_answer_prompt"
@@ -15774,7 +15774,7 @@
               "correct": false
             },
             {
-              "trace_id": "c852f65363be49839e8bdbcbdc30f15e",
+              "trace_id": "47b5b4bd189547c894bb301d67eb31a6",
               "substitutions": [
                 "search_documents",
                 "build_answer_prompt"
@@ -15789,7 +15789,7 @@
               "correct": false
             },
             {
-              "trace_id": "71497a91102b46b6802104433172f75c",
+              "trace_id": "d5e29081cebf4f539a39fe5a427f41ea",
               "substitutions": [
                 "search_documents",
                 "build_answer_prompt"
@@ -15804,7 +15804,7 @@
               "correct": false
             },
             {
-              "trace_id": "56e637bb947748b5aa1eaa7552fee717",
+              "trace_id": "85dc25bd2f3d47a983d0414b65f86dc6",
               "substitutions": [
                 "search_documents",
                 "build_answer_prompt",
@@ -15818,7 +15818,7 @@
               "correct": true
             },
             {
-              "trace_id": "cde7180dc8e247cfbb2b7900be2f58cc",
+              "trace_id": "9581dbe7516b4728818bf79f0e09364d",
               "substitutions": [
                 "search_documents",
                 "build_answer_prompt",
@@ -15832,7 +15832,7 @@
               "correct": true
             },
             {
-              "trace_id": "5f6d4750f1414332a0a956ffd808c3ae",
+              "trace_id": "b8753ba32dfb4a0f8383c781d2193396",
               "substitutions": [
                 "search_documents",
                 "build_answer_prompt",
@@ -15846,7 +15846,7 @@
               "correct": true
             },
             {
-              "trace_id": "1f3935f446ff434bb3dbf2282b58b969",
+              "trace_id": "c5e53775b63648eb8a03dfe2db397a68",
               "substitutions": [
                 "build_answer_prompt",
                 "compose_answer"
@@ -15866,7 +15866,7 @@
               ]
             },
             {
-              "trace_id": "8abde602fbd44df7aa138d7521a54f0e",
+              "trace_id": "5a0aa23bbc81480b86cdc02b74a33659",
               "substitutions": [
                 "build_answer_prompt",
                 "compose_answer"
@@ -15886,7 +15886,7 @@
               ]
             },
             {
-              "trace_id": "04b0e16d77974ce1bd016b4f6d4fd293",
+              "trace_id": "d93f42458bbf4c19933fb45db39c5ad0",
               "substitutions": [
                 "build_answer_prompt",
                 "compose_answer"
@@ -15906,7 +15906,7 @@
               ]
             },
             {
-              "trace_id": "c7bcc0a3b1b94ad4be46ac21beb5ffe0",
+              "trace_id": "77c3992a2d1943d9a25be6244726bd05",
               "substitutions": [
                 "search_documents",
                 "compose_answer"
@@ -15925,7 +15925,7 @@
               ]
             },
             {
-              "trace_id": "36fef073f9684039a747a9744ac4a935",
+              "trace_id": "ed3f655ead424799bf791a4cf7e4137e",
               "substitutions": [
                 "search_documents",
                 "compose_answer"
@@ -15944,7 +15944,7 @@
               ]
             },
             {
-              "trace_id": "469ae262c7ca4f61aba9b97254191182",
+              "trace_id": "913b15417a71438baea3ce638c4b9430",
               "substitutions": [
                 "search_documents",
                 "compose_answer"
@@ -15963,7 +15963,7 @@
               ]
             },
             {
-              "trace_id": "c8fff84c25a94b38bca7043b1a25e5cc",
+              "trace_id": "95bdd78146144a31b56b0a4055144f1a",
               "substitutions": [
                 "search_documents",
                 "build_answer_prompt"
@@ -15979,7 +15979,7 @@
               "masked_by": []
             },
             {
-              "trace_id": "4de40dbe2c204aebb7b404901e079e5f",
+              "trace_id": "51b1f2818d7949b0bd5abf2edae61c95",
               "substitutions": [
                 "search_documents",
                 "build_answer_prompt"
@@ -15995,7 +15995,7 @@
               "masked_by": []
             },
             {
-              "trace_id": "497e5fb3900f47e0af676c0bd4a0d634",
+              "trace_id": "f4d860362a374aba941d8fd0664eeefa",
               "substitutions": [
                 "search_documents",
                 "build_answer_prompt"
@@ -16012,7 +16012,7 @@
             }
           ],
           "termination": "completed",
-          "duration_ms": 16.110208933241665,
+          "duration_ms": 16.800457960925996,
           "cost_usd": 0.000732,
           "events": [
             {
@@ -16022,7 +16022,7 @@
               "input_tokens": 0,
               "output_tokens": 0,
               "cost_usd": 0.0,
-              "duration_ms": 0.0007079215720295906
+              "duration_ms": 0.000750063918530941
             },
             {
               "name": "check_version",
@@ -16031,7 +16031,7 @@
               "input_tokens": 0,
               "output_tokens": 0,
               "cost_usd": 0.0,
-              "duration_ms": 0.000500003807246685
+              "duration_ms": 0.0005830079317092896
             },
             {
               "name": "read_source",
@@ -16040,7 +16040,7 @@
               "input_tokens": 0,
               "output_tokens": 0,
               "cost_usd": 0.0,
-              "duration_ms": 0.0005420297384262085
+              "duration_ms": 0.0006249174475669861
             },
             {
               "name": "read_index",
@@ -16049,7 +16049,7 @@
               "input_tokens": 0,
               "output_tokens": 0,
               "cost_usd": 0.0,
-              "duration_ms": 0.026541994884610176
+              "duration_ms": 0.028249924071133137
             },
             {
               "name": "select_hypotheses",
@@ -16066,7 +16066,7 @@
               "request_sha256": "9a843a7bdc1ddcd1c4c7022ea61cb2bcadd6f57d5d07b2c4457d4c6ea4be8b44",
               "response_model": "gpt-6.2-sol",
               "complaint_included": true,
-              "duration_ms": 0.19512500148266554
+              "duration_ms": 0.19587506540119648
             },
             {
               "name": "replay",
@@ -16075,7 +16075,7 @@
               "input_tokens": 0,
               "output_tokens": 0,
               "cost_usd": 0.0,
-              "duration_ms": 0.6779170362278819
+              "duration_ms": 0.6945000495761633
             },
             {
               "name": "replay",
@@ -16084,7 +16084,7 @@
               "input_tokens": 0,
               "output_tokens": 0,
               "cost_usd": 0.0,
-              "duration_ms": 0.5813329480588436
+              "duration_ms": 0.5837500793859363
             },
             {
               "name": "replay",
@@ -16093,7 +16093,7 @@
               "input_tokens": 0,
               "output_tokens": 0,
               "cost_usd": 0.0,
-              "duration_ms": 0.6002919981256127
+              "duration_ms": 0.5813749739900231
             },
             {
               "name": "replay",
@@ -16102,7 +16102,7 @@
               "input_tokens": 0,
               "output_tokens": 0,
               "cost_usd": 0.0,
-              "duration_ms": 0.5799999926239252
+              "duration_ms": 0.6256659980863333
             },
             {
               "name": "replay",
@@ -16111,7 +16111,7 @@
               "input_tokens": 0,
               "output_tokens": 0,
               "cost_usd": 0.0,
-              "duration_ms": 0.5821250379085541
+              "duration_ms": 0.61962497420609
             },
             {
               "name": "replay",
@@ -16120,7 +16120,7 @@
               "input_tokens": 0,
               "output_tokens": 0,
               "cost_usd": 0.0,
-              "duration_ms": 0.5772080039605498
+              "duration_ms": 0.6316670915111899
             },
             {
               "name": "replay",
@@ -16129,7 +16129,7 @@
               "input_tokens": 0,
               "output_tokens": 0,
               "cost_usd": 0.0,
-              "duration_ms": 0.6290000164881349
+              "duration_ms": 0.6349580362439156
             },
             {
               "name": "replay",
@@ -16138,7 +16138,7 @@
               "input_tokens": 0,
               "output_tokens": 0,
               "cost_usd": 0.0,
-              "duration_ms": 0.607708003371954
+              "duration_ms": 0.6570420227944851
             },
             {
               "name": "replay",
@@ -16147,7 +16147,7 @@
               "input_tokens": 0,
               "output_tokens": 0,
               "cost_usd": 0.0,
-              "duration_ms": 0.581416068598628
+              "duration_ms": 0.5943330470472574
             },
             {
               "name": "replay",
@@ -16156,7 +16156,7 @@
               "input_tokens": 0,
               "output_tokens": 0,
               "cost_usd": 0.0,
-              "duration_ms": 0.600458006374538
+              "duration_ms": 0.6185409147292376
             },
             {
               "name": "replay",
@@ -16165,7 +16165,7 @@
               "input_tokens": 0,
               "output_tokens": 0,
               "cost_usd": 0.0,
-              "duration_ms": 0.601666048169136
+              "duration_ms": 0.609499984420836
             },
             {
               "name": "replay",
@@ -16174,7 +16174,7 @@
               "input_tokens": 0,
               "output_tokens": 0,
               "cost_usd": 0.0,
-              "duration_ms": 0.6003750022500753
+              "duration_ms": 0.655125011689961
             },
             {
               "name": "replay",
@@ -16183,7 +16183,7 @@
               "input_tokens": 0,
               "output_tokens": 0,
               "cost_usd": 0.0,
-              "duration_ms": 0.6037909770384431
+              "duration_ms": 0.6542500341311097
             },
             {
               "name": "replay",
@@ -16192,7 +16192,7 @@
               "input_tokens": 0,
               "output_tokens": 0,
               "cost_usd": 0.0,
-              "duration_ms": 0.5986250471323729
+              "duration_ms": 0.6575420266017318
             },
             {
               "name": "replay",
@@ -16201,7 +16201,7 @@
               "input_tokens": 0,
               "output_tokens": 0,
               "cost_usd": 0.0,
-              "duration_ms": 0.6194999441504478
+              "duration_ms": 0.6272910395637155
             },
             {
               "name": "replay",
@@ -16210,7 +16210,7 @@
               "input_tokens": 0,
               "output_tokens": 0,
               "cost_usd": 0.0,
-              "duration_ms": 0.6013750098645687
+              "duration_ms": 0.6047079805284739
             },
             {
               "name": "replay",
@@ -16219,7 +16219,7 @@
               "input_tokens": 0,
               "output_tokens": 0,
               "cost_usd": 0.0,
-              "duration_ms": 0.5989579949527979
+              "duration_ms": 0.6139579927548766
             },
             {
               "name": "replay",
@@ -16228,7 +16228,7 @@
               "input_tokens": 0,
               "output_tokens": 0,
               "cost_usd": 0.0,
-              "duration_ms": 0.6221249932423234
+              "duration_ms": 0.6094579584896564
             },
             {
               "name": "replay",
@@ -16237,7 +16237,7 @@
               "input_tokens": 0,
               "output_tokens": 0,
               "cost_usd": 0.0,
-              "duration_ms": 0.5878329975530505
+              "duration_ms": 0.6363330176100135
             },
             {
               "name": "replay",
@@ -16246,7 +16246,7 @@
               "input_tokens": 0,
               "output_tokens": 0,
               "cost_usd": 0.0,
-              "duration_ms": 0.5774999735876918
+              "duration_ms": 0.6319580134004354
             },
             {
               "name": "replay",
@@ -16255,7 +16255,7 @@
               "input_tokens": 0,
               "output_tokens": 0,
               "cost_usd": 0.0,
-              "duration_ms": 0.5954579683020711
+              "duration_ms": 0.6300410022959113
             }
           ],
           "replay_count": 21,

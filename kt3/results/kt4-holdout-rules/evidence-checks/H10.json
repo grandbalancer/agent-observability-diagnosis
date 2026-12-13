@@ -1,0 +1,18 @@
+[
+  {
+    "check": [
+      "compose_answer.output.results",
+      "any_value",
+      "ros2_executor_guide.pdf"
+    ],
+    "passed": true
+  },
+  {
+    "check": [
+      "build_answer_prompt.output.data.results",
+      "shorter_than_ref",
+      "compose_answer.output.results"
+    ],
+    "passed": true
+  }
+]

@@ -25,7 +25,10 @@ def public_io(value):
         result["query_sha256"] = digest(value["query"])
     if "context" in value:
         result["turns"] = len(value["context"])
-    if "results" in value:
+    if "results" in value and not isinstance(value["results"], list):
+        # Адаптер агента может вернуть не список (holdout H24). Пишем тип и хеш, текст не передаём.
+        result["results_type"] = type(value["results"]).__name__
+    elif "results" in value:
         result["results"] = [{"doc_id": item.get("doc_id"), "sha256": digest(item),
                               "snippet_sha256": digest(item.get("snippet")), "source_present": bool(item.get("source"))}
                              for item in value["results"]]

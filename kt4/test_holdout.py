@@ -42,5 +42,43 @@ class HoldoutTest(unittest.TestCase):
         self.assertEqual(new["historical"], {"status": "confirmed", "confirmable": True})
 
 
+
+class HoldoutAgentTest(unittest.TestCase):
+    def test_garbled_detects_cp1251_mojibake_only(self):
+        from kt3.holdout_agent import garbled, mojibake
+        self.assertTrue(garbled(mojibake("запись камер и IMU")))
+        self.assertFalse(garbled("запись камер и IMU"))
+        self.assertFalse(garbled(mojibake("ASCII only")))
+
+    def test_reference_parse_takes_gold_fields_over_rules(self):
+        from kt3.holdout_agent import reference_parse, same_query
+        clean = {"action": "search", "search_text": "открой", "filters": {"format": "pdf"},
+                 "order_by": "relevance", "selected_ids": []}
+        ref = {"action": "clarify", "search": False, "filters": {}, "order_by": "relevance",
+               "search_text_contains": None}
+        parsed = reference_parse(clean, ref)
+        self.assertEqual((parsed["action"], parsed["filters"]), ("clarify", {}))
+        self.assertTrue(same_query(parsed, dict(parsed)))
+        self.assertFalse(same_query(parsed, dict(parsed, search_text="linux")))
+
+    def test_new_symptoms_in_both_directions(self):
+        from kt3.preflight import complaint_visible
+        docs = {"doc_1": {"path": "corpus/a.pdf"}}
+        gold = {"expected": {"relevant_doc_ids": ["doc_1"], "filters": {}}}
+        row = {"doc_id": "doc_1", "snippet": "a", "source": "corpus/a.pdf", "title": "a.pdf"}
+
+        def trace(action="search", results=(), has_more=False, tool=None):
+            return {"final": {"action": action, "results": list(results), "has_more": has_more},
+                    "spans": {"search_documents": {"output": {"results": tool if tool is not None else list(results)}}}}
+
+        clarify, search = trace("clarify"), trace("search", [row])
+        self.assertTrue(complaint_visible("clarify", clarify, search, gold, docs))
+        self.assertTrue(complaint_visible("has_more", trace(), trace(has_more=True), gold, docs))
+        invented = dict(row, doc_id="doc_x")
+        self.assertTrue(complaint_visible("invented_doc", search, trace("search", [row, invented], tool=[row]), gold, docs))
+        self.assertTrue(complaint_visible("wrong_snippet", search, trace("search", [dict(row, snippet="b")]), gold, docs))
+        self.assertTrue(complaint_visible("overflow", search, trace("search", [row] * 1 + [dict(row, doc_id=f"d{i}") for i in range(6)]), gold, docs))
+
+
 if __name__ == "__main__":
     unittest.main()

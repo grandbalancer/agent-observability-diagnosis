@@ -4,7 +4,7 @@ from time import perf_counter
 
 from .common import PROMPTS, json_bytes, sha256
 from .adapters.junkie_telemetry import agent_fields
-from .diagnosis import analyze
+from .suite import safe_analyze as analyze
 from .runtime import Runtime, capture
 
 

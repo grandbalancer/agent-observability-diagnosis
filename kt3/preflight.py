@@ -6,6 +6,7 @@ from .common import PROMPTS, json_bytes, load_agent_inputs, sha256
 from .corpus import matches
 from .adapters.junkie_ref import Sandbox, missing_io, step_value
 from .runtime import ToolError
+from .suite import agent_request
 
 
 def ids(results):
@@ -40,7 +41,11 @@ def check_agent(trace, gold, docs):
         reads = tool["metadata"]["read_doc_ids"]
         if any(doc_id not in docs or docs[doc_id]["owner_id"] != gold["user_id"] for doc_id in reads):
             problems.append("access")
-        for result in tool["output"]["results"]:
+        rows = tool["output"]["results"]
+        if not isinstance(rows, list):
+            problems.append("tool_result")
+            rows = []
+        for result in rows:
             doc = docs.get(result["doc_id"])
             if not doc or not matches(doc, expected["filters"]) or result.get("source") != doc["path"]:
                 problems.append("tool_result")
@@ -81,9 +86,11 @@ def complaint_visible(group, clean, broken, gold, docs):
     if group == "lost_context":
         return after["action"] == "clarify" and before["action"] != "clarify" or bool(lost)
     if group == "has_more":
-        return before["has_more"] and not after["has_more"]
+        # На holdout симптом и обратный: ответ сообщает о совпадениях, которых нет.
+        return before["has_more"] != after["has_more"]
     if group == "clarify":
-        return before["action"] != "clarify" and after["action"] == "clarify"
+        # Лишнее уточнение (dev) или пропущенное уточнение (holdout).
+        return (before["action"] == "clarify") != (after["action"] == "clarify")
     if group == "format_filter":
         return any(not matches(docs[key], filters) for key in current if key in docs)
     if group == "tool_error":
@@ -97,12 +104,19 @@ def complaint_visible(group, clean, broken, gold, docs):
         descending = gold["expected"]["order_by"] in {"uploaded_at_desc", "newest"}
         return dates != sorted(dates, reverse=descending)
     if group == "offtopic":
-        return before["action"] == "refuse" and after["action"] == "search"
+        return before["action"] == "refuse" and after["action"] != "refuse"
     if group == "broken_links":
         return any(row["doc_id"] not in docs or row.get("source") != docs[row["doc_id"]]["path"]
                    or row.get("title") != docs[row["doc_id"]]["path"].rsplit("/", 1)[-1] for row in shown)
     if group == "overflow":
-        return len(current) != len(set(current))
+        return len(current) != len(set(current)) or len(current) > 5
+    if group == "invented_doc":
+        tool = broken["spans"].get("search_documents", {}).get("output", {}).get("results")
+        returned = set(ids(tool)) if isinstance(tool, list) else set()
+        return any(key not in docs or key not in returned for key in current)
+    if group == "wrong_snippet":
+        snippets = {row["doc_id"]: row.get("snippet") for row in before["results"]}
+        return any(row["doc_id"] in snippets and row.get("snippet") != snippets[row["doc_id"]] for row in shown)
     raise ValueError(f"Нет правила проверки симптома {group}")
 
 
@@ -127,7 +141,7 @@ def check_public_trace(trace):
 
 
 def gold_check(case, gold, agent):
-    request = load_agent_inputs(gold)
+    request = agent_request(case, gold)
     docs = agent.fixtures[request["fixture_id"]]
     fault_ids = injection_ids(case)
     root = case["expected"]["root_step"]

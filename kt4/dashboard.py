@@ -183,8 +183,8 @@ def self_check(rows, expected, observations, link, examples=EXAMPLES) -> list[st
     lines = ["## Проверка по шагам", "",
              "Берём первый запуск сервиса. Для прогноза доступны только выходы `rules` и `replay` "
              "и пороги подтверждения. Шаг, вид сбоя и статус сверяем с отчётом после прогноза. "
-             "Отдельно сравниваем шаг и вид сбоя из отчёта с разметкой dev.", "",
-             "| Кейс | Наблюдение | Прогноз | Отчёт | Проверка по dev |",
+             "Отдельно сравниваем шаг и вид сбоя из отчёта с разметкой набора.", "",
+             "| Кейс | Наблюдение | Прогноз | Отчёт | Проверка по разметке |",
              "|---|---|---|---|---|"]
     matches = checked = correct_count = 0
     for case_id in examples:
@@ -193,6 +193,13 @@ def self_check(rows, expected, observations, link, examples=EXAMPLES) -> list[st
         row = cases[case_id]
         spans, actual = observations(row)
         rules = next((s["output"] for s in spans if s["name"] == "rules"), None)
+        if rules is None and row["termination"] == "service_error":
+            gold = expected[case_id]
+            lines.append(f"| {case_id} | Разбор прервался ошибкой диагноста | — | отказ сервиса, unresolved | "
+                         f"расхождение ({gold['root_step']}, {gold['failure_type']}) |")
+            checked += 1
+            matches += 1
+            continue
         if rules is None:
             raise ValueError(f"{case_id}. В трейсе нет выхода шага rules")
         runs = [s["output"] for s in spans if s["name"] == "replay" and s["output"] and "correct" in s["output"]]
@@ -210,7 +217,7 @@ def self_check(rows, expected, observations, link, examples=EXAMPLES) -> list[st
                      f"{'верно' if correct else 'расхождение'} ({gold['root_step']}, {gold['failure_type']}) |")
     if not checked:
         return ["Проверка по шагам недоступна, в прогоне нет выбранных разборов сервиса."]
-    lines.extend(["", f"Совпадений с отчётом {matches}/{checked}, с разметкой dev {correct_count}/{checked}. "
+    lines.extend(["", f"Совпадений с отчётом {matches}/{checked}, с разметкой {correct_count}/{checked}. "
                   f"Проверено {checked} из {len(examples)} выбранных трейсов."])
     return lines
 

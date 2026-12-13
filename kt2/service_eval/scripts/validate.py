@@ -171,15 +171,19 @@ if args.holdout is not None:
     if sha256(frozen) != manifest["sha256_plaintext"]:
         err("holdout: хеш не совпадает с манифестом (файл изменён после заморозки)")
     if args.holdout_original is not None:
-        # После открытия разрешено только заполнить must_cite и убрать статус в historical.
+        # После открытия разрешено только заполнить must_cite, убрать статус в historical и отметить кейсы,
+        # где стенд строит эталонный чистый запуск (kt4/clean_runs.py).
         def frozen_part(row):
             expected = {k: v for k, v in row["expected"].items() if k not in ("must_cite", "status", "confirmable")}
-            return {**{k: v for k, v in row.items() if k not in ("expected", "historical")}, "expected": expected}
+            skip = ("expected", "historical", "clean_run", "clean_issues")
+            return {**{k: v for k, v in row.items() if k not in skip}, "expected": expected}
         original = load_jsonl(args.holdout_original)
         if [frozen_part(r) for r in original] != [frozen_part(r) for r in holdout]:
             err("holdout: перевод в схему 1.4 изменил что-то кроме must_cite и historical")
         for old, new in zip(original, holdout):
             kept = {k: old["expected"][k] for k in ("status", "confirmable") if k in old["expected"]}
+            if new.get("clean_run") not in (None, "junkie_gold") or bool(new.get("clean_run")) != bool(new.get("clean_issues")):
+                err(f"{new['id']}: некорректная отметка эталонного чистого запуска")
             if new.get("historical", {}) != kept:
                 err(f"{new['id']}: historical не совпадает со статусом из замороженного файла")
     holdout_groups = {r["agent_case"]["junkie_group_id"] for r in holdout}

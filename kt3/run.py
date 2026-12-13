@@ -16,7 +16,7 @@ from .agent import JunkieRef
 from .adapters.junkie_schema import AGENT_MODEL, SCHEMA
 from .common import (AGENT_EVAL, JUNKIE_COMMIT, PROMPTS, SEED, SERVICE_EVAL,
                      jsonl, load_agent_inputs, sha256, source_version, write_json)
-from .suite import portable_path
+from .suite import agent_request, make_agent, portable_path
 from .corpus import Corpus
 from .telemetry import record_analysis
 from .evidence import evidence_artifact
@@ -74,7 +74,7 @@ def run_dev(args, cases, gold, agent, modes, model, summary):
             if case_id not in qualified:
                 continue
             agent_row = gold[case["agent_case"]["junkie_id"]]
-            request = load_agent_inputs(agent_row)
+            request = agent_request(case, agent_row)
             adapter = Sandbox(agent, request, injection_ids(case), variant=case["trace_variant"])
             trace = adapter.trace
             source = safe_read(adapter.read_source)
@@ -201,7 +201,7 @@ def main():
     started = perf_counter()
     timestamp = datetime.now(timezone.utc).isoformat()
     corpus = Corpus(args.junkie, args.cache)
-    agent = JunkieRef(corpus)
+    agent = make_agent(corpus, split)
     modes = {"both": ("baseline", "service"), "ablation": ("baseline", "hypotheses", "service")}.get(args.mode, (args.mode,))
     code_version = source_version()
     summary = {"schema_version": 8, "workers": args.workers, "started_at": timestamp, "python": platform.python_version(),

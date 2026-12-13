@@ -79,6 +79,7 @@ uv run python -m kt4.dashboard local-sol --summary "$out/summary.json"
 ```sh
 uv run python -m kt4.holdout kt2/service_eval/holdout/holdout.jsonl --from-1.1 /путь/к/kt2/service_eval/holdout/holdout.jsonl  # только если файла 1.2 нет
 uv run python -m kt4.holdout kt2/service_eval/holdout/holdout.jsonl
+uv run python -m kt4.clean_runs --junkie "$JUNKIE_ZIP" --cache .venv/corpus.json
 python3 kt2/service_eval/scripts/validate.py --holdout kt2/service_eval/holdout/holdout-1.4.jsonl --holdout-original kt2/service_eval/holdout/holdout.jsonl
 git diff kt4-logic-freeze -- kt3/diagnosis.py kt3/adapter.py kt3/model.py kt3/score.py kt3/reference.py kt3/adapters kt3/prompts
 holdout="--suite holdout --cases-file kt2/service_eval/holdout/holdout-1.4.jsonl --evidence-checks kt2/service_eval/holdout/evidence_checks.jsonl"
@@ -88,7 +89,7 @@ uv run python -m kt4.pack kt3/results/kt4-holdout-sol kt4/logs/holdout-sol.jsonl
 uv run python -m kt4.dashboard holdout-sol --summary kt3/results/kt4-holdout-sol/summary.json --log kt4/logs/holdout-sol.jsonl.gz
 ```
 
-Набор кейсов и условия доказательств записываются в сводку прогона. Реплей, `kt3.claims`, `kt4.check_replay` и дашборд берут их оттуда. Путь проверен на семи dev-кейсах с новыми ID. Решения совпали с исходными кейсами, реплей и дашборд по журналу сработали. Отбор 20 кейсов и комплекты для замера времени описаны в [north-star.md](north-star.md), разметка P3 и P4 — в [annotation.md](annotation.md).
+`kt4.clean_runs` отмечает кейсы, где чистый `junkie-ref` не проходит эталон Junkie. Для них [стенд holdout](../kt3/holdout_agent.py) строит эталонный чистый запуск. Новые поломки живут в том же модуле, агент dev не меняется. Результаты, механизмы и найденные провалы — в [holdout-run.md](holdout-run.md). Набор кейсов и условия доказательств записываются в сводку прогона. Реплей, `kt3.claims`, `kt4.check_replay` и дашборд берут их оттуда. Путь проверен на семи dev-кейсах с новыми ID. Решения совпали с исходными кейсами, реплей и дашборд по журналу сработали. Отбор 20 кейсов и комплекты для замера времени описаны в [north-star.md](north-star.md), разметка P3 и P4 — в [annotation.md](annotation.md).
 
 ## Проверки
 

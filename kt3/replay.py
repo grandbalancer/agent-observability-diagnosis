@@ -8,7 +8,7 @@ from .adapters.junkie_ref import Sandbox
 from .agent import JunkieRef
 from .common import (AGENT_EVAL, JUNKIE_COMMIT, KT3, PROMPTS, jsonl,
                      load_agent_inputs, sha256)
-from .suite import case_file
+from .suite import agent_request, case_file, make_agent
 from .corpus import Corpus
 from .diagnosis import analyze
 from .model import RecordedModel
@@ -63,7 +63,7 @@ def replay_dev(folder, original, agent, gold, model):
     if sha256(cases.read_bytes()) != summary["service_dev_sha256"]:
         raise ValueError(f"Набор кейсов {cases} отличается от сводки")
     case = next(c for c in jsonl(cases) if c["id"] == case_id)
-    request = load_agent_inputs(gold[case["agent_case"]["junkie_id"]])
+    request = agent_request(case, gold[case["agent_case"]["junkie_id"]])
     adapter = Sandbox(agent, request, injection_ids(case), variant=case["trace_variant"])
     data = (folder / "traces" / f"{case_id}.json").read_bytes()
     manifest = json.loads((folder / "trace-hashes.json").read_bytes())
@@ -107,7 +107,8 @@ def main():
         parser.error("Нет такого analysis_id в сохранённых запусках")
     try:
         model = recorded_model(folder)
-        agent = JunkieRef(Corpus(args.junkie, args.cache))
+        split = json.loads((folder / "summary.json").read_bytes()).get("service_eval_split", "dev")
+        agent = make_agent(Corpus(args.junkie, args.cache), split)
         gold = {row["id"]: row for row in jsonl(AGENT_EVAL / "dev.jsonl")}
         if "id" in old:
             new = replay_dev(folder, old, agent, gold, model)
