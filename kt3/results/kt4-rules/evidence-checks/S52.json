@@ -1,0 +1,9 @@
+[
+  {
+    "check": [
+      "search_documents.output.results",
+      "duplicate_docs"
+    ],
+    "passed": true
+  }
+]

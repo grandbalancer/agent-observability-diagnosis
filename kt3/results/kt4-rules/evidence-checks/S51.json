@@ -1,0 +1,10 @@
+[
+  {
+    "check": [
+      "search_documents.input.query",
+      "ne_ref",
+      "search_documents.db.query.input.query"
+    ],
+    "passed": true
+  }
+]

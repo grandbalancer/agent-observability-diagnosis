@@ -1,0 +1,18 @@
+[
+  {
+    "check": [
+      "parse_query.output.action",
+      "eq",
+      "search"
+    ],
+    "passed": true
+  },
+  {
+    "check": [
+      "parse_query.output.search_text",
+      "contains",
+      "москва"
+    ],
+    "passed": true
+  }
+]

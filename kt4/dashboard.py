@@ -3,6 +3,7 @@ import argparse
 import json
 import os
 from collections import Counter, defaultdict
+from datetime import datetime
 from math import isclose
 from pathlib import Path
 from statistics import mean
@@ -24,12 +25,13 @@ def read_traces(client: httpx.Client, name: str) -> list[dict]:
     rows = []
     page = 1
     while True:
-        params = {"name": name, "page": page, "limit": 100}
+        params = {"name": name, "page": page, "limit": 100, "orderBy": "id.asc"}
         result = client.get(TRACES, params=params).raise_for_status().json()
         for trace in result["data"]:
             row = trace["metadata"] or {}
             if trace["name"] != name or trace["id"] != row.get("analysis_id"):
                 raise ValueError(f"Неверное имя или analysis_id у трейса {trace['id']}")
+            row["start_ms"] = datetime.fromisoformat(trace["timestamp"].replace("Z", "+00:00")).timestamp() * 1000
             rows.append(row)
         if page >= result["meta"]["totalPages"]:
             break
@@ -78,6 +80,11 @@ def share(count, total) -> str:
 def indicators(rows) -> dict[str, str | int]:
     stats = m10(rows)
     intake = [r["intake_ms"] for r in rows]
+    cases = defaultdict(list)
+    for row in rows:
+        cases[row["case_id"]].append(row)
+    waits = [max(r["start_ms"] + r["duration_ms"] for r in group) - min(r["start_ms"] for r in group)
+             for group in cases.values()]
     steps = [r["steps"] for r in rows]
     replays = [r["replay_count"] for r in rows]
     statuses = Counter(r["status"] for r in rows)
@@ -91,6 +98,9 @@ def indicators(rows) -> dict[str, str | int]:
         "Полный разбор, P50 / P95, мс": f"{stats['p50_ms']:.3f} / {stats['p95_ms']:.3f}",
         "Стоимость разбора, средняя / максимум, USD":
             f"{stats['mean_cost_usd']:.6f} / {max(r['cost_usd'] for r in rows):.6f}",
+        "До конца всех повторов кейса, P50 / P95, мс":
+            f"{percentile(waits, .50):.1f} / {percentile(waits, .95):.1f}",
+        "Стоимость всех повторов кейса, средняя, USD": f"{stats['total_cost_usd'] / len(cases):.6f}",
         "Попыток вызова модели": sum(r["model_calls"] for r in rows),
         "По расходу токенов, USD": f"{sum(r['usage_usd'] for r in rows):.6f}",
         "Резерв при ошибках, USD": f"{sum(r['reserved_usd'] for r in rows):.6f}",
@@ -193,6 +203,8 @@ def dashboard(client, name, summary) -> str:
     groups = defaultdict(list)
     for row in rows:
         groups[row["mode"]].append(row)
+    if any(row["code_sha256"] != summary["code_sha256"] for row in rows):
+        raise ValueError("Версия кода в Langfuse расходится со сводкой")
     check_summary(groups, summary)
     dev = SERVICE_EVAL / "dev.jsonl"
     if sha256(dev.read_bytes()) != summary["service_dev_sha256"]:
@@ -223,7 +235,7 @@ def dashboard(client, name, summary) -> str:
               "Статусы и остановки считаем от числа разборов. Знаменатель для ошибок инструментов "
               "включает все вызовы `Runtime.call`, в том числе обращения к модели. "
               "Повторы агента включают неудачные попытки. Стоимость рассчитана по ставкам конфигурации. В итог входит резерв за вызовы без данных о расходе.", "",
-              "Все поля M10 совпали с `summary.json` "
+              "Время всех повторов считаем от старта первого до конца последнего. Все поля M10 совпали с `summary.json` "
               "по режимам и каждому повтору.", ""]
     lines += self_check(client, rows, expected)
     return "\n".join(lines) + "\n"
