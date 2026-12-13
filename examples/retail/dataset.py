@@ -1,4 +1,4 @@
-"""TrajErrBench, поддержка магазина. export КАТАЛОГ, затем score КАТАЛОГ ПРОГНОЗЫ.jsonl."""
+"""TrajErrBench. Для авиакомпании добавьте --airline к командам export и score."""
 
 import argparse
 import json
@@ -9,9 +9,10 @@ from urllib.request import urlopen
 
 REVISION = "5b04f98b1995ec758d9aba70940d17bb7d2d169b"
 SOURCE = f"https://raw.githubusercontent.com/THU-KEG/TrajDebug/{REVISION}/data/trajerrbench/"
-PREFIX = "en/tau2bench/retail_failed_gpt-5_"
-COUNT = 76
-DATA_SHA256 = "cb750b9e86e092437a8ba3c66eea30785e586651fe0980b3c5a3c7692da1ab8f"
+DATASETS = {
+    "retail": (76, "cb750b9e86e092437a8ba3c66eea30785e586651fe0980b3c5a3c7692da1ab8f"),
+    "airline": (70, "e5744c3276bb69dbd3bd493b7b4675c0ac1ae3462e9f506cdf398b661e0bfeaa"),
+}
 
 
 def download(path):
@@ -19,12 +20,14 @@ def download(path):
         return response.read()
 
 
-def fetch(folder: Path) -> None:
+def fetch(folder: Path, domain: str = "retail") -> None:
+    count, _ = DATASETS[domain]
+    prefix = f"en/tau2bench/{domain}_failed_gpt-5_"
     rows = (json.loads(line) for line in download("manifest.jsonl").splitlines())
     paths = [r["en_path"] for r in rows
-             if r["source_benchmark"] == "tau2bench" and r["en_path"].startswith(PREFIX)]
-    if len(set(paths)) != COUNT or len(paths) != COUNT:
-        raise ValueError("В манифесте ожидалось 76 разных диалогов")
+             if r["source_benchmark"] == "tau2bench" and r["en_path"].startswith(prefix)]
+    if len(set(paths)) != count or len(paths) != count:
+        raise ValueError(f"В манифесте ожидалось {count} разных диалогов")
     folder.mkdir(parents=True, exist_ok=True)
 
     def save(path):
@@ -38,13 +41,14 @@ def fetch(folder: Path) -> None:
         list(pool.map(save, paths))
 
 
-def sources(folder):
+def sources(folder, domain="retail"):
+    count, expected = DATASETS[domain]
     paths = sorted((folder / "source").glob("*.json"))
-    if len(paths) != COUNT:
-        raise ValueError("Нужна полная выгрузка из 76 диалогов")
+    if len(paths) != count:
+        raise ValueError(f"Для {domain} нужен отдельный каталог с {count} диалогами")
     raw = {p.stem: p.read_bytes() for p in paths}
     digest = sha256(b"".join(key.encode() + data for key, data in raw.items()))
-    if digest.hexdigest() != DATA_SHA256:
+    if digest.hexdigest() != expected:
         raise ValueError("Исходные диалоги изменились")
     return {key: json.loads(data) for key, data in raw.items()}
 
@@ -61,10 +65,12 @@ def trace(trace_id, messages):
     return dict(trace_id=trace_id, query=query, steps=steps, final=final)
 
 
-def export(folder):
-    if len(list((folder / "source").glob("*.json"))) < COUNT:
-        fetch(folder / "source")
-    data = sources(folder)
+def export(folder, domain="retail"):
+    count, _ = DATASETS[domain]
+    source = folder / "source"
+    if not (folder / "traces.jsonl").exists() and len(list(source.glob("*.json"))) < count:
+        fetch(source, domain)
+    data = sources(folder, domain)
     part = folder / "traces.jsonl.part"
     with part.open("w", encoding="utf-8", newline="\n") as file:
         for key, raw in data.items():
@@ -72,11 +78,12 @@ def export(folder):
     part.replace(folder / "traces.jsonl")
 
 
-def score(folder: Path, predictions: Path) -> dict[str, int | float]:
+def score(folder: Path, predictions: Path, domain: str = "retail") -> dict[str, int | float]:
     rows = [json.loads(line) for line in predictions.read_text(encoding="utf-8").splitlines()]
     answers = {row["trace_id"]: row for row in rows}
-    data = sources(folder)
-    if len(rows) != COUNT or answers.keys() != data.keys():
+    data = sources(folder, domain)
+    total = len(data)
+    if len(rows) != total or answers.keys() != data.keys():
         raise ValueError("Нужен один прогноз на каждый диалог")
 
     exact = near = covered = baseline = 0
@@ -95,23 +102,25 @@ def score(folder: Path, predictions: Path) -> dict[str, int | float]:
         exact += step == gold
         near += abs(step - gold) <= 1
 
-    return dict(total=COUNT, covered=covered, coverage=covered / COUNT, exact=exact,
-                exact_rate=exact / COUNT, within_one=near, within_one_rate=near / COUNT,
-                last_reply_exact=baseline, last_reply_rate=baseline / COUNT)
+    return dict(total=total, covered=covered, coverage=covered / total, exact=exact,
+                exact_rate=exact / total, within_one=near, within_one_rate=near / total,
+                last_reply_exact=baseline, last_reply_rate=baseline / total)
 
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     commands = parser.add_subparsers(dest="command", required=True)
-    commands.add_parser("export").add_argument("folder", type=Path)
+    prepare = commands.add_parser("export")
     evaluate = commands.add_parser("score")
-    evaluate.add_argument("folder", type=Path)
+    for command in (prepare, evaluate):
+        command.add_argument("folder", type=Path)
+        command.add_argument("--airline", dest="domain", action="store_const", const="airline", default="retail")
     evaluate.add_argument("predictions", type=Path)
     args = parser.parse_args()
     if args.command == "export":
-        export(args.folder)
+        export(args.folder, args.domain)
     else:
-        print(json.dumps(score(args.folder, args.predictions), indent=2))
+        print(json.dumps(score(args.folder, args.predictions, args.domain), indent=2))
 
 
 if __name__ == "__main__":
