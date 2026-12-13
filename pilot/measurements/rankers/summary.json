@@ -2,20 +2,6 @@
   "n": 67,
   "search_n": 58,
   "methods": {
-    "original": {
-      "passed": 49,
-      "improved": 0,
-      "regressed": 0,
-      "hit_at_1": 35,
-      "hit_at_5": 48
-    },
-    "mixed": {
-      "passed": 55,
-      "improved": 7,
-      "regressed": 1,
-      "hit_at_1": 40,
-      "hit_at_5": 55
-    },
     "bge_merged": {
       "passed": 55,
       "improved": 7,
@@ -29,6 +15,20 @@
       "regressed": 25,
       "hit_at_1": 23,
       "hit_at_5": 23
+    },
+    "mixed": {
+      "passed": 55,
+      "improved": 7,
+      "regressed": 1,
+      "hit_at_1": 40,
+      "hit_at_5": 55
+    },
+    "original": {
+      "passed": 49,
+      "improved": 0,
+      "regressed": 0,
+      "hit_at_1": 35,
+      "hit_at_5": 48
     },
     "turion_merged": {
       "passed": 55,
