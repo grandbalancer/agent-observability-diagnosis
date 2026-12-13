@@ -1,4 +1,4 @@
-"""Проверка извлечения текста и структуры документов на локальном индексе."""
+"""Проверка извлечения текста PDF на локальном индексе."""
 
 import re
 
@@ -58,49 +58,6 @@ def pdf_finding(trace, engine, docs, translations):
     }
 
 
-def checklist_finding(trace, engine, docs, plan, before):
-    query = plan["terms"].get(settings.checklist_language)
-    suffix = settings.checklist_suffix.strip()
-    if not query or not suffix:
-        return None
-    words = set(engine.tokenize(query))
-    candidates = []
-    for doc in docs:
-        count = len(re.findall(r"^[ \t]*[-*+]\s+\[ \]\s+", doc["text"], re.M))
-        if not count:
-            continue
-        if doc["doc_id"] in before["result_doc_ids"]:
-            return None
-        hits = words.intersection(doc["terms"])
-        if not hits - settings.checklist_common:
-            continue
-        markers = [s for word in words - hits for s in settings.checklist_markers.get(word, [])]
-        if not all(s in doc["text"] for s in markers):
-            continue
-        hits.update(markers)
-        if len(hits) >= 2:
-            candidates.append({"doc_id": doc["doc_id"], "unchecked": count, "matches": sorted(hits)})
-    if len(candidates) != 1:
-        return None
-
-    candidate = candidates[0]
-    doc_id = candidate["doc_id"]
-    trials = []
-    for kind, text in (("translation", query), ("checklist", query + " " + suffix)):
-        change = {"query": text}
-        trials.append({"kind": kind, "change": change, "after": engine.run(trace, change)})
-    hits = [doc_id in trial["after"]["result_doc_ids"] for trial in trials]
-    specific = hits == [False, True]
-    reason = f"В {doc_id} есть признаки темы и незакрытые пункты списка ({candidate['unchecked']}). "
-    reason += (f"Перевод не вернул файл. После добавления {suffix} файл попал в выдачу." if specific else
-               "Влияние уточнения формата списка не установлено.")
-    return {
-        "step": "search_documents.rank", "status": "probable" if specific else "unresolved",
-        "reason": reason, "next": "Проверить, какие из найденных пунктов относятся к запросу пользователя.",
-        "evidence": candidate, "trials": trials,
-    }
-
-
 def index_finding(trace, engine, before, plan):
     if not before or not before["attempts"] or not plan or not plan.get("terms"):
         return None
@@ -109,9 +66,6 @@ def index_finding(trace, engine, before, plan):
         return None
     docs = [d for d in engine.archive.documents.values()
             if d["owner_id"] == trace["metadata"]["user_id"] and d["searchable"]
-            and engine.matches(d, args.get("filters", {}))]
-    if plan.get("intent", {}).get("task") == "checklist":
-        return checklist_finding(trace, engine, docs, plan, before)
-    missing = [d for d in docs if d["doc_id"] not in before["result_doc_ids"]]
+            and d["doc_id"] not in before["result_doc_ids"] and engine.matches(d, args.get("filters", {}))]
     translations = set(plan["terms"].values()) - {args["query"]}
-    return pdf_finding(trace, engine, missing, translations)
+    return pdf_finding(trace, engine, docs, translations)

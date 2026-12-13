@@ -10,11 +10,5 @@
   },
   "window": 128,
   "pdf_min_letters": 100,
-  "pdf_min_fraction": 0.9,
-  "checklist_language": "en",
-  "checklist_suffix": "QA checklist",
-  "checklist_common": ["pending", "check", "unchecked", "task", "checklist", "test", "qa"],
-  "checklist_markers": {
-    "mac": ["Mach-O", "Finder"]
-  }
+  "pdf_min_fraction": 0.9
 }

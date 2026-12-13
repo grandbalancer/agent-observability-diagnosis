@@ -7,7 +7,7 @@ from .report import LOCATION, inline
 LABELS = {
     "mixed": "Два языка", "translation": "Перевод", "pdf_repair": "Склейка букв",
     "pdf_repair_translation": "Склейка и перевод", "selection": "Подстановка выбора",
-    "checklist": "Поиск списка задач", "year": "Год обращения", "duplicate": "Без дублирования",
+    "year": "Год обращения", "duplicate": "Без дублирования",
     "extra_filter": "Без лишнего фильтра", "explicit": "Условие из запроса",
     "filename": "Имя из запроса", "unsupported_filter": "Без неподдерживаемого фильтра",
     "empty_filter": "Без пустого фильтра", "filter_mixed": "Два языка без фильтра",
