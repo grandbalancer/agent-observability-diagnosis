@@ -5,6 +5,7 @@ import os
 import platform
 from concurrent.futures import ThreadPoolExecutor
 from copy import copy
+from itertools import count as counter
 from dataclasses import asdict
 from datetime import datetime, timezone
 from pathlib import Path
@@ -16,7 +17,7 @@ from .adapters.junkie_schema import AGENT_MODEL, SCHEMA
 from .common import (AGENT_EVAL, JUNKIE_COMMIT, PROMPTS, SEED, SERVICE_EVAL,
                      jsonl, load_agent_inputs, sha256, source_version, write_json)
 from .corpus import Corpus
-from .diagnosis import analyze
+from .telemetry import record_analysis
 from .evidence import evidence_artifact
 from .evidence_eval import check as check_evidence
 from .model import HypothesisModel, RecordedModel
@@ -51,6 +52,7 @@ def count_model_calls(summary, reports):
 
 
 def run_dev(args, cases, gold, agent, modes, model, summary):
+    log = args.out / "events.jsonl" if args.telemetry else None
     rules = {row["id"]: row["checks"] for row in jsonl(SERVICE_EVAL / "evidence_checks.jsonl")}
     preflight = [gold_check(case, gold[case["agent_case"]["junkie_id"]], agent) for case in cases]
     write_json(args.out / "preflight.json", preflight)
@@ -88,7 +90,8 @@ def run_dev(args, cases, gold, agent, modes, model, summary):
 
             for mode in modes:
                 def diagnose(i):
-                    return analyze(trace["trace_id"], case["complaint"], copy(adapter), mode=mode,
+                    return record_analysis(log, args.telemetry, summary, case_id, i + 1,
+                                   trace["trace_id"], case["complaint"], copy(adapter), mode=mode,
                                    model=model if mode != "baseline" else None,
                                    reference_matches=judge if mode == "known" else None)
 
@@ -141,6 +144,7 @@ def main():
     parser.add_argument("--mode", choices=("both", "ablation", "baseline", "service", "hypotheses", "known"), default="both")
     parser.add_argument("--repeats", type=int, choices=(1, 3), default=3)
     parser.add_argument("--case", action="append", help="Запустить указанный ID dev. Можно повторять")
+    parser.add_argument("--telemetry", help="Имя прогона в Langfuse. Создаёт events.jsonl для загрузки")
     parser.add_argument("--workers", type=int, choices=(1, 2, 3), default=1,
                         help="Сколько независимых повторов одного кейса выполнять одновременно")
     parser.add_argument("--model-config", type=Path,
@@ -190,8 +194,7 @@ def main():
                "python_hash_seed": os.environ.get("PYTHONHASHSEED"),
                "diagnosis_model": model.version if model else None,
                "model_kind": (model.config.get("kind", "api") if model else None),
-               "model_responses_sha256": (sha256(model.responses_path.read_bytes())
-                                          if isinstance(model, RecordedModel) and model.responses_path.exists() else None),
+               "model_responses_sha256": None,
                "model_receives_complaint": bool(model and model.config.get("include_complaint")),
                "model_receives_source_catalog": bool(model and model.config.get("include_source_catalog")),
                "diagnosis_engine": "local-contract-checks-v5",
@@ -222,7 +225,14 @@ def main():
     if args.suite in {"all", "scenarios"}:
         summary["scenarios"] = {}
         for mode in (("baseline", "service") if args.mode == "ablation" else modes):
-            results = scenarios(agent, gold, mode, model if mode != "baseline" else None)
+            sequence = counter(1)
+            log = args.out / "events.jsonl" if args.telemetry else None
+
+            def observe(*inputs, **options):
+                return record_analysis(log, f"{args.telemetry}-scenarios", summary, "scenario",
+                                       next(sequence), *inputs, **options)
+
+            results = scenarios(agent, gold, mode, model if mode != "baseline" else None, analyze=observe)
             write_json(args.out / f"scenarios-{mode}.json", results)
             count = sum(row["passed"] for row in results)
             reports = [leg["report"] for row in results for leg in row["chain"] if "report" in leg]

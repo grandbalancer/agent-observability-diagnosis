@@ -2,14 +2,14 @@ import json
 from dataclasses import replace
 
 from .common import SERVICE_EVAL, load_agent_inputs
-from .diagnosis import analyze
+from .diagnosis import analyze as diagnose
 from .evidence import resolve
 from .preflight import ids
 from .adapters.junkie_ref import Sandbox
 from .runtime import Limits
 
 
-def scenarios(agent, gold, mode, model=None):
+def scenarios(agent, gold, mode, model=None, *, analyze=diagnose):
     result = []
 
     def run(request, faults, complaint, *, limits=None, variant=None, replay_timeouts=0, fault_schedule=None,

@@ -1,8 +1,13 @@
 from dataclasses import dataclass
 from collections import Counter
+from contextvars import ContextVar
+from datetime import datetime, timezone
 from time import perf_counter
 from uuid import uuid4
 
+
+
+capture = ContextVar("capture", default=None)
 
 
 class ToolError(Exception):
@@ -30,12 +35,18 @@ class Runtime:
     def __init__(self, limits=None):
         self.limits = limits or Limits()
         self.started = perf_counter()
+        self.observer = capture.get()
+        if self.observer:
+            self.observer.started = self.started
+            self.observer.timestamp = datetime.now(timezone.utc).isoformat()
         self.events = []
         self.calls = Counter()
         self.cost = 0.0
         self.replays = 0
         self.stop = None
         self.analysis_id = uuid4().hex
+        if self.observer:
+            self.observer.intake_ms = (perf_counter() - self.started) * 1000
 
     def check(self, reserve=0.0):
         if self.stop is None:
@@ -70,6 +81,7 @@ class Runtime:
         started = perf_counter()
         event = {"name": name, "status": "ok", "error": None,
                  "input_tokens": 0, "output_tokens": 0, "cost_usd": 0.0}
+        result = None
         try:
             result = function(*args, **({"timeout": timeout} if name in self.MODEL_TOOLS else {}), **kwargs)
             if name == "replay":
@@ -102,3 +114,5 @@ class Runtime:
         finally:
             event["duration_ms"] = (perf_counter() - started) * 1000
             self.events.append(event)
+            if self.observer:
+                self.observer.tool(self, started, event, args, result)
