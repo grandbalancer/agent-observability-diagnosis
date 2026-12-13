@@ -14,6 +14,14 @@ uv run --frozen python -m dashboard --from-logs
 
 В разделе «Сравнение» нажмите на число кейсов с ошибкой M1. В журнале каждый повтор занимает одну строку. Для S36, S37 и S54 у сервиса с Sol получилось девять строк.
 
+## Holdout
+
+```sh
+uv run --frozen python -m dashboard --from-logs --suite holdout
+```
+
+Файл `dashboard/holdout.html` строится по журналам `kt4/logs/holdout-sol.jsonl.gz` и `kt4/logs/holdout-rules.jsonl.gz`. Реплея для holdout нет. В проверке по шагам — H01, H14, H18, H20 и H24, как в [дашборде holdout](../kt4/dashboard-holdout-sol.md).
+
 ## Пересчёт из Langfuse
 
 После загрузки трёх журналов выполните команду без флага.

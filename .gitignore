@@ -225,3 +225,4 @@ kt3/results/local-run*/
 *.bundle
 
 /dashboard/index.html
+/dashboard/holdout.html

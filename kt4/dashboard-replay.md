@@ -1,14 +1,14 @@
-# Dev в Langfuse, kt4-replay
+# Dev по журналу разборов, kt4-replay
 
 Источник `kt4-replay`, локальный реплей. Один трейс соответствует одному разбору. Сценарии исключены. Время приёма измеряем до выдачи `analysis_id`, полное время до готовности данных отчёта. Загрузку в Langfuse выполняем после замера.
 
 | Показатель | baseline | hypotheses | service |
 |---|---:|---:|---:|
 | Разборов | 156 | 156 | 156 |
-| Приём заявки, P50 / P95, мс | 0.0156 / 0.0347 | 0.0115 / 0.0288 | 0.0147 / 0.0332 |
-| Полный разбор, P50 / P95, мс | 1.007 / 1.785 | 1.374 / 4.300 | 6.495 / 15.182 |
+| Приём заявки, P50 / P95, мс | 0.0062 / 0.0088 | 0.0064 / 0.0081 | 0.0061 / 0.0084 |
+| Полный разбор, P50 / P95, мс | 0.795 / 1.380 | 1.000 / 3.002 | 5.329 / 11.786 |
 | Стоимость разбора, средняя / максимум, USD | 0.000000 / 0.000000 | 0.002231 / 0.020048 | 0.002050 / 0.020298 |
-| До конца всех повторов кейса, P50 / P95, мс | 3.9 / 6.5 | 5.2 / 13.9 | 25.1 / 56.7 |
+| До конца всех повторов кейса, P50 / P95, мс | 3.1 / 4.8 | 3.6 / 10.2 | 19.9 / 40.3 |
 | Стоимость всех повторов кейса, средняя, USD | 0.000000 | 0.006694 | 0.006151 |
 | Попыток вызова модели | 0 | 165 | 163 |
 | По расходу токенов, USD | 0.000000 | 0.299984 | 0.307826 |
@@ -31,14 +31,14 @@
 
 ## Проверка по шагам
 
-Берём первый запуск сервиса. Для прогноза доступны только выходы `rules` и `replay` и пороги подтверждения. Шаг, вид сбоя и статус сверяем с отчётом после прогноза. Отдельно сравниваем шаг и вид сбоя из отчёта с разметкой dev.
+Берём первый запуск сервиса. Для прогноза доступны только выходы `rules` и `replay` и пороги подтверждения. Шаг, вид сбоя и статус сверяем с отчётом после прогноза. Отдельно сравниваем шаг и вид сбоя из отчёта с разметкой набора.
 
-| Кейс | Наблюдение | Прогноз | Отчёт | Проверка по dev |
+| Кейс | Наблюдение | Прогноз | Отчёт | Проверка по разметке |
 |---|---|---|---|---|
-| [S01](http://127.0.0.1:3000/project/kt4-diagnosis/traces/866a3a1861f34a5db936434671f15bf8) | source_candidates_missing. Ошибки до 3/3, после 0/3 | search_documents.rank, retrieval, confirmed | search_documents.rank, retrieval, confirmed | верно (search_documents.rank, retrieval) |
-| [S24](http://127.0.0.1:3000/project/kt4-diagnosis/traces/699fa230a604462d8671617377ef417b) | changed_context. Ошибки до 3/3, после 3/3 | build_parse_prompt, prompt, probable | build_parse_prompt, prompt, probable | верно (build_parse_prompt, prompt) |
-| [S30](http://127.0.0.1:3000/project/kt4-diagnosis/traces/1dc19ae079284482a2c8c69384882ed5) | masked_db_error. Ошибки до 3/3, после 0/3 | search_documents, tool, confirmed | search_documents, tool, confirmed | верно (search_documents, tool) |
-| [S36](http://127.0.0.1:3000/project/kt4-diagnosis/traces/0cba34971e01424bbd14331b4fd38f18) | Недостающие поля generation_io, source_access, index_snapshot | нет шага, нет вида, unresolved | нет шага, нет вида, unresolved | расхождение (search_documents.rank, retrieval) |
-| [S39](http://127.0.0.1:3000/project/kt4-diagnosis/traces/5b5fc024854444adb635dbf522307285) | lost_time_or_history, changed_context. Ошибки до 3/3, после 0/3, без исправления корня 3/3 | build_parse_prompt, prompt, confirmed | build_parse_prompt, prompt, confirmed | верно (build_parse_prompt, prompt) |
+| S01 | source_candidates_missing. Ошибки до 3/3, после 0/3 | search_documents.rank, retrieval, confirmed | search_documents.rank, retrieval, confirmed | верно (search_documents.rank, retrieval) |
+| S24 | changed_context. Ошибки до 3/3, после 3/3 | build_parse_prompt, prompt, probable | build_parse_prompt, prompt, probable | верно (build_parse_prompt, prompt) |
+| S30 | masked_db_error. Ошибки до 3/3, после 0/3 | search_documents, tool, confirmed | search_documents, tool, confirmed | верно (search_documents, tool) |
+| S36 | Недостающие поля generation_io, source_access, index_snapshot | нет шага, нет вида, unresolved | нет шага, нет вида, unresolved | расхождение (search_documents.rank, retrieval) |
+| S39 | lost_time_or_history, changed_context. Ошибки до 3/3, после 0/3, без исправления корня 3/3 | build_parse_prompt, prompt, confirmed | build_parse_prompt, prompt, confirmed | верно (build_parse_prompt, prompt) |
 
-Совпадений с отчётом 5/5, с разметкой dev 4/5. Проверено 5 из 5 выбранных трейсов.
+Совпадений с отчётом 5/5, с разметкой 4/5. Проверено 5 из 5 выбранных трейсов.

@@ -6,7 +6,8 @@ const statuses = {confirmed:'Подтверждено', probable:'Нужна п�
 const kinds = {retrieval:'Поиск', tool:'Инструмент', prompt:'Промпт', model:'Модель', none:'Нет сбоя'}
 const labels = ['P50','P95','Максимум']
 const pageSize = 12
-let tab = 'overview', mode = 'service', source = 'sol'
+let tab = 'overview', mode = 'service', source = data.runs[0][0]
+const suite = data.suite || 'dev'
 let runs, groups, filtered, page, threshold, maxTime
 let sortKey = 'duration_ms', descending = true
 
@@ -172,7 +173,7 @@ function showRun(id) {
   })
   const gold = data[source].gold[r.case_id]
   const expected = !gold ? 'Кейс вне M1' : miss(r)
-    ? `<span class="bad">В dev ожидается ${diagnosis(...gold)}</span>` : 'Шаг и вид сбоя совпали с разметкой dev'
+    ? `<span class="bad">В ${suite} ожидается ${diagnosis(...gold)}</span>` : `Шаг и вид сбоя совпали с разметкой ${suite}`
   const buttons = group.map(row =>
     `<button data-id="${row.analysis_id}" aria-pressed="${row===r}">Повтор ${row.repeat}<b>${time(row.duration_ms)}</b></button>`)
   dialog.innerHTML = `<div class="dialog-head row">
@@ -245,10 +246,10 @@ function check() {
       <td class="${ok?'':'bad'}">${ok?'Верно':diagnosis(...gold)}</td></tr>`
   })
   $('#check').innerHTML = `<div class="notes">
-    <p>Для первого повтора сервиса восстанавливаем диагноз по выходам <code>rules</code> и <code>replay</code>. С отчётом сверяем шаг, вид сбоя и статус. С разметкой dev сравниваем шаг и вид сбоя из отчёта.</p>
+    <p>Для первого повтора сервиса восстанавливаем диагноз по выходам <code>rules</code> и <code>replay</code>. С отчётом сверяем шаг, вид сбоя и статус. С разметкой ${suite} сравниваем шаг и вид сбоя из отчёта.</p>
     <h2>Совпало с отчётом ${matches}/${checks.length}, с разметкой ${correct}/${checks.length}</h2></div>
     <div class="panel scroll"><table class="checks"><thead><tr><th>Кейс</th><th>Наблюдение</th>
-    <th>Прогноз</th><th>Отчёт</th><th>Разметка dev</th></tr></thead><tbody>${rows.join('')}</tbody></table></div>`
+    <th>Прогноз</th><th>Отчёт</th><th>Разметка ${suite}</th></tr></thead><tbody>${rows.join('')}</tbody></table></div>`
 }
 
 function render() {
@@ -290,7 +291,8 @@ function reset() {
   $('#filter').value='all'
 }
 
-$('#origin').textContent = data.source==='Langfuse' ? 'Выборка dev. Метрики из Langfuse, шаги из журналов.' : 'Выборка dev. Метрики и шаги из журналов.'
+$('#source').innerHTML = data.runs.map(([id,label]) => `<option value="${id}">${esc(label)}</option>`).join('')
+$('#origin').textContent = `Выборка ${suite}. ` + (data.source==='Langfuse' ? 'Метрики из Langfuse, шаги из журналов.' : 'Метрики и шаги из журналов.')
 $('#external').href = data.project+'/traces'
 $('#source').onchange = e => { source=e.target.value; reset(); render() }
 $('#measure').onchange = drawChart
