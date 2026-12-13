@@ -16,7 +16,7 @@
 | Интерактивный дашборд | [Разборы Junkie](dashboard/) |
 | КТ-4, разбор по ID | [Запуск и реплей](kt4/README.md), [сводка](kt4/dashboard.md), [пример S39](kt3/results/kt4-sol/reports/service/S39/report.md) |
 | Проверка переноса | [Десять публичных трейсов Junkie](kt4/real-junkie.md) |
-| Локальный повтор на коде Junkie | [Запуск и результаты](pilot/README.md), [пример с PDF](pilot/results/full-02/E116.md) |
+| Локальный повтор на коде Junkie | [Запуск и результаты](pilot/README.md), [пример с PDF](pilot/measurements/full-02/E45.md) |
 | Итоговые числа | [design doc §8.3](design_doc.md#83-замер-на-dev) |
 
 ## Структура
