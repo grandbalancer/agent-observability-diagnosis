@@ -224,3 +224,5 @@ kt2/service_eval/holdout/holdout.jsonl
 kt3/results/local-run*/
 .annotation_A/
 *.bundle
+
+/dashboard/index.html

@@ -13,7 +13,8 @@
 | КТ-2: eval-сеты, метрики, ground truth, разметка | [kt2/README.md](kt2/README.md) |
 | КТ-3: харнесс, сценарии, прогоны, модель | [kt3/README.md](kt3/README.md) |
 | КТ-4, часть Глеба | [Сравнение с КТ-3](kt4/regression.md), [метрики одного запуска и консенсуса](kt3/results/current/dev-report.md) |
-| КТ-4, разбор по ID | [Запуск и реплей](kt4/README.md), [дашборд](kt4/dashboard.md), [пример S39](kt3/results/kt4-sol/reports/service/S39/report.md) |
+| Интерактивный дашборд | [Разборы Junkie](dashboard/) |
+| КТ-4, разбор по ID | [Запуск и реплей](kt4/README.md), [сводка](kt4/dashboard.md), [пример S39](kt3/results/kt4-sol/reports/service/S39/report.md) |
 | Проверка переноса | [Десять публичных трейсов Junkie](kt4/real-junkie.md) |
 | Итоговые числа | [design doc §8.3](design_doc.md#83-замер-на-dev) |
 
@@ -40,7 +41,8 @@ kt3/                           харнесс и прототип (КТ-3)
 ├── results/kt4-sol/           GPT 6.2 Sol с трейсингом
 ├── h0.md, h0-cards/           пилот замера времени инженера (H0)
 └── m7-human.md                ручная проверка доказательств
-kt4/                           Langfuse, дашборды и проверка переноса
+kt4/                           Langfuse, сводки и проверка переноса
+dashboard/                     дашборд по трейсам dev
 ```
 
 ## Запуск

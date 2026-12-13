@@ -32,6 +32,7 @@ def read_traces(client: httpx.Client, name: str) -> list[dict]:
             if trace["name"] != name or trace["id"] != row.get("analysis_id"):
                 raise ValueError(f"Неверное имя или analysis_id у трейса {trace['id']}")
             row["start_ms"] = datetime.fromisoformat(trace["timestamp"].replace("Z", "+00:00")).timestamp() * 1000
+            row["diagnosis"] = trace["output"]
             rows.append(row)
         if page >= result["meta"]["totalPages"]:
             break
@@ -198,8 +199,7 @@ def self_check(client, rows, expected) -> list[str]:
     return lines
 
 
-def dashboard(client, name, summary) -> str:
-    rows = read_traces(client, name)
+def validate(rows, summary):
     groups = defaultdict(list)
     for row in rows:
         groups[row["mode"]].append(row)
@@ -212,6 +212,12 @@ def dashboard(client, name, summary) -> str:
     expected = {case["id"]: case["expected"] for case in jsonl(dev)}
     if any(row["case_id"] not in expected for row in rows):
         raise ValueError("Среди трейсов встретился кейс вне dev")
+    return groups, expected
+
+
+def dashboard(client, name, summary) -> str:
+    rows = read_traces(client, name)
+    groups, expected = validate(rows, summary)
     model = summary["diagnosis_model"]
     if rows[0]["execution"] == "replay":
         execution = "локальный реплей"
