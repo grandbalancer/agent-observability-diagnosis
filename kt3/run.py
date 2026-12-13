@@ -21,6 +21,7 @@ from .telemetry import record_analysis
 from .evidence import evidence_artifact
 from .evidence_eval import check as check_evidence
 from .model import HypothesisModel, RecordedModel
+from .replay import recorded_model, scenario_reports
 from .preflight import check_agent, gold_check, injection_ids
 from .adapters.junkie_ref import Sandbox
 from .runtime import Limits, Runtime, ToolError
@@ -53,6 +54,10 @@ def count_model_calls(summary, reports):
 
 def run_dev(args, cases, gold, agent, modes, model, summary):
     log = args.out / "events.jsonl" if args.telemetry else None
+    ids = {}
+    if args.recorded_from:
+        ids = {(r["id"], r["mode"], r["repeat"]): r["analysis_id"]
+               for r in jsonl(args.recorded_from / "predictions.jsonl")}
     rules = {row["id"]: row["checks"] for row in jsonl(SERVICE_EVAL / "evidence_checks.jsonl")}
     preflight = [gold_check(case, gold[case["agent_case"]["junkie_id"]], agent) for case in cases]
     write_json(args.out / "preflight.json", preflight)
@@ -90,8 +95,9 @@ def run_dev(args, cases, gold, agent, modes, model, summary):
 
             for mode in modes:
                 def diagnose(i):
+                    analysis_id = ids[case_id, mode, i + 1] if args.recorded_from else None
                     return record_analysis(log, args.telemetry, summary, case_id, i + 1,
-                                   trace["trace_id"], case["complaint"], copy(adapter), mode=mode,
+                                   trace["trace_id"], case["complaint"], copy(adapter), mode=mode, analysis_id=analysis_id,
                                    model=model if mode != "baseline" else None,
                                    reference_matches=judge if mode == "known" else None)
 
@@ -144,6 +150,7 @@ def main():
     parser.add_argument("--mode", choices=("both", "ablation", "baseline", "service", "hypotheses", "known"), default="both")
     parser.add_argument("--repeats", type=int, choices=(1, 3), default=3)
     parser.add_argument("--case", action="append", help="Запустить указанный ID dev. Можно повторять")
+    parser.add_argument("--recorded-from", type=Path, help="Папка исходного запуска с моделью")
     parser.add_argument("--telemetry", help="Имя прогона в Langfuse. Создаёт events.jsonl для загрузки")
     parser.add_argument("--workers", type=int, choices=(1, 2, 3), default=1,
                         help="Сколько независимых повторов одного кейса выполнять одновременно")
@@ -166,11 +173,14 @@ def main():
             parser.error("Неизвестные ID dev: " + ", ".join(sorted(invalid)))
         cases = [case for case in cases if case["id"] in args.case]
     gold = {row["id"]: row for row in jsonl(agent_path)}
-    model = None
+    if args.recorded_from and args.model_config:
+        parser.error("Выберите живой запуск или воспроизведение")
+    model = recorded_model(args.recorded_from) if args.recorded_from else None
     if args.model_config:
         config = json.loads(args.model_config.read_text(encoding="utf-8"))
-        model = (RecordedModel(config) if config.get("kind") == "recorded"
-                 else HypothesisModel(config, args.out / "responses.jsonl"))
+        if config.get("kind") == "recorded":
+            parser.error("Для воспроизведения укажите --recorded-from")
+        model = HypothesisModel(config, args.out / "responses.jsonl")
     started = perf_counter()
     timestamp = datetime.now(timezone.utc).isoformat()
     corpus = Corpus(args.junkie, args.cache)
@@ -217,6 +227,10 @@ def main():
                                      "frequency_penalty", "presence_penalty", "stop", "response_format")
                                      if k not in summary["model_parameters"] or summary["model_parameters"][k] is None],
                                 "cost_basis": "estimate_from_usage_and_configured_rates"}
+    if args.recorded_from:
+        original_summary = json.loads((args.recorded_from / "summary.json").read_bytes())
+        summary["model_parameters"] = original_summary["model_parameters"]
+        summary["recorded_from"] = args.recorded_from.name
     summary["setup_duration_ms"] = (perf_counter() - started) * 1000
     args.out.mkdir(parents=True, exist_ok=True)
     valid = True
@@ -226,9 +240,12 @@ def main():
         summary["scenarios"] = {}
         for mode in (("baseline", "service") if args.mode == "ablation" else modes):
             sequence = counter(1)
+            original = iter(scenario_reports(args.recorded_from, mode)) if args.recorded_from else None
             log = args.out / "events.jsonl" if args.telemetry else None
 
             def observe(*inputs, **options):
+                if original is not None:
+                    options["analysis_id"] = next(original)["analysis_id"]
                 return record_analysis(log, f"{args.telemetry}-scenarios", summary, "scenario",
                                        next(sequence), *inputs, **options)
 
