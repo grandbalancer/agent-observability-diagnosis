@@ -1,34 +1,44 @@
-import json
 import math
 import os
-import socket
-from urllib.error import HTTPError, URLError
-from urllib.parse import urlsplit
-from urllib.request import HTTPRedirectHandler, ProxyHandler, Request, build_opener
-
+from copy import copy
 from pathlib import Path
+from urllib.parse import urlsplit
 
-from .common import PROMPTS, SEED, json_bytes, sha256
+import httpx
+import openai
+import tiktoken
+from pydantic import BaseModel, Field
+
+from .common import PROMPTS, SEED, json_bytes, jsonl, sha256
 from .runtime import ToolError
 
 
-class RejectRedirects(HTTPRedirectHandler):
-    def redirect_request(self, req, fp, code, msg, headers, newurl):
-        return None
+class Steps(BaseModel, extra="forbid"):
+    steps: list[str] = Field(max_length=3)
+
+
+def response_format(schema):
+    return {"type": "json_schema", "json_schema": {
+        "name": schema.__name__, "schema": schema.model_json_schema(), "strict": True}}
+
+
+def append_row(path, row):
+    path.parent.mkdir(parents=True, exist_ok=True)
+    with path.open("ab") as stream:
+        stream.write(json_bytes(row) + b"\n")
 
 
 class HypothesisModel:
-    max_input_bytes = 12000
-
-    def __init__(self, config):
-        endpoint = urlsplit(config["endpoint"])
-        local_http = endpoint.scheme == "http" and endpoint.hostname in {"127.0.0.1", "::1"}
-        if (not endpoint.hostname or endpoint.username is not None or endpoint.password is not None
-                or (endpoint.scheme != "https" and not local_http)):
-            raise ValueError("HTTP разрешён только для локального прокси на 127.0.0.1 или ::1")
+    def __init__(self, config, responses_path=None):
         self.config = config
-        self.version = config["model_version"]
-        self.api_key = os.environ[config.get("key_env", "DIAGNOSIS_API_KEY")]
+        self.version = config.get("model_version", "")
+        if not self.version.strip() or self.version.lower().endswith("latest"):
+            raise ValueError("Закрепите версию в model_version")
+        self.responses_path = responses_path
+        self.analysis_id = None
+        self.call_number = 0
+        self.encoding = tiktoken.get_encoding("o200k_base")
+        self.max_input_tokens = config.get("max_input_tokens", 4096)
         max_tokens = config.get("max_output_tokens", 384)
         self.parameters = {"model": self.version, "max_tokens": max_tokens, "stream": False}
         for name in ("reasoning_effort", "temperature"):
@@ -36,144 +46,148 @@ class HypothesisModel:
                 self.parameters[name] = config[name]
         if config.get("supports_seed"):
             self.parameters["seed"] = SEED
-        self.input_price = float(config["input_usd_per_million"])
-        self.output_price = float(config["output_usd_per_million"])
+        self.input_price = float(config.get("input_usd_per_million", 0))
+        self.output_price = float(config.get("output_usd_per_million", 0))
         if any(not math.isfinite(price) or price < 0 for price in (self.input_price, self.output_price)):
             raise ValueError("Тарифы должны быть конечными неотрицательными числами")
-        self.reserve = self.price(self.max_input_bytes, max_tokens)
-        self.opener = (build_opener(ProxyHandler({}), RejectRedirects()) if local_http
-                       else build_opener(RejectRedirects()))
+        self.reserve = self.price(self.max_input_tokens, max_tokens)
+        if config.get("kind") == "recorded":
+            return
+        key = config.get("key_env", "DIAGNOSIS_API_KEY")
+        if not os.getenv(key):
+            raise ValueError(f"Укажите клиентский ключ в {key}")
+        endpoint = urlsplit(config["endpoint"])
+        local = endpoint.hostname in {"127.0.0.1", "::1"}
+        if (not endpoint.hostname or endpoint.username is not None or endpoint.password is not None
+                or not (endpoint.scheme == "https" or local and endpoint.scheme == "http")):
+            raise ValueError("HTTP разрешён только для локального прокси на 127.0.0.1 или ::1")
+        self.client = openai.OpenAI(
+            api_key=os.environ[key], max_retries=0,
+            base_url=config["endpoint"].removesuffix("/chat/completions"),
+            http_client=httpx.Client(trust_env=not local, follow_redirects=False))
+
+    def for_analysis(self, analysis_id):
+        model = copy(self)
+        model.analysis_id = analysis_id
+        model.call_number = 0
+        return model
 
     def price(self, input_tokens, output_tokens):
         return (input_tokens * self.input_price + output_tokens * self.output_price) / 1_000_000
 
-    def _complete(self, messages, timeout):
-        body = {"messages": messages, **self.parameters}
-        request = Request(self.config["endpoint"], data=json_bytes(body),
-                          headers={"Authorization": "Bearer " + self.api_key, "Content-Type": "application/json"})
+    def _complete(self, request, timeout):
         try:
-            with self.opener.open(request, timeout=timeout) as response:
-                data = json.loads(response.read(65537))
-        except HTTPError as exc:
-            raise ToolError("unavailable" if exc.code in (408, 429) or exc.code >= 500 else "invalid_arguments") from None
-        except (TimeoutError, socket.timeout):
+            answer = self.client.chat.completions.create(**request, timeout=timeout)
+        except openai.APITimeoutError:
             raise ToolError("timeout") from None
-        except (URLError, OSError):
+        except openai.APIStatusError as exc:
+            temporary = exc.status_code in (408, 429) or exc.status_code >= 500
+            raise ToolError("unavailable" if temporary else "invalid_arguments") from None
+        except openai.APIError:
             raise ToolError("unavailable") from None
-        except (ValueError, UnicodeError):
-            raise ToolError("invalid_response") from None
         try:
-            response_model = data["model"]
-            usage = data["usage"]
-            n_in, n_out = usage["prompt_tokens"], usage["completion_tokens"]
-        except (KeyError, TypeError):
+            choice = answer.choices[0]
+            usage = answer.usage
+            n_in, n_out = usage.prompt_tokens, usage.completion_tokens
+            if (answer.model != self.config.get("response_model", self.version)
+                    or type(n_in) is not int or type(n_out) is not int or min(n_in, n_out) < 0):
+                raise ToolError("invalid_response")
+            return choice.message.content, {
+                "input_tokens": n_in, "output_tokens": n_out, "cost_usd": self.price(n_in, n_out),
+                "cost_kind": "tariff_times_usage", "finish_reason": choice.finish_reason,
+                "response_model": answer.model,
+                "reasoning_tokens": getattr(usage.completion_tokens_details, "reasoning_tokens", None)}
+        except (AttributeError, IndexError, TypeError):
             raise ToolError("invalid_response") from None
-        if (response_model != self.config.get("response_model", self.version)
-                or type(n_in) is not int or type(n_out) is not int or min(n_in, n_out) < 0):
-            raise ToolError("invalid_response")
-        try:
-            choice = data["choices"][0]
-            content = choice["message"]["content"]
-            finish = choice.get("finish_reason")
-        except (KeyError, TypeError, IndexError):
-            content, finish = None, None
-        usage = self._usage(n_in, n_out, finish_reason=finish, response_model=response_model,
-                            reasoning_tokens=(usage.get("completion_tokens_details") or {}).get("reasoning_tokens"))
-        return content, usage
 
-    def _usage(self, n_in, n_out, **extra):
-        return {"input_tokens": n_in, "output_tokens": n_out, "cost_usd": self.price(n_in, n_out),
-                "cost_kind": "tariff_times_usage", **extra}
+    def _request(self, prompt, payload, schema):
+        messages = [{"role": "system", "content": prompt},
+                    {"role": "user", "content": json_bytes(payload).decode()}]
+        request = dict(self.parameters, messages=messages, response_format=response_format(schema))
+        estimate = len(self.encoding.encode_ordinary(json_bytes(request).decode()))
+        return request, estimate
+
+    def _ask(self, request, estimate, timeout):
+        self.call_number += 1
+        row = {"analysis_id": self.analysis_id, "call": self.call_number,
+               "request_sha256": sha256(json_bytes(request))}
+        try:
+            if estimate > self.max_input_tokens:
+                raise ToolError("input_too_large")
+            content, usage = self._complete(request, timeout)
+            usage.update(estimated_tokens=estimate, request_sha256=row["request_sha256"], call=self.call_number)
+            row.update(content=content, usage=usage.copy())
+            return content, usage
+        except ToolError as exc:
+            row["error"] = exc.code
+            raise
+        finally:
+            if self.responses_path and self.config.get("kind") != "recorded":
+                append_row(self.responses_path, row)
 
     def choose(self, candidates, complaint, *, timeout):
-        # Передаём коды наблюдений, а не сырые документы, пути и содержимое трейса.
         payload = {"candidates": candidates}
-        if self.config.get("include_complaint", False):
+        if self.config.get("include_complaint"):
             payload["complaint"] = complaint[:1000]
-        messages = [{"role": "system", "content": PROMPTS["diagnose"]["text"]},
-                    {"role": "user", "content": json_bytes(payload).decode("utf-8")}]
-        if len(json_bytes(messages)) + 256 > self.max_input_bytes:
-            messages[1]["content"] = json_bytes({"candidates": candidates}).decode("utf-8")
-        complaint_included = "complaint" in json.loads(messages[1]["content"])
-        content, usage = self._complete(messages, timeout)
-        valid_steps = {item["step"] for item in candidates}
+        request, estimate = self._request(PROMPTS["diagnose"]["text"], payload, Steps)
+        if estimate > self.max_input_tokens and "complaint" in payload:
+            del payload["complaint"]
+            request, estimate = self._request(PROMPTS["diagnose"]["text"], payload, Steps)
+        content, usage = self._ask(request, estimate, timeout)
+        valid = {item["step"] for item in candidates}
         try:
-            proposal = json.loads(content)
-        except (ValueError, TypeError):
-            proposal = None
-        steps = proposal.get("steps") if isinstance(proposal, dict) and set(proposal) == {"steps"} else None
-        if (isinstance(steps, list) and len(steps) <= 3
-                and all(isinstance(step, str) and step in valid_steps for step in steps)):
+            steps = Steps.model_validate_json(content).steps
+            if not set(steps) <= valid:
+                raise ValueError
             steps, error = list(dict.fromkeys(steps)), None
-        else:
+        except (ValueError, TypeError):
             steps, error = [], "invalid_response"
         return {"steps": steps, "error": error,
-                "usage": dict(usage, complaint_included=complaint_included)}
+                "usage": dict(usage, complaint_included="complaint" in payload)}
 
     def propose_reference(self, context, complaint, contract, *, timeout):
-        """Модель предлагает эталон итога. Проверку по источнику и статус выполняет код."""
         payload = contract.payload(context, complaint, self.config)
-        messages = [{"role": "system", "content": contract.prompt},
-                    {"role": "user", "content": json_bytes(payload).decode("utf-8")}]
-        while len(json_bytes(messages)) + 256 > self.max_input_bytes and payload.get("catalog", {}).get("rows"):
-            payload["catalog"]["rows"] = payload["catalog"]["rows"][:-10]
+        request, estimate = self._request(contract.prompt, payload, contract.schema)
+        rows = payload.get("catalog", {}).get("rows", [])
+        if estimate > self.max_input_tokens and rows:
+            rows[:] = contract.rank(rows, context, complaint)
             payload["catalog_truncated"] = True
-            messages[1]["content"] = json_bytes(payload).decode("utf-8")
-        if len(json_bytes(messages)) + 256 > self.max_input_bytes:
-            return {"reference": None, "error": "input_too_large",
-                    "usage": self._usage(0, 0, complaint_included=False, catalog_rows=0)}
-        sent = json.loads(messages[1]["content"])
-        known = {row[0] for row in sent.get("catalog", {}).get("rows", [])}
-        content, usage = self._complete(messages, timeout)
+            while rows and estimate > self.max_input_tokens:
+                del rows[-1]
+                request, estimate = self._request(contract.prompt, payload, contract.schema)
+        known = [row[0] for row in rows]
+        content, usage = self._ask(request, estimate, timeout)
         try:
-            reference = contract.parse(content, known)
+            proposal = contract.schema.model_validate_json(content)
+            reference = contract.parse(proposal.model_dump_json(exclude_none=True), set(known))
             error = None
         except (ValueError, KeyError, TypeError):
             reference, error = None, "invalid_response"
         return {"reference": reference, "error": error,
-                "usage": dict(usage, complaint_included="complaint" in sent, catalog_rows=len(known))}
+                "usage": dict(usage, complaint_included="complaint" in payload,
+                              catalog_rows=len(known), catalog_ids=known)}
 
 
 class RecordedModel(HypothesisModel):
-    """Модель на записанных ответах: без сети и без оплаты.
-
-    Ключ ответа — SHA-256 сериализованных сообщений. Если ответа нет, запрос дописывается в файл
-    запросов, а вызов завершается кодом unavailable. Так один прогон собирает запросы, а следующий
-    воспроизводит ответы, записанные моделью в изолированном контексте.
-    """
+    """Используем исходный расход для тех же проверок бюджета. Сетевого клиента нет."""
 
     def __init__(self, config, base=Path.cwd()):
-        self.config = config
-        self.version = config["model_version"]
-        self.input_price = self.output_price = 0.0
-        self.reserve = 0.0
-        self.responses_path = base / config["responses"]
-        self.requests_path = base / config.get("requests", config["responses"].replace("responses", "requests"))
+        path = base / config["responses"]
+        super().__init__(dict(config, kind="recorded"), path)
         self.responses = {}
-        if self.responses_path.exists():
-            for line in self.responses_path.read_text(encoding="utf-8").splitlines():
-                if line.strip():
-                    row = json.loads(line)
-                    self.responses[row["request_sha256"]] = row
-        self.recorded = set()
+        for row in jsonl(path):
+            key = row["analysis_id"], row["call"]
+            if key in self.responses:
+                raise ValueError(f"Дублируется запись {key}")
+            self.responses[key] = row
 
-    def _complete(self, messages, timeout):
-        key = sha256(json_bytes(messages))
-        n_in = math.ceil(len(json_bytes(messages)) / 4)
+    def _complete(self, request, timeout):
+        key = self.analysis_id, self.call_number
         row = self.responses.get(key)
-        if row is not None and self.config.get("log_used") and key not in self.recorded:
-            self.recorded.add(key)
-            with (Path.cwd() / self.config["log_used"]).open("a", encoding="utf-8", newline="\n") as file:
-                file.write(json.dumps({"request_sha256": key, "messages": messages}, ensure_ascii=False) + "\n")
-        if row is None:
-            if key not in self.recorded:
-                self.recorded.add(key)
-                self.requests_path.parent.mkdir(parents=True, exist_ok=True)
-                with self.requests_path.open("a", encoding="utf-8", newline="\n") as file:
-                    file.write(json.dumps({"request_sha256": key, "messages": messages}, ensure_ascii=False) + "\n")
-            raise ToolError("unavailable")
-        return row["content"], self._usage(n_in, math.ceil(len(row["content"].encode("utf-8")) / 4))
-
-    def _usage(self, n_in, n_out, **extra):
-        return {"input_tokens": n_in, "output_tokens": n_out, "cost_usd": 0.0,
-                "cost_kind": "recorded_response_estimated_tokens", **extra}
+        if not row:
+            raise ValueError(f"Нет записи для {self.analysis_id}, вызов {self.call_number}")
+        if sha256(json_bytes(request)) != row["request_sha256"]:
+            raise ValueError(f"Изменился запрос {key}")
+        if row.get("error"):
+            raise ToolError(row["error"])
+        return row["content"], row["usage"].copy()

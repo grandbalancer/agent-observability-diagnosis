@@ -3,6 +3,8 @@ import json
 import re
 from datetime import date, timedelta
 
+from pydantic import BaseModel, Field
+
 from ..adapter import ReferenceContract
 from .junkie_schema import SCHEMA
 from ..common import PROMPTS, bounded_history, filename
@@ -281,4 +283,47 @@ def reference_payload(context, complaint, config):
     return payload
 
 
-REFERENCE = ReferenceContract(PROMPTS["reference"]["text"], reference_payload, parse_reference)
+class DateRange(BaseModel, extra="forbid"):
+    gte: str | None
+    lt: str | None
+
+
+class EventRange(DateRange):
+    event: str | None
+
+
+class Filters(BaseModel, extra="forbid"):
+    format: str | None
+    source_type: str | None
+    doc_type: str | None
+    filename: str | None
+    uploaded_at: DateRange | None
+    content_date: EventRange | None
+
+
+class Reference(BaseModel, extra="forbid"):
+    action: str | None
+    doc_ids: list[str] = Field(max_length=5)
+    filters: Filters
+
+
+def rank_catalog(rows, context, complaint):
+    query = set(words(context["query"]))
+    shown = set(context["final"]["doc_ids"])
+    seen = set(context.get("read_doc_ids", []))
+    titles = {row[0]: {"path": row[1]} for row in rows}
+    named = named_document("", complaint, titles)
+
+    def priority(row):
+        doc_id, title = row[:2]
+        if doc_id == named or title.casefold() in complaint.casefold() or doc_id in complaint:
+            return 0, 0
+        if doc_id in shown:
+            return 1, 0
+        return 2 if doc_id in seen else 3, -len(query.intersection(words(title)))
+
+    return sorted(rows, key=priority)
+
+
+REFERENCE = ReferenceContract(PROMPTS["reference"]["text"], reference_payload, parse_reference,
+                              Reference, rank_catalog)

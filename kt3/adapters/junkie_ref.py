@@ -310,6 +310,8 @@ class Sandbox:
                                      if k in ("action", "search_text", "filters", "order_by")},
                            "final": {"action": trace["final"]["action"], "has_more": trace["final"]["has_more"],
                                      "doc_ids": [row["doc_id"] for row in trace["final"]["results"]]},
+                           "read_doc_ids": trace["spans"].get("search_documents", {}).get(
+                               "metadata", {}).get("read_doc_ids", []),
                            "catalog": owner_catalog(trace, source)}
 
     def accept_reference(self, trace, source, reference, proposal):

@@ -6,8 +6,13 @@ from .common import json_bytes, sha256
 from .runtime import Limits, Runtime, ToolError
 
 
-def analyze(trace_id, complaint, sandbox: AgentAdapter, *, mode="service", limits=None, model=None, reference_matches=None):
+def analyze(trace_id, complaint, sandbox: AgentAdapter, *, mode="service", limits=None, model=None, reference_matches=None,
+            analysis_id=None):
     rt = Runtime(limits or Limits())
+    if analysis_id:
+        rt.analysis_id = analysis_id
+    if model:
+        model = model.for_analysis(rt.analysis_id)
     steps = sandbox.description.steps
     types = sandbox.description.failure_types
     findings = {}

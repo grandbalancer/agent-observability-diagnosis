@@ -10,6 +10,8 @@ class ReferenceContract:
     prompt: str
     payload: Callable
     parse: Callable
+    schema: type
+    rank: Callable
 
 
 @dataclass(frozen=True)

@@ -3,6 +3,8 @@ import argparse
 import json
 import os
 import platform
+from concurrent.futures import ThreadPoolExecutor
+from copy import copy
 from dataclasses import asdict
 from datetime import datetime, timezone
 from pathlib import Path
@@ -85,12 +87,16 @@ def run_dev(args, cases, gold, agent, modes, model, summary):
                 return not check_agent(candidate, agent_row, agent.fixtures[request["fixture_id"]])
 
             for mode in modes:
-                reports = [
-                    analyze(trace["trace_id"], case["complaint"], adapter, mode=mode,
-                            model=model if mode != "baseline" else None,
-                            reference_matches=judge if mode == "known" else None)
-                    for _ in range(args.repeats)
-                ]
+                def diagnose(i):
+                    return analyze(trace["trace_id"], case["complaint"], copy(adapter), mode=mode,
+                                   model=model if mode != "baseline" else None,
+                                   reference_matches=judge if mode == "known" else None)
+
+                if model and mode != "baseline" and args.workers > 1:
+                    with ThreadPoolExecutor(args.workers) as pool:
+                        reports = list(pool.map(diagnose, range(args.repeats)))
+                else:
+                    reports = [diagnose(i) for i in range(args.repeats)]
                 count_model_calls(summary, reports)
                 for i, report in enumerate(reports, 1):
                     stream.write(json.dumps({"id": case_id, "repeat": i, **report}, ensure_ascii=False) + "\n")
@@ -135,6 +141,8 @@ def main():
     parser.add_argument("--mode", choices=("both", "ablation", "baseline", "service", "hypotheses", "known"), default="both")
     parser.add_argument("--repeats", type=int, choices=(1, 3), default=3)
     parser.add_argument("--case", action="append", help="Запустить указанный ID dev. Можно повторять")
+    parser.add_argument("--workers", type=int, choices=(1, 2, 3), default=1,
+                        help="Сколько независимых повторов одного кейса выполнять одновременно")
     parser.add_argument("--model-config", type=Path,
                         help="Явно включить внешнюю модель: выбор гипотез и предложение эталона итога")
     args = parser.parse_args()
@@ -157,14 +165,15 @@ def main():
     model = None
     if args.model_config:
         config = json.loads(args.model_config.read_text(encoding="utf-8"))
-        model = RecordedModel(config) if config.get("kind") == "recorded" else HypothesisModel(config)
+        model = (RecordedModel(config) if config.get("kind") == "recorded"
+                 else HypothesisModel(config, args.out / "responses.jsonl"))
     started = perf_counter()
     timestamp = datetime.now(timezone.utc).isoformat()
     corpus = Corpus(args.junkie, args.cache)
     agent = JunkieRef(corpus)
     modes = {"both": ("baseline", "service"), "ablation": ("baseline", "hypotheses", "service")}.get(args.mode, (args.mode,))
     code_version = source_version()
-    summary = {"schema_version": 7, "started_at": timestamp, "python": platform.python_version(),
+    summary = {"schema_version": 8, "workers": args.workers, "started_at": timestamp, "python": platform.python_version(),
                "platform": platform.system(), "pypdf": corpus.pdf_version,
                "code_sha256": code_version, "junkie_commit": JUNKIE_COMMIT, "agent_code_fingerprint": agent.version,
                "corpus_sha256": corpus.digest, "service_dev_version": "1.4.1",
@@ -194,16 +203,16 @@ def main():
     summary["tool_timeouts_seconds"] = Runtime.TIMEOUTS
     summary["tool_call_limits"] = {**Runtime.CALL_LIMITS, "replay": summary["limits"]["replays"]}
     if model and not isinstance(model, RecordedModel):
-        summary["model_parameters"] = {**model.parameters, "temperature": model.parameters.get("temperature"),
+        summary["model_parameters"] = {**model.parameters, "response_format": "json_schema", "temperature": model.parameters.get("temperature"),
                                        "seed": model.parameters.get("seed")}
         endpoint = urlsplit(model.config["endpoint"])
         summary["model_api"] = {"protocol": "chat.completions", "gateway": model.config.get("gateway"),
                                 "endpoint": endpoint._replace(query="", fragment="").geturl(),
-                                "max_input_bytes": model.max_input_bytes,
+                                "max_input_tokens": model.max_input_tokens, "encoding": model.encoding.name,
                                 "expected_response_model": model.config.get("response_model", model.version),
                                 "omitted_parameters": [k for k in ("temperature", "seed", "top_p",
                                      "frequency_penalty", "presence_penalty", "stop", "response_format")
-                                     if k not in model.parameters],
+                                     if k not in summary["model_parameters"] or summary["model_parameters"][k] is None],
                                 "cost_basis": "estimate_from_usage_and_configured_rates"}
     summary["setup_duration_ms"] = (perf_counter() - started) * 1000
     args.out.mkdir(parents=True, exist_ok=True)
@@ -228,6 +237,8 @@ def main():
     summary["run_duration_ms"] = (perf_counter() - started) * 1000
     summary["run_cost_usd"] = sum(item["consensus"]["M10"]["total_cost_usd"] for item in summary.get("dev", {}).values())
     summary["run_cost_usd"] += sum(item["cost_usd"] for item in summary.get("scenarios", {}).values())
+    if model and model.responses_path.exists():
+        summary["model_responses_sha256"] = sha256(model.responses_path.read_bytes())
     write_json(args.out / "summary.json", summary)
     print(f"Отчёт: {args.out / 'summary.json'}")
     return 0 if valid else 1
