@@ -46,6 +46,8 @@ def replay(shop: ModuleType, task: dict, steps: list[dict]) -> dict:
         "steps": [{"name": step["tool"], "input": step["arg"], "output": event["obs"], "error": event["error"]}
                   for step, event in zip(steps, log)],
         "final": state["final"],
+        "state": {"returns": state["returns"], "cancelled": [
+            key for key, order in state["orders"].items() if order["status"] == "отменён"]},
     }
 
 

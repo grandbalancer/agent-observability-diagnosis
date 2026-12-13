@@ -10,6 +10,12 @@ from kt3.common import json_bytes, sha256
 from kt3.evidence import resolve
 
 
+class Link(BaseModel, extra="forbid"):
+    source: str
+    target: str
+    category: str
+
+
 class Profile(BaseModel, extra="forbid"):
     name: str
     guidance: str
@@ -18,7 +24,8 @@ class Profile(BaseModel, extra="forbid"):
     call: dict[str, str] = {}
     source: dict[str, tuple[int, int]] = {}
     tools: list[str] = []
-    links: list[tuple[str, str]] = []
+    links: list[Link] = []
+    terminal_error: str | None = None
 
 
 def field(obj, pointer, default=None):
@@ -45,6 +52,15 @@ def normalize(row, profile):
         call["error"] = call["error"] is True or call["error"] == "ERROR"
         steps.append(call)
     return dict(trace, steps=steps)
+
+
+def original_path(profile, path):
+    parts = path.split("/")
+    if parts[1] == "steps" and len(parts) >= 4:
+        steps = profile.fields.get("steps", "/steps")
+        attr = profile.call.get(parts[3], "/" + parts[3])
+        return f"{steps}/{parts[2]}{attr}" + "".join("/" + k for k in parts[4:])
+    return profile.fields.get(parts[1], "/" + parts[1]) + "".join("/" + k for k in parts[2:])
 
 
 def snapshot(repo, revision, paths):

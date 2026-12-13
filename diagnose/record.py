@@ -27,7 +27,7 @@ def main():
     for row in jsonl(args.input):
         trace = normalize(row, profile)
         files, problem = snapshot(args.repo, trace["sha"], profile.source)
-        if problem:
+        if problem and args.repo:
             parser.error(problem)
         data = model_data(trace, profile, "", files)
         key = fingerprint(data)
