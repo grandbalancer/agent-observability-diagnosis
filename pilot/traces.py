@@ -78,6 +78,7 @@ def normalize(row, session, run):
     trace["metadata"]["fixture_id"] = session.get("fixture_id")
     trace["model_steps"] = steps
     trace["calls"] = calls
+    trace["complete"] = raw.get("complete") is True
     for step in steps:
         if step["purpose"] == "choose" and "input" in step:
             trace["spans"]["choose"]["input"] = step["input"]

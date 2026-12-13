@@ -43,7 +43,12 @@ class RecordedClient:
                 or json.loads(messages[-1]["content"]) != saved["input"]):
             raise ValueError(f"Изменился вход {purpose}")
         self.calls.append(purpose)
-        if purpose == "query" and self.change:
+        if purpose == "choose" and self.change and "choose" in self.change:
+            doc_id = self.change["choose"]
+            if doc_id not in {c["doc_id"] for c in saved["input"]["candidates"]}:
+                raise ValueError("Файл отсутствовал среди кандидатов")
+            return {"action": "open", "doc_id": doc_id}
+        if purpose == "query" and self.change and "choose" not in self.change:
             return saved["output"] | self.change
         return saved["output"]
 
@@ -77,6 +82,7 @@ class Engine:
         documents = unpack(corpus_zip, root)
         self.archive = module.build_archive(root, documents)
         self.matches = module._matches
+        self.tokenize = module.tokenize
         if any(self.archive.documents[d["doc_id"]]["searchable"] != d["searchable"] for d in documents):
             raise ValueError("Не удалось восстановить индекс")
 
@@ -88,12 +94,14 @@ class Engine:
                 or metadata.get("fixture_id") != "base"):
             raise ValueError("Нужна версия и окружение full-02 base")
         if change is not None:
-            if set(change) not in ({"query"}, {"filters"}):
+            if set(change) not in ({"query"}, {"filters"}, {"choose"}):
                 raise ValueError("Меняем одно поле запроса")
             self.run(trace)
             plan = trace["model_steps"][0]["output"]
             if plan["action"] != "search":
                 raise ValueError("В исходном плане нет поиска")
+            if "choose" in change and "choose" not in trace["spans"]:
+                raise ValueError("В записи нет шага выбора")
             if "filters" in change:
                 before, after = plan.get("filters", {}), change["filters"]
                 if not isinstance(after, dict) or sum(
@@ -121,6 +129,8 @@ class Engine:
                              metadata["timezone"], session["context"])
         if result["status"] != "ok":
             raise ValueError("Ошибка локального запуска")
+        if change and "choose" in change and "choose" not in client.calls:
+            raise ValueError("Шаг выбора не был вызван")
         if change is None:
             verify(trace, result, attempts)
         return {"action": result["action"], "result_doc_ids": result["result_doc_ids"],
