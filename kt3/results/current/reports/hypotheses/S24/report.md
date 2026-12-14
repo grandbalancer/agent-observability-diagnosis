@@ -1,7 +1,7 @@
 # Диагностика сбоя агента
 
-- Разбор `47981b8d04464294b553b5b4aa8c6b22`
-- Трейс `e12de1ceddfb4467bcbe3f82726c5514`
+- Разбор `8d169d48daa3431cae1fc2f94f76f7db`
+- Трейс `2938fa949f6c4f8e8bd80769045ce194`
 - Статус вероятно (`probable`)
 - Вид сбоя `prompt`
 - Корневой шаг `build_parse_prompt`
@@ -34,5 +34,18 @@
 - `build_parse_prompt.output.context` — `/trace/spans/build_parse_prompt/output/context` (SHA-256 `3bcf3825267637513fdf8a90563cd3f66b7595f166b60ab6e9385831fb67b950`)
 - `parse_query.output` — `/trace/spans/parse_query/output` (SHA-256 `356b23034a8ed0e770eb3b80cf5cc34ca8fab2eb2285e8a2fd256f4c4964b8fb`)
 - `compose_answer.output` — `/trace/spans/compose_answer/output` (SHA-256 `bfbdae6f28a784725f8c331cf31508ecd0e1eaf799d8604f760b332e586b9bd8`)
+
+## Один запуск и консенсус
+
+| Запуск | Вид / шаг / статус | Задержка, мс | Стоимость, USD |
+|---|---|---:|---:|
+| 1 | prompt / build_parse_prompt / probable | 0.51 | 0.000000 |
+| 2 | prompt / build_parse_prompt / probable | 0.50 | 0.000000 |
+| 3 | prompt / build_parse_prompt / probable | 0.49 | 0.000000 |
+| Консенсус | prompt / build_parse_prompt / probable | 1.50 | 0.000000 |
+
+Один запуск, мс: среднее 0.500250, min–max 0.492708–0.512083, σ 0.008472.
+
+Один запуск, USD: среднее 0.000000, min–max 0.000000–0.000000, σ 0.000000.
 
 [Журнал повторов](../../../predictions.jsonl)

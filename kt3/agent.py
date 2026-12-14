@@ -4,8 +4,9 @@ from datetime import datetime, timezone
 from time import perf_counter
 from uuid import uuid4
 
-from .common import (AGENT_MODEL, GENERATIONS, PROMPTS, STEPS, TOOL_STEPS,
-                     json_bytes, sha256, agent_version, bounded_history, SCHEMA)
+from .adapters.junkie_schema import AGENT_MODEL, GENERATIONS, STEPS, TOOL_STEPS, SCHEMA
+from .common import (PROMPTS,
+                     json_bytes, sha256, agent_version, bounded_history)
 from .corpus import matches
 from .query import document_title, parse
 

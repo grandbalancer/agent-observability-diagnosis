@@ -1,9 +1,13 @@
 from dataclasses import dataclass
 from collections import Counter
+from contextvars import ContextVar
+from datetime import datetime, timezone
 from time import perf_counter
 from uuid import uuid4
 
-from .common import GENERATIONS, STEPS, TOOL_STEPS
+
+
+capture = ContextVar("capture", default=None)
 
 
 class ToolError(Exception):
@@ -31,12 +35,18 @@ class Runtime:
     def __init__(self, limits=None):
         self.limits = limits or Limits()
         self.started = perf_counter()
+        self.observer = capture.get()
+        if self.observer:
+            self.observer.started = self.started
+            self.observer.timestamp = datetime.now(timezone.utc).isoformat()
         self.events = []
         self.calls = Counter()
         self.cost = 0.0
         self.replays = 0
         self.stop = None
         self.analysis_id = uuid4().hex
+        if self.observer:
+            self.observer.intake_ms = (perf_counter() - self.started) * 1000
 
     def check(self, reserve=0.0):
         if self.stop is None:
@@ -48,6 +58,12 @@ class Runtime:
                 self.stop = "cost_budget"
         if self.stop:
             raise ToolError("budget_exhausted")
+
+    def fits_replays(self, count, estimate):
+        return (self.replays + count <= self.limits.replays
+                and len(self.events) + count <= self.limits.steps
+                and self.cost + count * estimate.usd <= self.limits.usd
+                and perf_counter() - self.started + count * estimate.seconds <= self.limits.seconds)
 
     def call(self, name, function, *args, reserve=0.0, **kwargs):
         self.check(reserve)
@@ -65,6 +81,7 @@ class Runtime:
         started = perf_counter()
         event = {"name": name, "status": "ok", "error": None,
                  "input_tokens": 0, "output_tokens": 0, "cost_usd": 0.0}
+        result = None
         try:
             result = function(*args, **({"timeout": timeout} if name in self.MODEL_TOOLS else {}), **kwargs)
             if name == "replay":
@@ -97,74 +114,5 @@ class Runtime:
         finally:
             event["duration_ms"] = (perf_counter() - started) * 1000
             self.events.append(event)
-
-
-class Sandbox:
-    """Изолированный адаптер оценщика. Поломки и эталоны КТ-2 закрыты от диагноста."""
-
-    def __init__(self, agent, request, faults, variant=None, *, replay_timeouts=0, fault_schedule=None):
-        self._agent = agent
-        self._request = request
-        self._faults = faults
-        self._variant = variant or {}
-        self._replay_timeouts = replay_timeouts
-        self._fault_schedule = fault_schedule
-        self.trace, self._snapshot = agent.run(request, faults, variant=variant)
-        if fault_schedule is not None:
-            for span in self.trace["spans"].values():
-                if "model_parameters" in span:
-                    span["model_parameters"]["temperature"] = 0.5
-        self._replay_count = 0
-
-    def get_trace(self, trace_id):
-        if trace_id != self.trace["trace_id"]:
-            raise ToolError("not_found")
-        return self.trace
-
-    def read_source(self):
-        if not self._variant.get("source_access", True):
-            raise ToolError("unavailable")
-        return self._agent.fixtures[self._request["fixture_id"]]
-
-    def read_index(self, version):
-        if not self._variant.get("index_snapshot", True) or version != self.trace["metadata"]["index_version"]:
-            raise ToolError("unavailable")
-        return {key: {field: row.get(field) for field in (
-            "uploaded_at", "content_events", "searchable", "duplicate_of", "owner_id", "format",
-        )} for key, row in self._snapshot.items()}
-
-    def check_version(self, version):
-        return version == self._agent.version
-
-    def replay(self, overrides):
-        if (not self._variant.get("git_sha", True) or not self._variant.get("index_snapshot", True)
-                or not self._variant.get("source_access", True)):
-            raise ToolError("unavailable")
-        if (not isinstance(overrides, dict) or set(overrides).difference(STEPS)
-                or any(not isinstance(value, dict) for value in overrides.values())):
-            raise ToolError("invalid_arguments")
-        self._replay_count += 1
-        if self._replay_count <= self._replay_timeouts:
-            raise ToolError("timeout")
-        faults = self._faults
-        if self._fault_schedule is not None and not self._fault_schedule[(self._replay_count - 1) % len(self._fault_schedule)]:
-            faults = ()
-        trace, _ = self._agent.run(self._request, faults, overrides=overrides)
-        return trace
-
-
-def missing_io(trace):
-    spans = trace["spans"]
-    labels = []
-    if not trace["metadata"].get("git_sha"):
-        labels.append("git_sha")
-    for names, label in [(GENERATION_STEPS, "generation_io"), (TOOL_STEPS, "tool_io")]:
-        if any(name in names and ("input" not in span or "output" not in span)
-               for name, span in spans.items()):
-            labels.append(label)
-    if any(name not in spans for name in ("build_parse_prompt", "parse_query", "compose_answer")):
-        labels.append("required_spans")
-    return labels
-
-
-GENERATION_STEPS = GENERATIONS | {"build_parse_prompt", "build_answer_prompt"}
+            if self.observer:
+                self.observer.tool(self, started, event, args, result)

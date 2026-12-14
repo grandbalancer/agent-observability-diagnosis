@@ -1,0 +1,18 @@
+[
+  {
+    "check": [
+      "source:doc_017.format",
+      "eq",
+      "pdf"
+    ],
+    "passed": true
+  },
+  {
+    "check": [
+      "search_documents.rank.output.doc_ids",
+      "excludes",
+      "doc_017"
+    ],
+    "passed": true
+  }
+]

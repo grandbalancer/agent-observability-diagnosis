@@ -1,0 +1,17 @@
+[
+  {
+    "check": [
+      "search_documents[1].status_message",
+      "eq",
+      "invalid_arguments"
+    ],
+    "passed": true
+  },
+  {
+    "check": [
+      "search_documents[2].input.filters.source_type",
+      "missing"
+    ],
+    "passed": true
+  }
+]

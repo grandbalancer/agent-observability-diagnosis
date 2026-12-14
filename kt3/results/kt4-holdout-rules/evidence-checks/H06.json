@@ -1,0 +1,18 @@
+[
+  {
+    "check": [
+      "build_parse_prompt.metadata.prompt_version",
+      "ne_ref",
+      "git:prompts/parse.md.sha256"
+    ],
+    "passed": true
+  },
+  {
+    "check": [
+      "parse_query.output.action",
+      "eq",
+      "search"
+    ],
+    "passed": true
+  }
+]

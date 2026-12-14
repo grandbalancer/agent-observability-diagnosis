@@ -2,8 +2,9 @@ from collections import Counter
 from math import ceil
 from statistics import mean
 
-from .claims import supported
-from .common import STEPS, TYPES, json_bytes, sha256
+from .adapters.junkie_claims import supported
+from .adapters.junkie_schema import STEPS, TYPES
+from .common import json_bytes, sha256
 from .evidence import verify_citation
 
 
@@ -59,22 +60,47 @@ def signature(report):
 def consensus(reports):
     key, n = Counter(map(signature, reports)).most_common(1)[0]
     result = next(report for report in reports if signature(report) == key)
-    if n <= len(reports) // 2:
-        return dict(result, status="unresolved", failure_type=None, root_step=None, secondary=[])
-    return result
+    if n > len(reports) // 2:
+        return result
+    # Большинства нет: обоснование любого одного запуска не описывает итог, поэтому его не переносим.
+    # Оставляем только то, чего не хватало хотя бы в одном запуске.
+    problems = []
+    for report in reports:
+        problems += [p for p in report.get("problems", []) if p not in problems]
+    return dict(result, status="unresolved", failure_type=None, root_step=None, secondary=[],
+                step_verdicts={step: "unverified" for step in result.get("step_verdicts", {})},
+                findings=[], evidence=[], citations=[], reference=None, replay=[], replay_runs=[],
+                replay_count=0, events=[e for e in result.get("events", []) if e.get("name") != "replay"],
+                missing=sorted({field for report in reports for field in report.get("missing", [])}),
+                problems=problems, termination="no_consensus")
 
 
-def valid_report(report):
+def valid_report(report, *, schema_version=7):
     try:
-        return _valid_report(report)
+        return _valid_report(report, schema_version)
     except (KeyError, TypeError, ValueError, AttributeError, IndexError):
         return False
 
 
-def _valid_report(report):
+def thresholds(test):
+    """Порог серии из отчёта. В отчётах до КТ-4 правило не записано: 3 запуска — 3/3/0, 5 — 5/4/1."""
+    n = test.get("n")
+    if "high" in test or "low" in test:
+        high, low = test.get("high"), test.get("low")
+    else:
+        high, low = {3: (3, 0), 5: (4, 1)}.get(n, (None, None))
+    if all(type(v) is int for v in (n, high, low)) and 0 <= low < high <= n:
+        return n, high, low
+    return None
+
+
+def _valid_report(report, schema_version):
+    types = report.get("failure_types", TYPES)
+    if not isinstance(types, dict) or not types or (set(types) == set(STEPS) and types != TYPES):
+        return False
     if (not isinstance(report.get("analysis_id"), str) or not isinstance(report.get("trace_id"), str)
             or report.get("status") not in {"confirmed", "probable", "unresolved"}
-            or set(report.get("step_verdicts", {})) != set(STEPS)
+            or set(report.get("step_verdicts", {})) != set(types)
             or not all(v in {"ok", "fail", "absent", "unverified"} for v in report["step_verdicts"].values())
             or not all(isinstance(report.get(k), list)
                        for k in ("secondary", "evidence", "citations", "missing", "replay", "replay_runs", "events", "findings"))
@@ -88,7 +114,7 @@ def _valid_report(report):
     if report["replay_count"] != len(replay_events) or len(report["replay_runs"]) != sum(
             e.get("status") == "ok" for e in replay_events):
         return False
-    if root is not None and (root not in TYPES or TYPES[root] != report["failure_type"]
+    if root is not None and (root not in types or types[root] != report["failure_type"]
                              or report["step_verdicts"][root] != "fail"):
         return False
     if root is None and report["failure_type"] not in (None, "none"):
@@ -96,34 +122,107 @@ def _valid_report(report):
     if report["failure_type"] == "none" and (report.get("reference") or {}).get("kind") not in {
             "named_document", "model_reference"}:
         return False
-    if any(not isinstance(item, dict) or item.get("step") not in TYPES
-           or TYPES[item["step"]] != item.get("failure_type") for item in report["secondary"]):
+    if any(not isinstance(item, dict) or item.get("step") not in types
+           or types[item["step"]] != item.get("failure_type") for item in report["secondary"]):
         return False
-    if report["status"] == "confirmed":
-        if report["missing"] or not report["replay"] or not report["replay_runs"] or report["termination"] != "completed":
+    test = report["replay"][-1] if report["replay"] else {}
+    confirmed = report["status"] == "confirmed"
+    rule = thresholds(test)
+    combined = (rule is not None and len(test.get("steps", [])) > 1 and test.get("completed") == test.get("n")
+                and test.get("wrong_after", 99) <= rule[2])
+    if schema_version >= 7 and any(s.get("necessity") not in {"needed", "unchecked", "inconclusive", "masked"}
+                                   for s in report["secondary"]):
+        return False
+    if schema_version >= 7 and not combined:
+        if (any(s["necessity"] != "unchecked" for s in report["secondary"])
+                or any(r.get("phase") == "necessity" for r in report["replay_runs"])):
+            return False
+    if confirmed or combined or "necessity_checks" in test:
+        if confirmed and (report["missing"] or not report["replay"] or not report["replay_runs"]
+                          or report["termination"] != "completed"):
             return False
         runs = report["replay_runs"]
         if (any(type(row.get("correct")) is not bool or not isinstance(row.get("trace_id"), str) for row in runs)
                 or len({row["trace_id"] for row in runs}) != len(runs)):
             return False
-        original = [row for row in runs if not row["substitutions"]]
+        confirmation = [row for row in runs if row.get("phase", "confirmation") == "confirmation"]
+        original = [row for row in confirmation if not row["substitutions"]]
         test = report["replay"][-1]
-        n = test["n"]
-        if n not in (3, 5) or len(original) != n:
+        rule = thresholds(test)
+        if rule is None:
             return False
-        high, low = (3, 0) if n == 3 else (4, 1)
+        n, high, low = rule
+        plan_rule = (report.get("replay_plan") or {}).get("rule")
+        if (len(original) != n or any(thresholds(item) != rule for item in report["replay"])
+                or (plan_rule is not None and (plan_rule.get("n"), plan_rule.get("high"), plan_rule.get("low")) != rule)):
+            return False
         wrong = sum(not row["correct"] for row in original)
         if test["wrong_before"] != wrong:
             return False
         if root is None or not test["steps"] or test["steps"][0] != root or list(test["overrides"]) != test["steps"]:
             return False
-        repaired = [row for row in runs if row["substitutions"] == test["steps"]]
+        repaired = [row for row in confirmation if row["substitutions"] == test["steps"]]
         override_hash = sha256(json_bytes(test["overrides"]))
         if any(row["overrides_sha256"] != override_hash for row in repaired):
             return False
         root_failures = sum(root in row["failed_steps"] for row in original)
         wrong_after = sum(not row["correct"] for row in repaired)
         jointly_wrong = sum(root in row["failed_steps"] and not row["correct"] for row in original)
+        if schema_version >= 7 and combined:
+            # Проверяем общий исходный блок и каждую накопленную подстановку до успеха.
+            if len(confirmation) != n * (len(test["steps"]) + 1) or original != confirmation[:n]:
+                return False
+            for i in range(1, len(test["steps"]) + 1):
+                prefix = test["steps"][:i]
+                digest = sha256(json_bytes({s: test["overrides"][s] for s in prefix}))
+                batch = confirmation[i * n:(i + 1) * n]
+                if any(r["substitutions"] != prefix or r["overrides_sha256"] != digest for r in batch):
+                    return False
+                if i < len(test["steps"]) and sum(not r["correct"] for r in batch) <= low:
+                    return False
+        if combined and schema_version >= 6 and "necessity_checks" not in test:
+            return False
+        if "necessity_checks" in test:
+            checks = test["necessity_checks"]
+            if not combined or [c["step"] for c in checks] != test["steps"]:
+                return False
+            trials = [r for r in runs if r.get("phase") == "necessity"]
+            if len(confirmation) + len(trials) != len(runs) or runs != confirmation + trials:
+                return False
+            for c in checks:
+                step = c["step"]
+                subset = {s: v for s, v in test["overrides"].items() if s != step}
+                digest = sha256(json_bytes(subset))
+                k = c["completed"]
+                if type(k) is not int or not 0 <= k <= n:
+                    return False
+                batch, trials = trials[:k], trials[k:]
+                errors = sum(not r["correct"] for r in batch)
+                if (any(r["omitted"] != step or r["overrides_sha256"] != digest or
+                        r["substitutions"] != list(subset) for r in batch)
+                        or c["overrides_sha256"] != digest or len(batch) != k or c["wrong"] != errors):
+                    return False
+                masks = [r["masked_by"] for r in batch] if schema_version >= 7 else []
+                if any(not isinstance(mask, list) or not set(mask) <= subset.keys() for mask in masks):
+                    return False
+                label = ("unchecked" if k < n else "needed" if errors >= high else
+                         "inconclusive" if errors > low else "masked" if any(masks) else "not_needed")
+                if c["necessity"] != label:
+                    return False
+            if trials:
+                return False
+            root_check = checks[0]["necessity"]
+            if root_check != "needed":
+                if (confirmed or report["status"] != "probable" or
+                        {"tool": "necessity", "error": "root_" + root_check} not in report["problems"]):
+                    return False
+            expected = [{"step": c["step"], "failure_type": types[c["step"]], "necessity": c["necessity"]}
+                        for c in checks[1:] if c["necessity"] != "not_needed"]
+            if schema_version < 7:
+                expected = [{"step": c["step"], "failure_type": c["failure_type"]}
+                            for c in expected if c["necessity"] == "needed"]
+            if report["secondary"] != expected:
+                return False
         return (len(repaired) == test["completed"] == n and jointly_wrong >= high and wrong >= high
                 and root_failures == test["root_failures"] >= high and wrong_after == test["wrong_after"] <= low)
     return True
@@ -145,6 +244,11 @@ def render(report, artifact_link=None):
     reference = report.get("reference")
     if report["failure_type"] == "none":
         lines += ["Сбой не найден: итог совпал с эталоном.", ""]
+    elif report["termination"] == "service_error":
+        lines += ["Разбор прервался ошибкой диагноста, шаги не проверены. Это отказ сервиса, а не вывод о трейсе.", ""]
+    elif report["termination"] == "no_consensus":
+        lines += ["Запуски разошлись, ни один диагноз не набрал большинства. Доказательства отдельных "
+                  "запусков в журнале повторов.", ""]
     elif report["status"] == "unresolved" and not report["findings"] and not report["missing"]:
         lines += ["Нарушений контракта по шагам не найдено, но полного эталона итога нет: жалоба не называет "
                   "проверяемый документ, а модель не подключена или её предложение не прошло проверку. "
@@ -161,7 +265,11 @@ def render(report, artifact_link=None):
         if reference.get("rejected"):
             lines += ["Отклонено при проверке по источнику — " + ", ".join(f"`{r}`" for r in reference["rejected"]) + ".", ""]
     if report["secondary"]:
-        lines += ["Вторые причины — " + ", ".join(f"`{item['step']}`" for item in report["secondary"]), ""]
+        lines += ["Вторые причины — " + ", ".join(
+            f"`{item['step']}` ({item.get('necessity', 'unchecked')})" for item in report["secondary"]), ""]
+    for problem in report.get("problems", []):
+        if problem["error"].startswith("root_"):
+            lines += [f"Необходимость подстановки корня не доказана (`{problem['error']}`).", ""]
     if report["missing"]:
         lines += ["Недостающие данные — " + ", ".join(f"`{field}`" for field in report["missing"]), ""]
     if report["status"] != "confirmed":
@@ -170,11 +278,11 @@ def render(report, artifact_link=None):
         }.get(report["mode"], "Для подтверждения требуются доступные данные и завершённые повторы по порогам К3."), ""]
     lines += ["| Шаг | Вердикт | Наблюдение и доказательство |", "| --- | --- | --- |"]
     findings = {item["step"]: item for item in report["findings"]}
-    for step in STEPS:
+    for step in report["step_verdicts"]:
         finding = findings.get(step, {})
         refs = finding.get("evidence", [f"{step}.output"])
         refs = [ref for ref in refs if ref in report["evidence"]]
-        reasons = [OBSERVATIONS[code] for code in finding.get("reasons", [])]
+        reasons = [OBSERVATIONS.get(code, code) for code in finding.get("reasons", [])]
         witnesses = sorted({c["document"] for c in finding.get("claims", []) if c["document"]})
         labels = {True: "есть", False: "нет", None: "нет данных"}
         for doc in witnesses:
@@ -189,6 +297,14 @@ def render(report, artifact_link=None):
     lines += ["", "## Повторы", "",
         f"Попытки запуска агента — {report['replay_count']}.",
               ""]
+    if report.get("replay_plan"):
+        plan, actual = report["replay_plan"], report["replay_actual"]
+        lines += [f"План — до {plan['attempts']} попыток, {plan['seconds']:.3f} с, {plan['usd']:.5f} USD. "
+                  f"Факт — {actual['attempts']} попыток, {actual['seconds']:.3f} с, {actual['usd']:.5f} USD.", ""]
+        if "retry_reserve" in plan:
+            lines.append(f"Основной план — {plan['nominal_attempts']}, резерв на ретраи — {plan['retry_reserve']}.")
+        if plan["deferred_candidates"]:
+            lines.append("Отложены по бюджету: " + ", ".join(plan["deferred_candidates"]) + ".")
     if report["replay"]:
         lines += ["| Подстановка | Повторов | Неверный корень | Неверный итог до | Неверный итог после |",
                   "| --- | ---: | ---: | ---: | ---: |"]
@@ -196,6 +312,12 @@ def render(report, artifact_link=None):
             after = f"{run['wrong_after']}/{run['completed']}" if "completed" in run else "—"
             lines.append(f"| {', '.join(run['steps']) or 'чистый контроль'} | {run['n']} | "
                          f"{run['root_failures']} | {run['wrong_before']} | {after} |")
+        for check in report["replay"][-1].get("necessity_checks", []):
+            outcome = (f"неверных итогов {check['wrong']}/{check['completed']}"
+                       if check["completed"] else "нет завершённых повторов")
+            reason = f" ({check['reason']})" if check.get("reason") else ""
+            lines.append(f"- Без `{check['step']}` {outcome}, необходимость подстановки — "
+                         f"`{check['necessity']}`{reason}.")
         applied = [test for test in report["replay"] if test["completed"]]
         if applied:
             last = applied[-1]["overrides"]
@@ -242,6 +364,8 @@ def score(rows, repeats=3):
         confirmed = report["status"] == "confirmed"
         can_confirm = preflight["reference_status"] == "confirmed"
         valid = valid_report(report)
+        counts["secondary_n"] += len(report["secondary"])
+        counts["secondary_needed"] += sum(valid and s.get("necessity") == "needed" for s in report["secondary"])
         if can_confirm and expected["failure_type"] != "none":
             counts["m3_n"] += 1
             counts["m3_good"] += confirmed and matches and valid
@@ -293,6 +417,7 @@ def score(rows, repeats=3):
         "M2": ratio(counts["m2_good"], counts["m2_n"]),
         "M2_failed_steps": ratio(counts["m2_fail_good"], counts["m2_fail_n"]),
         "M3": ratio(counts["m3_good"], counts["m3_n"]),
+        "M3_secondary_checked": ratio(counts["secondary_needed"], counts["secondary_n"]),
         "M4": ratio(counts["m4_bad"], counts["m4_n"]),
         "M5": ratio(counts["m5_good"], counts["m5_n"]),
         "M6": ratio(counts["m6_good"], counts["m6_n"]),

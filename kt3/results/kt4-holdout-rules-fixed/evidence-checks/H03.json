@@ -1,0 +1,18 @@
+[
+  {
+    "check": [
+      "index:doc_011.content_events",
+      "ne_ref",
+      "source:doc_011.content_events"
+    ],
+    "passed": true
+  },
+  {
+    "check": [
+      "search_documents.rank.output.doc_ids",
+      "excludes",
+      "doc_011"
+    ],
+    "passed": true
+  }
+]

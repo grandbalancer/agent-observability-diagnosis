@@ -4,13 +4,13 @@
 
 ## Запуск
 
-Python 3.10+. Нужен [ZIP коммита Junkie](https://github.com/qrvmil/junkie/archive/8f890da7a2e0f978eaf2ae74bf4b448334a420fb.zip) либо распакованный каталог. Харнесс сверяет SHA-256 каждого используемого файла корпуса с манифестом КТ-2. Текст извлекается локально, PDF читает `pypdf`. Для HTML используются сохранённые копии, обращения к исходным URL отсутствуют.
+Для воспроизводимости выбран Python 3.12. Нужен [ZIP коммита Junkie](https://github.com/qrvmil/junkie/archive/8f890da7a2e0f978eaf2ae74bf4b448334a420fb.zip) либо распакованный каталог. Харнесс сверяет SHA-256 каждого используемого файла корпуса с манифестом КТ-2. Текст извлекается локально, PDF читает `pypdf`. Для HTML используются сохранённые копии, обращения к исходным URL отсутствуют.
 
 ```sh
-python -m pip install -r kt3/requirements.txt
-python kt2/service_eval/scripts/validate.py
-python -m unittest kt3.test_kt3
-PYTHONHASHSEED=42 python -m kt3.run --junkie /path/to/junkie.zip --mode ablation --out kt3/results/local-run
+uv sync --frozen
+uv run python kt2/service_eval/scripts/validate.py
+uv run python -m unittest discover -s kt3 -t .
+PYTHONHASHSEED=42 uv run python -m kt3.run --junkie /path/to/junkie.zip --mode ablation --out kt3/results/local-run
 ```
 
 В PowerShell, если ZIP находится в стандартной папке загрузок:
@@ -18,27 +18,27 @@ PYTHONHASHSEED=42 python -m kt3.run --junkie /path/to/junkie.zip --mode ablation
 ```powershell
 $junkie = Get-ChildItem "$env:USERPROFILE\Downloads\junkie-8f890da7*.zip" | Select-Object -First 1
 $env:PYTHONHASHSEED = "42"
-python -m kt3.run --junkie $junkie.FullName --mode ablation --out kt3/results/local-run
+uv run python -m kt3.run --junkie $junkie.FullName --mode ablation --out kt3/results/local-run
 ```
 
 Для прогона одного B0:
 
 ```sh
-PYTHONHASHSEED=42 python -m kt3.run --junkie /path/to/junkie.zip --mode baseline --out kt3/results/local-b0
+PYTHONHASHSEED=42 uv run python -m kt3.run --junkie /path/to/junkie.zip --mode baseline --out kt3/results/local-b0
 ```
 
-В режиме `ablation` сравниваются B0, гипотезы и сервис. `hypotheses` использует расширенные правила без повторов. Режим `service` добавляет повторы. Без параметра `--mode ablation` запускаются B0 и система на dev и семи сценариях. При повторе выбирайте новый каталог для отчётов. `--suite dev` и `--suite scenarios` запускают один набор. `--case S17 --case S39` задаёт подвыборку dev. `--mode hypotheses` измеряет диагностический этап без повторов. `--mode known` дополнительно проверяет итог повторов по эталону агента Junkie. `--cache /path/to/corpus-cache.json` сохраняет локальный кэш извлечённого текста. Хеши исходников проверяются и при чтении кэша.
+В режиме `ablation` сравниваются B0, гипотезы и сервис. `hypotheses` использует расширенные правила без повторов. Режим `service` добавляет повторы. Без параметра `--mode ablation` запускаются B0 и система на dev и восьми сценариях. При повторе выбирайте новый каталог для отчётов. `--suite dev` и `--suite scenarios` запускают один набор. `--case S17 --case S39` задаёт подвыборку dev. `--mode hypotheses` измеряет диагностический этап без повторов. `--mode known` дополнительно проверяет итог повторов по эталону агента Junkie. `--cache /path/to/corpus-cache.json` сохраняет локальный кэш извлечённого текста. Хеши исходников проверяются и при чтении кэша.
 
 ### Сохранённый прогон
 
-Используем dev 1.4 и движок диагностики `local-contract-checks-v3`. Допущены 52 из 54 кейсов. Три режима и три повтора дают 468 опубликованных отчётов, `python -m kt3.claims` принимает все. Метрики и выводы представлены в §8.3 design doc. Прогон выполнен на macOS и Python 3.12. Хеши кода и промптов не зависят от переводов строк (`.gitattributes` фиксирует LF). Разметчикам выдаются только карточки текущей версии.
+В [`results/current`](results/current/summary.json) лежит прогон dev 1.4.1 после ревью КТ-3. На той же выборке проверили [правила](results/kt4-rules/summary.json) и [сервис с Sol](results/kt4-sol/summary.json) с трейсингом. Из 54 кейсов прошли допуск 52. Три режима и три запуска на кейс дают 468 разборов. [Инструкция КТ-4](../kt4/README.md) описывает запуск и воспроизведение по `analysis_id`.
 
 - [Метрики и конфигурация](results/current/summary.json), [допуск и проверочные подстановки](results/current/preflight.json), [три повтора](results/current/predictions.jsonl).
 - [Сценарии системы](results/current/scenarios-service.json) и [сценарии B0](results/current/scenarios-baseline.json).
 - [Отчёт S01](results/current/reports/service/S01/report.md), [сохранённые значения S01](results/current/traces/S01.json) и [результаты содержательной проверки S01](results/current/evidence-checks/S01.json).
 - [Отчёт S39](results/current/reports/service/S39/report.md) показывает, как две подстановки устраняют составной сбой.
 - [Отчёт S02](results/current/reports/service/S02/report.md) показывает ответ без эталона: нарушений по шагам нет, но вывод «сбой не найден» не делается.
-- [Прогон GPT 6.2 Sol](results/gpt-6.2-sol/summary.json), [отчёт S02](results/gpt-6.2-sol/reports/service/S02/report.md), [журнал вызовов](results/gpt-6.2-sol/predictions.jsonl) и [сценарии](results/gpt-6.2-sol/scenarios-service.json).
+- [Прогон GPT 6.2 Sol на версии КТ-3](results/gpt-6.2-sol/summary.json), [отчёт S02](results/gpt-6.2-sol/reports/service/S02/report.md), [журнал вызовов](results/gpt-6.2-sol/predictions.jsonl) и [сценарии](results/gpt-6.2-sol/scenarios-service.json).
 
 В `summary.json` сохранены версии кода и данных, промпты, параметры, лимиты, стоимость и время прогона. ID трейсов и длительность меняются между запусками. Допуск рассчитывается по тем же входам. Для модели совпадение диагнозов между повторами показывает M8.
 
@@ -53,12 +53,18 @@ PYTHONHASHSEED=42 python -m kt3.run --junkie /path/to/junkie.zip --mode baseline
 5. «Сбой не найден» ставится только при полном эталоне итога: файл из жалобы найден в источнике или эталон модели принят после проверки. Без эталона ответ `unresolved`. Отдельная метрика `M6_false_none` считает «сбой не найден» на кейсах со сбоем.
 6. `M7_human` и H0 требуют людей. Для [H0](h0.md) есть пять фиксированных кейсов, [карточки](h0-cards/cards.md) и форма замера. Пробный замер в режиме H0 провели авторы: 30 минут на пять кейсов, результаты в протоколе. Для [ручной проверки M7](m7-human.md) зафиксированы 10 отчётов и соответствующие данные. Каждый из двух проверяющих независимо оценивает, подтверждают ли приведённые значения диагноз.
 
+### Проверка после ревью КТ-4
+
+В КТ-4 у обоих прогонов с трейсингом схема 8. При успешной комбинации проверяем каждую подстановку отдельно. Корень подтверждаем только при `needed`. Во вторых причинах сохраняем `needed`, `masked`, `unchecked` и `inconclusive`. Метрика `M3_secondary_checked` учитывает только доказанные подстановки среди оставшихся вторых причин. План включает резерв на ретраи. В dev 1.4.1 статус таймаута в S30 заменил ссылку на длительность.
+
+Команда `uv run python -m kt4.check_saved` проверяет код на сохранённых трейсах. Она использует старый допуск, записанную выдачу поиска и доступные фрагменты. [Результаты](../kt4/regression.json) хранятся отдельно от замеров на полном корпусе. Замеры перед заморозкой приведены в [сравнении](../kt4/freeze.md).
+
 ### Проверка конкретного значения
 
 В отчёте рядом с именем поля напечатаны его JSON Pointer и SHA-256 значения. Например, точная выдача поиска в S01:
 
 ```sh
-python -m kt3.evidence kt3/results/current/traces/S01.json /trace/spans/search_documents/output/results
+uv run python -m kt3.evidence kt3/results/current/traces/S01.json /trace/spans/search_documents/output/results
 ```
 
 `M7_resolved` проверяет JSON Pointer и хеш по записанному артефакту. Неразрешимые ссылки остаются в отчёте и считаются ошибками. `M7_required` проверяет полноту обязательных ссылок. `M7_case` объединяет совпадение диагноза, полноту ссылок и заранее заданные [условия на данных кейса](../kt2/service_eval/evidence_checks.jsonl). Результаты условий лежат в `evidence-checks/Sxx.json`. Достаточность аргументации в отчёте оценивает `M7_human`. Валидатор `confirmed` сверяет счётчики с журналом повторов и хешем фактически переданных подстановок.
@@ -66,7 +72,7 @@ python -m kt3.evidence kt3/results/current/traces/S01.json /trace/spans/search_d
 Файл `trace-hashes.json` содержит SHA-256 записанных артефактов, а его хеш закреплён в summary.json. Отдельная команда проверяет отчёты без gold и перезапуска диагноста:
 
 ```sh
-python -m kt3.claims kt3/results/current --mode service
+uv run python -m kt3.claims kt3/results/current --mode service
 ```
 
 M7_claims считается среди отчётов с fail. Для каждой причины проверяются шаг, обязательные операнды, указатели, хеши и результат предиката по сохранённым значениям. Предикаты те же, что у диагноста, поэтому M7_claims показывает согласованность отчёта с данными. Правильность по эталону кейса показывает `M7_case`. Для пропущенного документа дополнительно проверяются владелец, фильтры, связь документа с запросом/жалобой либо расхождение со снимком и выдачей. Утверждение с корректной ссылкой и ложным предикатом проваливает оценку. Статус confirmed требует уникальных ID повторов, совпадения счётчиков с событиями, неверного корня и итога в одних и тех же исходных прогонах и проверенных подстановок.
@@ -85,7 +91,7 @@ M7_claims считается среди отчётов с fail. Для кажд�
 | `read_index(version: str)` | Метаданные снимка, которые видел агент | `unavailable`, `timeout` | 2 с | 1 |
 | `replay(overrides: dict[str, dict])` | Трейс повторного запуска и финальный результат | `unavailable`, `invalid_arguments`, `timeout` | 10 с | ≤30, при временной ошибке один повтор в общем лимите |
 | `select_hypotheses(candidates, complaint, timeout: float)` | Упорядоченные шаги из переданного списка, usage и стоимость | `unavailable`, `timeout`, `invalid_arguments`, `invalid_response` | 20 с | ≤2 |
-| `propose_reference(context, complaint, timeout: float)` | Эталон итога `{action, doc_ids, filters}`, usage и стоимость. Вызывается, только если правила не нашли нарушений | `unavailable`, `timeout`, `invalid_arguments`, `invalid_response`, `input_too_large` | 20 с | 1 |
+| `propose_reference(context, complaint, contract, timeout: float)` | Эталон итога `{action, doc_ids, filters}`, usage и стоимость. Вызывается, только если правила не нашли нарушений | `unavailable`, `timeout`, `invalid_arguments`, `invalid_response`, `input_too_large` | 20 с | 1 |
 
 `search_documents(query, filters, order_by, limit=5)` в адаптере Junkie возвращает `status`, `results`, `has_more`, `attempts` и при ошибке `error`. В контракте три кода ошибки: `timeout`, `unavailable`, `invalid_arguments`. В обычном поиске один вызов, в сценарии повторного вызова максимум два. Поиск и ранжирование выполняются внутри `replay` и учитываются в его лимите 10 с. Владелец задаётся из сессии до ранжирования. В тестах поломки изменяют работу только изолированного локального снимка. `get_document` из контракта Junkie в поисковом пути КТ-3 не вызывается.
 
@@ -93,11 +99,11 @@ M7_claims считается среди отчётов с fail. Для кажд�
 
 ## Внешняя модель
 
-В прогоне через CLIProxyAPI использовали `gpt-6.2-sol` с `reasoning_effort=medium` и лимитом 384 токена. Параметры и результаты сохранены в [summary.json](results/gpt-6.2-sol/summary.json).
+В прогоне через CLIProxyAPI использовали `gpt-6.2-sol` с `reasoning_effort=medium` и лимитом 384 токена. Параметры и результаты сохранены в [сводке КТ-4](results/kt4-sol/summary.json).
 
 Для повторного запуска задайте клиентский ключ прокси в переменной `DIAGNOSIS_API_KEY`.
 
 ```sh
-PYTHONHASHSEED=42 python -m kt3.run --junkie /path/to/junkie.zip --mode ablation --model-config kt3/model_runs/gpt-6.2-sol/config.json --out kt3/results/local-run-gpt-6.2-sol
-python -m kt3.claims kt3/results/local-run-gpt-6.2-sol --mode service
+PYTHONHASHSEED=42 uv run python -m kt3.run --junkie /path/to/junkie.zip --mode ablation --model-config kt3/model_runs/gpt-6.2-sol/config.json --out kt3/results/local-run-gpt-6.2-sol
+uv run python -m kt3.claims kt3/results/local-run-gpt-6.2-sol --mode service
 ```

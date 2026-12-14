@@ -1,9 +1,9 @@
 {
   "trace": {
-    "trace_id": "bd040e3441d24e22aef277e0c6959df5",
-    "started_at": "2026-12-01T17:48:16.929971+00:00",
+    "trace_id": "7a5e9d78cdf54db7b1bf15d1fe6c6bf8",
+    "started_at": "2026-12-12T22:17:07.949662+00:00",
     "metadata": {
-      "git_sha": "91e8dc1401d224131256be9d6ff04754e612553d",
+      "git_sha": "252590ea85add0d1d26926eaa75ac5d0df6de572",
       "config_hash": "57902e3b89d2ab506dc63ba110b41327a6f257d5fe8cf51154aa15c4a0181826",
       "now": "2026-10-24T12:00:00+03:00",
       "timezone": "Europe/Moscow",
@@ -44,7 +44,7 @@
         },
         "level": "DEFAULT",
         "status_message": null,
-        "duration_ms": 0.0195419997908175
+        "duration_ms": 0.017832964658737183
       },
       "parse_query": {
         "name": "parse_query",
@@ -75,7 +75,7 @@
         },
         "level": "DEFAULT",
         "status_message": null,
-        "duration_ms": 0.04295899998396635,
+        "duration_ms": 0.035125063732266426,
         "model": "junkie-ref-rules-v1",
         "model_parameters": {
           "temperature": 0,
@@ -106,7 +106,7 @@
         },
         "level": "DEFAULT",
         "status_message": null,
-        "duration_ms": 0.049291993491351604
+        "duration_ms": 0.04312500823289156
       },
       "search_documents": {
         "name": "search_documents",
@@ -328,7 +328,7 @@
         },
         "level": "DEFAULT",
         "status_message": null,
-        "duration_ms": 0.06550000398419797
+        "duration_ms": 0.05779101047664881
       },
       "build_answer_prompt": {
         "name": "build_answer_prompt",
@@ -368,7 +368,7 @@
         },
         "level": "DEFAULT",
         "status_message": null,
-        "duration_ms": 0.02154201501980424
+        "duration_ms": 0.02079096157103777
       },
       "compose_answer": {
         "name": "compose_answer",
@@ -403,7 +403,7 @@
         },
         "level": "DEFAULT",
         "status_message": null,
-        "duration_ms": 0.019875005818903446,
+        "duration_ms": 0.018540886230766773,
         "model": "junkie-ref-rules-v1",
         "model_parameters": {
           "temperature": 0,
@@ -422,7 +422,7 @@
       "has_more": false,
       "error": null
     },
-    "duration_ms": 0.6092920084483922,
+    "duration_ms": 0.6128749810159206,
     "cost_usd": 0.0
   },
   "source_manifest": {
@@ -2317,7 +2317,7 @@
     "complaint": "Ответа нет, хотя инструкция по yarn точно есть."
   },
   "code_reference": {
-    "git_sha": "91e8dc1401d224131256be9d6ff04754e612553d",
+    "git_sha": "252590ea85add0d1d26926eaa75ac5d0df6de572",
     "parse_template": {
       "path": "prompts/parse.md",
       "sha256": "a554dfe057f15031e77b92d9b1a6abcd957d0b660d4bcc6e24f747d75726421c",

@@ -1,0 +1,66 @@
+name: kt4-langfuse
+
+services:
+  db:
+    image: postgres:16.15-alpine
+    environment:
+      POSTGRES_DB: langfuse
+      POSTGRES_USER: langfuse
+      POSTGRES_PASSWORD: ${LANGFUSE_POSTGRES_PASSWORD:?Запустите kt4.setup_langfuse}
+    volumes:
+      - data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "langfuse", "-d", "langfuse"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+
+  langfuse:
+    image: langfuse/langfuse:2.95.11
+    depends_on:
+      db:
+        condition: service_healthy
+    ports:
+      - "127.0.0.1:3000:3000"
+    environment:
+      DATABASE_URL: postgresql://langfuse:${LANGFUSE_POSTGRES_PASSWORD:?}@db:5432/langfuse
+      HOSTNAME: 0.0.0.0
+      NEXTAUTH_URL: ${LANGFUSE_HOST:?}
+      NEXTAUTH_SECRET: ${LANGFUSE_NEXTAUTH_SECRET:?}
+      SALT: ${LANGFUSE_SALT:?}
+      ENCRYPTION_KEY: ${LANGFUSE_ENCRYPTION_KEY:?}
+      TELEMETRY_ENABLED: "false"
+      AUTH_DISABLE_SIGNUP: "true"
+      LANGFUSE_INIT_ORG_ID: kt4
+      LANGFUSE_INIT_ORG_NAME: KT4
+      LANGFUSE_INIT_USER_EMAIL: ${LANGFUSE_LOGIN_EMAIL:?}
+      LANGFUSE_INIT_USER_NAME: KT4
+      LANGFUSE_INIT_USER_PASSWORD: ${LANGFUSE_LOGIN_PASSWORD:?}
+      LANGFUSE_INIT_PROJECT_ID: ${LANGFUSE_PROJECT_ID:?}
+      LANGFUSE_INIT_PROJECT_NAME: Diagnosis
+      LANGFUSE_INIT_PROJECT_PUBLIC_KEY: ${LANGFUSE_PUBLIC_KEY:?}
+      LANGFUSE_INIT_PROJECT_SECRET_KEY: ${LANGFUSE_SECRET_KEY:?}
+      AGENT_PROJECT_ID: ${LANGFUSE_AGENT_PROJECT_ID:?}
+      AGENT_PUBLIC_KEY: ${LANGFUSE_AGENT_PUBLIC_KEY:?}
+      AGENT_SECRET_KEY: ${LANGFUSE_AGENT_SECRET_KEY:?}
+    # Langfuse создаёт один проект при старте. После миграций вызываем
+    # его инициализатор для агента, затем сервер создаёт проект диагноста.
+    command:
+      - /bin/sh
+      - -ec
+      - |
+        LANGFUSE_INIT_PROJECT_ID="$$AGENT_PROJECT_ID" \
+        LANGFUSE_INIT_PROJECT_NAME=Agent \
+        LANGFUSE_INIT_PROJECT_PUBLIC_KEY="$$AGENT_PUBLIC_KEY" \
+        LANGFUSE_INIT_PROJECT_SECRET_KEY="$$AGENT_SECRET_KEY" \
+        NEXT_RUNTIME=nodejs node -e 'require("./web/.next/server/instrumentation.js").register().then(() => process.exit(0))'
+        exec node ./web/server.js --keepAliveTimeout 110000
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3000/api/public/health').then(r => process.exit(r.ok ? 0 : 1))"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 30s
+
+volumes:
+  data:

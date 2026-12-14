@@ -1,9 +1,9 @@
 {
   "trace": {
-    "trace_id": "ff3bc9b58b194ecca71aa469eb7bc8b2",
-    "started_at": "2026-12-01T17:48:17.007571+00:00",
+    "trace_id": "435506b6317f446b9f7b7efea9de24b7",
+    "started_at": "2026-12-12T22:17:08.023653+00:00",
     "metadata": {
-      "git_sha": "91e8dc1401d224131256be9d6ff04754e612553d",
+      "git_sha": "252590ea85add0d1d26926eaa75ac5d0df6de572",
       "config_hash": "57902e3b89d2ab506dc63ba110b41327a6f257d5fe8cf51154aa15c4a0181826",
       "now": "2026-10-24T12:00:00+03:00",
       "timezone": "Europe/Moscow",
@@ -44,7 +44,7 @@
         },
         "level": "DEFAULT",
         "status_message": null,
-        "duration_ms": 0.02125001628883183
+        "duration_ms": 0.018291990272700787
       },
       "parse_query": {
         "name": "parse_query",
@@ -77,7 +77,7 @@
         },
         "level": "DEFAULT",
         "status_message": null,
-        "duration_ms": 0.039000005926936865,
+        "duration_ms": 0.026791938580572605,
         "model": "junkie-ref-rules-v1",
         "model_parameters": {
           "temperature": 0,
@@ -114,7 +114,7 @@
         },
         "level": "DEFAULT",
         "status_message": null,
-        "duration_ms": 0.05025000427849591
+        "duration_ms": 0.04666706081479788
       },
       "search_documents": {
         "name": "search_documents",
@@ -248,7 +248,7 @@
         },
         "level": "DEFAULT",
         "status_message": null,
-        "duration_ms": 0.087958003859967
+        "duration_ms": 0.08133403025567532
       },
       "build_answer_prompt": {
         "name": "build_answer_prompt",
@@ -344,7 +344,7 @@
         },
         "level": "DEFAULT",
         "status_message": null,
-        "duration_ms": 0.05445798160508275
+        "duration_ms": 0.05420797970145941
       },
       "compose_answer": {
         "name": "compose_answer",
@@ -443,7 +443,7 @@
         },
         "level": "DEFAULT",
         "status_message": null,
-        "duration_ms": 0.06958399899303913,
+        "duration_ms": 0.057165976613759995,
         "model": "junkie-ref-rules-v1",
         "model_parameters": {
           "temperature": 0,
@@ -498,7 +498,7 @@
       "has_more": false,
       "error": null
     },
-    "duration_ms": 0.7404999923892319,
+    "duration_ms": 0.6733749760314822,
     "cost_usd": 0.0
   },
   "source_manifest": {
@@ -2393,7 +2393,7 @@
     "complaint": "Показал пять файлов и не сказал, что есть ещё."
   },
   "code_reference": {
-    "git_sha": "91e8dc1401d224131256be9d6ff04754e612553d",
+    "git_sha": "252590ea85add0d1d26926eaa75ac5d0df6de572",
     "parse_template": {
       "path": "prompts/parse.md",
       "sha256": "a554dfe057f15031e77b92d9b1a6abcd957d0b660d4bcc6e24f747d75726421c",

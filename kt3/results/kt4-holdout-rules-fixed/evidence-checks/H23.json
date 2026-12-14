@@ -1,0 +1,18 @@
+[
+  {
+    "check": [
+      "parse_query.output.search_text",
+      "eq",
+      "linux"
+    ],
+    "passed": true
+  },
+  {
+    "check": [
+      "search_documents.output.results",
+      "excludes_doc",
+      "doc_064"
+    ],
+    "passed": true
+  }
+]

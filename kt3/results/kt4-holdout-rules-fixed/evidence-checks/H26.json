@@ -1,0 +1,9 @@
+[
+  {
+    "check": [
+      "search_documents.input.selected_ids",
+      "nonempty"
+    ],
+    "passed": true
+  }
+]

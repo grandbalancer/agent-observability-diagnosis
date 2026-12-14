@@ -1,0 +1,17 @@
+[
+  {
+    "check": [
+      "build_parse_prompt.output.schema",
+      "contains",
+      "source_type"
+    ],
+    "passed": true
+  },
+  {
+    "check": [
+      "parse_query.output.filters.source_type",
+      "missing"
+    ],
+    "passed": true
+  }
+]

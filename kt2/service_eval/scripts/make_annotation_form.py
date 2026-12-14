@@ -22,9 +22,10 @@ INSTRUCTIONS = """
 <li><b>Вид сбоя</b> — вид первого шага, чей выход неверен при верном входе: <code>retrieval</code>,
 <code>prompt</code>, <code>model</code>, <code>tool</code>. Если агент выполнил контракт — <code>none</code>.</li>
 <li><b>Корневой шаг</b> — шаг из таксономии. При <code>none</code> остаётся пустым.</li>
-<li><b>Готовность к проверке</b>: <code>ready</code> — данных карточки достаточно, чтобы сформулировать проверку;
-<code>missing_inputs</code> — явно не хватает исходных данных (нет источника или снимка, скрыты входы и выходы,
-нет <code>git_sha</code>); <code>unclear</code> — по карточке нельзя решить, какую гипотезу проверять.</li>
+<li><b>Готовность к проверке</b>: <code>ready</code> — в карточке есть <code>git_sha</code>, каталог источника,
+снимок индекса, а также вход и выход шага, который вы назвали корневым (для <code>none</code> — итог и эталонный
+документ в источнике); <code>missing_inputs</code> — хотя бы одного из этих значений нет (<code>null</code>);
+<code>unclear</code> — все данные есть, но по карточке нельзя решить, какую гипотезу проверять.</li>
 </ul>
 <p><code>null</code> в карточке означает недоступное значение. Каталоги источника и снимка индекса даны таблицами.</p>
 """
@@ -175,7 +176,7 @@ function render(full = true){
   const ordered = STEPS.filter(s => s in steps).concat(Object.keys(steps).filter(s => !STEPS.includes(s)));
   const owner = (c.metadata||{}).user_id;
   document.getElementById('main').innerHTML = `
-  <section class="panel"><div class="label">${c.id} · жалоба инженера</div><p class="complaint">${esc(c.complaint)}</p></section>
+  <section class="panel"><div class="label">Жалоба инженера (${c.id})</div><p class="complaint">${esc(c.complaint)}</p></section>
   <section class="panel"><div class="form">
     <label>Вид сбоя<select id="ft"><option value="">—</option>${['retrieval','prompt','model','tool','none'].map(v=>`<option ${a.failure_type===v?'selected':''}>${v}</option>`).join('')}</select></label>
     <label>Корневой шаг<select id="rs"><option value="">—</option>${STEPS.map(v=>`<option ${a.root_step===v?'selected':''}>${v}</option>`).join('')}</select></label>

@@ -1,0 +1,39 @@
+{
+  "n": 12,
+  "predictions_sha256": "2cfaf2de7f49d2273e1962bdc8fed185f2b24246b67daf2911985615df6a2d6a",
+  "passed": {
+    "n": 12,
+    "steps": {
+      "original": 0,
+      "trace": 0,
+      "rules": 0,
+      "sol": 1,
+      "diagnosis": 0
+    },
+    "attempted": 0,
+    "completed": 0,
+    "unchanged": 0,
+    "flipped": [],
+    "localized": []
+  },
+  "failed": {
+    "n": 0,
+    "steps": {
+      "original": 0,
+      "trace": 0,
+      "rules": 0,
+      "sol": 0,
+      "diagnosis": 0
+    },
+    "attempted": 0,
+    "completed": 0,
+    "unchanged": 0,
+    "flipped": [],
+    "localized": []
+  },
+  "exact": {
+    "passed": 12,
+    "restored": [],
+    "localized": []
+  }
+}

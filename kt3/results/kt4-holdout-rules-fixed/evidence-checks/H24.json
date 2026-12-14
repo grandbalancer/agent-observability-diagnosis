@@ -1,0 +1,17 @@
+[
+  {
+    "check": [
+      "search_documents.output.results",
+      "contains",
+      "doc_071"
+    ],
+    "passed": true
+  },
+  {
+    "check": [
+      "build_answer_prompt.output.data.results",
+      "empty"
+    ],
+    "passed": true
+  }
+]

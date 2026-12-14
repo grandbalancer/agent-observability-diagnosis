@@ -1,0 +1,14 @@
+{
+  "steps": {
+    "parse_query": "Разбор запроса и фильтров",
+    "search_documents": "Вызов поиска",
+    "search_documents.rank": "Отбор и порядок документов",
+    "build_answer_prompt": "Подготовка контекста для выбора",
+    "choose": "Выбор документа",
+    "get_document": "Открытие документа",
+    "metadata": "Извлечение текста и разметка документов"
+  },
+  "window": 128,
+  "pdf_min_letters": 100,
+  "pdf_min_fraction": 0.9
+}

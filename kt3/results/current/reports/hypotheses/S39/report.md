@@ -1,7 +1,7 @@
 # Диагностика сбоя агента
 
-- Разбор `1ef5453b1b58478299bf61a830ce474a`
-- Трейс `6859cac2201e43b6ad185ef84c044bb4`
+- Разбор `a0e135a0fa3347f6ab60ef6fb16b08cc`
+- Трейс `58a6e32404e1402d9b3b15da2d0ef624`
 - Статус вероятно (`probable`)
 - Вид сбоя `prompt`
 - Корневой шаг `build_parse_prompt`
@@ -9,7 +9,7 @@
 
 Эталон итога — явные ограничения запроса; фильтры `{'format': 'docx'}`.
 
-Вторые причины — `search_documents`
+Вторые причины — `search_documents` (unchecked)
 
 Для подтверждения требуются доступные данные и завершённые повторы по порогам К3.
 
@@ -51,5 +51,18 @@
 - `search_documents.output` — `/trace/spans/search_documents/output` (SHA-256 `adec53dce46147425827bbb1ae70b841204665a060ecde580dabfe4961ba1e8e`)
 - `build_answer_prompt.output` — `/trace/spans/build_answer_prompt/output` (SHA-256 `b6aaeb72d55dbd29b453b66b81ffbbc8db8ea925869406fd5276023c3603edfc`)
 - `compose_answer.output` — `/trace/spans/compose_answer/output` (SHA-256 `3ca26657c192d58625c043105a200546c6882f6c1e6950e05013e48918cc13c5`)
+
+## Один запуск и консенсус
+
+| Запуск | Вид / шаг / статус | Задержка, мс | Стоимость, USD |
+|---|---|---:|---:|
+| 1 | prompt / build_parse_prompt / probable | 0.45 | 0.000000 |
+| 2 | prompt / build_parse_prompt / probable | 0.42 | 0.000000 |
+| 3 | prompt / build_parse_prompt / probable | 0.42 | 0.000000 |
+| Консенсус | prompt / build_parse_prompt / probable | 1.28 | 0.000000 |
+
+Один запуск, мс: среднее 0.427153, min–max 0.415583–0.448875, σ 0.015371.
+
+Один запуск, USD: среднее 0.000000, min–max 0.000000–0.000000, σ 0.000000.
 
 [Журнал повторов](../../../predictions.jsonl)

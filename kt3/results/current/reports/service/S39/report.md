@@ -1,7 +1,7 @@
 # Диагностика сбоя агента
 
-- Разбор `cd67c8041680495eb1ec9f96e6ec5bd4`
-- Трейс `6859cac2201e43b6ad185ef84c044bb4`
+- Разбор `b165cae9d3a04036909d9f6ea32e1b2d`
+- Трейс `58a6e32404e1402d9b3b15da2d0ef624`
 - Статус подтверждено (`confirmed`)
 - Вид сбоя `prompt`
 - Корневой шаг `build_parse_prompt`
@@ -9,7 +9,7 @@
 
 Эталон итога — явные ограничения запроса; фильтры `{'format': 'docx'}`.
 
-Вторые причины — `search_documents`
+Вторые причины — `search_documents` (needed)
 
 | Шаг | Вердикт | Наблюдение и доказательство |
 | --- | --- | --- |
@@ -22,14 +22,19 @@
 
 ## Повторы
 
-Попытки запуска агента — 9.
+Попытки запуска агента — 15.
 
+План — до 28 попыток, 0.280 с, 0.00000 USD. Факт — 15 попыток, 0.009 с, 0.00000 USD.
+
+Основной план — 15, резерв на ретраи — 13.
 | Подстановка | Повторов | Неверный корень | Неверный итог до | Неверный итог после |
 | --- | ---: | ---: | ---: | ---: |
 | build_parse_prompt | 3 | 3 | 3 | 3/3 |
 | build_parse_prompt, search_documents | 3 | 3 | 3 | 0/3 |
+- Без `build_parse_prompt` неверных итогов 3/3, необходимость подстановки — `needed`.
+- Без `search_documents` неверных итогов 3/3, необходимость подстановки — `needed`.
 
-Точные подстановки — в журнале, analysis_id `cd67c8041680495eb1ec9f96e6ec5bd4`, поле `replay[].overrides`.
+Точные подстановки — в журнале, analysis_id `b165cae9d3a04036909d9f6ea32e1b2d`, поле `replay[].overrides`.
 
 ## Ссылки на доказательства
 
@@ -55,5 +60,18 @@
 - `search_documents.output` — `/trace/spans/search_documents/output` (SHA-256 `adec53dce46147425827bbb1ae70b841204665a060ecde580dabfe4961ba1e8e`)
 - `build_answer_prompt.output` — `/trace/spans/build_answer_prompt/output` (SHA-256 `b6aaeb72d55dbd29b453b66b81ffbbc8db8ea925869406fd5276023c3603edfc`)
 - `compose_answer.output` — `/trace/spans/compose_answer/output` (SHA-256 `3ca26657c192d58625c043105a200546c6882f6c1e6950e05013e48918cc13c5`)
+
+## Один запуск и консенсус
+
+| Запуск | Вид / шаг / статус | Задержка, мс | Стоимость, USD |
+|---|---|---:|---:|
+| 1 | prompt / build_parse_prompt / confirmed | 11.19 | 0.000000 |
+| 2 | prompt / build_parse_prompt / confirmed | 11.06 | 0.000000 |
+| 3 | prompt / build_parse_prompt / confirmed | 11.05 | 0.000000 |
+| Консенсус | prompt / build_parse_prompt / confirmed | 33.30 | 0.000000 |
+
+Один запуск, мс: среднее 11.100333, min–max 11.051916–11.192541, σ 0.065228.
+
+Один запуск, USD: среднее 0.000000, min–max 0.000000–0.000000, σ 0.000000.
 
 [Журнал повторов](../../../predictions.jsonl)

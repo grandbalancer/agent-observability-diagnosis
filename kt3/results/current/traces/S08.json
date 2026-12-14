@@ -1,9 +1,9 @@
 {
   "trace": {
-    "trace_id": "55c01ead0acc4633a6e2d58d96b04c03",
-    "started_at": "2026-12-01T17:48:16.812527+00:00",
+    "trace_id": "bfa6926d617e458c98bd7737808cdd75",
+    "started_at": "2026-12-12T22:17:07.842083+00:00",
     "metadata": {
-      "git_sha": "91e8dc1401d224131256be9d6ff04754e612553d",
+      "git_sha": "252590ea85add0d1d26926eaa75ac5d0df6de572",
       "config_hash": "57902e3b89d2ab506dc63ba110b41327a6f257d5fe8cf51154aa15c4a0181826",
       "now": "2026-10-24T12:00:00+03:00",
       "timezone": "Europe/Moscow",
@@ -83,7 +83,7 @@
         },
         "level": "DEFAULT",
         "status_message": null,
-        "duration_ms": 0.035208999179303646
+        "duration_ms": 0.034667085856199265
       },
       "parse_query": {
         "name": "parse_query",
@@ -129,7 +129,7 @@
         },
         "level": "DEFAULT",
         "status_message": null,
-        "duration_ms": 0.022167019778862596,
+        "duration_ms": 0.021792016923427582,
         "model": "junkie-ref-rules-v1",
         "model_parameters": {
           "temperature": 0,
@@ -160,7 +160,7 @@
         },
         "level": "DEFAULT",
         "status_message": null,
-        "duration_ms": 0.04491599975153804
+        "duration_ms": 0.042458996176719666
       },
       "search_documents": {
         "name": "search_documents",
@@ -384,7 +384,7 @@
         },
         "level": "DEFAULT",
         "status_message": null,
-        "duration_ms": 0.05970802158117294
+        "duration_ms": 0.05779194179922342
       },
       "build_answer_prompt": {
         "name": "build_answer_prompt",
@@ -424,7 +424,7 @@
         },
         "level": "DEFAULT",
         "status_message": null,
-        "duration_ms": 0.019749975763261318
+        "duration_ms": 0.019999919459223747
       },
       "compose_answer": {
         "name": "compose_answer",
@@ -467,7 +467,7 @@
         },
         "level": "DEFAULT",
         "status_message": null,
-        "duration_ms": 0.022624997654929757,
+        "duration_ms": 0.02162496093660593,
         "model": "junkie-ref-rules-v1",
         "model_parameters": {
           "temperature": 0,
@@ -494,7 +494,7 @@
       "has_more": false,
       "error": null
     },
-    "duration_ms": 0.5850419984199107,
+    "duration_ms": 0.612083007581532,
     "cost_usd": 0.0
   },
   "source_manifest": {
@@ -2389,7 +2389,7 @@
     "complaint": "Открыл не тот бланк: я просила второй, про исключение факультатива."
   },
   "code_reference": {
-    "git_sha": "91e8dc1401d224131256be9d6ff04754e612553d",
+    "git_sha": "252590ea85add0d1d26926eaa75ac5d0df6de572",
     "parse_template": {
       "path": "prompts/parse.md",
       "sha256": "a554dfe057f15031e77b92d9b1a6abcd957d0b660d4bcc6e24f747d75726421c",

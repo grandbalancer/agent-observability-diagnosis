@@ -17,9 +17,9 @@
   },
   {
     "check": [
-      "search_documents.latency",
-      "gt",
-      0
+      "search_documents.db.query.status_message",
+      "eq",
+      "timeout"
     ],
     "passed": true
   }

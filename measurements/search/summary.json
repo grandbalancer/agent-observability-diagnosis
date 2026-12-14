@@ -1,0 +1,7 @@
+{
+  "predictions_sha256": "afeb0f0378de871f151789c84669de29fcd54c9aba5d050bc845f047b7151a69",
+  "failed": 22,
+  "signals_on_failed": 6,
+  "passed": 106,
+  "signals_on_passed": 23
+}

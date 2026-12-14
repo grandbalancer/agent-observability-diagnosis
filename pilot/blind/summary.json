@@ -1,0 +1,46 @@
+{
+  "n": 20,
+  "predictions_sha256": "01f16e590c0f029dc90ec5b9e39889b53150bc3f6d2e20c0dfa48a57588c1075",
+  "passed": 12,
+  "failed": {
+    "n": 8,
+    "ids": [
+      "C02",
+      "C05",
+      "C06",
+      "C08",
+      "C09",
+      "C11",
+      "C15",
+      "C18"
+    ]
+  },
+  "step_coverage": {
+    "n": 7,
+    "ids": [
+      "C02",
+      "C05",
+      "C06",
+      "C08",
+      "C11",
+      "C15",
+      "C18"
+    ]
+  },
+  "false_signals": {
+    "n": 0,
+    "ids": []
+  },
+  "restored": {
+    "n": 3,
+    "ids": [
+      "C05",
+      "C11",
+      "C15"
+    ]
+  },
+  "regressed": {
+    "n": 0,
+    "ids": []
+  }
+}

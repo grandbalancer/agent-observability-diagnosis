@@ -1,0 +1,10 @@
+[
+  {
+    "check": [
+      "search_documents.output.results",
+      "any_missing",
+      "source"
+    ],
+    "passed": true
+  }
+]

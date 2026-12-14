@@ -1,0 +1,48 @@
+{
+  "n": 67,
+  "search_n": 58,
+  "methods": {
+    "bge_merged": {
+      "passed": 55,
+      "improved": 7,
+      "regressed": 1,
+      "hit_at_1": 50,
+      "hit_at_5": 55
+    },
+    "bge_original_thr": {
+      "passed": 30,
+      "improved": 6,
+      "regressed": 25,
+      "hit_at_1": 23,
+      "hit_at_5": 23
+    },
+    "mixed": {
+      "passed": 55,
+      "improved": 7,
+      "regressed": 1,
+      "hit_at_1": 40,
+      "hit_at_5": 55
+    },
+    "original": {
+      "passed": 49,
+      "improved": 0,
+      "regressed": 0,
+      "hit_at_1": 35,
+      "hit_at_5": 48
+    },
+    "turion_merged": {
+      "passed": 55,
+      "improved": 7,
+      "regressed": 1,
+      "hit_at_1": 44,
+      "hit_at_5": 55
+    },
+    "turion_original_thr": {
+      "passed": 46,
+      "improved": 6,
+      "regressed": 9,
+      "hit_at_1": 35,
+      "hit_at_5": 39
+    }
+  }
+}

@@ -1,0 +1,18 @@
+[
+  {
+    "check": [
+      "search_documents.level",
+      "eq",
+      "ERROR"
+    ],
+    "passed": true
+  },
+  {
+    "check": [
+      "search_documents.status_message",
+      "eq",
+      "unavailable"
+    ],
+    "passed": true
+  }
+]
