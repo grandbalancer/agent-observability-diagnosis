@@ -1,7 +1,7 @@
 # Диагностика сбоя агента
 
 - Разбор `7bd6e64cfc2f4d4fbea1451acb62011f`
-- Трейс `ee6781e49da34682bc296d684a8e74d8`
+- Трейс `9e92d552e0ad4abab713aeb51c52485b`
 - Статус подтверждено (`confirmed`)
 - Вид сбоя `retrieval`
 - Корневой шаг `search_documents.rank`
@@ -22,7 +22,7 @@
 
 Попытки запуска агента — 6.
 
-План — до 12 попыток, 0.120 с, 0.00000 USD. Факт — 6 попыток, 0.003 с, 0.00000 USD.
+План — до 12 попыток, 0.120 с, 0.00000 USD. Факт — 6 попыток, 0.005 с, 0.00000 USD.
 
 Основной план — 6, резерв на ретраи — 6.
 | Подстановка | Повторов | Неверный корень | Неверный итог до | Неверный итог после |
@@ -57,12 +57,12 @@
 
 | Запуск | Вид / шаг / статус | Задержка, мс | Стоимость, USD |
 |---|---|---:|---:|
-| 1 | retrieval / search_documents.rank / confirmed | 4.41 | 0.000608 |
-| 2 | retrieval / search_documents.rank / confirmed | 4.33 | 0.000608 |
-| 3 | retrieval / search_documents.rank / confirmed | 4.31 | 0.000608 |
-| Консенсус | retrieval / search_documents.rank / confirmed | 13.06 | 0.001824 |
+| 1 | retrieval / search_documents.rank / confirmed | 6.98 | 0.000608 |
+| 2 | retrieval / search_documents.rank / confirmed | 6.01 | 0.000608 |
+| 3 | retrieval / search_documents.rank / confirmed | 5.77 | 0.000608 |
+| Консенсус | retrieval / search_documents.rank / confirmed | 18.76 | 0.001824 |
 
-Один запуск, мс: среднее 4.352180, min–max 4.314375–4.407833, σ 0.040187.
+Один запуск, мс: среднее 6.253792, min–max 5.766500–6.982292, σ 0.524832.
 
 Один запуск, USD: среднее 0.000608, min–max 0.000608–0.000608, σ 0.000000.
 

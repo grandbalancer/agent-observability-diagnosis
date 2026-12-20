@@ -1,7 +1,7 @@
 {
   "trace": {
-    "trace_id": "b3436bee5e354caea5d25540ed419fa4",
-    "started_at": "2026-12-19T23:53:19.382137+00:00",
+    "trace_id": "90034f15a2fa4e7581716fe9a02e9a38",
+    "started_at": "2026-12-20T16:13:45.003056+00:00",
     "metadata": {
       "git_sha": "252590ea85add0d1d26926eaa75ac5d0df6de572",
       "config_hash": "57902e3b89d2ab506dc63ba110b41327a6f257d5fe8cf51154aa15c4a0181826",
@@ -44,7 +44,7 @@
         },
         "level": "DEFAULT",
         "status_message": null,
-        "duration_ms": 0.01708301715552807
+        "duration_ms": 0.02320896601304412
       },
       "parse_query": {
         "name": "parse_query",
@@ -75,7 +75,7 @@
         },
         "level": "DEFAULT",
         "status_message": null,
-        "duration_ms": 0.01391698606312275,
+        "duration_ms": 0.0219999928958714,
         "model": "junkie-ref-rules-v1",
         "model_parameters": {
           "temperature": 0,
@@ -104,7 +104,7 @@
         },
         "level": "DEFAULT",
         "status_message": null,
-        "duration_ms": 0.04079192876815796
+        "duration_ms": 0.051749986596405506
       },
       "search_documents": {
         "name": "search_documents",
@@ -318,7 +318,7 @@
         },
         "level": "DEFAULT",
         "status_message": null,
-        "duration_ms": 0.0499580055475235
+        "duration_ms": 0.06287498399615288
       },
       "build_answer_prompt": {
         "name": "build_answer_prompt",
@@ -342,7 +342,7 @@
         },
         "level": "DEFAULT",
         "status_message": null,
-        "duration_ms": 0.011124997399747372
+        "duration_ms": 0.01308403443545103
       },
       "compose_answer": {
         "name": "compose_answer",
@@ -369,7 +369,7 @@
         },
         "level": "DEFAULT",
         "status_message": null,
-        "duration_ms": 0.012749922461807728,
+        "duration_ms": 0.016959034837782383,
         "model": "junkie-ref-rules-v1",
         "model_parameters": {
           "temperature": 0,
@@ -388,7 +388,7 @@
       "has_more": false,
       "error": null
     },
-    "duration_ms": 0.5174170946702361,
+    "duration_ms": 0.6312920013442636,
     "cost_usd": 0.0
   },
   "source_manifest": {
