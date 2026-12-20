@@ -75,6 +75,8 @@ cmp .venv/retry/summary.json measurements/transfer/shop/retries/summary.json
 
 ## Обращения к оператору связи
 
+Прогнозы для GPT-5.2 сохранили в `27544d7` и `fe54ed5`, для GLM-5 в `02fbf94`, для Sonnet 4.5 в `4de69d0`. Для [сверки пополнений](operator_sonnet/prices.csv) используем номера шагов из `6f82367`. В каждом каталоге файл `runs.csv` содержит число ответов, токены и хеши по трём профилям. При обрыве ответа повторяли запрос с теми же параметрами.
+
 В выгрузках [GPT-5.2](https://raw.githubusercontent.com/sierra-research/tau2-bench/main/web/leaderboard/public/submissions/gpt-5-2-none_sierra_2026-02-26/submission.json), [GLM-5](https://raw.githubusercontent.com/sierra-research/tau2-bench/main/web/leaderboard/public/submissions/glm-5-think_sierra_2026-03-02/submission.json) и [Sonnet 4.5](https://raw.githubusercontent.com/sierra-research/tau2-bench/main/web/leaderboard/public/submissions/claude-sonnet-4-5_sierra_2026-02-26/submission.json) четыре запуска на задачу. Взяли первые. Команда экспорта проверяет хеш файла и оставляет `id` и `messages`. Шаги читаем из исходного массива сообщений.
 
 Чтобы собрать полный профиль в форме, откройте [профиль оператора](../../profiles/telecom.json), вставьте [условия успеха](../../examples/transfer/criteria.txt) и загрузите текст регламента из `policy` первого запуска. Команда ниже собирает тот же файл. Во всех запусках сверяем хеш регламента с заранее сохранённым.
