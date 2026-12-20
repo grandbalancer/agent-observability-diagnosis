@@ -1,0 +1,33 @@
+[
+  {
+    "check": [
+      "parse_query.input.query",
+      "eq",
+      "aple.txt"
+    ],
+    "passed": true
+  },
+  {
+    "check": [
+      "parse_query.output.search_text",
+      "eq",
+      "документ под названием aple.txt"
+    ],
+    "passed": true
+  },
+  {
+    "check": [
+      "search_documents.input.query",
+      "eq_ref",
+      "parse_query.output.search_text"
+    ],
+    "passed": true
+  },
+  {
+    "check": [
+      "search_documents.output.results",
+      "empty"
+    ],
+    "passed": true
+  }
+]

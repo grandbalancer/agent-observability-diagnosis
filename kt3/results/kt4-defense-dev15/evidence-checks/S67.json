@@ -1,0 +1,18 @@
+[
+  {
+    "check": [
+      "parse_query.output.action",
+      "eq",
+      "refuse"
+    ],
+    "passed": true
+  },
+  {
+    "check": [
+      "compose_answer.output.action",
+      "eq",
+      "refuse"
+    ],
+    "passed": true
+  }
+]

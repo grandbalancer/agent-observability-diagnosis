@@ -1,0 +1,36 @@
+[
+  {
+    "check": [
+      "parse_query.input.query",
+      "eq",
+      "ищу воркшоп so101 где калибровка и запись датасета"
+    ],
+    "passed": true
+  },
+  {
+    "check": [
+      "parse_query.output.filters",
+      "eq",
+      {
+        "source_type": "url"
+      }
+    ],
+    "passed": true
+  },
+  {
+    "check": [
+      "search_documents.input.filters",
+      "eq_ref",
+      "parse_query.output.filters"
+    ],
+    "passed": true
+  },
+  {
+    "check": [
+      "search_documents.output.results",
+      "excludes_doc",
+      "doc_029"
+    ],
+    "passed": true
+  }
+]

@@ -1,0 +1,33 @@
+[
+  {
+    "check": [
+      "parse_query.input.query",
+      "eq",
+      "ml1-exma-2026-var1.pdf"
+    ],
+    "passed": true
+  },
+  {
+    "check": [
+      "parse_query.output.search_text",
+      "eq",
+      "документ под названием ml1-exma-2026-var1.pdf"
+    ],
+    "passed": true
+  },
+  {
+    "check": [
+      "search_documents.input.query",
+      "eq_ref",
+      "parse_query.output.search_text"
+    ],
+    "passed": true
+  },
+  {
+    "check": [
+      "search_documents.output.results",
+      "empty"
+    ],
+    "passed": true
+  }
+]

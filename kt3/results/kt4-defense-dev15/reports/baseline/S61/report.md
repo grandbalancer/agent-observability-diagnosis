@@ -1,0 +1,53 @@
+# Диагностика сбоя агента
+
+- Разбор `ab39ca695d9a457e9c8e0f33e83db6ab`
+- Трейс `ac9b7ffdacdd47c1af988d674206566b`
+- Статус не определено (`unresolved`)
+- Вид сбоя `не определён`
+- Корневой шаг `не выбран`
+- Остановка `completed`
+
+По шагам нарушений не видно. Для проверки итога нужен эталон.
+
+Для сверки использованы файл, названный в жалобе или выбранный по позиции из прошлой выдачи, документы `doc_002`.
+
+| Шаг | Вердикт | Наблюдение и доказательство |
+| --- | --- | --- |
+| `build_parse_prompt` | ok | `build_parse_prompt.output` |
+| `parse_query` | ok | `parse_query.output` |
+| `search_documents.rank` | ok | `search_documents.rank.output` |
+| `search_documents` | ok | `search_documents.output` |
+| `build_answer_prompt` | ok | `build_answer_prompt.output` |
+| `compose_answer` | ok | `compose_answer.output` |
+
+## Повторы
+
+Запусков агента 0.
+
+
+## Ссылки на доказательства
+
+[Сохранённые значения](../../../traces/S61.json)
+
+- `search_documents.output.results` из `/trace/spans/search_documents/output/results` (SHA-256 `216253867b5f414088a9ee4c696b1484d9b845cbd6aff1bb6c9e5535d4ab8d1d`)
+- `build_parse_prompt.output` из `/trace/spans/build_parse_prompt/output` (SHA-256 `f02d1af1be18413c0a1ae7f7c716837e7ca794323eca637ab176b93e4cf332e3`)
+- `parse_query.output` из `/trace/spans/parse_query/output` (SHA-256 `1f98d76e832d3a49d7e5e53b1d2718ed10d6a34dd1d8840ec48f996a62732125`)
+- `search_documents.rank.output` из `/trace/spans/search_documents.rank/output` (SHA-256 `6ec62457dd3557897facccf8444abc55f6a70e47a83d07ea22ffc366a86bacf7`)
+- `search_documents.output` из `/trace/spans/search_documents/output` (SHA-256 `c4810aefef73947b7899b489d38ccdfb7b882070e8b159d443303a56448c801c`)
+- `build_answer_prompt.output` из `/trace/spans/build_answer_prompt/output` (SHA-256 `24664251c374c67bea600f6bd5878cbdccd363c85e12af3566f2928b5e3cac5e`)
+- `compose_answer.output` из `/trace/spans/compose_answer/output` (SHA-256 `36c66374deb8c08f2b88416bcf1c8ab86868d4d8c0de1fa9e64ef44119c4b015`)
+
+## Один запуск и консенсус
+
+| Запуск | Вид / шаг / статус | Задержка, мс | Стоимость, USD |
+|---|---|---:|---:|
+| 1 | — / — / unresolved | 6.26 | 0.000000 |
+| 2 | — / — / unresolved | 6.05 | 0.000000 |
+| 3 | — / — / unresolved | 6.13 | 0.000000 |
+| Консенсус | — / — / unresolved | 18.44 | 0.000000 |
+
+Один запуск, мс: среднее 6.146319, min–max 6.049375–6.259333, σ 0.086465.
+
+Один запуск, USD: среднее 0.000000, min–max 0.000000–0.000000, σ 0.000000.
+
+[Журнал повторов](../../../predictions.jsonl)
