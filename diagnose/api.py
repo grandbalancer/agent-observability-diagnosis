@@ -114,7 +114,8 @@ async def invalid_request(request: Request, error: RequestValidationError):
     return JSONResponse({"detail": message}, status_code=422)
 
 
-def create_app(projects: dict[str, Project], out: Path, workers: int = 2, queue_size: int = 2) -> FastAPI:
+def create_app(projects: dict[str, Project], out: Path, workers: int = 2, queue_size: int = 2,
+               *, save_response: bool = False) -> FastAPI:
     if workers < 1 or queue_size < 0:
         raise ValueError("Нужен хотя бы один обработчик и неотрицательный размер очереди")
     out.mkdir(parents=True, exist_ok=True)
@@ -136,6 +137,8 @@ def create_app(projects: dict[str, Project], out: Path, workers: int = 2, queue_
         active[analysis_id] = "running"
         code = None
         try:
+            if save_response and project.model is not None:
+                project = project.with_recording(folder)
             report = project.analyze(body.trace, trace_id=body.trace_id, complaint=body.complaint,
                                      failed_check=body.failed_check)
             save_report(report, project.profile, folder)
@@ -240,6 +243,7 @@ def main():
     parser.add_argument("--port", type=int, default=8000)
     parser.add_argument("--workers", type=int, default=2, help="Сколько разборов выполнять одновременно")
     parser.add_argument("--queue-size", type=int, default=2, help="Сколько разборов могут ждать в очереди")
+    parser.add_argument("--save-response", action="store_true", help="Сохранить ответ модели для повтора на диске")
     args = parser.parse_args()
     projects = {}
     for value in args.project:
@@ -252,7 +256,7 @@ def main():
             parser.error(f"Не удалось загрузить проект {name}")
     if args.workers < 1 or args.queue_size < 0:
         parser.error("Нужен хотя бы один обработчик и неотрицательный размер очереди")
-    app = create_app(projects, args.out, args.workers, args.queue_size)
+    app = create_app(projects, args.out, args.workers, args.queue_size, save_response=args.save_response)
     uvicorn.run(app, host=args.host, port=args.port, access_log=False)
 
 

@@ -36,6 +36,8 @@ def save_batch(reports, args, project):
 
 
 def run(project, args):
+    if args.save_response:
+        project = project.with_recording(args.out)
     if args.langfuse:
         rows = [fetch(args.langfuse, args.env)]
     elif not args.input and args.trace:
@@ -64,6 +66,7 @@ def main():
     parser.add_argument("--complaint", default="")
     parser.add_argument("--failed-check", action="store_true", help="Независимая проверка уже выявила сбой")
     parser.add_argument("--out", type=Path, required=True)
+    parser.add_argument("--save-response", action="store_true", help="Сохранить ответ модели для повтора на диске")
     mode = parser.add_mutually_exclusive_group()
     mode.add_argument("--trace")
     mode.add_argument("--batch", action="store_true")

@@ -1,10 +1,10 @@
 """Одинаковая проверка доказательств и выбор шага для всех проектов."""
 
+import dataclasses
 import subprocess
-from dataclasses import dataclass
 from pathlib import Path
 
-from .common import ToolError, json_bytes
+from .common import ToolError, json_bytes, write_text
 from .model import obtain
 from .project import (
     Profile,
@@ -78,12 +78,18 @@ def model_check(data, trace, profile, files, records, model, missing, indices):
     try:
         proposal, result = obtain(data, records or {}, model)
         item, decision = from_model(trace, proposal, profile, files, missing, indices)
+        if result["usage"].get("budget_exhausted"):
+            missing.append("По счётчикам провайдера вызов превысил лимит. Повтор пропущен")
+            decision = "budget_exhausted"
         return proposal, result, item, decision
     except ValueError:
         missing.append("Ответ модели не соответствует формату диагноза")
         return None, None, None, "invalid_response"
     except ToolError as exc:
-        missing.append(f"Нет ответа модели ({exc.code})")
+        if exc.code == "budget_exhausted":
+            missing.append("Расчётная стоимость вызова выше лимита. Запрос к модели не отправляли")
+        else:
+            missing.append(f"Нет ответа модели ({exc.code})")
         return None, None, None, exc.code
 
 
@@ -121,7 +127,7 @@ def conclusion(findings, steps, missing):
     return verdict
 
 
-@dataclass
+@dataclasses.dataclass
 class Analyzer:
     profile: Profile
     repo: Path | None = None
@@ -129,6 +135,15 @@ class Analyzer:
     timeout: float = 30
     records: dict | None = None
     model: object | None = None
+    response_file: Path | None = dataclasses.field(default=None, kw_only=True)
+
+    def with_recording(self, directory):
+        if self.model is None:
+            raise ValueError("Для --save-response нужен разбор с подключённой моделью")
+        path = directory / "responses.jsonl"
+        if path.exists():
+            raise ValueError("Здесь уже есть ответ модели. Укажите другой каталог в --out")
+        return dataclasses.replace(self, response_file=path)
 
     def local_check(self, trace, report, edits, proposal):
         if not self.runner or trace.get("order_ambiguous"):
@@ -184,6 +199,9 @@ class Analyzer:
             data = model_data(trace, profile, complaint, files, failed_check=failed_check)
             proposal, result, model_finding, decision = model_check(
                 data, trace, profile, files, self.records, self.model, missing, indices)
+            if self.response_file and result:
+                self.response_file.parent.mkdir(mode=0o700, parents=True, exist_ok=True)
+                write_text(self.response_file, json_bytes(result).decode() + "\n")
             if model_finding:
                 if any(f["status"] == "observed" and f["step"] == proposal.step
                        and f["category"] == proposal.category for f in findings):
@@ -205,7 +223,8 @@ class Analyzer:
                                         "proposed_step": proposal.step if proposal else None}
         if inspection is not None:
             report.update(details=inspection.details, facts=inspection.facts)
-        self.local_check(trace, report, edits, proposal if model_finding else None)
+        if decision != "budget_exhausted":
+            self.local_check(trace, report, edits, proposal if model_finding else None)
         report["steps"] = step_list(row, trace, profile, indices, findings, checked, report)
         report["missing"] = list(dict.fromkeys(missing))
         return report

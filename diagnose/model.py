@@ -5,7 +5,7 @@ from pathlib import Path
 from typing import Literal
 
 import httpx
-from pydantic import BaseModel, Field, PositiveInt
+from pydantic import BaseModel, Field, PositiveInt, model_validator
 
 from .common import ToolError, json_bytes, jsonl, sha256
 
@@ -82,6 +82,21 @@ class ChatModel(BaseModel, extra="forbid", allow_inf_nan=False, str_strip_whites
     max_output_tokens: PositiveInt | None = 1536
     output_parameter: Literal["max_tokens", "max_completion_tokens"] = "max_tokens"
     timeout: float = Field(default=100, gt=0)
+    input_usd_per_million: float | None = Field(default=None, ge=0, strict=True)
+    output_usd_per_million: float | None = Field(default=None, ge=0, strict=True)
+    max_call_usd: float | None = Field(default=None, ge=0, strict=True)
+
+    @model_validator(mode="after")
+    def check_prices(self):
+        if (self.input_usd_per_million is None) != (self.output_usd_per_million is None):
+            raise ValueError("Укажите обе ставки за миллион токенов")
+        if self.max_call_usd is not None and (
+                self.input_usd_per_million is None or not self.encoding or not self.max_output_tokens):
+            raise ValueError("Для max_call_usd нужны ставки, encoding и max_output_tokens")
+        return self
+
+    def price(self, inputs, outputs):
+        return (inputs * self.input_usd_per_million + outputs * self.output_usd_per_million) / 1_000_000
 
     def request(self, data):
         request = {"model": self.model_version, "stream": False}
@@ -103,15 +118,17 @@ class ChatModel(BaseModel, extra="forbid", allow_inf_nan=False, str_strip_whites
     def check_size(self, body):
         if len(body) > self.max_input_bytes:
             raise ToolError("input_too_large")
-        if self.max_input_tokens:
+        if self.max_input_tokens or self.max_call_usd is not None:
             try:
                 import tiktoken
             except ImportError:
                 raise ToolError("missing_tokenizer") from None
 
             size = len(tiktoken.get_encoding(self.encoding).encode_ordinary(body.decode()))
-            if size > self.max_input_tokens:
+            if self.max_input_tokens and size > self.max_input_tokens:
                 raise ToolError("input_too_large")
+            if self.max_call_usd is not None and self.price(size, self.max_output_tokens) > self.max_call_usd:
+                raise ToolError("budget_exhausted")
 
     def complete(self, data):
         body = json_bytes(self.request(data))
@@ -150,8 +167,13 @@ class ChatModel(BaseModel, extra="forbid", allow_inf_nan=False, str_strip_whites
             proposal = Proposal.model_validate_json(choice["message"]["content"])
         except (AttributeError, IndexError, KeyError, TypeError, ValueError):
             raise ToolError("invalid_response") from None
-        return proposal, {"response_model": answer["model"], "request_sha256": sha256(body),
-                          "input_tokens": counts[0], "output_tokens": counts[1]}
+        usage = {"response_model": answer["model"], "request_sha256": sha256(body),
+                 "input_tokens": counts[0], "output_tokens": counts[1]}
+        if self.input_usd_per_million is not None and None not in counts:
+            usage["cost_usd"] = self.price(*counts)
+            if self.max_call_usd is not None and usage["cost_usd"] > self.max_call_usd:
+                usage["budget_exhausted"] = True
+        return proposal, usage
 
 
 def client(path=None):
