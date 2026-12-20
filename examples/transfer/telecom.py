@@ -1,10 +1,11 @@
 """Сравнить два профиля на первых запусках задач оператора связи."""
 
 import argparse
+import csv
 import json
 from pathlib import Path
 
-from diagnose.common import json_bytes, sha256
+from diagnose.common import json_bytes, jsonl, sha256
 from diagnose.project import Profile, normalize
 from diagnose.score import signals
 from diagnose.service import Project
@@ -38,15 +39,15 @@ def full_profile(runs):
     return profile
 
 
-def transfer_step(run):
+def first_call(run, name):
     for number, message in enumerate(run["messages"], 1):
-        if any(call["name"] == "transfer_to_human_agents" for call in message.get("tool_calls") or []):
+        if any(call["name"] == name for call in message.get("tool_calls") or []):
             return number
     return None
 
 
 def check_transfers(runs, failed, passed, steps):
-    transfers = {r["id"]: transfer_step(r) for r in runs}
+    transfers = {r["id"]: first_call(r, "transfer_to_human_agents") for r in runs}
     called = {key for key, step in transfers.items() if step}
     compared = {key for key in called & failed if steps[key]}
     return {
@@ -58,6 +59,27 @@ def check_transfers(runs, failed, passed, steps):
             "unresolved": len((called & failed) - compared),
         },
     }
+
+
+def check_prices(runs, folder):
+    with (folder / "prices.csv").open(encoding="utf-8") as src:
+        labels = list(csv.DictReader(src))
+    cases = {r["id"]: r for r in runs if first_call(r, "refuel_data")}
+    if len(cases) != len(labels) or cases.keys() != {row["trace_id"] for row in labels}:
+        raise ValueError("Проверьте список диалогов с пополнением")
+    answers = {p["trace_id"]: p for p in jsonl(folder / "full/predictions.jsonl")}
+    counts = {key: {"total": 0, "billing_on_call": 0} for key in ("price_before", "no_price_before")}
+    for row in labels:
+        key, call, price = row["trace_id"], int(row["call"]), int(row["price_step"])
+        if call != first_call(cases[key], "refuel_data") or not 0 <= price < call:
+            raise ValueError("Неверный номер шага в проверке цены")
+        if price and cases[key]["messages"][price - 1]["role"] != "assistant":
+            raise ValueError("Цену должен назвать сотрудник")
+        stats = counts["price_before" if price else "no_price_before"]
+        stats["total"] += 1
+        if answers[key]["root_step"] == call and answers[key]["failure_type"] == "billing":
+            stats["billing_on_call"] += 1
+    return counts
 
 
 def compare(runs, folder, full=None):
@@ -81,6 +103,8 @@ def compare(runs, folder, full=None):
         result[name] = signals(failed, passed, alerts[name])
         if name == "full":
             result.update(check_transfers(runs, failed, passed, steps))
+            if (folder / "prices.csv").is_file():
+                result["first_refuel"] = check_prices(runs, folder)
     for name, other in (("support", "telecom"), ("telecom", "support")):
         only = alerts[name] - alerts[other]
         result[f"only_{name}"] = {"failed": len(only & failed), "passed": len(only & passed)}
