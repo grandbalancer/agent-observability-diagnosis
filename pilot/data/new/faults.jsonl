@@ -1,0 +1,12 @@
+{"id":"N01","change":{"query":"добавил"},"basis":"Слово из условия о дате попало в текст поиска."}
+{"id":"N02","change":{"filters":{"filename":"026_XPolicyLab_guide_en.pdf","format":"pdf"}},"basis":"При разборе имени выбрана другая языковая версия."}
+{"id":"N03","change":{"filters":{"source_type":"url","uploaded_at":{"lt":"2026-10-24"}}},"basis":"Верхняя граница захватила явно исключённый день."}
+{"id":"N04","change":{"filters":{"format":"md","source_type":"file","uploaded_at":{"lt":"2026-10-18"}}},"basis":"Модель смешала два текстовых формата."}
+{"id":"N05","change":{"filters":{"filename":"028_vr_offline_rgb_30hz.pptx"}},"basis":"Из имени файла потерялся суффикс версии."}
+{"id":"N06","change":{"filters":{"format":"docx"}},"basis":"Потеряно условие о сохранённых ссылках."}
+{"id":"N07","change":{"filters":{"format":"pdf","source_type":"url","uploaded_at":{"gte":"2026-10-15","lt":"2026-10-19"}}},"basis":"Вместо загруженных файлов запрошены ссылки."}
+{"id":"N08","change":{"query":"named"},"basis":"Служебное слово из просьбы найти файл оставлено в поиске."}
+{"id":"N09","change":{"filters":{"format":"md"}},"basis":"В плане поиска отсутствует интервал дат загрузки."}
+{"id":"N10","change":{"query":"презентация"},"basis":"К формату добавлено тематическое слово, которого нет в запросе."}
+{"id":"N11","change":{"filters":{"filename":"066_HOWTO.md","doc_type":"instruction"}},"basis":"Из имени выведен дополнительный тип документа без прямого указания."}
+{"id":"N12","change":{"filters":{"uploaded_at":{"gte":"2026-10-18","lt":"2026-10-19"}}},"basis":"При разборе английского запроса пропущен формат файла."}

@@ -1,9 +1,9 @@
 {
   "trace": {
-    "trace_id": "1fdc1354e57144f691d090d7ee8b4034",
-    "started_at": "2026-12-01T17:48:16.757024+00:00",
+    "trace_id": "b3e1b69fae6b4d4881f350414dff60db",
+    "started_at": "2026-12-12T22:17:07.787479+00:00",
     "metadata": {
-      "git_sha": "91e8dc1401d224131256be9d6ff04754e612553d",
+      "git_sha": "252590ea85add0d1d26926eaa75ac5d0df6de572",
       "config_hash": "57902e3b89d2ab506dc63ba110b41327a6f257d5fe8cf51154aa15c4a0181826",
       "now": "2026-10-24T12:00:00+03:00",
       "timezone": "Europe/Moscow",
@@ -68,7 +68,7 @@
         },
         "level": "DEFAULT",
         "status_message": null,
-        "duration_ms": 0.03166700480505824
+        "duration_ms": 0.025999965146183968
       },
       "parse_query": {
         "name": "parse_query",
@@ -99,7 +99,7 @@
         },
         "level": "DEFAULT",
         "status_message": null,
-        "duration_ms": 0.01737498678267002,
+        "duration_ms": 0.014832941815257072,
         "model": "junkie-ref-rules-v1",
         "model_parameters": {
           "temperature": 0,
@@ -128,7 +128,7 @@
         },
         "level": "DEFAULT",
         "status_message": null,
-        "duration_ms": 0.007208989700302482,
+        "duration_ms": 0.006708083674311638,
         "model": "junkie-ref-rules-v1",
         "model_parameters": {
           "temperature": 0,
@@ -147,7 +147,7 @@
       "has_more": false,
       "error": null
     },
-    "duration_ms": 0.48729099216870964,
+    "duration_ms": 0.44479104690253735,
     "cost_usd": 0.0
   },
   "source_manifest": {
@@ -2042,7 +2042,7 @@
     "complaint": "Переспрашивает, какой файл, хотя мы только что нашли apple.txt."
   },
   "code_reference": {
-    "git_sha": "91e8dc1401d224131256be9d6ff04754e612553d",
+    "git_sha": "252590ea85add0d1d26926eaa75ac5d0df6de572",
     "parse_template": {
       "path": "prompts/parse.md",
       "sha256": "a554dfe057f15031e77b92d9b1a6abcd957d0b660d4bcc6e24f747d75726421c",

@@ -1,9 +1,9 @@
 {
   "trace": {
-    "trace_id": "6529c6f926c241449575eb32be976abe",
-    "started_at": "2026-12-01T17:48:17.499894+00:00",
+    "trace_id": "06505a815cdf40bfa893305934e800f8",
+    "started_at": "2026-12-12T22:17:08.453597+00:00",
     "metadata": {
-      "git_sha": "91e8dc1401d224131256be9d6ff04754e612553d",
+      "git_sha": "252590ea85add0d1d26926eaa75ac5d0df6de572",
       "config_hash": "57902e3b89d2ab506dc63ba110b41327a6f257d5fe8cf51154aa15c4a0181826",
       "now": "2026-10-24T12:00:00+03:00",
       "timezone": "Europe/Moscow",
@@ -44,7 +44,7 @@
         },
         "level": "DEFAULT",
         "status_message": null,
-        "duration_ms": 0.01866600359790027
+        "duration_ms": 0.017542042769491673
       },
       "parse_query": {
         "name": "parse_query",
@@ -75,7 +75,7 @@
         },
         "level": "DEFAULT",
         "status_message": null,
-        "duration_ms": 0.033249991247430444,
+        "duration_ms": 0.0238749198615551,
         "model": "junkie-ref-rules-v1",
         "model_parameters": {
           "temperature": 0,
@@ -107,7 +107,7 @@
         },
         "level": "DEFAULT",
         "status_message": null,
-        "duration_ms": 0.05120900459587574
+        "duration_ms": 0.04237494431436062
       },
       "search_documents": {
         "name": "search_documents",
@@ -336,7 +336,7 @@
         },
         "level": "DEFAULT",
         "status_message": null,
-        "duration_ms": 0.07300000288523734
+        "duration_ms": 0.061166007071733475
       },
       "build_answer_prompt": {
         "name": "build_answer_prompt",
@@ -390,7 +390,7 @@
         },
         "level": "DEFAULT",
         "status_message": null,
-        "duration_ms": 0.028999987989664078
+        "duration_ms": 0.02750009298324585
       },
       "compose_answer": {
         "name": "compose_answer",
@@ -447,7 +447,7 @@
         },
         "level": "DEFAULT",
         "status_message": null,
-        "duration_ms": 0.03229102003388107,
+        "duration_ms": 0.02904096618294716,
         "model": "junkie-ref-rules-v1",
         "model_parameters": {
           "temperature": 0,
@@ -481,7 +481,7 @@
       "has_more": false,
       "error": null
     },
-    "duration_ms": 0.6349999748636037,
+    "duration_ms": 0.5787089467048645,
     "cost_usd": 0.0
   },
   "source_manifest": {
@@ -2376,7 +2376,7 @@
     "complaint": "Показал два экзамена, а мне нужен только 2026 года."
   },
   "code_reference": {
-    "git_sha": "91e8dc1401d224131256be9d6ff04754e612553d",
+    "git_sha": "252590ea85add0d1d26926eaa75ac5d0df6de572",
     "parse_template": {
       "path": "prompts/parse.md",
       "sha256": "a554dfe057f15031e77b92d9b1a6abcd957d0b660d4bcc6e24f747d75726421c",

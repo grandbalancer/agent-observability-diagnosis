@@ -7,6 +7,7 @@
   "include_source_catalog": true,
   "input_usd_per_million": 2,
   "output_usd_per_million": 10,
+  "max_input_tokens": 4096,
   "max_output_tokens": 384,
-  "gateway": "CLIProxyAPI v8.1.11"
+  "gateway": "CLIProxyAPI v8.1.17"
 }

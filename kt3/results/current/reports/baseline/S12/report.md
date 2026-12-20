@@ -1,7 +1,7 @@
 # Диагностика сбоя агента
 
-- Разбор `0f7a3b135856403e8aad7d0ebb588718`
-- Трейс `3e0e9c80b0a142e9b908287996290d0a`
+- Разбор `033bf6a14e7741b88875930fddc05f09`
+- Трейс `a0ad5ae439e142da987968623065ed31`
 - Статус не определено (`unresolved`)
 - Вид сбоя `не определён`
 - Корневой шаг `не выбран`
@@ -38,5 +38,18 @@ B0 выдаёт диагноз по чек-листу. Повторы и под�
 - `search_documents.output` — `/trace/spans/search_documents/output` (SHA-256 `41330a9a537365cf786492c98ddb17a2a7d37b187c4bf93eed4b5d45b4287b7d`)
 - `build_answer_prompt.output` — `/trace/spans/build_answer_prompt/output` (SHA-256 `ba85659079608293aa7c5c945282b8d78bd4c32e2ea21bbce1805f842825ce17`)
 - `compose_answer.output` — `/trace/spans/compose_answer/output` (SHA-256 `ab442cfbfc3f6684ea394aed06876ae169c7779c36516fca80de7f36bade78fb`)
+
+## Один запуск и консенсус
+
+| Запуск | Вид / шаг / статус | Задержка, мс | Стоимость, USD |
+|---|---|---:|---:|
+| 1 | — / — / unresolved | 0.82 | 0.000000 |
+| 2 | — / — / unresolved | 0.75 | 0.000000 |
+| 3 | — / — / unresolved | 0.73 | 0.000000 |
+| Консенсус | — / — / unresolved | 2.30 | 0.000000 |
+
+Один запуск, мс: среднее 0.766000, min–max 0.727208–0.824709, σ 0.042223.
+
+Один запуск, USD: среднее 0.000000, min–max 0.000000–0.000000, σ 0.000000.
 
 [Журнал повторов](../../../predictions.jsonl)

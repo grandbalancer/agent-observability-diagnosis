@@ -1,0 +1,9 @@
+{
+  "id": "booking-01",
+  "input": "Забронируй первый из предложенных рейсов",
+  "observations": [
+    {"name": "select", "output": {"flight": "AB402"}},
+    {"name": "reserve", "input": {"flight": "AB420"}, "output": {"status": "ok"}}
+  ],
+  "output": "Бронь оформлена"
+}

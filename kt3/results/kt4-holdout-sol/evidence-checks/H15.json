@@ -1,0 +1,26 @@
+[
+  {
+    "check": [
+      "search_documents.level",
+      "eq",
+      "ERROR"
+    ],
+    "passed": true
+  },
+  {
+    "check": [
+      "search_documents.status_message",
+      "eq",
+      "invalid_arguments"
+    ],
+    "passed": true
+  },
+  {
+    "check": [
+      "search_documents.db.query.input.query",
+      "ne_ref",
+      "search_documents.input.query"
+    ],
+    "passed": true
+  }
+]

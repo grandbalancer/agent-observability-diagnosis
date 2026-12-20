@@ -1,0 +1,83 @@
+doc_id,filename,format,source_type,uploaded_at
+doc_001,apple.txt,txt,file,2026-10-15
+doc_002,colloquium_diffusion_lecture1.pdf,pdf,file,2026-10-15
+doc_003,ИИ-тур1-решения-v0 (1).pdf,pdf,file,2026-10-15
+doc_004,Семинар_5.pdf,pdf,file,2026-10-15
+doc_005,SimpleVLA-RL.pdf,pdf,file,2026-10-18
+doc_006,change.docx,docx,file,2026-10-18
+doc_007,Заявление о замене предмета по выбору_мед.docx,docx,file,2026-10-18
+doc_008,Заявление об исключении из плана факультатива_проекта мед.docx,docx,file,2026-10-18
+doc_009,001_Demo version of Midterm test on DE.pdf,pdf,file,2026-10-23
+doc_010,002_экзамен_ДУ_варБ.pdf,pdf,file,2026-10-23
+doc_011,003_de_mid_a.pdf,pdf,file,2026-10-23
+doc_012,004_ProbabilityLectures.pdf,pdf,file,2026-10-23
+doc_013,005_Statistics__lecture_notes_student_edition_.pdf,pdf,file,2026-10-23
+doc_014,006_Миркин_Б_Г_Базовые_методы_анализа_данных_2024.pdf,pdf,file,2026-10-23
+doc_015,007_DMlec-base.pdf,pdf,file,2026-10-23
+doc_016,008_Конспект по АКОСу.pdf,pdf,file,2026-10-23
+doc_017,009_Математический анализ.pdf,pdf,file,2026-10-23
+doc_018,010_Домрин Сергеев т1.pdf,pdf,file,2026-10-23
+doc_019,011_ml1-exam-2025-var1.pdf,pdf,file,2026-10-23
+doc_020,012_ml1-exam-2026-var1.pdf,pdf,file,2026-10-23
+doc_021,013_ml1-midterm-2026-var1.pdf,pdf,file,2026-10-23
+doc_022,014_МС_26_ПМИ_20260428.pdf,pdf,file,2026-10-23
+doc_023,015_МС_26_ПМИ_20260425.pdf,pdf,file,2026-10-23
+doc_024,016_seminar_6.pdf,pdf,file,2026-10-23
+doc_025,017_Семинар 12.pdf,pdf,file,2026-10-23
+doc_026,018_Лист 10 25_26.pdf,pdf,file,2026-10-23
+doc_027,019_BacDataAnalysis2026_4_NaiveBayes.pptx,pptx,file,2026-10-23
+doc_028,020_BacDataAnalysis2026_5_PCA_updated.pptx,pptx,file,2026-10-23
+doc_029,021_Воркшоп_ВСОШ_LeRobot.pdf,pdf,file,2026-10-23
+doc_030,022_воркшоп леробот.pdf,pdf,file,2026-10-23
+doc_031,023_Робот-помощник на базе ИИ на борту космической миссии.pdf,pdf,file,2026-10-23
+doc_032,024_hack-VLA.pdf,pdf,file,2026-10-23
+doc_033,025_VLA-агент_вводная_презентация_FINAL.pptx.pdf,pdf,file,2026-10-23
+doc_034,026_XPolicyLab_guide_ru.pdf,pdf,file,2026-10-23
+doc_035,027_Нарезание резьбы у профилей.pdf,pdf,file,2026-10-23
+doc_036,028_vr_offline_rgb_30hz_ru_fixed.pptx,pptx,file,2026-10-23
+doc_037,029_Проект НИИЯФ МГУ.pptx,pptx,file,2026-10-23
+doc_038,030_pipeline_fps_documentation.md,md,file,2026-10-23
+doc_039,031_Архитектура_bimanual_AgileX_PIPER_X_Quest_3_→_Sim_Real_→_Dataset.md,md,file,2026-10-23
+doc_040,032_seminar-03-plan.md,md,file,2026-10-23
+doc_041,033_аналитическая_записка.docx,docx,file,2026-10-23
+doc_042,034_Комплексное_методическое_задание_2.docx,docx,file,2026-10-23
+doc_043,035_Методическое задание НПД.docx,docx,file,2026-10-23
+doc_044,036_план.md.docx,docx,file,2026-10-23
+doc_045,037_deep-research-report.md,md,file,2026-10-23
+doc_046,038_AgentFlow_AI_Презентация_финальная.pptx,pptx,file,2026-10-23
+doc_047,"039_Проектная работа, налоги (1).pdf",pdf,file,2026-10-23
+doc_048,040_Ошибки.docx,docx,file,2026-10-23
+doc_049,041_headscale-onboarding.md,md,file,2026-10-23
+doc_050,042_tailscale-guide-students.md,md,file,2026-10-23
+doc_051,043_manual-installation.md,md,file,2026-10-23
+doc_052,044_manual-installation-yarn-main-steps.md,md,file,2026-10-23
+doc_053,045_hdfs_cluster_3_datanodes_ubuntu24.md,md,file,2026-10-23
+doc_054,046_README.md,md,file,2026-10-23
+doc_055,047_Проблема.md,md,file,2026-10-23
+doc_056,048_HSE_brandbook_first_edition_V7_10.04.2026.pdf,pdf,file,2026-10-23
+doc_057,049_Методические рекомендации по написанию курсовых проектов для студентов 2 курса бакалавриата.pdf,pdf,file,2026-10-23
+doc_058,050_Памятка_по_корректному_цитированию.pdf,pdf,file,2026-10-23
+doc_059,051_Оформление списка источников.pdf,pdf,file,2026-10-23
+doc_060,052_Структура презентации.docx,docx,file,2026-10-23
+doc_061,053_EULA_DESKTOP_RU.pdf,pdf,file,2026-10-23
+doc_062,054_1-s2.0-S2193943821000054-main.pdf,pdf,file,2026-10-23
+doc_063,063_03-qa-matrix.md,md,file,2026-10-23
+doc_064,064_04-cross-game-contract.md,md,file,2026-10-23
+doc_065,065_task.md,md,file,2026-10-23
+doc_066,066_HOWTO.md,md,file,2026-10-23
+doc_067,067_BUGS.md,md,file,2026-10-23
+doc_068,068_CONTRACT.md,md,file,2026-10-23
+doc_069,069_JPEG_Decoder.pdf,pdf,file,2026-10-23
+doc_070,070_вино_и_крабы.md,md,file,2026-10-23
+doc_071,071_vr_teleop_colleague_overview.md,md,file,2026-10-23
+doc_072,072_PROVENANCE.md,md,file,2026-10-23
+doc_073,073_VAST_TRAINING_MANUAL.md,md,file,2026-10-23
+doc_074,074_the_math_of_idle_games.html,html,url,2026-10-23
+doc_075,075_dnd_srd_5.2.1.pdf,pdf,url,2026-10-23
+doc_076,076_miniaudio_manual.html,html,url,2026-10-23
+doc_077,077_reaper_reascript.html,html,url,2026-10-23
+doc_078,078_uci_wine_quality.html,html,url,2026-10-23
+doc_079,079_mass_crabs.html,html,url,2026-10-23
+doc_080,080_fftw.html,html,url,2026-10-23
+doc_081,081_piper_robot_server.html,html,url,2026-10-23
+doc_088,088_Островенко Егор - резюме.pdf,pdf,file,2026-10-23

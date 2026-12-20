@@ -1,0 +1,25 @@
+[
+  {
+    "check": [
+      "build_answer_prompt.output.data.results",
+      "nonempty"
+    ],
+    "passed": true
+  },
+  {
+    "check": [
+      "compose_answer.output.results",
+      "contains_doc",
+      "doc_missing"
+    ],
+    "passed": true
+  },
+  {
+    "check": [
+      "build_answer_prompt.output.data.results",
+      "excludes_doc",
+      "doc_missing"
+    ],
+    "passed": true
+  }
+]

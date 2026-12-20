@@ -1,0 +1,18 @@
+[
+  {
+    "check": [
+      "search_documents.output.results",
+      "contains_doc",
+      "doc_075"
+    ],
+    "passed": true
+  },
+  {
+    "check": [
+      "search_documents.output.results[doc_075].snippet",
+      "contains",
+      "Ингредиенты"
+    ],
+    "passed": true
+  }
+]

@@ -1,7 +1,7 @@
 # Диагностика сбоя агента
 
-- Разбор `6f72c53b7aa447bea26896d42264beeb`
-- Трейс `3e0e9c80b0a142e9b908287996290d0a`
+- Разбор `e4d53c09697244a0b317ddd078ac5a9e`
+- Трейс `a0ad5ae439e142da987968623065ed31`
 - Статус подтверждено (`confirmed`)
 - Вид сбоя `model`
 - Корневой шаг `parse_query`
@@ -22,13 +22,16 @@
 
 Попытки запуска агента — 6.
 
+План — до 12 попыток, 0.120 с, 0.00000 USD. Факт — 6 попыток, 0.004 с, 0.00000 USD.
+
+Основной план — 6, резерв на ретраи — 6.
 | Подстановка | Повторов | Неверный корень | Неверный итог до | Неверный итог после |
 | --- | ---: | ---: | ---: | ---: |
 | parse_query | 3 | 3 | 3 | 0/3 |
 
 Эталон разбора по явным ограничениям запроса: `{'uploaded_at': {'gte': '2026-10-18', 'lt': '2026-10-25'}}`, порядок `relevance`.
 
-Точные подстановки — в журнале, analysis_id `6f72c53b7aa447bea26896d42264beeb`, поле `replay[].overrides`.
+Точные подстановки — в журнале, analysis_id `e4d53c09697244a0b317ddd078ac5a9e`, поле `replay[].overrides`.
 
 ## Ссылки на доказательства
 
@@ -43,5 +46,18 @@
 - `search_documents.output` — `/trace/spans/search_documents/output` (SHA-256 `41330a9a537365cf786492c98ddb17a2a7d37b187c4bf93eed4b5d45b4287b7d`)
 - `build_answer_prompt.output` — `/trace/spans/build_answer_prompt/output` (SHA-256 `ba85659079608293aa7c5c945282b8d78bd4c32e2ea21bbce1805f842825ce17`)
 - `compose_answer.output` — `/trace/spans/compose_answer/output` (SHA-256 `ab442cfbfc3f6684ea394aed06876ae169c7779c36516fca80de7f36bade78fb`)
+
+## Один запуск и консенсус
+
+| Запуск | Вид / шаг / статус | Задержка, мс | Стоимость, USD |
+|---|---|---:|---:|
+| 1 | model / parse_query / confirmed | 6.63 | 0.000000 |
+| 2 | model / parse_query / confirmed | 6.84 | 0.000000 |
+| 3 | model / parse_query / confirmed | 6.76 | 0.000000 |
+| Консенсус | model / parse_query / confirmed | 20.23 | 0.000000 |
+
+Один запуск, мс: среднее 6.744430, min–max 6.634000–6.838500, σ 0.084285.
+
+Один запуск, USD: среднее 0.000000, min–max 0.000000–0.000000, σ 0.000000.
 
 [Журнал повторов](../../../predictions.jsonl)

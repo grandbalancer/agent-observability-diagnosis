@@ -1,0 +1,18 @@
+{
+  "diagnose": {
+    "sha256": "818434bd98d14063183448000261052cd98acc957033fb2785b13cab5fe6b0f8",
+    "version": 1
+  },
+  "reference": {
+    "sha256": "b92102fd2011eb2323318865a183c9009f81ce22fa9b2fa1bb686f4d54e0b9b9",
+    "version": 1
+  },
+  "parse": {
+    "sha256": "a554dfe057f15031e77b92d9b1a6abcd957d0b660d4bcc6e24f747d75726421c",
+    "version": 1
+  },
+  "answer": {
+    "sha256": "05ddebcde1cf8ef6d7fcab1a4dd862e0d8101aa7ad1557d8c4334741c3bab405",
+    "version": 1
+  }
+}

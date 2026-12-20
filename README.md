@@ -12,16 +12,23 @@
 | Главное архитектурное решение | [adr/0001-replay.md](adr/0001-replay.md) |
 | КТ-2: eval-сеты, метрики, ground truth, разметка | [kt2/README.md](kt2/README.md) |
 | КТ-3: харнесс, сценарии, прогоны, модель | [kt3/README.md](kt3/README.md) |
-| Итоговые числа | [design doc §8.3](design_doc.md#83-замер-на-dev) |
+| КТ-4, часть Глеба | [Сравнение с КТ-3](kt4/regression.md), [метрики одного запуска и консенсуса](kt3/results/current/dev-report.md) |
+| Интерактивный дашборд | [Разборы Junkie](dashboard/) |
+| КТ-4, разбор по ID | [Запуск и реплей](kt4/README.md), [сводка](kt4/dashboard.md), [пример S39](kt3/results/kt4-sol/reports/service/S39/report.md) |
+| Проверка переноса | [Десять публичных трейсов Junkie](kt4/real-junkie.md) |
+| Локальный повтор на коде Junkie | [Запуск и результаты](pilot/README.md), [пример с PDF](pilot/measurements/full-02/E45.md) |
+| Подключение другого агента | [Настройки проекта](profiles/), [проверка переноса](measurements/README.md) |
+| КТ-4, holdout | [Открытие и прогон](kt4/holdout-run.md), [разборы провалов](kt4/failures.md), [дашборд](kt4/dashboard-holdout-sol.md) |
+| Итоговые числа | [dev, §8.3](design_doc.md#83-замер-на-dev), [holdout, §8.5](design_doc.md#85-прогон-на-holdout) |
 
 ## Структура
 
 ```
-design_doc.md                  design doc (версия 0.10)
+design_doc.md                  design doc (версия 1.1)
 adr/                           архитектурные решения
 kt2/                           методика оценивания (КТ-2)
 ├── agent_eval/                копия eval-сета Junkie на закреплённом коммите
-└── service_eval/              наш eval-сет: dev.jsonl (54), holdout/manifest.json (26, сам набор вне git),
+└── service_eval/              наш eval-сет: dev.jsonl (54), holdout/ (26, открыт на КТ-4),
     ├── taxonomy.md            шаги агента и виды сбоев
     ├── evidence_checks.jsonl  условия на сохранённых значениях для проверки доказательств
     ├── annotation/            слепые карточки, форма разметки, две разметки, согласие и разбор расхождений
@@ -31,20 +38,31 @@ kt3/                           харнесс и прототип (КТ-3)
 ├── prompts/                   промпты агента и модели диагноста
 ├── model_runs/gpt-6.2-sol/    настройки GPT 6.2 Sol для живого прогона
 ├── results/current/           прогон без модели: B0, правила, правила с повторами
-├── results/gpt-6.2-sol/       прогон с моделью: правила + модель, с повторами и без
+├── results/gpt-6.2-sol/       исторический прогон КТ-3 с Sol
+├── results/kt4-freeze*/       замеры до подключения трейсинга
+├── results/kt4-rules/         правила с трейсингом
+├── results/kt4-sol/           GPT 6.2 Sol с трейсингом
+├── results/kt4-holdout-*/     holdout: правила, Sol, правила после исправлений
 ├── h0.md, h0-cards/           пилот замера времени инженера (H0)
 └── m7-human.md                ручная проверка доказательств
+kt4/                           Langfuse, сводки и проверка переноса
+dashboard/                     дашборд по трейсам dev и holdout
+pilot/                         локальный повтор поиска Junkie
+diagnose/                      разбор по настройкам проекта
+profiles/                      таксономии, правила и доступные участки кода
+examples/                      примеры выгрузки и повтора
+measurements/                  результаты проверки переноса
 ```
 
 ## Запуск
 
-Python 3.10+, `pip install -r kt3/requirements.txt` и [ZIP коммита Junkie](https://github.com/qrvmil/junkie/archive/8f890da7a2e0f978eaf2ae74bf4b448334a420fb.zip).
+Python 3.12, `uv sync --frozen` и [ZIP коммита Junkie](https://github.com/qrvmil/junkie/archive/8f890da7a2e0f978eaf2ae74bf4b448334a420fb.zip).
 
 ```sh
-python kt2/service_eval/scripts/validate.py
-python -m unittest kt3.test_kt3
-PYTHONHASHSEED=42 python -m kt3.run --junkie /path/to/junkie.zip --mode ablation --out kt3/results/local-run
-PYTHONHASHSEED=42 python -m kt3.run --junkie /path/to/junkie.zip --mode ablation --model-config kt3/model_runs/gpt-6.2-sol/config.json --out kt3/results/local-run-model
+uv run python kt2/service_eval/scripts/validate.py
+uv run python -m unittest discover -s kt3 -t .
+PYTHONHASHSEED=42 uv run python -m kt3.run --junkie /path/to/junkie.zip --mode ablation --out kt3/results/local-run
+PYTHONHASHSEED=42 uv run python -m kt3.run --junkie /path/to/junkie.zip --mode ablation --model-config kt3/model_runs/gpt-6.2-sol/config.json --out kt3/results/local-run-model
 ```
 
 Для прогона с моделью задайте клиентский ключ CLIProxyAPI в `DIAGNOSIS_API_KEY`.
@@ -55,4 +73,5 @@ PYTHONHASHSEED=42 python -m kt3.run --junkie /path/to/junkie.zip --mode ablation
 |---|---|
 | КТ-1 | сдана, ветка `KT1` |
 | КТ-2 | Сдана. Исправления по замечаниям преподавателя вошли в ветку `KT3`. Двойная разметка 20 карточек: вид 18/20 (κ 0,87), шаг 18/20 (κ 0,87), расхождения разобраны в [adjudication.jsonl](kt2/service_eval/annotation/adjudication.jsonl) |
-| КТ-3 | ветка `KT3`: харнесс, 7 многошаговых сценариев, B0, замер с моделью и без, пробный замер H0 (авторы, только время). На КТ-4: режим сервиса в H0, ручная проверка M7 |
+| КТ-3 | Сдана, ветка `KT3`: харнесс, 7 многошаговых сценариев, B0, замер с моделью и без, пробный замер H0 (авторы, только время) |
+| КТ-4 | Ветка `KT4`: трейсинг в Langfuse, реплей без модели, дашборды, прогон holdout ([§8.5](design_doc.md#85-прогон-на-holdout)), [три разбора провалов](kt4/failures.md), исправления по ревью КТ-4 ([§8.6](design_doc.md#86-оценка-решения-об-эскалации), [§9](design_doc.md#9-наблюдаемость)). Замер north-star и разметку внешними участниками добавим позже |

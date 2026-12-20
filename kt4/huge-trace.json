@@ -1,0 +1,70 @@
+{
+  "Всё сразу: запрос 1 МБ, 5 000 реплик истории, сниппеты по 2 МБ, жалоба 1 МБ": {
+    "trace_mb": 23.4,
+    "complaint_kb": 1871.8,
+    "seconds": 2.46,
+    "diagnosis": [
+      "none",
+      null,
+      "probable",
+      "completed"
+    ],
+    "model_calls": [
+      {
+        "schema": "Reference",
+        "estimated_tokens": 4069,
+        "sent": true
+      }
+    ],
+    "problems": [],
+    "replays": 0,
+    "telemetry_kb": 15.4,
+    "report_kb": 2.6,
+    "spans": [
+      "get_trace",
+      "check_version",
+      "read_source",
+      "read_index",
+      "rules",
+      "rules_reference",
+      "propose_reference",
+      "check_reference",
+      "rules_with_reference",
+      "report"
+    ]
+  },
+  "Запрос 10 МБ, история без изменений: правила молчат, нужен эталон модели": {
+    "trace_mb": 53.4,
+    "complaint_kb": 0.1,
+    "seconds": 10.85,
+    "diagnosis": [
+      "none",
+      null,
+      "probable",
+      "completed"
+    ],
+    "model_calls": [
+      {
+        "schema": "Reference",
+        "estimated_tokens": 3917,
+        "sent": true
+      }
+    ],
+    "problems": [],
+    "replays": 0,
+    "telemetry_kb": 15.6,
+    "report_kb": 2.6,
+    "spans": [
+      "get_trace",
+      "check_version",
+      "read_source",
+      "read_index",
+      "rules",
+      "rules_reference",
+      "propose_reference",
+      "check_reference",
+      "rules_with_reference",
+      "report"
+    ]
+  }
+}

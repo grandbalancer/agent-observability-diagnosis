@@ -37,7 +37,9 @@ kt2/
     ├── diagnostic_injection.json отдельный сценарий входа диагноста
     ├── holdout/
     │   ├── manifest.json         состав, группы Junkie и хеш отложенной части
-    │   └── holdout.jsonl         26 кейсов. Хранится у команды вне Git до КТ-4
+    │   ├── holdout.jsonl         26 кейсов, версия 1.2. До КТ-4 хранился вне Git, открыт 13.12.2026
+    │   ├── holdout-1.4.jsonl     тот же набор в схеме 1.4 (КТ-4)
+    │   └── evidence_checks.jsonl условия проверки значений holdout (КТ-4)
     ├── annotation/
     │   ├── README.md             процедура двойной разметки
     │   ├── blind_cards.jsonl     20 карточек без ответов для двух разметчиков

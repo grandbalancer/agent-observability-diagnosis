@@ -1,0 +1,18 @@
+[
+  {
+    "check": [
+      "source:doc_036.format",
+      "eq",
+      "pptx"
+    ],
+    "passed": true
+  },
+  {
+    "check": [
+      "search_documents.rank.output.doc_ids",
+      "excludes",
+      "doc_036"
+    ],
+    "passed": true
+  }
+]

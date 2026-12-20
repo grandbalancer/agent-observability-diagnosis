@@ -1,0 +1,16 @@
+{
+  "name": "Бронирование",
+  "guidance": "Проверь, что бронь оформили на выбранный рейс.",
+  "taxonomy": {
+    "flight_mismatch": "При бронировании изменился номер рейса",
+    "provider": "Поставщик вернул ошибку"
+  },
+  "fields": {
+    "id": "/id", "steps": "/observations", "query": "/input", "final": "/output"
+  },
+  "call": {"error": "/level"},
+  "terminal_error": "provider",
+  "links": [
+    {"source": "/steps/0/output/flight", "target": "/steps/1/input/flight", "category": "flight_mismatch"}
+  ]
+}

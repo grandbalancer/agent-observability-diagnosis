@@ -1,7 +1,7 @@
 # Диагностика сбоя агента
 
-- Разбор `cd215cb06fc64b29bd14264bc06d9463`
-- Трейс `6f5b490c8d2646b18f3233fd94cdf73a`
+- Разбор `fba92d2bfe55439385127ac6b47bec8d`
+- Трейс `27f027e21d94411fb42de9bc763c7442`
 - Статус подтверждено (`confirmed`)
 - Вид сбоя `retrieval`
 - Корневой шаг `search_documents.rank`
@@ -22,13 +22,16 @@
 
 Попытки запуска агента — 6.
 
+План — до 12 попыток, 0.120 с, 0.00000 USD. Факт — 6 попыток, 0.003 с, 0.00000 USD.
+
+Основной план — 6, резерв на ретраи — 6.
 | Подстановка | Повторов | Неверный корень | Неверный итог до | Неверный итог после |
 | --- | ---: | ---: | ---: | ---: |
 | search_documents.rank | 3 | 3 | 3 | 0/3 |
 
 Эталон ранжирования по источнику и фильтрам: `['doc_045']` (count=1).
 
-Точные подстановки — в журнале, analysis_id `cd215cb06fc64b29bd14264bc06d9463`, поле `replay[].overrides`.
+Точные подстановки — в журнале, analysis_id `fba92d2bfe55439385127ac6b47bec8d`, поле `replay[].overrides`.
 
 ## Ссылки на доказательства
 
@@ -49,5 +52,18 @@
 - `search_documents.output` — `/trace/spans/search_documents/output` (SHA-256 `f37ebe5c0663783c82f1e9637d00c50a19c68b10dbb06520a28d52e001152394`)
 - `build_answer_prompt.output` — `/trace/spans/build_answer_prompt/output` (SHA-256 `a7eeb46eec9f52498ea31f2ceed505a47e74443d551f900e6162c3e697c4ebbb`)
 - `compose_answer.output` — `/trace/spans/compose_answer/output` (SHA-256 `ac8364f6a8b2c114cf5850709193562dd3a8f2a6e6b8cf51ebbd767e6c13acd8`)
+
+## Один запуск и консенсус
+
+| Запуск | Вид / шаг / статус | Задержка, мс | Стоимость, USD |
+|---|---|---:|---:|
+| 1 | retrieval / search_documents.rank / confirmed | 6.22 | 0.000000 |
+| 2 | retrieval / search_documents.rank / confirmed | 6.18 | 0.000000 |
+| 3 | retrieval / search_documents.rank / confirmed | 6.20 | 0.000000 |
+| Консенсус | retrieval / search_documents.rank / confirmed | 18.61 | 0.000000 |
+
+Один запуск, мс: среднее 6.201958, min–max 6.176625–6.224541, σ 0.019658.
+
+Один запуск, USD: среднее 0.000000, min–max 0.000000–0.000000, σ 0.000000.
 
 [Журнал повторов](../../../predictions.jsonl)

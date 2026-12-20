@@ -2,19 +2,22 @@ import json
 from dataclasses import replace
 
 from .common import SERVICE_EVAL, load_agent_inputs
-from .diagnosis import analyze
+from .diagnosis import analyze as diagnose
 from .evidence import resolve
 from .preflight import ids
-from .runtime import Limits, Sandbox
+from .adapters.junkie_ref import Sandbox
+from .runtime import Limits
 
 
-def scenarios(agent, gold, mode, model=None):
+def scenarios(agent, gold, mode, model=None, *, analyze=diagnose):
     result = []
 
-    def run(request, faults, complaint, *, limits=None, variant=None, replay_timeouts=0, fault_schedule=None):
+    def run(request, faults, complaint, *, limits=None, variant=None, replay_timeouts=0, fault_schedule=None,
+            timeout_attempts=(), use_model=True):
         adapter = Sandbox(agent, request, faults, variant, replay_timeouts=replay_timeouts,
-                          fault_schedule=fault_schedule)
-        report = analyze(adapter.trace["trace_id"], complaint, adapter, mode=mode, limits=limits, model=model)
+                          fault_schedule=fault_schedule, timeout_attempts=timeout_attempts)
+        report = analyze(adapter.trace["trace_id"], complaint, adapter, mode=mode, limits=limits,
+                         model=model if use_model else None)
         return {"trace": adapter.trace, "report": report}
 
     def save(code, title, chain, assertions):
@@ -55,11 +58,19 @@ def scenarios(agent, gold, mode, model=None):
 
     limits = replace(Limits(), steps=7)
     attempt = run(load_agent_inputs(gold["E89"]), ("P4",), "Показал первые ссылки и не указал остальные.",
-                  limits=limits)
+                  limits=limits, use_model=False)
     report = attempt["report"]
-    save("MS03", "Бюджет закончился в ходе повторных запусков", [attempt], {
-        "hard_step_cap": len(report["events"]) == limits.steps,
-        "budget_termination": report["termination"] == "step_budget",
+    # Четыре чтения, три исходных повтора, затем успех, таймаут, успех, таймаут.
+    during = run(load_agent_inputs(gold["E89"]), ("P4",), "Указаны не все ссылки.",
+                 limits=Limits(steps=11), timeout_attempts=(5, 7), use_model=False)
+    stopped = during["report"]
+    save("MS03", "Лимит шагов до старта и во время повторов", [attempt, during], {
+        "stopped_during_repair": (stopped["termination"] == "step_budget" and len(stopped["events"]) == 11
+                                  and stopped["replay_count"] == 7 and stopped["status"] == "probable"
+                                  and stopped["replay"][-1]["completed"] == 2 and bool(stopped["evidence"])),
+        "retry_was_budgeted": (stopped["replay_plan"] or {}).get("retry_reserve") == 1,
+        "hard_step_cap": len(report["events"]) <= limits.steps and report["replay_count"] == 0,
+        "budget_termination": report["termination"] == "replay_budget_insufficient",
         "partial_report": report["status"] == "probable" and bool(report["evidence"]),
     })
 
@@ -98,11 +109,23 @@ def scenarios(agent, gold, mode, model=None):
 
     attempt = run(load_agent_inputs(gold["E89"]), ("P4", "M1"), "Сохранённые ссылки потерялись в ответе.")
     report = attempt["report"]
-    save("MS05", "Первая подстановка не устраняет вторую поломку", [attempt], {
+    # Полная подстановка финального ответа может скрыть потерю has_more в промпте.
+    # Во второй цепочке эталон проверяет и фактическую выдачу, и конечный ответ.
+    independent = run(load_agent_inputs(gold["E89"]), ("T8", "M1"),
+                      "Поиск вернул файл без ссылки, а из ответа пропал результат.")
+    verified = independent["report"]["replay"]
+    necessity = {c["step"]: c["necessity"] for t in verified for c in t.get("necessity_checks", [])}
+    original_checks = {c["step"]: c["necessity"] for t in report["replay"] for c in t.get("necessity_checks", [])}
+    save("MS05", "Составной сбой и маскирование раннего шага", [attempt, independent], {
+        "final_override_masks_prompt": original_checks.get("build_answer_prompt") == "masked",
+        "both_independently_needed": necessity == {"search_documents": "needed", "compose_answer": "needed"},
         "root_is_first_step": report["root_step"] == "build_answer_prompt",
         "first_fix_insufficient": len(report["replay"]) >= 2 and report["replay"][0]["wrong_after"] > 0,
-        "second_fix_is_needed": report["secondary"] == [{"step": "compose_answer", "failure_type": "model"}],
-        "both_fixed": report["status"] == "confirmed" and report["replay"][-1]["wrong_after"] == 0,
+        "second_fix_is_needed": report["secondary"] == [
+            {"step": "compose_answer", "failure_type": "model", "necessity": "needed"}],
+        "masked_root_probable": (report["status"] == "probable" and report["replay"][-1]["wrong_after"] == 0
+                                 and {"tool": "necessity", "error": "root_masked"} in report["problems"]),
+        "independent_confirmed": independent["report"]["status"] == "confirmed",
     })
 
     attempt = run(load_agent_inputs(gold["E42"]), ("R1",), "Не найден файл 041_headscale-onboarding.md.",
@@ -155,5 +178,23 @@ def scenarios(agent, gold, mode, model=None):
         "confirmation_was_reachable": report["status"] == "confirmed" and report["replay_count"] >= 6,
         "actual_tool_failure": all(report[key] == value for key, value in verdict.items()),
         "no_false_confirmation": clean["report"]["status"] != "confirmed" and clean["report"]["root_step"] is None,
+    })
+    attempt = run(load_agent_inputs(gold["E01"]), ("T8", "P4", "M1"),
+                  "У результата apple.txt нет ссылки, в ответе пропал сам файл.")
+    report = attempt["report"]
+    checks = {c["step"]: c for test in report["replay"] for c in test.get("necessity_checks", [])}
+    overflow = run(load_agent_inputs(gold["E89"]), ("T8", "P4", "M1"),
+                   "Ссылки неполные, пропали результаты и признак продолжения.")
+    other = overflow["report"]
+    save("MS08", "Лишняя и замаскированная подстановки", [attempt, overflow], {
+        "overflow_changes_prompt_effect": (not attempt["trace"]["spans"]["search_documents"]["output"]["has_more"]
+                                            and overflow["trace"]["spans"]["search_documents"]["output"]["has_more"]),
+        "masked_secondary_kept": {"step": "build_answer_prompt", "failure_type": "prompt",
+                                  "necessity": "masked"} in other["secondary"],
+        "independent_root_confirmed": other["status"] == "confirmed",
+        "confirmed": report["status"] == "confirmed",
+        "middle_fix_was_tried": any("build_answer_prompt" in t["steps"] for t in report["replay"]),
+        "middle_fix_not_needed": checks.get("build_answer_prompt", {}).get("necessity") == "not_needed",
+        "middle_not_secondary": all(s["step"] != "build_answer_prompt" for s in report["secondary"]),
     })
     return result

@@ -1,0 +1,10 @@
+[
+  {
+    "check": [
+      "build_answer_prompt.output.data.results",
+      "shorter_than_ref",
+      "search_documents.output.results"
+    ],
+    "passed": true
+  }
+]

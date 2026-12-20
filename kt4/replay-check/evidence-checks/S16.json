@@ -1,0 +1,18 @@
+[
+  {
+    "check": [
+      "search_documents.input.filters.format",
+      "eq",
+      "docx"
+    ],
+    "passed": true
+  },
+  {
+    "check": [
+      "search_documents.output.results",
+      "foreign_filter",
+      "format"
+    ],
+    "passed": true
+  }
+]

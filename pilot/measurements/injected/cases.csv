@@ -1,0 +1,13 @@
+id,status,root_step,ok,passed_trials,failed_trials,exact,exact_trials,inexact_trials
+N01,probable,parse_query,False,duplicate,,False,duplicate,
+N02,unresolved,,True,,,True,,
+N03,probable,parse_query,False,explicit,,False,explicit,
+N04,probable,parse_query,False,explicit,,False,explicit,
+N05,probable,parse_query,False,filename,,False,filename,
+N06,probable,parse_query,False,explicit,,False,explicit,
+N07,probable,parse_query,False,explicit,,False,explicit,
+N08,unresolved,,True,,,True,,
+N09,probable,parse_query,False,explicit,,False,explicit,
+N10,probable,parse_query,True,duplicate,,False,duplicate,
+N11,probable,parse_query,False,extra_filter,,False,extra_filter,
+N12,probable,parse_query,False,explicit,,False,explicit,

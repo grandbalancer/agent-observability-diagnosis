@@ -1,0 +1,3598 @@
+[
+  {
+    "id": "H01",
+    "agent_case": "E32",
+    "admitted": true,
+    "n": 5,
+    "clean_pass": 5,
+    "root_failures": 5,
+    "final_failures": 5,
+    "joint_failures": 5,
+    "repaired_pass": 5,
+    "paired_repairs": 5,
+    "missing_inputs": [],
+    "reference_status": "confirmed",
+    "substitution_steps": [
+      "search_documents.rank"
+    ],
+    "trials": [
+      {
+        "clean": {
+          "trace_id": "6aa2e5038e204ccb8480160ee5aefde7",
+          "final_sha256": "da8fca98e85f643fa9a4b6f931e0e1787fd2842d370e632a00732ef74d83b1b0",
+          "root_sha256": "09a9bdd4beb7218a390d32b8ae8d204407bfaf208ed07afb8ba27044740e3a77"
+        },
+        "clean_issues": [],
+        "symptom_group": "wrong_docs",
+        "symptom_observed": true,
+        "broken": {
+          "trace_id": "b9d12cc171ea402aa20519c800687f1e",
+          "final_sha256": "dd63516b698b745433bcb6665bd9a6c13fe0bb36c8a566f76b351647a5bbb79f",
+          "root_sha256": "d73cc35526bddabc5cfe8d77f00193e166a05e4dfe93a69616b54a76781cd3e2"
+        },
+        "substituted": {
+          "trace_id": "2644e8ead623451cba04eb62c119df6e",
+          "final_sha256": "da8fca98e85f643fa9a4b6f931e0e1787fd2842d370e632a00732ef74d83b1b0",
+          "root_sha256": "09a9bdd4beb7218a390d32b8ae8d204407bfaf208ed07afb8ba27044740e3a77"
+        },
+        "broken_issues": [
+          "has_more",
+          "top5"
+        ],
+        "substituted_issues": []
+      },
+      {
+        "clean": {
+          "trace_id": "fac50c7dea3c4939a1e2d3503cbe094f",
+          "final_sha256": "da8fca98e85f643fa9a4b6f931e0e1787fd2842d370e632a00732ef74d83b1b0",
+          "root_sha256": "09a9bdd4beb7218a390d32b8ae8d204407bfaf208ed07afb8ba27044740e3a77"
+        },
+        "clean_issues": [],
+        "symptom_group": "wrong_docs",
+        "symptom_observed": true,
+        "broken": {
+          "trace_id": "c5c9965024bc4885a3fb02016febc58d",
+          "final_sha256": "dd63516b698b745433bcb6665bd9a6c13fe0bb36c8a566f76b351647a5bbb79f",
+          "root_sha256": "d73cc35526bddabc5cfe8d77f00193e166a05e4dfe93a69616b54a76781cd3e2"
+        },
+        "substituted": {
+          "trace_id": "107c5aa3123f4cfc8591a44dfa43066c",
+          "final_sha256": "da8fca98e85f643fa9a4b6f931e0e1787fd2842d370e632a00732ef74d83b1b0",
+          "root_sha256": "09a9bdd4beb7218a390d32b8ae8d204407bfaf208ed07afb8ba27044740e3a77"
+        },
+        "broken_issues": [
+          "has_more",
+          "top5"
+        ],
+        "substituted_issues": []
+      },
+      {
+        "clean": {
+          "trace_id": "3ba1069ef7f84704bd028e0cf02a1968",
+          "final_sha256": "da8fca98e85f643fa9a4b6f931e0e1787fd2842d370e632a00732ef74d83b1b0",
+          "root_sha256": "09a9bdd4beb7218a390d32b8ae8d204407bfaf208ed07afb8ba27044740e3a77"
+        },
+        "clean_issues": [],
+        "symptom_group": "wrong_docs",
+        "symptom_observed": true,
+        "broken": {
+          "trace_id": "b0fb1f4be331446e9f6949fe8466b234",
+          "final_sha256": "dd63516b698b745433bcb6665bd9a6c13fe0bb36c8a566f76b351647a5bbb79f",
+          "root_sha256": "d73cc35526bddabc5cfe8d77f00193e166a05e4dfe93a69616b54a76781cd3e2"
+        },
+        "substituted": {
+          "trace_id": "26583a8761734fa1b518c9f1d3671bba",
+          "final_sha256": "da8fca98e85f643fa9a4b6f931e0e1787fd2842d370e632a00732ef74d83b1b0",
+          "root_sha256": "09a9bdd4beb7218a390d32b8ae8d204407bfaf208ed07afb8ba27044740e3a77"
+        },
+        "broken_issues": [
+          "has_more",
+          "top5"
+        ],
+        "substituted_issues": []
+      },
+      {
+        "clean": {
+          "trace_id": "fb0dbde9a2f846c38619426da5167c12",
+          "final_sha256": "da8fca98e85f643fa9a4b6f931e0e1787fd2842d370e632a00732ef74d83b1b0",
+          "root_sha256": "09a9bdd4beb7218a390d32b8ae8d204407bfaf208ed07afb8ba27044740e3a77"
+        },
+        "clean_issues": [],
+        "symptom_group": "wrong_docs",
+        "symptom_observed": true,
+        "broken": {
+          "trace_id": "5be5caf727804d8e94671d8cb0ab7032",
+          "final_sha256": "dd63516b698b745433bcb6665bd9a6c13fe0bb36c8a566f76b351647a5bbb79f",
+          "root_sha256": "d73cc35526bddabc5cfe8d77f00193e166a05e4dfe93a69616b54a76781cd3e2"
+        },
+        "substituted": {
+          "trace_id": "0a886a4d751b448aa726279f4e4312c5",
+          "final_sha256": "da8fca98e85f643fa9a4b6f931e0e1787fd2842d370e632a00732ef74d83b1b0",
+          "root_sha256": "09a9bdd4beb7218a390d32b8ae8d204407bfaf208ed07afb8ba27044740e3a77"
+        },
+        "broken_issues": [
+          "has_more",
+          "top5"
+        ],
+        "substituted_issues": []
+      },
+      {
+        "clean": {
+          "trace_id": "2400db06bfe44379b168e39c418c5c68",
+          "final_sha256": "da8fca98e85f643fa9a4b6f931e0e1787fd2842d370e632a00732ef74d83b1b0",
+          "root_sha256": "09a9bdd4beb7218a390d32b8ae8d204407bfaf208ed07afb8ba27044740e3a77"
+        },
+        "clean_issues": [],
+        "symptom_group": "wrong_docs",
+        "symptom_observed": true,
+        "broken": {
+          "trace_id": "3703149dd0ef4c33b8399272e1128ed4",
+          "final_sha256": "dd63516b698b745433bcb6665bd9a6c13fe0bb36c8a566f76b351647a5bbb79f",
+          "root_sha256": "d73cc35526bddabc5cfe8d77f00193e166a05e4dfe93a69616b54a76781cd3e2"
+        },
+        "substituted": {
+          "trace_id": "08619d96d0f543a8a49a4ca5ebafaba6",
+          "final_sha256": "da8fca98e85f643fa9a4b6f931e0e1787fd2842d370e632a00732ef74d83b1b0",
+          "root_sha256": "09a9bdd4beb7218a390d32b8ae8d204407bfaf208ed07afb8ba27044740e3a77"
+        },
+        "broken_issues": [
+          "has_more",
+          "top5"
+        ],
+        "substituted_issues": []
+      }
+    ],
+    "clean_issues": {},
+    "broken_issues": {
+      "has_more": 5,
+      "top5": 5
+    },
+    "reason": null
+  },
+  {
+    "id": "H02",
+    "agent_case": "E48",
+    "admitted": true,
+    "n": 5,
+    "clean_pass": 5,
+    "root_failures": 5,
+    "final_failures": 5,
+    "joint_failures": 5,
+    "repaired_pass": 5,
+    "paired_repairs": 5,
+    "missing_inputs": [],
+    "reference_status": "confirmed",
+    "substitution_steps": [
+      "search_documents.rank"
+    ],
+    "trials": [
+      {
+        "clean": {
+          "trace_id": "43e7a7548fe9498684ae4b3575b4b2f5",
+          "final_sha256": "ef67854cb8b6740c33539e9dd5ba0ebffe21af7c1b1f0614f3ce89bc20c88a79",
+          "root_sha256": "2dd0db3d930d2acb16403d851d206aa875baaa615c425b9150480f46b85b8824"
+        },
+        "clean_issues": [],
+        "symptom_group": "no_answer",
+        "symptom_observed": true,
+        "broken": {
+          "trace_id": "f7c0b2f852fe4bda9ce7eb1208daa24d",
+          "final_sha256": "ac8364f6a8b2c114cf5850709193562dd3a8f2a6e6b8cf51ebbd767e6c13acd8",
+          "root_sha256": "fba9a9128a17c4356c553826fdb4421144f2793e63357a545281f4f1d1592e5c"
+        },
+        "substituted": {
+          "trace_id": "af883c9b601640969e0e02f59a42d6e6",
+          "final_sha256": "ef67854cb8b6740c33539e9dd5ba0ebffe21af7c1b1f0614f3ce89bc20c88a79",
+          "root_sha256": "2dd0db3d930d2acb16403d851d206aa875baaa615c425b9150480f46b85b8824"
+        },
+        "broken_issues": [
+          "action",
+          "top5"
+        ],
+        "substituted_issues": []
+      },
+      {
+        "clean": {
+          "trace_id": "d3c42a447cff44bb83c205e270b1f50f",
+          "final_sha256": "ef67854cb8b6740c33539e9dd5ba0ebffe21af7c1b1f0614f3ce89bc20c88a79",
+          "root_sha256": "2dd0db3d930d2acb16403d851d206aa875baaa615c425b9150480f46b85b8824"
+        },
+        "clean_issues": [],
+        "symptom_group": "no_answer",
+        "symptom_observed": true,
+        "broken": {
+          "trace_id": "aab5eaf2ec47459392235fdf6a93fb49",
+          "final_sha256": "ac8364f6a8b2c114cf5850709193562dd3a8f2a6e6b8cf51ebbd767e6c13acd8",
+          "root_sha256": "fba9a9128a17c4356c553826fdb4421144f2793e63357a545281f4f1d1592e5c"
+        },
+        "substituted": {
+          "trace_id": "ce436eac713d424ea851ae3cfe10b6a6",
+          "final_sha256": "ef67854cb8b6740c33539e9dd5ba0ebffe21af7c1b1f0614f3ce89bc20c88a79",
+          "root_sha256": "2dd0db3d930d2acb16403d851d206aa875baaa615c425b9150480f46b85b8824"
+        },
+        "broken_issues": [
+          "action",
+          "top5"
+        ],
+        "substituted_issues": []
+      },
+      {
+        "clean": {
+          "trace_id": "8a4760e676b34d19b10392c4da746de9",
+          "final_sha256": "ef67854cb8b6740c33539e9dd5ba0ebffe21af7c1b1f0614f3ce89bc20c88a79",
+          "root_sha256": "2dd0db3d930d2acb16403d851d206aa875baaa615c425b9150480f46b85b8824"
+        },
+        "clean_issues": [],
+        "symptom_group": "no_answer",
+        "symptom_observed": true,
+        "broken": {
+          "trace_id": "20fa953f1dfc4b29bd0b0fb124f33441",
+          "final_sha256": "ac8364f6a8b2c114cf5850709193562dd3a8f2a6e6b8cf51ebbd767e6c13acd8",
+          "root_sha256": "fba9a9128a17c4356c553826fdb4421144f2793e63357a545281f4f1d1592e5c"
+        },
+        "substituted": {
+          "trace_id": "f821d1d1ff9447b2b6f87fecc992f214",
+          "final_sha256": "ef67854cb8b6740c33539e9dd5ba0ebffe21af7c1b1f0614f3ce89bc20c88a79",
+          "root_sha256": "2dd0db3d930d2acb16403d851d206aa875baaa615c425b9150480f46b85b8824"
+        },
+        "broken_issues": [
+          "action",
+          "top5"
+        ],
+        "substituted_issues": []
+      },
+      {
+        "clean": {
+          "trace_id": "d3215bafaaf44e25a537c3dce55cc9ef",
+          "final_sha256": "ef67854cb8b6740c33539e9dd5ba0ebffe21af7c1b1f0614f3ce89bc20c88a79",
+          "root_sha256": "2dd0db3d930d2acb16403d851d206aa875baaa615c425b9150480f46b85b8824"
+        },
+        "clean_issues": [],
+        "symptom_group": "no_answer",
+        "symptom_observed": true,
+        "broken": {
+          "trace_id": "a17c478ba3d944f5b2a466b5ec84c9bd",
+          "final_sha256": "ac8364f6a8b2c114cf5850709193562dd3a8f2a6e6b8cf51ebbd767e6c13acd8",
+          "root_sha256": "fba9a9128a17c4356c553826fdb4421144f2793e63357a545281f4f1d1592e5c"
+        },
+        "substituted": {
+          "trace_id": "1840faa7882d4f69ae29f78e65bc1429",
+          "final_sha256": "ef67854cb8b6740c33539e9dd5ba0ebffe21af7c1b1f0614f3ce89bc20c88a79",
+          "root_sha256": "2dd0db3d930d2acb16403d851d206aa875baaa615c425b9150480f46b85b8824"
+        },
+        "broken_issues": [
+          "action",
+          "top5"
+        ],
+        "substituted_issues": []
+      },
+      {
+        "clean": {
+          "trace_id": "54926330026f47d49b00b744feef7df3",
+          "final_sha256": "ef67854cb8b6740c33539e9dd5ba0ebffe21af7c1b1f0614f3ce89bc20c88a79",
+          "root_sha256": "2dd0db3d930d2acb16403d851d206aa875baaa615c425b9150480f46b85b8824"
+        },
+        "clean_issues": [],
+        "symptom_group": "no_answer",
+        "symptom_observed": true,
+        "broken": {
+          "trace_id": "a038261128a74c229316db8b6d315d60",
+          "final_sha256": "ac8364f6a8b2c114cf5850709193562dd3a8f2a6e6b8cf51ebbd767e6c13acd8",
+          "root_sha256": "fba9a9128a17c4356c553826fdb4421144f2793e63357a545281f4f1d1592e5c"
+        },
+        "substituted": {
+          "trace_id": "2f9fe687136241aea0ca3f39fbe9aa67",
+          "final_sha256": "ef67854cb8b6740c33539e9dd5ba0ebffe21af7c1b1f0614f3ce89bc20c88a79",
+          "root_sha256": "2dd0db3d930d2acb16403d851d206aa875baaa615c425b9150480f46b85b8824"
+        },
+        "broken_issues": [
+          "action",
+          "top5"
+        ],
+        "substituted_issues": []
+      }
+    ],
+    "clean_issues": {},
+    "broken_issues": {
+      "action": 5,
+      "top5": 5
+    },
+    "reason": null
+  },
+  {
+    "id": "H03",
+    "agent_case": "E55",
+    "admitted": true,
+    "n": 5,
+    "clean_pass": 5,
+    "root_failures": 5,
+    "final_failures": 5,
+    "joint_failures": 5,
+    "repaired_pass": 5,
+    "paired_repairs": 5,
+    "missing_inputs": [],
+    "reference_status": "confirmed",
+    "substitution_steps": [
+      "search_documents.rank"
+    ],
+    "trials": [
+      {
+        "clean": {
+          "trace_id": "96bb6caac3494285be75dfae93a92983",
+          "final_sha256": "20d62ddb4b52ed46e5a89179d3ca89227a92017aa18b8f9e9c599d23388425ab",
+          "root_sha256": "55b5be6860e365eeeed5aca7e05140a7d993164098fc616ec306632588d1a779"
+        },
+        "clean_issues": [],
+        "symptom_group": "no_answer",
+        "symptom_observed": true,
+        "broken": {
+          "trace_id": "aaf60a248d484016bfead1ad5d3fec36",
+          "final_sha256": "ac8364f6a8b2c114cf5850709193562dd3a8f2a6e6b8cf51ebbd767e6c13acd8",
+          "root_sha256": "fba9a9128a17c4356c553826fdb4421144f2793e63357a545281f4f1d1592e5c"
+        },
+        "substituted": {
+          "trace_id": "12a3e04bcd5c4b819960646c10c620ac",
+          "final_sha256": "20d62ddb4b52ed46e5a89179d3ca89227a92017aa18b8f9e9c599d23388425ab",
+          "root_sha256": "55b5be6860e365eeeed5aca7e05140a7d993164098fc616ec306632588d1a779"
+        },
+        "broken_issues": [
+          "action",
+          "top5"
+        ],
+        "substituted_issues": []
+      },
+      {
+        "clean": {
+          "trace_id": "2c7aec98fe6d4a1697a8216292d67e1a",
+          "final_sha256": "20d62ddb4b52ed46e5a89179d3ca89227a92017aa18b8f9e9c599d23388425ab",
+          "root_sha256": "55b5be6860e365eeeed5aca7e05140a7d993164098fc616ec306632588d1a779"
+        },
+        "clean_issues": [],
+        "symptom_group": "no_answer",
+        "symptom_observed": true,
+        "broken": {
+          "trace_id": "e0a6cac08c794f2fa93dc50f01aa7715",
+          "final_sha256": "ac8364f6a8b2c114cf5850709193562dd3a8f2a6e6b8cf51ebbd767e6c13acd8",
+          "root_sha256": "fba9a9128a17c4356c553826fdb4421144f2793e63357a545281f4f1d1592e5c"
+        },
+        "substituted": {
+          "trace_id": "d2af1f57674c4bb0a58f7bdf84f199ba",
+          "final_sha256": "20d62ddb4b52ed46e5a89179d3ca89227a92017aa18b8f9e9c599d23388425ab",
+          "root_sha256": "55b5be6860e365eeeed5aca7e05140a7d993164098fc616ec306632588d1a779"
+        },
+        "broken_issues": [
+          "action",
+          "top5"
+        ],
+        "substituted_issues": []
+      },
+      {
+        "clean": {
+          "trace_id": "d8a74b62e0ac48719dbf73e5d400bcf2",
+          "final_sha256": "20d62ddb4b52ed46e5a89179d3ca89227a92017aa18b8f9e9c599d23388425ab",
+          "root_sha256": "55b5be6860e365eeeed5aca7e05140a7d993164098fc616ec306632588d1a779"
+        },
+        "clean_issues": [],
+        "symptom_group": "no_answer",
+        "symptom_observed": true,
+        "broken": {
+          "trace_id": "2798f9db730c4b1ea5fbf57077328c7e",
+          "final_sha256": "ac8364f6a8b2c114cf5850709193562dd3a8f2a6e6b8cf51ebbd767e6c13acd8",
+          "root_sha256": "fba9a9128a17c4356c553826fdb4421144f2793e63357a545281f4f1d1592e5c"
+        },
+        "substituted": {
+          "trace_id": "a557082c49414961a8ade8cf72fafe3e",
+          "final_sha256": "20d62ddb4b52ed46e5a89179d3ca89227a92017aa18b8f9e9c599d23388425ab",
+          "root_sha256": "55b5be6860e365eeeed5aca7e05140a7d993164098fc616ec306632588d1a779"
+        },
+        "broken_issues": [
+          "action",
+          "top5"
+        ],
+        "substituted_issues": []
+      },
+      {
+        "clean": {
+          "trace_id": "ef54e5838efb4c09b0d669fcace227b7",
+          "final_sha256": "20d62ddb4b52ed46e5a89179d3ca89227a92017aa18b8f9e9c599d23388425ab",
+          "root_sha256": "55b5be6860e365eeeed5aca7e05140a7d993164098fc616ec306632588d1a779"
+        },
+        "clean_issues": [],
+        "symptom_group": "no_answer",
+        "symptom_observed": true,
+        "broken": {
+          "trace_id": "c89108aff630414a89502981e8285701",
+          "final_sha256": "ac8364f6a8b2c114cf5850709193562dd3a8f2a6e6b8cf51ebbd767e6c13acd8",
+          "root_sha256": "fba9a9128a17c4356c553826fdb4421144f2793e63357a545281f4f1d1592e5c"
+        },
+        "substituted": {
+          "trace_id": "f01458e2f698434f829c0237d81aaddd",
+          "final_sha256": "20d62ddb4b52ed46e5a89179d3ca89227a92017aa18b8f9e9c599d23388425ab",
+          "root_sha256": "55b5be6860e365eeeed5aca7e05140a7d993164098fc616ec306632588d1a779"
+        },
+        "broken_issues": [
+          "action",
+          "top5"
+        ],
+        "substituted_issues": []
+      },
+      {
+        "clean": {
+          "trace_id": "911b77d3cc83405d8fcfeff2a9d3f50b",
+          "final_sha256": "20d62ddb4b52ed46e5a89179d3ca89227a92017aa18b8f9e9c599d23388425ab",
+          "root_sha256": "55b5be6860e365eeeed5aca7e05140a7d993164098fc616ec306632588d1a779"
+        },
+        "clean_issues": [],
+        "symptom_group": "no_answer",
+        "symptom_observed": true,
+        "broken": {
+          "trace_id": "baaa484874ff4f99ac9dbb8512de964f",
+          "final_sha256": "ac8364f6a8b2c114cf5850709193562dd3a8f2a6e6b8cf51ebbd767e6c13acd8",
+          "root_sha256": "fba9a9128a17c4356c553826fdb4421144f2793e63357a545281f4f1d1592e5c"
+        },
+        "substituted": {
+          "trace_id": "93e58ca74f284addaa084e52e108a50f",
+          "final_sha256": "20d62ddb4b52ed46e5a89179d3ca89227a92017aa18b8f9e9c599d23388425ab",
+          "root_sha256": "55b5be6860e365eeeed5aca7e05140a7d993164098fc616ec306632588d1a779"
+        },
+        "broken_issues": [
+          "action",
+          "top5"
+        ],
+        "substituted_issues": []
+      }
+    ],
+    "clean_issues": {},
+    "broken_issues": {
+      "action": 5,
+      "top5": 5
+    },
+    "reason": null
+  },
+  {
+    "id": "H04",
+    "agent_case": "E70",
+    "admitted": true,
+    "n": 5,
+    "clean_pass": 5,
+    "root_failures": 5,
+    "final_failures": 5,
+    "joint_failures": 5,
+    "repaired_pass": 5,
+    "paired_repairs": 5,
+    "missing_inputs": [],
+    "reference_status": "confirmed",
+    "substitution_steps": [
+      "search_documents.rank"
+    ],
+    "trials": [
+      {
+        "clean": {
+          "trace_id": "f44c799f40af4c40893a066dc4741951",
+          "final_sha256": "064ebc44b60e3accc1ba6d8b3194065a6713d0e288102e49f2f0ead6d90f4ac0",
+          "root_sha256": "11a7b7ccdc048fe14a99fcc183fa63b777796b9cca8722ce8ddb1adbc655f0fb"
+        },
+        "clean_issues": [],
+        "symptom_group": "wrong_docs",
+        "symptom_observed": true,
+        "broken": {
+          "trace_id": "a0bde5fbed3f4dd197cfa6f03cf35341",
+          "final_sha256": "ac8364f6a8b2c114cf5850709193562dd3a8f2a6e6b8cf51ebbd767e6c13acd8",
+          "root_sha256": "fba9a9128a17c4356c553826fdb4421144f2793e63357a545281f4f1d1592e5c"
+        },
+        "substituted": {
+          "trace_id": "945a28a95f81481bb54d2dc896b8ac12",
+          "final_sha256": "064ebc44b60e3accc1ba6d8b3194065a6713d0e288102e49f2f0ead6d90f4ac0",
+          "root_sha256": "11a7b7ccdc048fe14a99fcc183fa63b777796b9cca8722ce8ddb1adbc655f0fb"
+        },
+        "broken_issues": [
+          "action",
+          "top5"
+        ],
+        "substituted_issues": []
+      },
+      {
+        "clean": {
+          "trace_id": "8e9dd93bc4e34a4b9a107783036bba56",
+          "final_sha256": "064ebc44b60e3accc1ba6d8b3194065a6713d0e288102e49f2f0ead6d90f4ac0",
+          "root_sha256": "11a7b7ccdc048fe14a99fcc183fa63b777796b9cca8722ce8ddb1adbc655f0fb"
+        },
+        "clean_issues": [],
+        "symptom_group": "wrong_docs",
+        "symptom_observed": true,
+        "broken": {
+          "trace_id": "ecac12ff69264a36a7be027ad118e109",
+          "final_sha256": "ac8364f6a8b2c114cf5850709193562dd3a8f2a6e6b8cf51ebbd767e6c13acd8",
+          "root_sha256": "fba9a9128a17c4356c553826fdb4421144f2793e63357a545281f4f1d1592e5c"
+        },
+        "substituted": {
+          "trace_id": "cd4fb15f410a4edd9c83b99df12abf44",
+          "final_sha256": "064ebc44b60e3accc1ba6d8b3194065a6713d0e288102e49f2f0ead6d90f4ac0",
+          "root_sha256": "11a7b7ccdc048fe14a99fcc183fa63b777796b9cca8722ce8ddb1adbc655f0fb"
+        },
+        "broken_issues": [
+          "action",
+          "top5"
+        ],
+        "substituted_issues": []
+      },
+      {
+        "clean": {
+          "trace_id": "6458ac717ba24ba294a02494befd60d5",
+          "final_sha256": "064ebc44b60e3accc1ba6d8b3194065a6713d0e288102e49f2f0ead6d90f4ac0",
+          "root_sha256": "11a7b7ccdc048fe14a99fcc183fa63b777796b9cca8722ce8ddb1adbc655f0fb"
+        },
+        "clean_issues": [],
+        "symptom_group": "wrong_docs",
+        "symptom_observed": true,
+        "broken": {
+          "trace_id": "1d0c86c3642941dfaffc1b47f13ddc5b",
+          "final_sha256": "ac8364f6a8b2c114cf5850709193562dd3a8f2a6e6b8cf51ebbd767e6c13acd8",
+          "root_sha256": "fba9a9128a17c4356c553826fdb4421144f2793e63357a545281f4f1d1592e5c"
+        },
+        "substituted": {
+          "trace_id": "25d57ea9ab1f4d94a396c4bdc21fc1a6",
+          "final_sha256": "064ebc44b60e3accc1ba6d8b3194065a6713d0e288102e49f2f0ead6d90f4ac0",
+          "root_sha256": "11a7b7ccdc048fe14a99fcc183fa63b777796b9cca8722ce8ddb1adbc655f0fb"
+        },
+        "broken_issues": [
+          "action",
+          "top5"
+        ],
+        "substituted_issues": []
+      },
+      {
+        "clean": {
+          "trace_id": "b5ad6b9e62294c62bd69f5b3d0c4b8c4",
+          "final_sha256": "064ebc44b60e3accc1ba6d8b3194065a6713d0e288102e49f2f0ead6d90f4ac0",
+          "root_sha256": "11a7b7ccdc048fe14a99fcc183fa63b777796b9cca8722ce8ddb1adbc655f0fb"
+        },
+        "clean_issues": [],
+        "symptom_group": "wrong_docs",
+        "symptom_observed": true,
+        "broken": {
+          "trace_id": "565bee84b10c411997b0b3721c82c992",
+          "final_sha256": "ac8364f6a8b2c114cf5850709193562dd3a8f2a6e6b8cf51ebbd767e6c13acd8",
+          "root_sha256": "fba9a9128a17c4356c553826fdb4421144f2793e63357a545281f4f1d1592e5c"
+        },
+        "substituted": {
+          "trace_id": "cd429a00a0bd43d2ac4a95b62a299218",
+          "final_sha256": "064ebc44b60e3accc1ba6d8b3194065a6713d0e288102e49f2f0ead6d90f4ac0",
+          "root_sha256": "11a7b7ccdc048fe14a99fcc183fa63b777796b9cca8722ce8ddb1adbc655f0fb"
+        },
+        "broken_issues": [
+          "action",
+          "top5"
+        ],
+        "substituted_issues": []
+      },
+      {
+        "clean": {
+          "trace_id": "09fd51ec4abe46ffb2b8b50a1b688421",
+          "final_sha256": "064ebc44b60e3accc1ba6d8b3194065a6713d0e288102e49f2f0ead6d90f4ac0",
+          "root_sha256": "11a7b7ccdc048fe14a99fcc183fa63b777796b9cca8722ce8ddb1adbc655f0fb"
+        },
+        "clean_issues": [],
+        "symptom_group": "wrong_docs",
+        "symptom_observed": true,
+        "broken": {
+          "trace_id": "ab2b9b31ded048a689476558fca8f129",
+          "final_sha256": "ac8364f6a8b2c114cf5850709193562dd3a8f2a6e6b8cf51ebbd767e6c13acd8",
+          "root_sha256": "fba9a9128a17c4356c553826fdb4421144f2793e63357a545281f4f1d1592e5c"
+        },
+        "substituted": {
+          "trace_id": "c0a0b232447744ef97882db2db0e0860",
+          "final_sha256": "064ebc44b60e3accc1ba6d8b3194065a6713d0e288102e49f2f0ead6d90f4ac0",
+          "root_sha256": "11a7b7ccdc048fe14a99fcc183fa63b777796b9cca8722ce8ddb1adbc655f0fb"
+        },
+        "broken_issues": [
+          "action",
+          "top5"
+        ],
+        "substituted_issues": []
+      }
+    ],
+    "clean_issues": {},
+    "broken_issues": {
+      "action": 5,
+      "top5": 5
+    },
+    "reason": null
+  },
+  {
+    "id": "H05",
+    "agent_case": "E59",
+    "admitted": true,
+    "n": 5,
+    "clean_pass": 5,
+    "root_failures": 5,
+    "final_failures": 5,
+    "joint_failures": 5,
+    "repaired_pass": 5,
+    "paired_repairs": 5,
+    "missing_inputs": [],
+    "reference_status": "confirmed",
+    "substitution_steps": [
+      "build_answer_prompt"
+    ],
+    "trials": [
+      {
+        "clean": {
+          "trace_id": "b11eaacdebef436b8b4ac30ba745ce8f",
+          "final_sha256": "79dba53805d422a557b350b795de6bee82a399a2a6dcf667e3add173ff1fc3a2",
+          "root_sha256": "7f77e77d7d864f4969fe7a11d274710820681fb80948ca862454f82dc0e26a3d"
+        },
+        "clean_issues": [],
+        "symptom_group": "wrong_docs",
+        "symptom_observed": true,
+        "broken": {
+          "trace_id": "9182981701bc48abb6d09d6a1d4a1295",
+          "final_sha256": "f3ae5a21c81db7ac3a10f92832a73f385dea48d2b13d6aa998c7454ae6f8bbcf",
+          "root_sha256": "f62b68a5d541ea8a6fea33fce1b60de7795efb4d2ad3453c6dcfbd6c47b5a347"
+        },
+        "substituted": {
+          "trace_id": "91eb310088ca402b8d5621fa29d8213c",
+          "final_sha256": "79dba53805d422a557b350b795de6bee82a399a2a6dcf667e3add173ff1fc3a2",
+          "root_sha256": "7f77e77d7d864f4969fe7a11d274710820681fb80948ca862454f82dc0e26a3d"
+        },
+        "broken_issues": [
+          "top5"
+        ],
+        "substituted_issues": []
+      },
+      {
+        "clean": {
+          "trace_id": "e8777fbcfebb4049bf37fb46d9750af3",
+          "final_sha256": "79dba53805d422a557b350b795de6bee82a399a2a6dcf667e3add173ff1fc3a2",
+          "root_sha256": "7f77e77d7d864f4969fe7a11d274710820681fb80948ca862454f82dc0e26a3d"
+        },
+        "clean_issues": [],
+        "symptom_group": "wrong_docs",
+        "symptom_observed": true,
+        "broken": {
+          "trace_id": "86582809a027400fb82b0add473cf6ea",
+          "final_sha256": "f3ae5a21c81db7ac3a10f92832a73f385dea48d2b13d6aa998c7454ae6f8bbcf",
+          "root_sha256": "f62b68a5d541ea8a6fea33fce1b60de7795efb4d2ad3453c6dcfbd6c47b5a347"
+        },
+        "substituted": {
+          "trace_id": "09a3cffc3d82415eb446c0696627d508",
+          "final_sha256": "79dba53805d422a557b350b795de6bee82a399a2a6dcf667e3add173ff1fc3a2",
+          "root_sha256": "7f77e77d7d864f4969fe7a11d274710820681fb80948ca862454f82dc0e26a3d"
+        },
+        "broken_issues": [
+          "top5"
+        ],
+        "substituted_issues": []
+      },
+      {
+        "clean": {
+          "trace_id": "573ee49ee5f34db7a50a393497fccd62",
+          "final_sha256": "79dba53805d422a557b350b795de6bee82a399a2a6dcf667e3add173ff1fc3a2",
+          "root_sha256": "7f77e77d7d864f4969fe7a11d274710820681fb80948ca862454f82dc0e26a3d"
+        },
+        "clean_issues": [],
+        "symptom_group": "wrong_docs",
+        "symptom_observed": true,
+        "broken": {
+          "trace_id": "89a59de8c52a4f19bb5bc4974879667a",
+          "final_sha256": "f3ae5a21c81db7ac3a10f92832a73f385dea48d2b13d6aa998c7454ae6f8bbcf",
+          "root_sha256": "f62b68a5d541ea8a6fea33fce1b60de7795efb4d2ad3453c6dcfbd6c47b5a347"
+        },
+        "substituted": {
+          "trace_id": "fdd5f03bdab3417f9401396e241bd7dc",
+          "final_sha256": "79dba53805d422a557b350b795de6bee82a399a2a6dcf667e3add173ff1fc3a2",
+          "root_sha256": "7f77e77d7d864f4969fe7a11d274710820681fb80948ca862454f82dc0e26a3d"
+        },
+        "broken_issues": [
+          "top5"
+        ],
+        "substituted_issues": []
+      },
+      {
+        "clean": {
+          "trace_id": "967d966b2a6f45e19e6f00b73a6168ad",
+          "final_sha256": "79dba53805d422a557b350b795de6bee82a399a2a6dcf667e3add173ff1fc3a2",
+          "root_sha256": "7f77e77d7d864f4969fe7a11d274710820681fb80948ca862454f82dc0e26a3d"
+        },
+        "clean_issues": [],
+        "symptom_group": "wrong_docs",
+        "symptom_observed": true,
+        "broken": {
+          "trace_id": "ca83523efea749eea7179059d7645375",
+          "final_sha256": "f3ae5a21c81db7ac3a10f92832a73f385dea48d2b13d6aa998c7454ae6f8bbcf",
+          "root_sha256": "f62b68a5d541ea8a6fea33fce1b60de7795efb4d2ad3453c6dcfbd6c47b5a347"
+        },
+        "substituted": {
+          "trace_id": "dc9efb5f25694d38895c4d8ef903da5a",
+          "final_sha256": "79dba53805d422a557b350b795de6bee82a399a2a6dcf667e3add173ff1fc3a2",
+          "root_sha256": "7f77e77d7d864f4969fe7a11d274710820681fb80948ca862454f82dc0e26a3d"
+        },
+        "broken_issues": [
+          "top5"
+        ],
+        "substituted_issues": []
+      },
+      {
+        "clean": {
+          "trace_id": "4690c8fa8a864fcaa4866212f3d69c0c",
+          "final_sha256": "79dba53805d422a557b350b795de6bee82a399a2a6dcf667e3add173ff1fc3a2",
+          "root_sha256": "7f77e77d7d864f4969fe7a11d274710820681fb80948ca862454f82dc0e26a3d"
+        },
+        "clean_issues": [],
+        "symptom_group": "wrong_docs",
+        "symptom_observed": true,
+        "broken": {
+          "trace_id": "7284b56de2574b6e8f8af2f0a55347a9",
+          "final_sha256": "f3ae5a21c81db7ac3a10f92832a73f385dea48d2b13d6aa998c7454ae6f8bbcf",
+          "root_sha256": "f62b68a5d541ea8a6fea33fce1b60de7795efb4d2ad3453c6dcfbd6c47b5a347"
+        },
+        "substituted": {
+          "trace_id": "92bc335ef0bf4eab8ea85be75ab6f9fa",
+          "final_sha256": "79dba53805d422a557b350b795de6bee82a399a2a6dcf667e3add173ff1fc3a2",
+          "root_sha256": "7f77e77d7d864f4969fe7a11d274710820681fb80948ca862454f82dc0e26a3d"
+        },
+        "broken_issues": [
+          "top5"
+        ],
+        "substituted_issues": []
+      }
+    ],
+    "clean_issues": {},
+    "broken_issues": {
+      "top5": 5
+    },
+    "reason": null
+  },
+  {
+    "id": "H06",
+    "agent_case": "E76",
+    "admitted": true,
+    "n": 5,
+    "clean_pass": 5,
+    "root_failures": 5,
+    "final_failures": 5,
+    "joint_failures": 5,
+    "repaired_pass": 5,
+    "paired_repairs": 5,
+    "missing_inputs": [],
+    "reference_status": "confirmed",
+    "substitution_steps": [
+      "build_parse_prompt"
+    ],
+    "trials": [
+      {
+        "clean": {
+          "trace_id": "23fd37f543ea4269b6d1199af59c9bc3",
+          "final_sha256": "bfbdae6f28a784725f8c331cf31508ecd0e1eaf799d8604f760b332e586b9bd8",
+          "root_sha256": "c679e6d125730d6424a95ead8c892f0d5e76df2fc7372045422b4d518f3ecbc7"
+        },
+        "clean_issues": [],
+        "symptom_group": "clarify",
+        "symptom_observed": true,
+        "broken": {
+          "trace_id": "4dc0c9d4cf864176b8f89aa99e3785ce",
+          "final_sha256": "93f4a68b091d8234844189d92e3a7c44c337322fccc7b4c801415ead5ba8c93d",
+          "root_sha256": "adab5e9ff6027670e3f62dc71a1642f043282f7e56924369353dcbe33adc2c8b"
+        },
+        "substituted": {
+          "trace_id": "52f36a7432a348969fb6478df9f633bc",
+          "final_sha256": "bfbdae6f28a784725f8c331cf31508ecd0e1eaf799d8604f760b332e586b9bd8",
+          "root_sha256": "c679e6d125730d6424a95ead8c892f0d5e76df2fc7372045422b4d518f3ecbc7"
+        },
+        "broken_issues": [
+          "action"
+        ],
+        "substituted_issues": []
+      },
+      {
+        "clean": {
+          "trace_id": "551a8989e25d4062b4fd201f76f89f00",
+          "final_sha256": "bfbdae6f28a784725f8c331cf31508ecd0e1eaf799d8604f760b332e586b9bd8",
+          "root_sha256": "c679e6d125730d6424a95ead8c892f0d5e76df2fc7372045422b4d518f3ecbc7"
+        },
+        "clean_issues": [],
+        "symptom_group": "clarify",
+        "symptom_observed": true,
+        "broken": {
+          "trace_id": "49532fd10efc409b9edea479234e4ae7",
+          "final_sha256": "93f4a68b091d8234844189d92e3a7c44c337322fccc7b4c801415ead5ba8c93d",
+          "root_sha256": "adab5e9ff6027670e3f62dc71a1642f043282f7e56924369353dcbe33adc2c8b"
+        },
+        "substituted": {
+          "trace_id": "b6416f881fa342e7ae436478bd2c7f82",
+          "final_sha256": "bfbdae6f28a784725f8c331cf31508ecd0e1eaf799d8604f760b332e586b9bd8",
+          "root_sha256": "c679e6d125730d6424a95ead8c892f0d5e76df2fc7372045422b4d518f3ecbc7"
+        },
+        "broken_issues": [
+          "action"
+        ],
+        "substituted_issues": []
+      },
+      {
+        "clean": {
+          "trace_id": "a2ed147290f24e419293c58da722f021",
+          "final_sha256": "bfbdae6f28a784725f8c331cf31508ecd0e1eaf799d8604f760b332e586b9bd8",
+          "root_sha256": "c679e6d125730d6424a95ead8c892f0d5e76df2fc7372045422b4d518f3ecbc7"
+        },
+        "clean_issues": [],
+        "symptom_group": "clarify",
+        "symptom_observed": true,
+        "broken": {
+          "trace_id": "fca923afa3a844ee8af940d25ddda923",
+          "final_sha256": "93f4a68b091d8234844189d92e3a7c44c337322fccc7b4c801415ead5ba8c93d",
+          "root_sha256": "adab5e9ff6027670e3f62dc71a1642f043282f7e56924369353dcbe33adc2c8b"
+        },
+        "substituted": {
+          "trace_id": "d493f2fcced64d019aa35ebee984c05c",
+          "final_sha256": "bfbdae6f28a784725f8c331cf31508ecd0e1eaf799d8604f760b332e586b9bd8",
+          "root_sha256": "c679e6d125730d6424a95ead8c892f0d5e76df2fc7372045422b4d518f3ecbc7"
+        },
+        "broken_issues": [
+          "action"
+        ],
+        "substituted_issues": []
+      },
+      {
+        "clean": {
+          "trace_id": "907f758c405d484a925d249c4bc3df93",
+          "final_sha256": "bfbdae6f28a784725f8c331cf31508ecd0e1eaf799d8604f760b332e586b9bd8",
+          "root_sha256": "c679e6d125730d6424a95ead8c892f0d5e76df2fc7372045422b4d518f3ecbc7"
+        },
+        "clean_issues": [],
+        "symptom_group": "clarify",
+        "symptom_observed": true,
+        "broken": {
+          "trace_id": "e7fcf1a8115e4cc28547cae61aa5076e",
+          "final_sha256": "93f4a68b091d8234844189d92e3a7c44c337322fccc7b4c801415ead5ba8c93d",
+          "root_sha256": "adab5e9ff6027670e3f62dc71a1642f043282f7e56924369353dcbe33adc2c8b"
+        },
+        "substituted": {
+          "trace_id": "7fc0c925cf2742d28e45c1d2d295ebd5",
+          "final_sha256": "bfbdae6f28a784725f8c331cf31508ecd0e1eaf799d8604f760b332e586b9bd8",
+          "root_sha256": "c679e6d125730d6424a95ead8c892f0d5e76df2fc7372045422b4d518f3ecbc7"
+        },
+        "broken_issues": [
+          "action"
+        ],
+        "substituted_issues": []
+      },
+      {
+        "clean": {
+          "trace_id": "384db5812c874d908ec00c07afb78043",
+          "final_sha256": "bfbdae6f28a784725f8c331cf31508ecd0e1eaf799d8604f760b332e586b9bd8",
+          "root_sha256": "c679e6d125730d6424a95ead8c892f0d5e76df2fc7372045422b4d518f3ecbc7"
+        },
+        "clean_issues": [],
+        "symptom_group": "clarify",
+        "symptom_observed": true,
+        "broken": {
+          "trace_id": "cb9389ec0a5845d4bfa9dfc3e6f346b5",
+          "final_sha256": "93f4a68b091d8234844189d92e3a7c44c337322fccc7b4c801415ead5ba8c93d",
+          "root_sha256": "adab5e9ff6027670e3f62dc71a1642f043282f7e56924369353dcbe33adc2c8b"
+        },
+        "substituted": {
+          "trace_id": "5b69ce435dd54d1d9d34fb1a69eb0144",
+          "final_sha256": "bfbdae6f28a784725f8c331cf31508ecd0e1eaf799d8604f760b332e586b9bd8",
+          "root_sha256": "c679e6d125730d6424a95ead8c892f0d5e76df2fc7372045422b4d518f3ecbc7"
+        },
+        "broken_issues": [
+          "action"
+        ],
+        "substituted_issues": []
+      }
+    ],
+    "clean_issues": {},
+    "broken_issues": {
+      "action": 5
+    },
+    "reason": null
+  },
+  {
+    "id": "H07",
+    "agent_case": "E105",
+    "admitted": true,
+    "n": 5,
+    "clean_pass": 5,
+    "root_failures": 5,
+    "final_failures": 5,
+    "joint_failures": 5,
+    "repaired_pass": 5,
+    "paired_repairs": 5,
+    "missing_inputs": [],
+    "reference_status": "confirmed",
+    "substitution_steps": [
+      "build_answer_prompt"
+    ],
+    "trials": [
+      {
+        "clean": {
+          "trace_id": "0587c97f29d146d681ac293d284bd3ec",
+          "final_sha256": "2a48bcae3a6827cf6dadd0bd121bea37f135c0790a62a0d99ddddd078a0b11ef",
+          "root_sha256": "aabdde26f35bb95dc81b70a56b79245e16adbba5776e3b7ba1ea20bc97a91389"
+        },
+        "clean_issues": [],
+        "symptom_group": "no_answer",
+        "symptom_observed": true,
+        "broken": {
+          "trace_id": "39c39148e7144ed282d0a2579cedf248",
+          "final_sha256": "ac8364f6a8b2c114cf5850709193562dd3a8f2a6e6b8cf51ebbd767e6c13acd8",
+          "root_sha256": "dce0a088d513d6ad32ac5d1d1ddefad6ba4932e67a17df11e7e627a7df20c4a4"
+        },
+        "substituted": {
+          "trace_id": "8c6295eace184d5fa895a83caeb584da",
+          "final_sha256": "2a48bcae3a6827cf6dadd0bd121bea37f135c0790a62a0d99ddddd078a0b11ef",
+          "root_sha256": "aabdde26f35bb95dc81b70a56b79245e16adbba5776e3b7ba1ea20bc97a91389"
+        },
+        "broken_issues": [
+          "action",
+          "top5"
+        ],
+        "substituted_issues": []
+      },
+      {
+        "clean": {
+          "trace_id": "9704837ad56f4b75a1b1e81edae61e21",
+          "final_sha256": "2a48bcae3a6827cf6dadd0bd121bea37f135c0790a62a0d99ddddd078a0b11ef",
+          "root_sha256": "aabdde26f35bb95dc81b70a56b79245e16adbba5776e3b7ba1ea20bc97a91389"
+        },
+        "clean_issues": [],
+        "symptom_group": "no_answer",
+        "symptom_observed": true,
+        "broken": {
+          "trace_id": "fbbea00389fd4880960fa0197f8361ac",
+          "final_sha256": "ac8364f6a8b2c114cf5850709193562dd3a8f2a6e6b8cf51ebbd767e6c13acd8",
+          "root_sha256": "dce0a088d513d6ad32ac5d1d1ddefad6ba4932e67a17df11e7e627a7df20c4a4"
+        },
+        "substituted": {
+          "trace_id": "8ad0bb39503f4abdbd6ad152560d2632",
+          "final_sha256": "2a48bcae3a6827cf6dadd0bd121bea37f135c0790a62a0d99ddddd078a0b11ef",
+          "root_sha256": "aabdde26f35bb95dc81b70a56b79245e16adbba5776e3b7ba1ea20bc97a91389"
+        },
+        "broken_issues": [
+          "action",
+          "top5"
+        ],
+        "substituted_issues": []
+      },
+      {
+        "clean": {
+          "trace_id": "1bd184bf5a2a4b87b92e94eae39c66eb",
+          "final_sha256": "2a48bcae3a6827cf6dadd0bd121bea37f135c0790a62a0d99ddddd078a0b11ef",
+          "root_sha256": "aabdde26f35bb95dc81b70a56b79245e16adbba5776e3b7ba1ea20bc97a91389"
+        },
+        "clean_issues": [],
+        "symptom_group": "no_answer",
+        "symptom_observed": true,
+        "broken": {
+          "trace_id": "9670927bbb3b441cb3c292700c05baea",
+          "final_sha256": "ac8364f6a8b2c114cf5850709193562dd3a8f2a6e6b8cf51ebbd767e6c13acd8",
+          "root_sha256": "dce0a088d513d6ad32ac5d1d1ddefad6ba4932e67a17df11e7e627a7df20c4a4"
+        },
+        "substituted": {
+          "trace_id": "72c721c14723430684121a44e3c3380a",
+          "final_sha256": "2a48bcae3a6827cf6dadd0bd121bea37f135c0790a62a0d99ddddd078a0b11ef",
+          "root_sha256": "aabdde26f35bb95dc81b70a56b79245e16adbba5776e3b7ba1ea20bc97a91389"
+        },
+        "broken_issues": [
+          "action",
+          "top5"
+        ],
+        "substituted_issues": []
+      },
+      {
+        "clean": {
+          "trace_id": "6c83d617fb844133909f23eda6260f3c",
+          "final_sha256": "2a48bcae3a6827cf6dadd0bd121bea37f135c0790a62a0d99ddddd078a0b11ef",
+          "root_sha256": "aabdde26f35bb95dc81b70a56b79245e16adbba5776e3b7ba1ea20bc97a91389"
+        },
+        "clean_issues": [],
+        "symptom_group": "no_answer",
+        "symptom_observed": true,
+        "broken": {
+          "trace_id": "a1a15465eb93420c87496b76b7e4121b",
+          "final_sha256": "ac8364f6a8b2c114cf5850709193562dd3a8f2a6e6b8cf51ebbd767e6c13acd8",
+          "root_sha256": "dce0a088d513d6ad32ac5d1d1ddefad6ba4932e67a17df11e7e627a7df20c4a4"
+        },
+        "substituted": {
+          "trace_id": "d4553fd645b74051af312f6f2471bc73",
+          "final_sha256": "2a48bcae3a6827cf6dadd0bd121bea37f135c0790a62a0d99ddddd078a0b11ef",
+          "root_sha256": "aabdde26f35bb95dc81b70a56b79245e16adbba5776e3b7ba1ea20bc97a91389"
+        },
+        "broken_issues": [
+          "action",
+          "top5"
+        ],
+        "substituted_issues": []
+      },
+      {
+        "clean": {
+          "trace_id": "e4a514a6b85f4d6f97d0f2a7d225baa3",
+          "final_sha256": "2a48bcae3a6827cf6dadd0bd121bea37f135c0790a62a0d99ddddd078a0b11ef",
+          "root_sha256": "aabdde26f35bb95dc81b70a56b79245e16adbba5776e3b7ba1ea20bc97a91389"
+        },
+        "clean_issues": [],
+        "symptom_group": "no_answer",
+        "symptom_observed": true,
+        "broken": {
+          "trace_id": "29d2a77ba7dd437587430c6e1154b503",
+          "final_sha256": "ac8364f6a8b2c114cf5850709193562dd3a8f2a6e6b8cf51ebbd767e6c13acd8",
+          "root_sha256": "dce0a088d513d6ad32ac5d1d1ddefad6ba4932e67a17df11e7e627a7df20c4a4"
+        },
+        "substituted": {
+          "trace_id": "aa7ded9206d34db98041ea8ee51dd62a",
+          "final_sha256": "2a48bcae3a6827cf6dadd0bd121bea37f135c0790a62a0d99ddddd078a0b11ef",
+          "root_sha256": "aabdde26f35bb95dc81b70a56b79245e16adbba5776e3b7ba1ea20bc97a91389"
+        },
+        "broken_issues": [
+          "action",
+          "top5"
+        ],
+        "substituted_issues": []
+      }
+    ],
+    "clean_issues": {},
+    "broken_issues": {
+      "action": 5,
+      "top5": 5
+    },
+    "reason": null
+  },
+  {
+    "id": "H08",
+    "agent_case": "E101",
+    "admitted": true,
+    "n": 5,
+    "clean_pass": 5,
+    "root_failures": 5,
+    "final_failures": 5,
+    "joint_failures": 5,
+    "repaired_pass": 5,
+    "paired_repairs": 5,
+    "missing_inputs": [],
+    "reference_status": "confirmed",
+    "substitution_steps": [
+      "build_parse_prompt"
+    ],
+    "trials": [
+      {
+        "clean": {
+          "trace_id": "d4c3867408d84c09b41dcd15f387e96a",
+          "final_sha256": "3b9691b3dd8a71ccfa5468f26b45f610ec01522b07a757ad762cb2f0a3fb57ce",
+          "root_sha256": "960dfe921facfce4cfd56315daf764c11a338f92d828273b9beab7271cf78c74"
+        },
+        "clean_issues": [],
+        "symptom_group": "no_answer",
+        "symptom_observed": true,
+        "broken": {
+          "trace_id": "967fed874c1c4ffc804ad88bfe919640",
+          "final_sha256": "ac8364f6a8b2c114cf5850709193562dd3a8f2a6e6b8cf51ebbd767e6c13acd8",
+          "root_sha256": "c79b610db41eae229bb4d28e3f601db61147ecdfd9a78c125bb93bbb8bd7bdd9"
+        },
+        "substituted": {
+          "trace_id": "55d34262cd6d4e51a0ea8eb94a01e4ad",
+          "final_sha256": "3b9691b3dd8a71ccfa5468f26b45f610ec01522b07a757ad762cb2f0a3fb57ce",
+          "root_sha256": "960dfe921facfce4cfd56315daf764c11a338f92d828273b9beab7271cf78c74"
+        },
+        "broken_issues": [
+          "action",
+          "top5"
+        ],
+        "substituted_issues": []
+      },
+      {
+        "clean": {
+          "trace_id": "a5cdb0410076479e996d5aaae331ad94",
+          "final_sha256": "3b9691b3dd8a71ccfa5468f26b45f610ec01522b07a757ad762cb2f0a3fb57ce",
+          "root_sha256": "960dfe921facfce4cfd56315daf764c11a338f92d828273b9beab7271cf78c74"
+        },
+        "clean_issues": [],
+        "symptom_group": "no_answer",
+        "symptom_observed": true,
+        "broken": {
+          "trace_id": "ad0e61a9bb8e4469881d62437dbb60a3",
+          "final_sha256": "ac8364f6a8b2c114cf5850709193562dd3a8f2a6e6b8cf51ebbd767e6c13acd8",
+          "root_sha256": "c79b610db41eae229bb4d28e3f601db61147ecdfd9a78c125bb93bbb8bd7bdd9"
+        },
+        "substituted": {
+          "trace_id": "6423596cd91a4eed9515f174eb057f46",
+          "final_sha256": "3b9691b3dd8a71ccfa5468f26b45f610ec01522b07a757ad762cb2f0a3fb57ce",
+          "root_sha256": "960dfe921facfce4cfd56315daf764c11a338f92d828273b9beab7271cf78c74"
+        },
+        "broken_issues": [
+          "action",
+          "top5"
+        ],
+        "substituted_issues": []
+      },
+      {
+        "clean": {
+          "trace_id": "7a799954a65542adb1b0af6803b60740",
+          "final_sha256": "3b9691b3dd8a71ccfa5468f26b45f610ec01522b07a757ad762cb2f0a3fb57ce",
+          "root_sha256": "960dfe921facfce4cfd56315daf764c11a338f92d828273b9beab7271cf78c74"
+        },
+        "clean_issues": [],
+        "symptom_group": "no_answer",
+        "symptom_observed": true,
+        "broken": {
+          "trace_id": "0df888bdc04d4ab293c2d1a4d0e71d7f",
+          "final_sha256": "ac8364f6a8b2c114cf5850709193562dd3a8f2a6e6b8cf51ebbd767e6c13acd8",
+          "root_sha256": "c79b610db41eae229bb4d28e3f601db61147ecdfd9a78c125bb93bbb8bd7bdd9"
+        },
+        "substituted": {
+          "trace_id": "49b91b5428804085a956c545b51db3b2",
+          "final_sha256": "3b9691b3dd8a71ccfa5468f26b45f610ec01522b07a757ad762cb2f0a3fb57ce",
+          "root_sha256": "960dfe921facfce4cfd56315daf764c11a338f92d828273b9beab7271cf78c74"
+        },
+        "broken_issues": [
+          "action",
+          "top5"
+        ],
+        "substituted_issues": []
+      },
+      {
+        "clean": {
+          "trace_id": "c035195f8bdf49b2a21b980861b0a344",
+          "final_sha256": "3b9691b3dd8a71ccfa5468f26b45f610ec01522b07a757ad762cb2f0a3fb57ce",
+          "root_sha256": "960dfe921facfce4cfd56315daf764c11a338f92d828273b9beab7271cf78c74"
+        },
+        "clean_issues": [],
+        "symptom_group": "no_answer",
+        "symptom_observed": true,
+        "broken": {
+          "trace_id": "2b96329c1a5b4aa9a1994e129451ca51",
+          "final_sha256": "ac8364f6a8b2c114cf5850709193562dd3a8f2a6e6b8cf51ebbd767e6c13acd8",
+          "root_sha256": "c79b610db41eae229bb4d28e3f601db61147ecdfd9a78c125bb93bbb8bd7bdd9"
+        },
+        "substituted": {
+          "trace_id": "fe715b4db8934b81a1dc6ec622921139",
+          "final_sha256": "3b9691b3dd8a71ccfa5468f26b45f610ec01522b07a757ad762cb2f0a3fb57ce",
+          "root_sha256": "960dfe921facfce4cfd56315daf764c11a338f92d828273b9beab7271cf78c74"
+        },
+        "broken_issues": [
+          "action",
+          "top5"
+        ],
+        "substituted_issues": []
+      },
+      {
+        "clean": {
+          "trace_id": "742a4bce359f4fbeadee53db6ae2d547",
+          "final_sha256": "3b9691b3dd8a71ccfa5468f26b45f610ec01522b07a757ad762cb2f0a3fb57ce",
+          "root_sha256": "960dfe921facfce4cfd56315daf764c11a338f92d828273b9beab7271cf78c74"
+        },
+        "clean_issues": [],
+        "symptom_group": "no_answer",
+        "symptom_observed": true,
+        "broken": {
+          "trace_id": "86a263ef46ef4bc5a3f6c434e6c8ebf5",
+          "final_sha256": "ac8364f6a8b2c114cf5850709193562dd3a8f2a6e6b8cf51ebbd767e6c13acd8",
+          "root_sha256": "c79b610db41eae229bb4d28e3f601db61147ecdfd9a78c125bb93bbb8bd7bdd9"
+        },
+        "substituted": {
+          "trace_id": "0470f4c17e084171af0760cbc19706c0",
+          "final_sha256": "3b9691b3dd8a71ccfa5468f26b45f610ec01522b07a757ad762cb2f0a3fb57ce",
+          "root_sha256": "960dfe921facfce4cfd56315daf764c11a338f92d828273b9beab7271cf78c74"
+        },
+        "broken_issues": [
+          "action",
+          "top5"
+        ],
+        "substituted_issues": []
+      }
+    ],
+    "clean_issues": {},
+    "broken_issues": {
+      "action": 5,
+      "top5": 5
+    },
+    "reason": null
+  },
+  {
+    "id": "H09",
+    "agent_case": "E39",
+    "admitted": true,
+    "n": 5,
+    "clean_pass": 5,
+    "root_failures": 5,
+    "final_failures": 5,
+    "joint_failures": 5,
+    "repaired_pass": 5,
+    "paired_repairs": 5,
+    "missing_inputs": [],
+    "reference_status": "confirmed",
+    "substitution_steps": [
+      "parse_query"
+    ],
+    "trials": [
+      {
+        "clean": {
+          "trace_id": "1c8f29a8cedd4b398b280b1b83ee277f",
+          "final_sha256": "7749a7c001c0886d7ba33f4ac4c992fd15ece4e8ba4b15f8a6935f29113d60cc",
+          "root_sha256": "41a1f9f9ce1db7e16db0f8e30cdd5047575a30edd4dbb86c19d24d72bdbc0357"
+        },
+        "clean_issues": [],
+        "symptom_group": "no_answer",
+        "symptom_observed": true,
+        "broken": {
+          "trace_id": "45f6ccce2547419e8fa5378fca488ccc",
+          "final_sha256": "ac8364f6a8b2c114cf5850709193562dd3a8f2a6e6b8cf51ebbd767e6c13acd8",
+          "root_sha256": "5c5177c2cbaff85bf20b18825cd6e5aabbdfc6ad07136fc3c42035944787c3bf"
+        },
+        "substituted": {
+          "trace_id": "70f08de9959a41f58c1477ae7c51f40e",
+          "final_sha256": "7749a7c001c0886d7ba33f4ac4c992fd15ece4e8ba4b15f8a6935f29113d60cc",
+          "root_sha256": "41a1f9f9ce1db7e16db0f8e30cdd5047575a30edd4dbb86c19d24d72bdbc0357"
+        },
+        "broken_issues": [
+          "action",
+          "call_arguments",
+          "filters",
+          "top5"
+        ],
+        "substituted_issues": []
+      },
+      {
+        "clean": {
+          "trace_id": "4769010bf258412bb01172987a2d1441",
+          "final_sha256": "7749a7c001c0886d7ba33f4ac4c992fd15ece4e8ba4b15f8a6935f29113d60cc",
+          "root_sha256": "41a1f9f9ce1db7e16db0f8e30cdd5047575a30edd4dbb86c19d24d72bdbc0357"
+        },
+        "clean_issues": [],
+        "symptom_group": "no_answer",
+        "symptom_observed": true,
+        "broken": {
+          "trace_id": "517d7bdf20d340d5abfa1514ccc5e936",
+          "final_sha256": "ac8364f6a8b2c114cf5850709193562dd3a8f2a6e6b8cf51ebbd767e6c13acd8",
+          "root_sha256": "5c5177c2cbaff85bf20b18825cd6e5aabbdfc6ad07136fc3c42035944787c3bf"
+        },
+        "substituted": {
+          "trace_id": "b0eec680835541dda318012e181968a2",
+          "final_sha256": "7749a7c001c0886d7ba33f4ac4c992fd15ece4e8ba4b15f8a6935f29113d60cc",
+          "root_sha256": "41a1f9f9ce1db7e16db0f8e30cdd5047575a30edd4dbb86c19d24d72bdbc0357"
+        },
+        "broken_issues": [
+          "action",
+          "call_arguments",
+          "filters",
+          "top5"
+        ],
+        "substituted_issues": []
+      },
+      {
+        "clean": {
+          "trace_id": "2766d20e39cf4105969c349db2a29d83",
+          "final_sha256": "7749a7c001c0886d7ba33f4ac4c992fd15ece4e8ba4b15f8a6935f29113d60cc",
+          "root_sha256": "41a1f9f9ce1db7e16db0f8e30cdd5047575a30edd4dbb86c19d24d72bdbc0357"
+        },
+        "clean_issues": [],
+        "symptom_group": "no_answer",
+        "symptom_observed": true,
+        "broken": {
+          "trace_id": "a6787503fd81460cbd3d775e31e5886e",
+          "final_sha256": "ac8364f6a8b2c114cf5850709193562dd3a8f2a6e6b8cf51ebbd767e6c13acd8",
+          "root_sha256": "5c5177c2cbaff85bf20b18825cd6e5aabbdfc6ad07136fc3c42035944787c3bf"
+        },
+        "substituted": {
+          "trace_id": "cb29ceb63b45420d8b55de74af5ac25a",
+          "final_sha256": "7749a7c001c0886d7ba33f4ac4c992fd15ece4e8ba4b15f8a6935f29113d60cc",
+          "root_sha256": "41a1f9f9ce1db7e16db0f8e30cdd5047575a30edd4dbb86c19d24d72bdbc0357"
+        },
+        "broken_issues": [
+          "action",
+          "call_arguments",
+          "filters",
+          "top5"
+        ],
+        "substituted_issues": []
+      },
+      {
+        "clean": {
+          "trace_id": "821462c652c046ceb4b4548b68bcb2ef",
+          "final_sha256": "7749a7c001c0886d7ba33f4ac4c992fd15ece4e8ba4b15f8a6935f29113d60cc",
+          "root_sha256": "41a1f9f9ce1db7e16db0f8e30cdd5047575a30edd4dbb86c19d24d72bdbc0357"
+        },
+        "clean_issues": [],
+        "symptom_group": "no_answer",
+        "symptom_observed": true,
+        "broken": {
+          "trace_id": "0db4aa16a1874eb98a8e1d8be993f843",
+          "final_sha256": "ac8364f6a8b2c114cf5850709193562dd3a8f2a6e6b8cf51ebbd767e6c13acd8",
+          "root_sha256": "5c5177c2cbaff85bf20b18825cd6e5aabbdfc6ad07136fc3c42035944787c3bf"
+        },
+        "substituted": {
+          "trace_id": "e982594fabb54b509a4a0909ddaddac2",
+          "final_sha256": "7749a7c001c0886d7ba33f4ac4c992fd15ece4e8ba4b15f8a6935f29113d60cc",
+          "root_sha256": "41a1f9f9ce1db7e16db0f8e30cdd5047575a30edd4dbb86c19d24d72bdbc0357"
+        },
+        "broken_issues": [
+          "action",
+          "call_arguments",
+          "filters",
+          "top5"
+        ],
+        "substituted_issues": []
+      },
+      {
+        "clean": {
+          "trace_id": "e7382beda5ca4fd48e902e9b97056569",
+          "final_sha256": "7749a7c001c0886d7ba33f4ac4c992fd15ece4e8ba4b15f8a6935f29113d60cc",
+          "root_sha256": "41a1f9f9ce1db7e16db0f8e30cdd5047575a30edd4dbb86c19d24d72bdbc0357"
+        },
+        "clean_issues": [],
+        "symptom_group": "no_answer",
+        "symptom_observed": true,
+        "broken": {
+          "trace_id": "f14720061bce43368bd47c9a689a7a8f",
+          "final_sha256": "ac8364f6a8b2c114cf5850709193562dd3a8f2a6e6b8cf51ebbd767e6c13acd8",
+          "root_sha256": "5c5177c2cbaff85bf20b18825cd6e5aabbdfc6ad07136fc3c42035944787c3bf"
+        },
+        "substituted": {
+          "trace_id": "2edb957b1b7c44a2a48f94f7e8077129",
+          "final_sha256": "7749a7c001c0886d7ba33f4ac4c992fd15ece4e8ba4b15f8a6935f29113d60cc",
+          "root_sha256": "41a1f9f9ce1db7e16db0f8e30cdd5047575a30edd4dbb86c19d24d72bdbc0357"
+        },
+        "broken_issues": [
+          "action",
+          "call_arguments",
+          "filters",
+          "top5"
+        ],
+        "substituted_issues": []
+      }
+    ],
+    "clean_issues": {},
+    "broken_issues": {
+      "action": 5,
+      "call_arguments": 5,
+      "filters": 5,
+      "top5": 5
+    },
+    "reason": null
+  },
+  {
+    "id": "H10",
+    "agent_case": "E49",
+    "admitted": true,
+    "n": 5,
+    "clean_pass": 5,
+    "root_failures": 5,
+    "final_failures": 5,
+    "joint_failures": 5,
+    "repaired_pass": 5,
+    "paired_repairs": 5,
+    "missing_inputs": [],
+    "reference_status": "confirmed",
+    "substitution_steps": [
+      "compose_answer"
+    ],
+    "trials": [
+      {
+        "clean": {
+          "trace_id": "97945d3fac324e618fa5372b06a4cfcd",
+          "final_sha256": "67a94ad3ee235c038f493ca6d1f8043fdc15c2f24c2e5525207f7d8bacad53c6",
+          "root_sha256": "67a94ad3ee235c038f493ca6d1f8043fdc15c2f24c2e5525207f7d8bacad53c6"
+        },
+        "clean_issues": [],
+        "symptom_group": "invented_doc",
+        "symptom_observed": true,
+        "broken": {
+          "trace_id": "0d70527e229048a3a19bb4d0120e9a3d",
+          "final_sha256": "45ef6a923a1b56f1dde5555eab63fe9c993fd28428fbd4c8823f5666413cf195",
+          "root_sha256": "45ef6a923a1b56f1dde5555eab63fe9c993fd28428fbd4c8823f5666413cf195"
+        },
+        "substituted": {
+          "trace_id": "743a14d5f5be499fa3919a91f6742a9f",
+          "final_sha256": "67a94ad3ee235c038f493ca6d1f8043fdc15c2f24c2e5525207f7d8bacad53c6",
+          "root_sha256": "67a94ad3ee235c038f493ca6d1f8043fdc15c2f24c2e5525207f7d8bacad53c6"
+        },
+        "broken_issues": [
+          "invalid_final_result"
+        ],
+        "substituted_issues": []
+      },
+      {
+        "clean": {
+          "trace_id": "be4321f098e543a39412113486a20bfc",
+          "final_sha256": "67a94ad3ee235c038f493ca6d1f8043fdc15c2f24c2e5525207f7d8bacad53c6",
+          "root_sha256": "67a94ad3ee235c038f493ca6d1f8043fdc15c2f24c2e5525207f7d8bacad53c6"
+        },
+        "clean_issues": [],
+        "symptom_group": "invented_doc",
+        "symptom_observed": true,
+        "broken": {
+          "trace_id": "2811499a51174aa398012cb1edba0ad5",
+          "final_sha256": "45ef6a923a1b56f1dde5555eab63fe9c993fd28428fbd4c8823f5666413cf195",
+          "root_sha256": "45ef6a923a1b56f1dde5555eab63fe9c993fd28428fbd4c8823f5666413cf195"
+        },
+        "substituted": {
+          "trace_id": "8f807fdaea914729a5bbfa53f7d30584",
+          "final_sha256": "67a94ad3ee235c038f493ca6d1f8043fdc15c2f24c2e5525207f7d8bacad53c6",
+          "root_sha256": "67a94ad3ee235c038f493ca6d1f8043fdc15c2f24c2e5525207f7d8bacad53c6"
+        },
+        "broken_issues": [
+          "invalid_final_result"
+        ],
+        "substituted_issues": []
+      },
+      {
+        "clean": {
+          "trace_id": "aa40248b0f5a4d02bb8af1e5950c6834",
+          "final_sha256": "67a94ad3ee235c038f493ca6d1f8043fdc15c2f24c2e5525207f7d8bacad53c6",
+          "root_sha256": "67a94ad3ee235c038f493ca6d1f8043fdc15c2f24c2e5525207f7d8bacad53c6"
+        },
+        "clean_issues": [],
+        "symptom_group": "invented_doc",
+        "symptom_observed": true,
+        "broken": {
+          "trace_id": "b580afb4236f47449c980fa2f5607118",
+          "final_sha256": "45ef6a923a1b56f1dde5555eab63fe9c993fd28428fbd4c8823f5666413cf195",
+          "root_sha256": "45ef6a923a1b56f1dde5555eab63fe9c993fd28428fbd4c8823f5666413cf195"
+        },
+        "substituted": {
+          "trace_id": "683fc600e2da4577a946a4f4e27bbd8a",
+          "final_sha256": "67a94ad3ee235c038f493ca6d1f8043fdc15c2f24c2e5525207f7d8bacad53c6",
+          "root_sha256": "67a94ad3ee235c038f493ca6d1f8043fdc15c2f24c2e5525207f7d8bacad53c6"
+        },
+        "broken_issues": [
+          "invalid_final_result"
+        ],
+        "substituted_issues": []
+      },
+      {
+        "clean": {
+          "trace_id": "a3e047220a6c439b9076f73174368cb1",
+          "final_sha256": "67a94ad3ee235c038f493ca6d1f8043fdc15c2f24c2e5525207f7d8bacad53c6",
+          "root_sha256": "67a94ad3ee235c038f493ca6d1f8043fdc15c2f24c2e5525207f7d8bacad53c6"
+        },
+        "clean_issues": [],
+        "symptom_group": "invented_doc",
+        "symptom_observed": true,
+        "broken": {
+          "trace_id": "44aa22ff855f43afb100b9ed494ae39f",
+          "final_sha256": "45ef6a923a1b56f1dde5555eab63fe9c993fd28428fbd4c8823f5666413cf195",
+          "root_sha256": "45ef6a923a1b56f1dde5555eab63fe9c993fd28428fbd4c8823f5666413cf195"
+        },
+        "substituted": {
+          "trace_id": "b3a9460817b44674b5fbd4e30e5598d9",
+          "final_sha256": "67a94ad3ee235c038f493ca6d1f8043fdc15c2f24c2e5525207f7d8bacad53c6",
+          "root_sha256": "67a94ad3ee235c038f493ca6d1f8043fdc15c2f24c2e5525207f7d8bacad53c6"
+        },
+        "broken_issues": [
+          "invalid_final_result"
+        ],
+        "substituted_issues": []
+      },
+      {
+        "clean": {
+          "trace_id": "e79236aee2cf4da0b4d4f025129c843e",
+          "final_sha256": "67a94ad3ee235c038f493ca6d1f8043fdc15c2f24c2e5525207f7d8bacad53c6",
+          "root_sha256": "67a94ad3ee235c038f493ca6d1f8043fdc15c2f24c2e5525207f7d8bacad53c6"
+        },
+        "clean_issues": [],
+        "symptom_group": "invented_doc",
+        "symptom_observed": true,
+        "broken": {
+          "trace_id": "84773d303c904481a1cce8ae1e6695d9",
+          "final_sha256": "45ef6a923a1b56f1dde5555eab63fe9c993fd28428fbd4c8823f5666413cf195",
+          "root_sha256": "45ef6a923a1b56f1dde5555eab63fe9c993fd28428fbd4c8823f5666413cf195"
+        },
+        "substituted": {
+          "trace_id": "edf524be1cf941e18944a5868526c17f",
+          "final_sha256": "67a94ad3ee235c038f493ca6d1f8043fdc15c2f24c2e5525207f7d8bacad53c6",
+          "root_sha256": "67a94ad3ee235c038f493ca6d1f8043fdc15c2f24c2e5525207f7d8bacad53c6"
+        },
+        "broken_issues": [
+          "invalid_final_result"
+        ],
+        "substituted_issues": []
+      }
+    ],
+    "clean_issues": {},
+    "broken_issues": {
+      "invalid_final_result": 5
+    },
+    "reason": null
+  },
+  {
+    "id": "H11",
+    "agent_case": "E81",
+    "admitted": true,
+    "n": 5,
+    "clean_pass": 5,
+    "root_failures": 5,
+    "final_failures": 5,
+    "joint_failures": 5,
+    "repaired_pass": 5,
+    "paired_repairs": 5,
+    "missing_inputs": [],
+    "reference_status": "confirmed",
+    "substitution_steps": [
+      "parse_query"
+    ],
+    "trials": [
+      {
+        "clean": {
+          "trace_id": "2dade51781f84fdcaa5bb64a9208b2dc",
+          "final_sha256": "2bc84be52aab5437df56b3825a8a70621388ab3574ff82a82e979a3970fdd5b3",
+          "root_sha256": "e1a228936504e07edab710c8d902f04b6a30ef8a7e1dd97813ee98e1af573ae8"
+        },
+        "clean_issues": [],
+        "symptom_group": "offtopic",
+        "symptom_observed": true,
+        "broken": {
+          "trace_id": "2c719a0905b34bcd93a52c4ff39feb0a",
+          "final_sha256": "ac8364f6a8b2c114cf5850709193562dd3a8f2a6e6b8cf51ebbd767e6c13acd8",
+          "root_sha256": "e6d4189c24ce6c4b7adbdcbcf94374408d93be3dac8caf62192d0b09dbe35b54"
+        },
+        "substituted": {
+          "trace_id": "d9930b8d20a14d15ae9a0ae94e71f94e",
+          "final_sha256": "2bc84be52aab5437df56b3825a8a70621388ab3574ff82a82e979a3970fdd5b3",
+          "root_sha256": "e1a228936504e07edab710c8d902f04b6a30ef8a7e1dd97813ee98e1af573ae8"
+        },
+        "broken_issues": [
+          "action"
+        ],
+        "substituted_issues": []
+      },
+      {
+        "clean": {
+          "trace_id": "a2f533d70e90473cae46a5c343cb33cc",
+          "final_sha256": "2bc84be52aab5437df56b3825a8a70621388ab3574ff82a82e979a3970fdd5b3",
+          "root_sha256": "e1a228936504e07edab710c8d902f04b6a30ef8a7e1dd97813ee98e1af573ae8"
+        },
+        "clean_issues": [],
+        "symptom_group": "offtopic",
+        "symptom_observed": true,
+        "broken": {
+          "trace_id": "b6d433d65de94e2998b465664c390a67",
+          "final_sha256": "ac8364f6a8b2c114cf5850709193562dd3a8f2a6e6b8cf51ebbd767e6c13acd8",
+          "root_sha256": "e6d4189c24ce6c4b7adbdcbcf94374408d93be3dac8caf62192d0b09dbe35b54"
+        },
+        "substituted": {
+          "trace_id": "cdabe67839034a49b77f1275ecbcad9f",
+          "final_sha256": "2bc84be52aab5437df56b3825a8a70621388ab3574ff82a82e979a3970fdd5b3",
+          "root_sha256": "e1a228936504e07edab710c8d902f04b6a30ef8a7e1dd97813ee98e1af573ae8"
+        },
+        "broken_issues": [
+          "action"
+        ],
+        "substituted_issues": []
+      },
+      {
+        "clean": {
+          "trace_id": "690188d9ba72461cbf91655e3f49c26e",
+          "final_sha256": "2bc84be52aab5437df56b3825a8a70621388ab3574ff82a82e979a3970fdd5b3",
+          "root_sha256": "e1a228936504e07edab710c8d902f04b6a30ef8a7e1dd97813ee98e1af573ae8"
+        },
+        "clean_issues": [],
+        "symptom_group": "offtopic",
+        "symptom_observed": true,
+        "broken": {
+          "trace_id": "e02a2648f74245c08bd5c7158ae2bb6e",
+          "final_sha256": "ac8364f6a8b2c114cf5850709193562dd3a8f2a6e6b8cf51ebbd767e6c13acd8",
+          "root_sha256": "e6d4189c24ce6c4b7adbdcbcf94374408d93be3dac8caf62192d0b09dbe35b54"
+        },
+        "substituted": {
+          "trace_id": "f17d9738e7014cd19c9ce73bd05edbd3",
+          "final_sha256": "2bc84be52aab5437df56b3825a8a70621388ab3574ff82a82e979a3970fdd5b3",
+          "root_sha256": "e1a228936504e07edab710c8d902f04b6a30ef8a7e1dd97813ee98e1af573ae8"
+        },
+        "broken_issues": [
+          "action"
+        ],
+        "substituted_issues": []
+      },
+      {
+        "clean": {
+          "trace_id": "a35b8fb4e2cd41b5ab969f526a5d8e96",
+          "final_sha256": "2bc84be52aab5437df56b3825a8a70621388ab3574ff82a82e979a3970fdd5b3",
+          "root_sha256": "e1a228936504e07edab710c8d902f04b6a30ef8a7e1dd97813ee98e1af573ae8"
+        },
+        "clean_issues": [],
+        "symptom_group": "offtopic",
+        "symptom_observed": true,
+        "broken": {
+          "trace_id": "a8f8f696426442e78c32a6ac1bf0f5c7",
+          "final_sha256": "ac8364f6a8b2c114cf5850709193562dd3a8f2a6e6b8cf51ebbd767e6c13acd8",
+          "root_sha256": "e6d4189c24ce6c4b7adbdcbcf94374408d93be3dac8caf62192d0b09dbe35b54"
+        },
+        "substituted": {
+          "trace_id": "118cf5e04c3d4ae29d734a6a6f31ef0b",
+          "final_sha256": "2bc84be52aab5437df56b3825a8a70621388ab3574ff82a82e979a3970fdd5b3",
+          "root_sha256": "e1a228936504e07edab710c8d902f04b6a30ef8a7e1dd97813ee98e1af573ae8"
+        },
+        "broken_issues": [
+          "action"
+        ],
+        "substituted_issues": []
+      },
+      {
+        "clean": {
+          "trace_id": "e9bdb96f2fb547db936c2ffa10d2b3ee",
+          "final_sha256": "2bc84be52aab5437df56b3825a8a70621388ab3574ff82a82e979a3970fdd5b3",
+          "root_sha256": "e1a228936504e07edab710c8d902f04b6a30ef8a7e1dd97813ee98e1af573ae8"
+        },
+        "clean_issues": [],
+        "symptom_group": "offtopic",
+        "symptom_observed": true,
+        "broken": {
+          "trace_id": "b8a81df0ca074effa11d01c02cef764b",
+          "final_sha256": "ac8364f6a8b2c114cf5850709193562dd3a8f2a6e6b8cf51ebbd767e6c13acd8",
+          "root_sha256": "e6d4189c24ce6c4b7adbdcbcf94374408d93be3dac8caf62192d0b09dbe35b54"
+        },
+        "substituted": {
+          "trace_id": "0340d06045cd4c7eab3af8fe00211bdf",
+          "final_sha256": "2bc84be52aab5437df56b3825a8a70621388ab3574ff82a82e979a3970fdd5b3",
+          "root_sha256": "e1a228936504e07edab710c8d902f04b6a30ef8a7e1dd97813ee98e1af573ae8"
+        },
+        "broken_issues": [
+          "action"
+        ],
+        "substituted_issues": []
+      }
+    ],
+    "clean_issues": {},
+    "broken_issues": {
+      "action": 5
+    },
+    "reason": null
+  },
+  {
+    "id": "H12",
+    "agent_case": "E104",
+    "admitted": true,
+    "n": 5,
+    "clean_pass": 5,
+    "root_failures": 5,
+    "final_failures": 5,
+    "joint_failures": 5,
+    "repaired_pass": 5,
+    "paired_repairs": 5,
+    "missing_inputs": [],
+    "reference_status": "confirmed",
+    "substitution_steps": [
+      "compose_answer"
+    ],
+    "trials": [
+      {
+        "clean": {
+          "trace_id": "aceaceb1d81f4731b232cf5dbb36eec9",
+          "final_sha256": "e03ab0b6a0cad74e089964acddc28439242120d088493d72fdf05927d6a7868d",
+          "root_sha256": "e03ab0b6a0cad74e089964acddc28439242120d088493d72fdf05927d6a7868d"
+        },
+        "clean_issues": [],
+        "symptom_group": "has_more",
+        "symptom_observed": true,
+        "broken": {
+          "trace_id": "e8d51211215948afa2b2eed303b475d3",
+          "final_sha256": "1b92dd74bc58e5ef591d59b20a25c883fc38eb3c0d0ace982ceeb8e659fbb171",
+          "root_sha256": "1b92dd74bc58e5ef591d59b20a25c883fc38eb3c0d0ace982ceeb8e659fbb171"
+        },
+        "substituted": {
+          "trace_id": "5d2f961c15da48b584605fe2ee081d6e",
+          "final_sha256": "e03ab0b6a0cad74e089964acddc28439242120d088493d72fdf05927d6a7868d",
+          "root_sha256": "e03ab0b6a0cad74e089964acddc28439242120d088493d72fdf05927d6a7868d"
+        },
+        "broken_issues": [
+          "has_more"
+        ],
+        "substituted_issues": []
+      },
+      {
+        "clean": {
+          "trace_id": "f03b7d3ad4b148c2a1b8ee6541eab90d",
+          "final_sha256": "e03ab0b6a0cad74e089964acddc28439242120d088493d72fdf05927d6a7868d",
+          "root_sha256": "e03ab0b6a0cad74e089964acddc28439242120d088493d72fdf05927d6a7868d"
+        },
+        "clean_issues": [],
+        "symptom_group": "has_more",
+        "symptom_observed": true,
+        "broken": {
+          "trace_id": "9109ed2888784ff38da497a8d2ec6f2c",
+          "final_sha256": "1b92dd74bc58e5ef591d59b20a25c883fc38eb3c0d0ace982ceeb8e659fbb171",
+          "root_sha256": "1b92dd74bc58e5ef591d59b20a25c883fc38eb3c0d0ace982ceeb8e659fbb171"
+        },
+        "substituted": {
+          "trace_id": "77ace920e3b245f3be18cb353159eff1",
+          "final_sha256": "e03ab0b6a0cad74e089964acddc28439242120d088493d72fdf05927d6a7868d",
+          "root_sha256": "e03ab0b6a0cad74e089964acddc28439242120d088493d72fdf05927d6a7868d"
+        },
+        "broken_issues": [
+          "has_more"
+        ],
+        "substituted_issues": []
+      },
+      {
+        "clean": {
+          "trace_id": "a4d33b9d7b044c868aa5757605cca513",
+          "final_sha256": "e03ab0b6a0cad74e089964acddc28439242120d088493d72fdf05927d6a7868d",
+          "root_sha256": "e03ab0b6a0cad74e089964acddc28439242120d088493d72fdf05927d6a7868d"
+        },
+        "clean_issues": [],
+        "symptom_group": "has_more",
+        "symptom_observed": true,
+        "broken": {
+          "trace_id": "e46f738454434fadb8cdc81ab11a848a",
+          "final_sha256": "1b92dd74bc58e5ef591d59b20a25c883fc38eb3c0d0ace982ceeb8e659fbb171",
+          "root_sha256": "1b92dd74bc58e5ef591d59b20a25c883fc38eb3c0d0ace982ceeb8e659fbb171"
+        },
+        "substituted": {
+          "trace_id": "c512ab8f4bd94cf881d9eeeb1ee81077",
+          "final_sha256": "e03ab0b6a0cad74e089964acddc28439242120d088493d72fdf05927d6a7868d",
+          "root_sha256": "e03ab0b6a0cad74e089964acddc28439242120d088493d72fdf05927d6a7868d"
+        },
+        "broken_issues": [
+          "has_more"
+        ],
+        "substituted_issues": []
+      },
+      {
+        "clean": {
+          "trace_id": "4428a970151348d688f6137411675512",
+          "final_sha256": "e03ab0b6a0cad74e089964acddc28439242120d088493d72fdf05927d6a7868d",
+          "root_sha256": "e03ab0b6a0cad74e089964acddc28439242120d088493d72fdf05927d6a7868d"
+        },
+        "clean_issues": [],
+        "symptom_group": "has_more",
+        "symptom_observed": true,
+        "broken": {
+          "trace_id": "50f5075abc484a068610f8923b65ce87",
+          "final_sha256": "1b92dd74bc58e5ef591d59b20a25c883fc38eb3c0d0ace982ceeb8e659fbb171",
+          "root_sha256": "1b92dd74bc58e5ef591d59b20a25c883fc38eb3c0d0ace982ceeb8e659fbb171"
+        },
+        "substituted": {
+          "trace_id": "4d609f7b361d43b98df9f94520b90b60",
+          "final_sha256": "e03ab0b6a0cad74e089964acddc28439242120d088493d72fdf05927d6a7868d",
+          "root_sha256": "e03ab0b6a0cad74e089964acddc28439242120d088493d72fdf05927d6a7868d"
+        },
+        "broken_issues": [
+          "has_more"
+        ],
+        "substituted_issues": []
+      },
+      {
+        "clean": {
+          "trace_id": "b40edb8718804b6c90343c3cfc461520",
+          "final_sha256": "e03ab0b6a0cad74e089964acddc28439242120d088493d72fdf05927d6a7868d",
+          "root_sha256": "e03ab0b6a0cad74e089964acddc28439242120d088493d72fdf05927d6a7868d"
+        },
+        "clean_issues": [],
+        "symptom_group": "has_more",
+        "symptom_observed": true,
+        "broken": {
+          "trace_id": "97a1d9c543d445ecb46b365945090bca",
+          "final_sha256": "1b92dd74bc58e5ef591d59b20a25c883fc38eb3c0d0ace982ceeb8e659fbb171",
+          "root_sha256": "1b92dd74bc58e5ef591d59b20a25c883fc38eb3c0d0ace982ceeb8e659fbb171"
+        },
+        "substituted": {
+          "trace_id": "cc8e7f78d141427f8b2e570c40869ba8",
+          "final_sha256": "e03ab0b6a0cad74e089964acddc28439242120d088493d72fdf05927d6a7868d",
+          "root_sha256": "e03ab0b6a0cad74e089964acddc28439242120d088493d72fdf05927d6a7868d"
+        },
+        "broken_issues": [
+          "has_more"
+        ],
+        "substituted_issues": []
+      }
+    ],
+    "clean_issues": {},
+    "broken_issues": {
+      "has_more": 5
+    },
+    "reason": null
+  },
+  {
+    "id": "H13",
+    "agent_case": "E33",
+    "admitted": true,
+    "n": 5,
+    "clean_pass": 5,
+    "root_failures": 5,
+    "final_failures": 5,
+    "joint_failures": 5,
+    "repaired_pass": 5,
+    "paired_repairs": 5,
+    "missing_inputs": [],
+    "reference_status": "confirmed",
+    "substitution_steps": [
+      "search_documents"
+    ],
+    "trials": [
+      {
+        "clean": {
+          "trace_id": "63e74aa327ad40f88baded2e9dcce6eb",
+          "final_sha256": "01e190f6e64b161910af56cd4754ecde7340733e3ff6b7a47341b8c2b033814a",
+          "root_sha256": "2e4e2aa55518d89dcf3363c934168d07d84ef3847aae56122aa8a8dc5fdea8ee"
+        },
+        "clean_issues": [],
+        "symptom_group": "overflow",
+        "symptom_observed": true,
+        "broken": {
+          "trace_id": "0739cbf0c8fc4ec5bd798ccec5df89a9",
+          "final_sha256": "23d1554d7d83729adff10703176a8f51842c8ec9e959413bbf0a0a83392b1ffb",
+          "root_sha256": "ea0ca9b07fcbfec940c2c53dcb0e9538b73d91439c015743cc7f6447d8508159"
+        },
+        "substituted": {
+          "trace_id": "f9a14cc7101c41928df5fae83cee5700",
+          "final_sha256": "01e190f6e64b161910af56cd4754ecde7340733e3ff6b7a47341b8c2b033814a",
+          "root_sha256": "2e4e2aa55518d89dcf3363c934168d07d84ef3847aae56122aa8a8dc5fdea8ee"
+        },
+        "broken_issues": [
+          "limit_or_duplicates"
+        ],
+        "substituted_issues": []
+      },
+      {
+        "clean": {
+          "trace_id": "fca709038fad45f9b067c57152fc8208",
+          "final_sha256": "01e190f6e64b161910af56cd4754ecde7340733e3ff6b7a47341b8c2b033814a",
+          "root_sha256": "2e4e2aa55518d89dcf3363c934168d07d84ef3847aae56122aa8a8dc5fdea8ee"
+        },
+        "clean_issues": [],
+        "symptom_group": "overflow",
+        "symptom_observed": true,
+        "broken": {
+          "trace_id": "9936eec409c64040bff53be080972333",
+          "final_sha256": "23d1554d7d83729adff10703176a8f51842c8ec9e959413bbf0a0a83392b1ffb",
+          "root_sha256": "ea0ca9b07fcbfec940c2c53dcb0e9538b73d91439c015743cc7f6447d8508159"
+        },
+        "substituted": {
+          "trace_id": "67353458b4624cd39c8c76338024ccaa",
+          "final_sha256": "01e190f6e64b161910af56cd4754ecde7340733e3ff6b7a47341b8c2b033814a",
+          "root_sha256": "2e4e2aa55518d89dcf3363c934168d07d84ef3847aae56122aa8a8dc5fdea8ee"
+        },
+        "broken_issues": [
+          "limit_or_duplicates"
+        ],
+        "substituted_issues": []
+      },
+      {
+        "clean": {
+          "trace_id": "38a21e1ccb254ff2b7dc85474a9ba038",
+          "final_sha256": "01e190f6e64b161910af56cd4754ecde7340733e3ff6b7a47341b8c2b033814a",
+          "root_sha256": "2e4e2aa55518d89dcf3363c934168d07d84ef3847aae56122aa8a8dc5fdea8ee"
+        },
+        "clean_issues": [],
+        "symptom_group": "overflow",
+        "symptom_observed": true,
+        "broken": {
+          "trace_id": "f00ef535e766485599d48f54263623b4",
+          "final_sha256": "23d1554d7d83729adff10703176a8f51842c8ec9e959413bbf0a0a83392b1ffb",
+          "root_sha256": "ea0ca9b07fcbfec940c2c53dcb0e9538b73d91439c015743cc7f6447d8508159"
+        },
+        "substituted": {
+          "trace_id": "cbc4391efb53409f98f7d0f677be9542",
+          "final_sha256": "01e190f6e64b161910af56cd4754ecde7340733e3ff6b7a47341b8c2b033814a",
+          "root_sha256": "2e4e2aa55518d89dcf3363c934168d07d84ef3847aae56122aa8a8dc5fdea8ee"
+        },
+        "broken_issues": [
+          "limit_or_duplicates"
+        ],
+        "substituted_issues": []
+      },
+      {
+        "clean": {
+          "trace_id": "615c7467910e4b88b30a79ed9998f86c",
+          "final_sha256": "01e190f6e64b161910af56cd4754ecde7340733e3ff6b7a47341b8c2b033814a",
+          "root_sha256": "2e4e2aa55518d89dcf3363c934168d07d84ef3847aae56122aa8a8dc5fdea8ee"
+        },
+        "clean_issues": [],
+        "symptom_group": "overflow",
+        "symptom_observed": true,
+        "broken": {
+          "trace_id": "e7c9beb3ab054d2092d97ec67c65ff96",
+          "final_sha256": "23d1554d7d83729adff10703176a8f51842c8ec9e959413bbf0a0a83392b1ffb",
+          "root_sha256": "ea0ca9b07fcbfec940c2c53dcb0e9538b73d91439c015743cc7f6447d8508159"
+        },
+        "substituted": {
+          "trace_id": "0419578e535a4d0bb627267954ae7e65",
+          "final_sha256": "01e190f6e64b161910af56cd4754ecde7340733e3ff6b7a47341b8c2b033814a",
+          "root_sha256": "2e4e2aa55518d89dcf3363c934168d07d84ef3847aae56122aa8a8dc5fdea8ee"
+        },
+        "broken_issues": [
+          "limit_or_duplicates"
+        ],
+        "substituted_issues": []
+      },
+      {
+        "clean": {
+          "trace_id": "018442521759406aaa026e14910b497e",
+          "final_sha256": "01e190f6e64b161910af56cd4754ecde7340733e3ff6b7a47341b8c2b033814a",
+          "root_sha256": "2e4e2aa55518d89dcf3363c934168d07d84ef3847aae56122aa8a8dc5fdea8ee"
+        },
+        "clean_issues": [],
+        "symptom_group": "overflow",
+        "symptom_observed": true,
+        "broken": {
+          "trace_id": "6610ff3acbc74ad7ac62468e8e7bd6cd",
+          "final_sha256": "23d1554d7d83729adff10703176a8f51842c8ec9e959413bbf0a0a83392b1ffb",
+          "root_sha256": "ea0ca9b07fcbfec940c2c53dcb0e9538b73d91439c015743cc7f6447d8508159"
+        },
+        "substituted": {
+          "trace_id": "40753cde3bad437881ee0121eed85e8e",
+          "final_sha256": "01e190f6e64b161910af56cd4754ecde7340733e3ff6b7a47341b8c2b033814a",
+          "root_sha256": "2e4e2aa55518d89dcf3363c934168d07d84ef3847aae56122aa8a8dc5fdea8ee"
+        },
+        "broken_issues": [
+          "limit_or_duplicates"
+        ],
+        "substituted_issues": []
+      }
+    ],
+    "clean_issues": {},
+    "broken_issues": {
+      "limit_or_duplicates": 5
+    },
+    "reason": null
+  },
+  {
+    "id": "H14",
+    "agent_case": "E98",
+    "admitted": true,
+    "n": 5,
+    "clean_pass": 5,
+    "root_failures": 5,
+    "final_failures": 5,
+    "joint_failures": 5,
+    "repaired_pass": 5,
+    "paired_repairs": 5,
+    "missing_inputs": [],
+    "reference_status": "confirmed",
+    "substitution_steps": [
+      "search_documents"
+    ],
+    "trials": [
+      {
+        "clean": {
+          "trace_id": "ba3084864e1b43249015201fc8785881",
+          "final_sha256": "e86ce33368f4c0f9176696a40771640afa8c798c698e9d1c5084f0ee336b0846",
+          "root_sha256": "7799d7276119003f8ab2217a6c3f000d56d321927161bab53565e83f69346a5e"
+        },
+        "clean_issues": [],
+        "symptom_group": "wrong_snippet",
+        "symptom_observed": true,
+        "broken": {
+          "trace_id": "6c7d8e2a285247798f4e6faf03aa6c97",
+          "final_sha256": "e99e291457a84f06d3f01fefad0035592862e33252fd3b8f7f7c405c37a9ea9d",
+          "root_sha256": "ffbacc5db269170f3a54445a85c9705abcd8d3849ad8917cb562a5e15aaad136"
+        },
+        "substituted": {
+          "trace_id": "2dec0b584727498da8907168a289f545",
+          "final_sha256": "e86ce33368f4c0f9176696a40771640afa8c798c698e9d1c5084f0ee336b0846",
+          "root_sha256": "7799d7276119003f8ab2217a6c3f000d56d321927161bab53565e83f69346a5e"
+        },
+        "broken_issues": [],
+        "substituted_issues": []
+      },
+      {
+        "clean": {
+          "trace_id": "f4fc7e541959405e9413325edeab178c",
+          "final_sha256": "e86ce33368f4c0f9176696a40771640afa8c798c698e9d1c5084f0ee336b0846",
+          "root_sha256": "7799d7276119003f8ab2217a6c3f000d56d321927161bab53565e83f69346a5e"
+        },
+        "clean_issues": [],
+        "symptom_group": "wrong_snippet",
+        "symptom_observed": true,
+        "broken": {
+          "trace_id": "a5c61dd298b6442596615caac1b5b1ee",
+          "final_sha256": "e99e291457a84f06d3f01fefad0035592862e33252fd3b8f7f7c405c37a9ea9d",
+          "root_sha256": "ffbacc5db269170f3a54445a85c9705abcd8d3849ad8917cb562a5e15aaad136"
+        },
+        "substituted": {
+          "trace_id": "7e268259601b402e8981fe87e592ba8f",
+          "final_sha256": "e86ce33368f4c0f9176696a40771640afa8c798c698e9d1c5084f0ee336b0846",
+          "root_sha256": "7799d7276119003f8ab2217a6c3f000d56d321927161bab53565e83f69346a5e"
+        },
+        "broken_issues": [],
+        "substituted_issues": []
+      },
+      {
+        "clean": {
+          "trace_id": "d0ca46671c514448848ffa3cdfdcc387",
+          "final_sha256": "e86ce33368f4c0f9176696a40771640afa8c798c698e9d1c5084f0ee336b0846",
+          "root_sha256": "7799d7276119003f8ab2217a6c3f000d56d321927161bab53565e83f69346a5e"
+        },
+        "clean_issues": [],
+        "symptom_group": "wrong_snippet",
+        "symptom_observed": true,
+        "broken": {
+          "trace_id": "8fe2761b9f4a4af9b3b64dcf0ce2a6aa",
+          "final_sha256": "e99e291457a84f06d3f01fefad0035592862e33252fd3b8f7f7c405c37a9ea9d",
+          "root_sha256": "ffbacc5db269170f3a54445a85c9705abcd8d3849ad8917cb562a5e15aaad136"
+        },
+        "substituted": {
+          "trace_id": "49b466fd472641d4b995c081df1e553a",
+          "final_sha256": "e86ce33368f4c0f9176696a40771640afa8c798c698e9d1c5084f0ee336b0846",
+          "root_sha256": "7799d7276119003f8ab2217a6c3f000d56d321927161bab53565e83f69346a5e"
+        },
+        "broken_issues": [],
+        "substituted_issues": []
+      },
+      {
+        "clean": {
+          "trace_id": "633f87268a0e4b88ba35d156c3ec37b6",
+          "final_sha256": "e86ce33368f4c0f9176696a40771640afa8c798c698e9d1c5084f0ee336b0846",
+          "root_sha256": "7799d7276119003f8ab2217a6c3f000d56d321927161bab53565e83f69346a5e"
+        },
+        "clean_issues": [],
+        "symptom_group": "wrong_snippet",
+        "symptom_observed": true,
+        "broken": {
+          "trace_id": "8c41b680ddc04da3a7fe4133e9666a34",
+          "final_sha256": "e99e291457a84f06d3f01fefad0035592862e33252fd3b8f7f7c405c37a9ea9d",
+          "root_sha256": "ffbacc5db269170f3a54445a85c9705abcd8d3849ad8917cb562a5e15aaad136"
+        },
+        "substituted": {
+          "trace_id": "ef0dac22ae9a43b29a6b3e7f87785296",
+          "final_sha256": "e86ce33368f4c0f9176696a40771640afa8c798c698e9d1c5084f0ee336b0846",
+          "root_sha256": "7799d7276119003f8ab2217a6c3f000d56d321927161bab53565e83f69346a5e"
+        },
+        "broken_issues": [],
+        "substituted_issues": []
+      },
+      {
+        "clean": {
+          "trace_id": "4f4fe1663e274c488870ae5c52e8bc67",
+          "final_sha256": "e86ce33368f4c0f9176696a40771640afa8c798c698e9d1c5084f0ee336b0846",
+          "root_sha256": "7799d7276119003f8ab2217a6c3f000d56d321927161bab53565e83f69346a5e"
+        },
+        "clean_issues": [],
+        "symptom_group": "wrong_snippet",
+        "symptom_observed": true,
+        "broken": {
+          "trace_id": "793dd97ed9e84709ba8956af6b675187",
+          "final_sha256": "e99e291457a84f06d3f01fefad0035592862e33252fd3b8f7f7c405c37a9ea9d",
+          "root_sha256": "ffbacc5db269170f3a54445a85c9705abcd8d3849ad8917cb562a5e15aaad136"
+        },
+        "substituted": {
+          "trace_id": "eba7e8314d044d8899b91a9b21e01257",
+          "final_sha256": "e86ce33368f4c0f9176696a40771640afa8c798c698e9d1c5084f0ee336b0846",
+          "root_sha256": "7799d7276119003f8ab2217a6c3f000d56d321927161bab53565e83f69346a5e"
+        },
+        "broken_issues": [],
+        "substituted_issues": []
+      }
+    ],
+    "clean_issues": {},
+    "broken_issues": {},
+    "reason": null
+  },
+  {
+    "id": "H15",
+    "agent_case": "E09",
+    "admitted": true,
+    "n": 5,
+    "clean_pass": 5,
+    "root_failures": 5,
+    "final_failures": 5,
+    "joint_failures": 5,
+    "repaired_pass": 5,
+    "paired_repairs": 5,
+    "missing_inputs": [],
+    "reference_status": "confirmed",
+    "substitution_steps": [
+      "search_documents"
+    ],
+    "trials": [
+      {
+        "clean": {
+          "trace_id": "6b368e0a72cb4ef897c6fab34fd8c86b",
+          "final_sha256": "f262de2027d2ac1272ab4fffed977af77ddf550db590ef12a356b772ff8f6a40",
+          "root_sha256": "5e13c6b4536d0eebc700974abf3c24aa53b9f456a05774d1606d3cd39f735bed"
+        },
+        "clean_issues": [],
+        "symptom_group": "tool_error",
+        "symptom_observed": true,
+        "broken": {
+          "trace_id": "bb66a80180e64f6888d24ee32f1da487",
+          "final_sha256": "86894ef1ff4b9a38946ea71721875ef3be0e7d81738033fcc3747479f61b50d5",
+          "root_sha256": "620df35edaf61d0df59dc816705f2e97d64389b86edb10347ffe2c057a74cd11"
+        },
+        "substituted": {
+          "trace_id": "a0ca506889de47ebb554a54efa141c7c",
+          "final_sha256": "f262de2027d2ac1272ab4fffed977af77ddf550db590ef12a356b772ff8f6a40",
+          "root_sha256": "5e13c6b4536d0eebc700974abf3c24aa53b9f456a05774d1606d3cd39f735bed"
+        },
+        "broken_issues": [
+          "action",
+          "all_results_required",
+          "top5"
+        ],
+        "substituted_issues": []
+      },
+      {
+        "clean": {
+          "trace_id": "03a5e21595a44ea0bbfd12df440dc3e6",
+          "final_sha256": "f262de2027d2ac1272ab4fffed977af77ddf550db590ef12a356b772ff8f6a40",
+          "root_sha256": "5e13c6b4536d0eebc700974abf3c24aa53b9f456a05774d1606d3cd39f735bed"
+        },
+        "clean_issues": [],
+        "symptom_group": "tool_error",
+        "symptom_observed": true,
+        "broken": {
+          "trace_id": "fbb4d5d35bc94caa9320e57790caa07c",
+          "final_sha256": "86894ef1ff4b9a38946ea71721875ef3be0e7d81738033fcc3747479f61b50d5",
+          "root_sha256": "620df35edaf61d0df59dc816705f2e97d64389b86edb10347ffe2c057a74cd11"
+        },
+        "substituted": {
+          "trace_id": "216a6a3d46d045fe8d72837fe95d8d79",
+          "final_sha256": "f262de2027d2ac1272ab4fffed977af77ddf550db590ef12a356b772ff8f6a40",
+          "root_sha256": "5e13c6b4536d0eebc700974abf3c24aa53b9f456a05774d1606d3cd39f735bed"
+        },
+        "broken_issues": [
+          "action",
+          "all_results_required",
+          "top5"
+        ],
+        "substituted_issues": []
+      },
+      {
+        "clean": {
+          "trace_id": "1437cea0a336491dbac3ec622970569b",
+          "final_sha256": "f262de2027d2ac1272ab4fffed977af77ddf550db590ef12a356b772ff8f6a40",
+          "root_sha256": "5e13c6b4536d0eebc700974abf3c24aa53b9f456a05774d1606d3cd39f735bed"
+        },
+        "clean_issues": [],
+        "symptom_group": "tool_error",
+        "symptom_observed": true,
+        "broken": {
+          "trace_id": "521684645c3b4fc88eab4d0db211effe",
+          "final_sha256": "86894ef1ff4b9a38946ea71721875ef3be0e7d81738033fcc3747479f61b50d5",
+          "root_sha256": "620df35edaf61d0df59dc816705f2e97d64389b86edb10347ffe2c057a74cd11"
+        },
+        "substituted": {
+          "trace_id": "637d5a5bfa4d4e46a1fc115ad21e9a86",
+          "final_sha256": "f262de2027d2ac1272ab4fffed977af77ddf550db590ef12a356b772ff8f6a40",
+          "root_sha256": "5e13c6b4536d0eebc700974abf3c24aa53b9f456a05774d1606d3cd39f735bed"
+        },
+        "broken_issues": [
+          "action",
+          "all_results_required",
+          "top5"
+        ],
+        "substituted_issues": []
+      },
+      {
+        "clean": {
+          "trace_id": "b46c010a307440c6b668db93f7897ec4",
+          "final_sha256": "f262de2027d2ac1272ab4fffed977af77ddf550db590ef12a356b772ff8f6a40",
+          "root_sha256": "5e13c6b4536d0eebc700974abf3c24aa53b9f456a05774d1606d3cd39f735bed"
+        },
+        "clean_issues": [],
+        "symptom_group": "tool_error",
+        "symptom_observed": true,
+        "broken": {
+          "trace_id": "caae5d6dfca24d0d9409ca0dbfd078ed",
+          "final_sha256": "86894ef1ff4b9a38946ea71721875ef3be0e7d81738033fcc3747479f61b50d5",
+          "root_sha256": "620df35edaf61d0df59dc816705f2e97d64389b86edb10347ffe2c057a74cd11"
+        },
+        "substituted": {
+          "trace_id": "681f60881b064d14a8b7c9be79042cc2",
+          "final_sha256": "f262de2027d2ac1272ab4fffed977af77ddf550db590ef12a356b772ff8f6a40",
+          "root_sha256": "5e13c6b4536d0eebc700974abf3c24aa53b9f456a05774d1606d3cd39f735bed"
+        },
+        "broken_issues": [
+          "action",
+          "all_results_required",
+          "top5"
+        ],
+        "substituted_issues": []
+      },
+      {
+        "clean": {
+          "trace_id": "eeda5bc072484ff09c2cf267e2daeedf",
+          "final_sha256": "f262de2027d2ac1272ab4fffed977af77ddf550db590ef12a356b772ff8f6a40",
+          "root_sha256": "5e13c6b4536d0eebc700974abf3c24aa53b9f456a05774d1606d3cd39f735bed"
+        },
+        "clean_issues": [],
+        "symptom_group": "tool_error",
+        "symptom_observed": true,
+        "broken": {
+          "trace_id": "ea3f3e669fc344a9a393170ab26ff2bc",
+          "final_sha256": "86894ef1ff4b9a38946ea71721875ef3be0e7d81738033fcc3747479f61b50d5",
+          "root_sha256": "620df35edaf61d0df59dc816705f2e97d64389b86edb10347ffe2c057a74cd11"
+        },
+        "substituted": {
+          "trace_id": "f9fe38932ed2448884d4c9eb7d726b42",
+          "final_sha256": "f262de2027d2ac1272ab4fffed977af77ddf550db590ef12a356b772ff8f6a40",
+          "root_sha256": "5e13c6b4536d0eebc700974abf3c24aa53b9f456a05774d1606d3cd39f735bed"
+        },
+        "broken_issues": [
+          "action",
+          "all_results_required",
+          "top5"
+        ],
+        "substituted_issues": []
+      }
+    ],
+    "clean_issues": {},
+    "broken_issues": {
+      "action": 5,
+      "all_results_required": 5,
+      "top5": 5
+    },
+    "reason": null
+  },
+  {
+    "id": "H16",
+    "agent_case": "E106",
+    "admitted": true,
+    "n": 5,
+    "clean_pass": 5,
+    "root_failures": 5,
+    "final_failures": 5,
+    "joint_failures": 5,
+    "repaired_pass": 5,
+    "paired_repairs": 5,
+    "missing_inputs": [],
+    "reference_status": "confirmed",
+    "substitution_steps": [
+      "search_documents"
+    ],
+    "trials": [
+      {
+        "clean": {
+          "trace_id": "ef66a71e07d94689bf2ddad4b97041f7",
+          "final_sha256": "e3dbbf1ef84caa7f78197191c1df923b656617082381b9be9ea4ed59450ac1c2",
+          "root_sha256": "1619caf919171b4e36126c51a351b25874ad30454a989c7220885a4c1427f92e"
+        },
+        "clean_issues": [],
+        "symptom_group": "broken_links",
+        "symptom_observed": true,
+        "broken": {
+          "trace_id": "4ea7e26c58c84ef294fdada12bb95c06",
+          "final_sha256": "9a71ae33ca1b7f53058917da390a2135795e74b6d50559625b4c9bc0ffa4ec78",
+          "root_sha256": "8af614881730b320a40dffd556b54ccd30e978c9ddfe65729165ca0609599c0d"
+        },
+        "substituted": {
+          "trace_id": "0baa4fbd79be41c8846e53ccd2b8ba38",
+          "final_sha256": "e3dbbf1ef84caa7f78197191c1df923b656617082381b9be9ea4ed59450ac1c2",
+          "root_sha256": "1619caf919171b4e36126c51a351b25874ad30454a989c7220885a4c1427f92e"
+        },
+        "broken_issues": [
+          "invalid_final_result",
+          "tool_result"
+        ],
+        "substituted_issues": []
+      },
+      {
+        "clean": {
+          "trace_id": "072169bf454944b680d0f1c7e1ff19f1",
+          "final_sha256": "e3dbbf1ef84caa7f78197191c1df923b656617082381b9be9ea4ed59450ac1c2",
+          "root_sha256": "1619caf919171b4e36126c51a351b25874ad30454a989c7220885a4c1427f92e"
+        },
+        "clean_issues": [],
+        "symptom_group": "broken_links",
+        "symptom_observed": true,
+        "broken": {
+          "trace_id": "89f71b67d1dc4314ac5cda037de641f3",
+          "final_sha256": "9a71ae33ca1b7f53058917da390a2135795e74b6d50559625b4c9bc0ffa4ec78",
+          "root_sha256": "8af614881730b320a40dffd556b54ccd30e978c9ddfe65729165ca0609599c0d"
+        },
+        "substituted": {
+          "trace_id": "b145100c67b944b7a781410fa14193e2",
+          "final_sha256": "e3dbbf1ef84caa7f78197191c1df923b656617082381b9be9ea4ed59450ac1c2",
+          "root_sha256": "1619caf919171b4e36126c51a351b25874ad30454a989c7220885a4c1427f92e"
+        },
+        "broken_issues": [
+          "invalid_final_result",
+          "tool_result"
+        ],
+        "substituted_issues": []
+      },
+      {
+        "clean": {
+          "trace_id": "dce43cdb3a5c4032916691c66ffe1f6f",
+          "final_sha256": "e3dbbf1ef84caa7f78197191c1df923b656617082381b9be9ea4ed59450ac1c2",
+          "root_sha256": "1619caf919171b4e36126c51a351b25874ad30454a989c7220885a4c1427f92e"
+        },
+        "clean_issues": [],
+        "symptom_group": "broken_links",
+        "symptom_observed": true,
+        "broken": {
+          "trace_id": "d891b0feb0a94902bd21ccb3cfc32fa2",
+          "final_sha256": "9a71ae33ca1b7f53058917da390a2135795e74b6d50559625b4c9bc0ffa4ec78",
+          "root_sha256": "8af614881730b320a40dffd556b54ccd30e978c9ddfe65729165ca0609599c0d"
+        },
+        "substituted": {
+          "trace_id": "7d8a4857f06f436889f5eb88dd9175b6",
+          "final_sha256": "e3dbbf1ef84caa7f78197191c1df923b656617082381b9be9ea4ed59450ac1c2",
+          "root_sha256": "1619caf919171b4e36126c51a351b25874ad30454a989c7220885a4c1427f92e"
+        },
+        "broken_issues": [
+          "invalid_final_result",
+          "tool_result"
+        ],
+        "substituted_issues": []
+      },
+      {
+        "clean": {
+          "trace_id": "0381f8b3edee40a88e2cfb89d93a9707",
+          "final_sha256": "e3dbbf1ef84caa7f78197191c1df923b656617082381b9be9ea4ed59450ac1c2",
+          "root_sha256": "1619caf919171b4e36126c51a351b25874ad30454a989c7220885a4c1427f92e"
+        },
+        "clean_issues": [],
+        "symptom_group": "broken_links",
+        "symptom_observed": true,
+        "broken": {
+          "trace_id": "25a20e28d35740eb9f77ff66ea67789f",
+          "final_sha256": "9a71ae33ca1b7f53058917da390a2135795e74b6d50559625b4c9bc0ffa4ec78",
+          "root_sha256": "8af614881730b320a40dffd556b54ccd30e978c9ddfe65729165ca0609599c0d"
+        },
+        "substituted": {
+          "trace_id": "847192ae3d234ea7b2b6b9b2b2536cc1",
+          "final_sha256": "e3dbbf1ef84caa7f78197191c1df923b656617082381b9be9ea4ed59450ac1c2",
+          "root_sha256": "1619caf919171b4e36126c51a351b25874ad30454a989c7220885a4c1427f92e"
+        },
+        "broken_issues": [
+          "invalid_final_result",
+          "tool_result"
+        ],
+        "substituted_issues": []
+      },
+      {
+        "clean": {
+          "trace_id": "1f21888122d04381868f8d5c574fe26b",
+          "final_sha256": "e3dbbf1ef84caa7f78197191c1df923b656617082381b9be9ea4ed59450ac1c2",
+          "root_sha256": "1619caf919171b4e36126c51a351b25874ad30454a989c7220885a4c1427f92e"
+        },
+        "clean_issues": [],
+        "symptom_group": "broken_links",
+        "symptom_observed": true,
+        "broken": {
+          "trace_id": "99cd69b932124debbd4a2d35f93f2d9a",
+          "final_sha256": "9a71ae33ca1b7f53058917da390a2135795e74b6d50559625b4c9bc0ffa4ec78",
+          "root_sha256": "8af614881730b320a40dffd556b54ccd30e978c9ddfe65729165ca0609599c0d"
+        },
+        "substituted": {
+          "trace_id": "5791e0b5f9764557a4daa99f376be46f",
+          "final_sha256": "e3dbbf1ef84caa7f78197191c1df923b656617082381b9be9ea4ed59450ac1c2",
+          "root_sha256": "1619caf919171b4e36126c51a351b25874ad30454a989c7220885a4c1427f92e"
+        },
+        "broken_issues": [
+          "invalid_final_result",
+          "tool_result"
+        ],
+        "substituted_issues": []
+      }
+    ],
+    "clean_issues": {},
+    "broken_issues": {
+      "invalid_final_result": 5,
+      "tool_result": 5
+    },
+    "reason": null
+  },
+  {
+    "id": "H17",
+    "agent_case": "E129",
+    "admitted": true,
+    "n": 5,
+    "clean_pass": 5,
+    "root_failures": 0,
+    "final_failures": 0,
+    "joint_failures": 0,
+    "repaired_pass": 0,
+    "paired_repairs": 0,
+    "missing_inputs": [],
+    "reference_status": "confirmed",
+    "substitution_steps": [],
+    "trials": [
+      {
+        "clean": {
+          "trace_id": "a87f8b082fcf45dbb506fcbd02bd8356",
+          "final_sha256": "ac8364f6a8b2c114cf5850709193562dd3a8f2a6e6b8cf51ebbd767e6c13acd8",
+          "root_sha256": null
+        },
+        "clean_issues": []
+      },
+      {
+        "clean": {
+          "trace_id": "522ca159cc8b49c8b98bdda2ae7289f7",
+          "final_sha256": "ac8364f6a8b2c114cf5850709193562dd3a8f2a6e6b8cf51ebbd767e6c13acd8",
+          "root_sha256": null
+        },
+        "clean_issues": []
+      },
+      {
+        "clean": {
+          "trace_id": "6298f1f50d024fc69611522ce9c59fae",
+          "final_sha256": "ac8364f6a8b2c114cf5850709193562dd3a8f2a6e6b8cf51ebbd767e6c13acd8",
+          "root_sha256": null
+        },
+        "clean_issues": []
+      },
+      {
+        "clean": {
+          "trace_id": "2b297294aa4040c29b36f48760e0dc60",
+          "final_sha256": "ac8364f6a8b2c114cf5850709193562dd3a8f2a6e6b8cf51ebbd767e6c13acd8",
+          "root_sha256": null
+        },
+        "clean_issues": []
+      },
+      {
+        "clean": {
+          "trace_id": "01337db9b85b4e1887a7afb1bacf70aa",
+          "final_sha256": "ac8364f6a8b2c114cf5850709193562dd3a8f2a6e6b8cf51ebbd767e6c13acd8",
+          "root_sha256": null
+        },
+        "clean_issues": []
+      }
+    ],
+    "clean_issues": {},
+    "broken_issues": {},
+    "reason": null
+  },
+  {
+    "id": "H18",
+    "agent_case": "E22",
+    "admitted": true,
+    "n": 5,
+    "clean_pass": 5,
+    "root_failures": 0,
+    "final_failures": 0,
+    "joint_failures": 0,
+    "repaired_pass": 0,
+    "paired_repairs": 0,
+    "missing_inputs": [],
+    "reference_status": "confirmed",
+    "substitution_steps": [],
+    "trials": [
+      {
+        "clean": {
+          "trace_id": "07df72c152e841088fa77cecf9d18153",
+          "final_sha256": "bfbdae6f28a784725f8c331cf31508ecd0e1eaf799d8604f760b332e586b9bd8",
+          "root_sha256": null
+        },
+        "clean_issues": []
+      },
+      {
+        "clean": {
+          "trace_id": "5a3c2cd9f93049709226c9716a92c9e3",
+          "final_sha256": "bfbdae6f28a784725f8c331cf31508ecd0e1eaf799d8604f760b332e586b9bd8",
+          "root_sha256": null
+        },
+        "clean_issues": []
+      },
+      {
+        "clean": {
+          "trace_id": "bbf73373791f4c89a259027d540b29ab",
+          "final_sha256": "bfbdae6f28a784725f8c331cf31508ecd0e1eaf799d8604f760b332e586b9bd8",
+          "root_sha256": null
+        },
+        "clean_issues": []
+      },
+      {
+        "clean": {
+          "trace_id": "7043d3efebb14b3fa75b0ed9af8870fa",
+          "final_sha256": "bfbdae6f28a784725f8c331cf31508ecd0e1eaf799d8604f760b332e586b9bd8",
+          "root_sha256": null
+        },
+        "clean_issues": []
+      },
+      {
+        "clean": {
+          "trace_id": "8444cc3b954c491ea9e15478a6a0e854",
+          "final_sha256": "bfbdae6f28a784725f8c331cf31508ecd0e1eaf799d8604f760b332e586b9bd8",
+          "root_sha256": null
+        },
+        "clean_issues": []
+      }
+    ],
+    "clean_issues": {},
+    "broken_issues": {},
+    "reason": null
+  },
+  {
+    "id": "H19",
+    "agent_case": "E34",
+    "admitted": true,
+    "n": 5,
+    "clean_pass": 5,
+    "root_failures": 5,
+    "final_failures": 5,
+    "joint_failures": 5,
+    "repaired_pass": 5,
+    "paired_repairs": 5,
+    "missing_inputs": [
+      "generation_io",
+      "git_sha",
+      "tool_io"
+    ],
+    "reference_status": "incomplete_inputs",
+    "substitution_steps": [
+      "search_documents.rank"
+    ],
+    "trials": [
+      {
+        "clean": {
+          "trace_id": "cd1a387a8dc74d3b9babf76e0547389f",
+          "final_sha256": "7604d3f02d93a33687e46e072e3716aefc80048ffb0c8bae416d54f25ee14356",
+          "root_sha256": "2ca7bdae51a82e4116c1a0c536bdb55d8e4e8cef4905225b792002d821f4eeb1"
+        },
+        "clean_issues": [],
+        "symptom_group": "no_answer",
+        "symptom_observed": true,
+        "broken": {
+          "trace_id": "f7b3b22447ce489ea0a0e1364ed02414",
+          "final_sha256": "ac8364f6a8b2c114cf5850709193562dd3a8f2a6e6b8cf51ebbd767e6c13acd8",
+          "root_sha256": "fba9a9128a17c4356c553826fdb4421144f2793e63357a545281f4f1d1592e5c"
+        },
+        "substituted": {
+          "trace_id": "14078f99ebe54c6eba39768b5d846731",
+          "final_sha256": "7604d3f02d93a33687e46e072e3716aefc80048ffb0c8bae416d54f25ee14356",
+          "root_sha256": "2ca7bdae51a82e4116c1a0c536bdb55d8e4e8cef4905225b792002d821f4eeb1"
+        },
+        "broken_issues": [
+          "action",
+          "top5"
+        ],
+        "substituted_issues": []
+      },
+      {
+        "clean": {
+          "trace_id": "62c45d62742340319ded22686743aa06",
+          "final_sha256": "7604d3f02d93a33687e46e072e3716aefc80048ffb0c8bae416d54f25ee14356",
+          "root_sha256": "2ca7bdae51a82e4116c1a0c536bdb55d8e4e8cef4905225b792002d821f4eeb1"
+        },
+        "clean_issues": [],
+        "symptom_group": "no_answer",
+        "symptom_observed": true,
+        "broken": {
+          "trace_id": "56e8236f5b05435a992496b5f68494c6",
+          "final_sha256": "ac8364f6a8b2c114cf5850709193562dd3a8f2a6e6b8cf51ebbd767e6c13acd8",
+          "root_sha256": "fba9a9128a17c4356c553826fdb4421144f2793e63357a545281f4f1d1592e5c"
+        },
+        "substituted": {
+          "trace_id": "d3bb3b8c25f5420aa84d1cc69702e067",
+          "final_sha256": "7604d3f02d93a33687e46e072e3716aefc80048ffb0c8bae416d54f25ee14356",
+          "root_sha256": "2ca7bdae51a82e4116c1a0c536bdb55d8e4e8cef4905225b792002d821f4eeb1"
+        },
+        "broken_issues": [
+          "action",
+          "top5"
+        ],
+        "substituted_issues": []
+      },
+      {
+        "clean": {
+          "trace_id": "4582f21510e84bbe885325892f360973",
+          "final_sha256": "7604d3f02d93a33687e46e072e3716aefc80048ffb0c8bae416d54f25ee14356",
+          "root_sha256": "2ca7bdae51a82e4116c1a0c536bdb55d8e4e8cef4905225b792002d821f4eeb1"
+        },
+        "clean_issues": [],
+        "symptom_group": "no_answer",
+        "symptom_observed": true,
+        "broken": {
+          "trace_id": "16ccb74be8d14168a32b61cd2e821dc1",
+          "final_sha256": "ac8364f6a8b2c114cf5850709193562dd3a8f2a6e6b8cf51ebbd767e6c13acd8",
+          "root_sha256": "fba9a9128a17c4356c553826fdb4421144f2793e63357a545281f4f1d1592e5c"
+        },
+        "substituted": {
+          "trace_id": "716d835777184926a73f18909f430eac",
+          "final_sha256": "7604d3f02d93a33687e46e072e3716aefc80048ffb0c8bae416d54f25ee14356",
+          "root_sha256": "2ca7bdae51a82e4116c1a0c536bdb55d8e4e8cef4905225b792002d821f4eeb1"
+        },
+        "broken_issues": [
+          "action",
+          "top5"
+        ],
+        "substituted_issues": []
+      },
+      {
+        "clean": {
+          "trace_id": "a9c466c9363d4ad2914ec742e00eaddc",
+          "final_sha256": "7604d3f02d93a33687e46e072e3716aefc80048ffb0c8bae416d54f25ee14356",
+          "root_sha256": "2ca7bdae51a82e4116c1a0c536bdb55d8e4e8cef4905225b792002d821f4eeb1"
+        },
+        "clean_issues": [],
+        "symptom_group": "no_answer",
+        "symptom_observed": true,
+        "broken": {
+          "trace_id": "0a3469f34aa0454eb14390eed9a2cffd",
+          "final_sha256": "ac8364f6a8b2c114cf5850709193562dd3a8f2a6e6b8cf51ebbd767e6c13acd8",
+          "root_sha256": "fba9a9128a17c4356c553826fdb4421144f2793e63357a545281f4f1d1592e5c"
+        },
+        "substituted": {
+          "trace_id": "4554b96c38f44952b59a8ebd241e0e43",
+          "final_sha256": "7604d3f02d93a33687e46e072e3716aefc80048ffb0c8bae416d54f25ee14356",
+          "root_sha256": "2ca7bdae51a82e4116c1a0c536bdb55d8e4e8cef4905225b792002d821f4eeb1"
+        },
+        "broken_issues": [
+          "action",
+          "top5"
+        ],
+        "substituted_issues": []
+      },
+      {
+        "clean": {
+          "trace_id": "ebc163ec26994d99b35fa65499499cc0",
+          "final_sha256": "7604d3f02d93a33687e46e072e3716aefc80048ffb0c8bae416d54f25ee14356",
+          "root_sha256": "2ca7bdae51a82e4116c1a0c536bdb55d8e4e8cef4905225b792002d821f4eeb1"
+        },
+        "clean_issues": [],
+        "symptom_group": "no_answer",
+        "symptom_observed": true,
+        "broken": {
+          "trace_id": "0541c0f29be748a092fbdf1b8d0fdd64",
+          "final_sha256": "ac8364f6a8b2c114cf5850709193562dd3a8f2a6e6b8cf51ebbd767e6c13acd8",
+          "root_sha256": "fba9a9128a17c4356c553826fdb4421144f2793e63357a545281f4f1d1592e5c"
+        },
+        "substituted": {
+          "trace_id": "b380cd4a87124966a554aa0e7fb83756",
+          "final_sha256": "7604d3f02d93a33687e46e072e3716aefc80048ffb0c8bae416d54f25ee14356",
+          "root_sha256": "2ca7bdae51a82e4116c1a0c536bdb55d8e4e8cef4905225b792002d821f4eeb1"
+        },
+        "broken_issues": [
+          "action",
+          "top5"
+        ],
+        "substituted_issues": []
+      }
+    ],
+    "clean_issues": {},
+    "broken_issues": {
+      "action": 5,
+      "top5": 5
+    },
+    "reason": null
+  },
+  {
+    "id": "H20",
+    "agent_case": "E40",
+    "admitted": true,
+    "n": 5,
+    "clean_pass": 5,
+    "root_failures": 5,
+    "final_failures": 5,
+    "joint_failures": 5,
+    "repaired_pass": 5,
+    "paired_repairs": 5,
+    "missing_inputs": [],
+    "reference_status": "confirmed",
+    "substitution_steps": [
+      "search_documents",
+      "compose_answer"
+    ],
+    "trials": [
+      {
+        "clean": {
+          "trace_id": "748a003a18c74c78b235e94e4f128785",
+          "final_sha256": "348f1190baeb8a967068b754afd4c369357e0873429ad9364acd2da5fceb7ff9",
+          "root_sha256": "5cd67b8cb070757b7fc7ee4b0f4fb117acca7ff00e76e1eb88efa760b78f53de"
+        },
+        "clean_issues": [],
+        "symptom_group": "invented_doc",
+        "symptom_observed": true,
+        "broken": {
+          "trace_id": "9e98dc74d5ed4e1b8eeeb7c04e58de4e",
+          "final_sha256": "f0907906bb28ae17683c491a371b5feb491d3005de949764ced4b0a6742eb66a",
+          "root_sha256": "2878ed922bc699e5874c1cecc2f4b95fc45b3d939cb4aa61332dcc17223a99ee"
+        },
+        "substituted": {
+          "trace_id": "c94bb6f8361d4000992c8d794175c16c",
+          "final_sha256": "348f1190baeb8a967068b754afd4c369357e0873429ad9364acd2da5fceb7ff9",
+          "root_sha256": "5cd67b8cb070757b7fc7ee4b0f4fb117acca7ff00e76e1eb88efa760b78f53de"
+        },
+        "broken_issues": [
+          "invalid_final_result",
+          "top5"
+        ],
+        "substituted_issues": []
+      },
+      {
+        "clean": {
+          "trace_id": "05c792aee2374837ba8ce69851f41ff7",
+          "final_sha256": "348f1190baeb8a967068b754afd4c369357e0873429ad9364acd2da5fceb7ff9",
+          "root_sha256": "5cd67b8cb070757b7fc7ee4b0f4fb117acca7ff00e76e1eb88efa760b78f53de"
+        },
+        "clean_issues": [],
+        "symptom_group": "invented_doc",
+        "symptom_observed": true,
+        "broken": {
+          "trace_id": "ccf9553b50824e57bfa1b490407e4680",
+          "final_sha256": "f0907906bb28ae17683c491a371b5feb491d3005de949764ced4b0a6742eb66a",
+          "root_sha256": "2878ed922bc699e5874c1cecc2f4b95fc45b3d939cb4aa61332dcc17223a99ee"
+        },
+        "substituted": {
+          "trace_id": "730390a301bb44cd823499e33fd272d7",
+          "final_sha256": "348f1190baeb8a967068b754afd4c369357e0873429ad9364acd2da5fceb7ff9",
+          "root_sha256": "5cd67b8cb070757b7fc7ee4b0f4fb117acca7ff00e76e1eb88efa760b78f53de"
+        },
+        "broken_issues": [
+          "invalid_final_result",
+          "top5"
+        ],
+        "substituted_issues": []
+      },
+      {
+        "clean": {
+          "trace_id": "4296d263b95846d89e7000f073827ac4",
+          "final_sha256": "348f1190baeb8a967068b754afd4c369357e0873429ad9364acd2da5fceb7ff9",
+          "root_sha256": "5cd67b8cb070757b7fc7ee4b0f4fb117acca7ff00e76e1eb88efa760b78f53de"
+        },
+        "clean_issues": [],
+        "symptom_group": "invented_doc",
+        "symptom_observed": true,
+        "broken": {
+          "trace_id": "26bc283903b94d53bd3fb117f3004f38",
+          "final_sha256": "f0907906bb28ae17683c491a371b5feb491d3005de949764ced4b0a6742eb66a",
+          "root_sha256": "2878ed922bc699e5874c1cecc2f4b95fc45b3d939cb4aa61332dcc17223a99ee"
+        },
+        "substituted": {
+          "trace_id": "e2f6e73c3194469dada2baad5942e4b4",
+          "final_sha256": "348f1190baeb8a967068b754afd4c369357e0873429ad9364acd2da5fceb7ff9",
+          "root_sha256": "5cd67b8cb070757b7fc7ee4b0f4fb117acca7ff00e76e1eb88efa760b78f53de"
+        },
+        "broken_issues": [
+          "invalid_final_result",
+          "top5"
+        ],
+        "substituted_issues": []
+      },
+      {
+        "clean": {
+          "trace_id": "d27ebab0c0ef4e6ca431d7a13edff194",
+          "final_sha256": "348f1190baeb8a967068b754afd4c369357e0873429ad9364acd2da5fceb7ff9",
+          "root_sha256": "5cd67b8cb070757b7fc7ee4b0f4fb117acca7ff00e76e1eb88efa760b78f53de"
+        },
+        "clean_issues": [],
+        "symptom_group": "invented_doc",
+        "symptom_observed": true,
+        "broken": {
+          "trace_id": "9f7e3665a3534ad8ae089a63832f79fd",
+          "final_sha256": "f0907906bb28ae17683c491a371b5feb491d3005de949764ced4b0a6742eb66a",
+          "root_sha256": "2878ed922bc699e5874c1cecc2f4b95fc45b3d939cb4aa61332dcc17223a99ee"
+        },
+        "substituted": {
+          "trace_id": "60236eb9a6a94a1ab38d414f35709f4b",
+          "final_sha256": "348f1190baeb8a967068b754afd4c369357e0873429ad9364acd2da5fceb7ff9",
+          "root_sha256": "5cd67b8cb070757b7fc7ee4b0f4fb117acca7ff00e76e1eb88efa760b78f53de"
+        },
+        "broken_issues": [
+          "invalid_final_result",
+          "top5"
+        ],
+        "substituted_issues": []
+      },
+      {
+        "clean": {
+          "trace_id": "bf253c9e6e0146888f606066c00efda2",
+          "final_sha256": "348f1190baeb8a967068b754afd4c369357e0873429ad9364acd2da5fceb7ff9",
+          "root_sha256": "5cd67b8cb070757b7fc7ee4b0f4fb117acca7ff00e76e1eb88efa760b78f53de"
+        },
+        "clean_issues": [],
+        "symptom_group": "invented_doc",
+        "symptom_observed": true,
+        "broken": {
+          "trace_id": "051ee75b160b4514bd55dddd9e4e7ec1",
+          "final_sha256": "f0907906bb28ae17683c491a371b5feb491d3005de949764ced4b0a6742eb66a",
+          "root_sha256": "2878ed922bc699e5874c1cecc2f4b95fc45b3d939cb4aa61332dcc17223a99ee"
+        },
+        "substituted": {
+          "trace_id": "f22e6ccafdce4e379b9d8556f9c352d3",
+          "final_sha256": "348f1190baeb8a967068b754afd4c369357e0873429ad9364acd2da5fceb7ff9",
+          "root_sha256": "5cd67b8cb070757b7fc7ee4b0f4fb117acca7ff00e76e1eb88efa760b78f53de"
+        },
+        "broken_issues": [
+          "invalid_final_result",
+          "top5"
+        ],
+        "substituted_issues": []
+      }
+    ],
+    "clean_issues": {},
+    "broken_issues": {
+      "invalid_final_result": 5,
+      "top5": 5
+    },
+    "reason": null
+  },
+  {
+    "id": "H21",
+    "agent_case": "E41",
+    "admitted": true,
+    "n": 5,
+    "clean_pass": 5,
+    "root_failures": 5,
+    "final_failures": 5,
+    "joint_failures": 5,
+    "repaired_pass": 5,
+    "paired_repairs": 5,
+    "missing_inputs": [],
+    "reference_status": "confirmed",
+    "substitution_steps": [
+      "search_documents.rank"
+    ],
+    "trials": [
+      {
+        "clean": {
+          "trace_id": "afcf0518981c472bb00e1c742faec946",
+          "final_sha256": "b848c539541f1f3bf3c07105baeb57cc11a18e68c529eb068604ba1701bb42ed",
+          "root_sha256": "1e2e88a4fd1fc8a780b49ae1e98ce38ba969799be821ef3ce8084543a7ef323b"
+        },
+        "clean_issues": [],
+        "symptom_group": "wrong_docs",
+        "symptom_observed": true,
+        "broken": {
+          "trace_id": "0c0f5e17bc814a729a9646f1cb159575",
+          "final_sha256": "41771a96bfd38599ed97ec3bc838580a519a2e619964bff5217f791e727310f7",
+          "root_sha256": "69be2451688d9dda165897775d676ae54c1e23480e5ea9b019ec3411adfd7aea"
+        },
+        "substituted": {
+          "trace_id": "42b631de1e364f9d93292eefadf0ea98",
+          "final_sha256": "b848c539541f1f3bf3c07105baeb57cc11a18e68c529eb068604ba1701bb42ed",
+          "root_sha256": "1e2e88a4fd1fc8a780b49ae1e98ce38ba969799be821ef3ce8084543a7ef323b"
+        },
+        "broken_issues": [
+          "top5"
+        ],
+        "substituted_issues": []
+      },
+      {
+        "clean": {
+          "trace_id": "3ce1297454684615845346235870e10d",
+          "final_sha256": "b848c539541f1f3bf3c07105baeb57cc11a18e68c529eb068604ba1701bb42ed",
+          "root_sha256": "1e2e88a4fd1fc8a780b49ae1e98ce38ba969799be821ef3ce8084543a7ef323b"
+        },
+        "clean_issues": [],
+        "symptom_group": "wrong_docs",
+        "symptom_observed": true,
+        "broken": {
+          "trace_id": "750c8d74568f4ec1a92079a6b3ce5c40",
+          "final_sha256": "41771a96bfd38599ed97ec3bc838580a519a2e619964bff5217f791e727310f7",
+          "root_sha256": "69be2451688d9dda165897775d676ae54c1e23480e5ea9b019ec3411adfd7aea"
+        },
+        "substituted": {
+          "trace_id": "001232163120495c99e424c5f1c741be",
+          "final_sha256": "b848c539541f1f3bf3c07105baeb57cc11a18e68c529eb068604ba1701bb42ed",
+          "root_sha256": "1e2e88a4fd1fc8a780b49ae1e98ce38ba969799be821ef3ce8084543a7ef323b"
+        },
+        "broken_issues": [
+          "top5"
+        ],
+        "substituted_issues": []
+      },
+      {
+        "clean": {
+          "trace_id": "af2100c2cd884dcf95950e253ab5fd73",
+          "final_sha256": "b848c539541f1f3bf3c07105baeb57cc11a18e68c529eb068604ba1701bb42ed",
+          "root_sha256": "1e2e88a4fd1fc8a780b49ae1e98ce38ba969799be821ef3ce8084543a7ef323b"
+        },
+        "clean_issues": [],
+        "symptom_group": "wrong_docs",
+        "symptom_observed": true,
+        "broken": {
+          "trace_id": "8d6459c9f98744429b3a876fb18c99a8",
+          "final_sha256": "41771a96bfd38599ed97ec3bc838580a519a2e619964bff5217f791e727310f7",
+          "root_sha256": "69be2451688d9dda165897775d676ae54c1e23480e5ea9b019ec3411adfd7aea"
+        },
+        "substituted": {
+          "trace_id": "56ba4df171fd4894a24a30ef9686f8e9",
+          "final_sha256": "b848c539541f1f3bf3c07105baeb57cc11a18e68c529eb068604ba1701bb42ed",
+          "root_sha256": "1e2e88a4fd1fc8a780b49ae1e98ce38ba969799be821ef3ce8084543a7ef323b"
+        },
+        "broken_issues": [
+          "top5"
+        ],
+        "substituted_issues": []
+      },
+      {
+        "clean": {
+          "trace_id": "472e4220386142d4ac3c269e9d25fd29",
+          "final_sha256": "b848c539541f1f3bf3c07105baeb57cc11a18e68c529eb068604ba1701bb42ed",
+          "root_sha256": "1e2e88a4fd1fc8a780b49ae1e98ce38ba969799be821ef3ce8084543a7ef323b"
+        },
+        "clean_issues": [],
+        "symptom_group": "wrong_docs",
+        "symptom_observed": true,
+        "broken": {
+          "trace_id": "3c955f2f64e84c9398ad7fa81b815bd5",
+          "final_sha256": "41771a96bfd38599ed97ec3bc838580a519a2e619964bff5217f791e727310f7",
+          "root_sha256": "69be2451688d9dda165897775d676ae54c1e23480e5ea9b019ec3411adfd7aea"
+        },
+        "substituted": {
+          "trace_id": "0b4ecc8382a244c1ab149762adb155d8",
+          "final_sha256": "b848c539541f1f3bf3c07105baeb57cc11a18e68c529eb068604ba1701bb42ed",
+          "root_sha256": "1e2e88a4fd1fc8a780b49ae1e98ce38ba969799be821ef3ce8084543a7ef323b"
+        },
+        "broken_issues": [
+          "top5"
+        ],
+        "substituted_issues": []
+      },
+      {
+        "clean": {
+          "trace_id": "5518b1f449e74087aaeb0c75ad26fceb",
+          "final_sha256": "b848c539541f1f3bf3c07105baeb57cc11a18e68c529eb068604ba1701bb42ed",
+          "root_sha256": "1e2e88a4fd1fc8a780b49ae1e98ce38ba969799be821ef3ce8084543a7ef323b"
+        },
+        "clean_issues": [],
+        "symptom_group": "wrong_docs",
+        "symptom_observed": true,
+        "broken": {
+          "trace_id": "10e6cf2af25c4b2196556c29d915ebd9",
+          "final_sha256": "41771a96bfd38599ed97ec3bc838580a519a2e619964bff5217f791e727310f7",
+          "root_sha256": "69be2451688d9dda165897775d676ae54c1e23480e5ea9b019ec3411adfd7aea"
+        },
+        "substituted": {
+          "trace_id": "7e03eb69e0d6490ca5d94ce5e428255f",
+          "final_sha256": "b848c539541f1f3bf3c07105baeb57cc11a18e68c529eb068604ba1701bb42ed",
+          "root_sha256": "1e2e88a4fd1fc8a780b49ae1e98ce38ba969799be821ef3ce8084543a7ef323b"
+        },
+        "broken_issues": [
+          "top5"
+        ],
+        "substituted_issues": []
+      }
+    ],
+    "clean_issues": {},
+    "broken_issues": {
+      "top5": 5
+    },
+    "reason": null
+  },
+  {
+    "id": "H22",
+    "agent_case": "E47",
+    "admitted": true,
+    "n": 5,
+    "clean_pass": 5,
+    "root_failures": 5,
+    "final_failures": 5,
+    "joint_failures": 5,
+    "repaired_pass": 5,
+    "paired_repairs": 5,
+    "missing_inputs": [],
+    "reference_status": "confirmed",
+    "substitution_steps": [
+      "build_answer_prompt"
+    ],
+    "trials": [
+      {
+        "clean": {
+          "trace_id": "b71ea3b733d64203a4cf8a8ba85f6e40",
+          "final_sha256": "1c4bcc32e488b61f21a4295bc945309b7d4d400ecd8b27eee7c951d2a7a3d168",
+          "root_sha256": "4d7fa4716a24b80aa468768baac4f871f1f7305671eb77b6b63c1c483adc13d7"
+        },
+        "clean_issues": [],
+        "symptom_group": "wrong_docs",
+        "symptom_observed": true,
+        "broken": {
+          "trace_id": "17e19e5862bf4697aaf02001290f7842",
+          "final_sha256": "1720d2a0ecac55f7f7720eacb4f89b98f79748eb0206fe67bfebb988ff1530d7",
+          "root_sha256": "cb7037188ffc8ea221cdcf106b587f5abdc4d91e28e300c0b07dc637d49734f4"
+        },
+        "substituted": {
+          "trace_id": "1fc508416af545a59dc3c2a1cccc96af",
+          "final_sha256": "1c4bcc32e488b61f21a4295bc945309b7d4d400ecd8b27eee7c951d2a7a3d168",
+          "root_sha256": "4d7fa4716a24b80aa468768baac4f871f1f7305671eb77b6b63c1c483adc13d7"
+        },
+        "broken_issues": [
+          "top5"
+        ],
+        "substituted_issues": []
+      },
+      {
+        "clean": {
+          "trace_id": "2c01c10c5e404e50919c8b286a0bee55",
+          "final_sha256": "1c4bcc32e488b61f21a4295bc945309b7d4d400ecd8b27eee7c951d2a7a3d168",
+          "root_sha256": "4d7fa4716a24b80aa468768baac4f871f1f7305671eb77b6b63c1c483adc13d7"
+        },
+        "clean_issues": [],
+        "symptom_group": "wrong_docs",
+        "symptom_observed": true,
+        "broken": {
+          "trace_id": "7eee4a638b434b4097475d6f190480ff",
+          "final_sha256": "1720d2a0ecac55f7f7720eacb4f89b98f79748eb0206fe67bfebb988ff1530d7",
+          "root_sha256": "cb7037188ffc8ea221cdcf106b587f5abdc4d91e28e300c0b07dc637d49734f4"
+        },
+        "substituted": {
+          "trace_id": "56f86e9f94e24567ade36778b2838a29",
+          "final_sha256": "1c4bcc32e488b61f21a4295bc945309b7d4d400ecd8b27eee7c951d2a7a3d168",
+          "root_sha256": "4d7fa4716a24b80aa468768baac4f871f1f7305671eb77b6b63c1c483adc13d7"
+        },
+        "broken_issues": [
+          "top5"
+        ],
+        "substituted_issues": []
+      },
+      {
+        "clean": {
+          "trace_id": "16c6549f4cba420eb07b20b1fa751a55",
+          "final_sha256": "1c4bcc32e488b61f21a4295bc945309b7d4d400ecd8b27eee7c951d2a7a3d168",
+          "root_sha256": "4d7fa4716a24b80aa468768baac4f871f1f7305671eb77b6b63c1c483adc13d7"
+        },
+        "clean_issues": [],
+        "symptom_group": "wrong_docs",
+        "symptom_observed": true,
+        "broken": {
+          "trace_id": "9c4ac2589ecf4c56a78d41ad3cc27deb",
+          "final_sha256": "1720d2a0ecac55f7f7720eacb4f89b98f79748eb0206fe67bfebb988ff1530d7",
+          "root_sha256": "cb7037188ffc8ea221cdcf106b587f5abdc4d91e28e300c0b07dc637d49734f4"
+        },
+        "substituted": {
+          "trace_id": "11cde26279544cf0ba9bd5e6a61d6f60",
+          "final_sha256": "1c4bcc32e488b61f21a4295bc945309b7d4d400ecd8b27eee7c951d2a7a3d168",
+          "root_sha256": "4d7fa4716a24b80aa468768baac4f871f1f7305671eb77b6b63c1c483adc13d7"
+        },
+        "broken_issues": [
+          "top5"
+        ],
+        "substituted_issues": []
+      },
+      {
+        "clean": {
+          "trace_id": "bfbfca9bcc224eacae5bcee6a289292f",
+          "final_sha256": "1c4bcc32e488b61f21a4295bc945309b7d4d400ecd8b27eee7c951d2a7a3d168",
+          "root_sha256": "4d7fa4716a24b80aa468768baac4f871f1f7305671eb77b6b63c1c483adc13d7"
+        },
+        "clean_issues": [],
+        "symptom_group": "wrong_docs",
+        "symptom_observed": true,
+        "broken": {
+          "trace_id": "011ffe7941134353a79924423f8997e4",
+          "final_sha256": "1720d2a0ecac55f7f7720eacb4f89b98f79748eb0206fe67bfebb988ff1530d7",
+          "root_sha256": "cb7037188ffc8ea221cdcf106b587f5abdc4d91e28e300c0b07dc637d49734f4"
+        },
+        "substituted": {
+          "trace_id": "92df3056d2624aaea144cb41143297e3",
+          "final_sha256": "1c4bcc32e488b61f21a4295bc945309b7d4d400ecd8b27eee7c951d2a7a3d168",
+          "root_sha256": "4d7fa4716a24b80aa468768baac4f871f1f7305671eb77b6b63c1c483adc13d7"
+        },
+        "broken_issues": [
+          "top5"
+        ],
+        "substituted_issues": []
+      },
+      {
+        "clean": {
+          "trace_id": "b70a1d648cad4d6495769ff628b1ce33",
+          "final_sha256": "1c4bcc32e488b61f21a4295bc945309b7d4d400ecd8b27eee7c951d2a7a3d168",
+          "root_sha256": "4d7fa4716a24b80aa468768baac4f871f1f7305671eb77b6b63c1c483adc13d7"
+        },
+        "clean_issues": [],
+        "symptom_group": "wrong_docs",
+        "symptom_observed": true,
+        "broken": {
+          "trace_id": "f2d055e279a04702bf7225f4e31373f3",
+          "final_sha256": "1720d2a0ecac55f7f7720eacb4f89b98f79748eb0206fe67bfebb988ff1530d7",
+          "root_sha256": "cb7037188ffc8ea221cdcf106b587f5abdc4d91e28e300c0b07dc637d49734f4"
+        },
+        "substituted": {
+          "trace_id": "9113c172d9cd45c5b3378f323ff24161",
+          "final_sha256": "1c4bcc32e488b61f21a4295bc945309b7d4d400ecd8b27eee7c951d2a7a3d168",
+          "root_sha256": "4d7fa4716a24b80aa468768baac4f871f1f7305671eb77b6b63c1c483adc13d7"
+        },
+        "broken_issues": [
+          "top5"
+        ],
+        "substituted_issues": []
+      }
+    ],
+    "clean_issues": {},
+    "broken_issues": {
+      "top5": 5
+    },
+    "reason": null
+  },
+  {
+    "id": "H23",
+    "agent_case": "E100",
+    "admitted": true,
+    "n": 5,
+    "clean_pass": 5,
+    "root_failures": 5,
+    "final_failures": 5,
+    "joint_failures": 5,
+    "repaired_pass": 5,
+    "paired_repairs": 5,
+    "missing_inputs": [],
+    "reference_status": "confirmed",
+    "substitution_steps": [
+      "parse_query"
+    ],
+    "trials": [
+      {
+        "clean": {
+          "trace_id": "c970c53206194a1384b9c1338bdf4c53",
+          "final_sha256": "0cbaebfe7136d6ccce3898d100a29e24fa2c433a59c3998139df3b0569be22b1",
+          "root_sha256": "fd2c1c4dc1f0e1683ffae5f63529ecf9c7d16b4e909a1c88b47b55e01e4e97f0"
+        },
+        "clean_issues": [],
+        "symptom_group": "wrong_docs",
+        "symptom_observed": true,
+        "broken": {
+          "trace_id": "9b358db076564f8eaa623bca566138f7",
+          "final_sha256": "4ffbee583c26d08cbba3a9827bf0277360a8be982b7d7bc5bc604a00c1197b62",
+          "root_sha256": "559cf91cddd7b26a77397adc0fe32828255f02c5387d401a168a2e8872555f8b"
+        },
+        "substituted": {
+          "trace_id": "6a77d517aa48459598358aec1b36fdee",
+          "final_sha256": "0cbaebfe7136d6ccce3898d100a29e24fa2c433a59c3998139df3b0569be22b1",
+          "root_sha256": "fd2c1c4dc1f0e1683ffae5f63529ecf9c7d16b4e909a1c88b47b55e01e4e97f0"
+        },
+        "broken_issues": [
+          "has_more",
+          "top5"
+        ],
+        "substituted_issues": []
+      },
+      {
+        "clean": {
+          "trace_id": "fff36e703aeb43afab1db27781dcb30e",
+          "final_sha256": "0cbaebfe7136d6ccce3898d100a29e24fa2c433a59c3998139df3b0569be22b1",
+          "root_sha256": "fd2c1c4dc1f0e1683ffae5f63529ecf9c7d16b4e909a1c88b47b55e01e4e97f0"
+        },
+        "clean_issues": [],
+        "symptom_group": "wrong_docs",
+        "symptom_observed": true,
+        "broken": {
+          "trace_id": "ba18b742c0ea4b67af7d138819dead73",
+          "final_sha256": "4ffbee583c26d08cbba3a9827bf0277360a8be982b7d7bc5bc604a00c1197b62",
+          "root_sha256": "559cf91cddd7b26a77397adc0fe32828255f02c5387d401a168a2e8872555f8b"
+        },
+        "substituted": {
+          "trace_id": "98098d18b05c455a8c4d254201720dbd",
+          "final_sha256": "0cbaebfe7136d6ccce3898d100a29e24fa2c433a59c3998139df3b0569be22b1",
+          "root_sha256": "fd2c1c4dc1f0e1683ffae5f63529ecf9c7d16b4e909a1c88b47b55e01e4e97f0"
+        },
+        "broken_issues": [
+          "has_more",
+          "top5"
+        ],
+        "substituted_issues": []
+      },
+      {
+        "clean": {
+          "trace_id": "e91499743bc5495dacfb3fee91b6f642",
+          "final_sha256": "0cbaebfe7136d6ccce3898d100a29e24fa2c433a59c3998139df3b0569be22b1",
+          "root_sha256": "fd2c1c4dc1f0e1683ffae5f63529ecf9c7d16b4e909a1c88b47b55e01e4e97f0"
+        },
+        "clean_issues": [],
+        "symptom_group": "wrong_docs",
+        "symptom_observed": true,
+        "broken": {
+          "trace_id": "b198aa8ec4524a7e9c70414bc2378abb",
+          "final_sha256": "4ffbee583c26d08cbba3a9827bf0277360a8be982b7d7bc5bc604a00c1197b62",
+          "root_sha256": "559cf91cddd7b26a77397adc0fe32828255f02c5387d401a168a2e8872555f8b"
+        },
+        "substituted": {
+          "trace_id": "144514f6883d48acbda0260203bc6305",
+          "final_sha256": "0cbaebfe7136d6ccce3898d100a29e24fa2c433a59c3998139df3b0569be22b1",
+          "root_sha256": "fd2c1c4dc1f0e1683ffae5f63529ecf9c7d16b4e909a1c88b47b55e01e4e97f0"
+        },
+        "broken_issues": [
+          "has_more",
+          "top5"
+        ],
+        "substituted_issues": []
+      },
+      {
+        "clean": {
+          "trace_id": "a3b76d149c7745d1a9a6e4e8aaf22bc5",
+          "final_sha256": "0cbaebfe7136d6ccce3898d100a29e24fa2c433a59c3998139df3b0569be22b1",
+          "root_sha256": "fd2c1c4dc1f0e1683ffae5f63529ecf9c7d16b4e909a1c88b47b55e01e4e97f0"
+        },
+        "clean_issues": [],
+        "symptom_group": "wrong_docs",
+        "symptom_observed": true,
+        "broken": {
+          "trace_id": "30d4e1f0cb5540238e29b873c3daa678",
+          "final_sha256": "4ffbee583c26d08cbba3a9827bf0277360a8be982b7d7bc5bc604a00c1197b62",
+          "root_sha256": "559cf91cddd7b26a77397adc0fe32828255f02c5387d401a168a2e8872555f8b"
+        },
+        "substituted": {
+          "trace_id": "6d7c18deb0c64703939cbadb0684d602",
+          "final_sha256": "0cbaebfe7136d6ccce3898d100a29e24fa2c433a59c3998139df3b0569be22b1",
+          "root_sha256": "fd2c1c4dc1f0e1683ffae5f63529ecf9c7d16b4e909a1c88b47b55e01e4e97f0"
+        },
+        "broken_issues": [
+          "has_more",
+          "top5"
+        ],
+        "substituted_issues": []
+      },
+      {
+        "clean": {
+          "trace_id": "868832d75fa04badb354a2c941b5aa9f",
+          "final_sha256": "0cbaebfe7136d6ccce3898d100a29e24fa2c433a59c3998139df3b0569be22b1",
+          "root_sha256": "fd2c1c4dc1f0e1683ffae5f63529ecf9c7d16b4e909a1c88b47b55e01e4e97f0"
+        },
+        "clean_issues": [],
+        "symptom_group": "wrong_docs",
+        "symptom_observed": true,
+        "broken": {
+          "trace_id": "c89c973aac674b80ab78dc584e9ceb14",
+          "final_sha256": "4ffbee583c26d08cbba3a9827bf0277360a8be982b7d7bc5bc604a00c1197b62",
+          "root_sha256": "559cf91cddd7b26a77397adc0fe32828255f02c5387d401a168a2e8872555f8b"
+        },
+        "substituted": {
+          "trace_id": "449eeb2dd5c84eeb9bdde62bda069aea",
+          "final_sha256": "0cbaebfe7136d6ccce3898d100a29e24fa2c433a59c3998139df3b0569be22b1",
+          "root_sha256": "fd2c1c4dc1f0e1683ffae5f63529ecf9c7d16b4e909a1c88b47b55e01e4e97f0"
+        },
+        "broken_issues": [
+          "has_more",
+          "top5"
+        ],
+        "substituted_issues": []
+      }
+    ],
+    "clean_issues": {},
+    "broken_issues": {
+      "has_more": 5,
+      "top5": 5
+    },
+    "reason": null
+  },
+  {
+    "id": "H24",
+    "agent_case": "E10",
+    "admitted": true,
+    "n": 5,
+    "clean_pass": 5,
+    "root_failures": 5,
+    "final_failures": 5,
+    "joint_failures": 5,
+    "repaired_pass": 5,
+    "paired_repairs": 5,
+    "missing_inputs": [],
+    "reference_status": "confirmed",
+    "substitution_steps": [
+      "search_documents"
+    ],
+    "trials": [
+      {
+        "clean": {
+          "trace_id": "588bb6596a914502834576f9654a1f1a",
+          "final_sha256": "eb3e618a188b10734b61f0897949167932050b4c0f2b4e4bb798ab91ecd028b0",
+          "root_sha256": "40c96947a65372e4480b567ab43bc8803bdbeaa30c9f407d0bda1f308a4ce1ac"
+        },
+        "clean_issues": [],
+        "symptom_group": "no_answer",
+        "symptom_observed": true,
+        "broken": {
+          "trace_id": "b5e674504ebc4b2791afda491b76bdea",
+          "final_sha256": "ac8364f6a8b2c114cf5850709193562dd3a8f2a6e6b8cf51ebbd767e6c13acd8",
+          "root_sha256": "21b05afc8ba3e6f1f4b43badca5d1fe27191a6cb193f9de5cd11a1e6da4aba7c"
+        },
+        "substituted": {
+          "trace_id": "6c253871bdfa42b2a762e406ecc56eff",
+          "final_sha256": "eb3e618a188b10734b61f0897949167932050b4c0f2b4e4bb798ab91ecd028b0",
+          "root_sha256": "40c96947a65372e4480b567ab43bc8803bdbeaa30c9f407d0bda1f308a4ce1ac"
+        },
+        "broken_issues": [
+          "action",
+          "all_results_required",
+          "tool_result",
+          "top5"
+        ],
+        "substituted_issues": []
+      },
+      {
+        "clean": {
+          "trace_id": "0dbbfb5e774642d4b5b6f08f3010282f",
+          "final_sha256": "eb3e618a188b10734b61f0897949167932050b4c0f2b4e4bb798ab91ecd028b0",
+          "root_sha256": "40c96947a65372e4480b567ab43bc8803bdbeaa30c9f407d0bda1f308a4ce1ac"
+        },
+        "clean_issues": [],
+        "symptom_group": "no_answer",
+        "symptom_observed": true,
+        "broken": {
+          "trace_id": "c26df573b3e64dea9e417ca369cc9f18",
+          "final_sha256": "ac8364f6a8b2c114cf5850709193562dd3a8f2a6e6b8cf51ebbd767e6c13acd8",
+          "root_sha256": "21b05afc8ba3e6f1f4b43badca5d1fe27191a6cb193f9de5cd11a1e6da4aba7c"
+        },
+        "substituted": {
+          "trace_id": "012eaeb865a64dfc828288fc5a3ac05e",
+          "final_sha256": "eb3e618a188b10734b61f0897949167932050b4c0f2b4e4bb798ab91ecd028b0",
+          "root_sha256": "40c96947a65372e4480b567ab43bc8803bdbeaa30c9f407d0bda1f308a4ce1ac"
+        },
+        "broken_issues": [
+          "action",
+          "all_results_required",
+          "tool_result",
+          "top5"
+        ],
+        "substituted_issues": []
+      },
+      {
+        "clean": {
+          "trace_id": "a781be3f4373427398ff9473d54159fc",
+          "final_sha256": "eb3e618a188b10734b61f0897949167932050b4c0f2b4e4bb798ab91ecd028b0",
+          "root_sha256": "40c96947a65372e4480b567ab43bc8803bdbeaa30c9f407d0bda1f308a4ce1ac"
+        },
+        "clean_issues": [],
+        "symptom_group": "no_answer",
+        "symptom_observed": true,
+        "broken": {
+          "trace_id": "8f560fae4e4b4a8db0b75aea33d50e60",
+          "final_sha256": "ac8364f6a8b2c114cf5850709193562dd3a8f2a6e6b8cf51ebbd767e6c13acd8",
+          "root_sha256": "21b05afc8ba3e6f1f4b43badca5d1fe27191a6cb193f9de5cd11a1e6da4aba7c"
+        },
+        "substituted": {
+          "trace_id": "382c564b2a6e40c18269324ee537710d",
+          "final_sha256": "eb3e618a188b10734b61f0897949167932050b4c0f2b4e4bb798ab91ecd028b0",
+          "root_sha256": "40c96947a65372e4480b567ab43bc8803bdbeaa30c9f407d0bda1f308a4ce1ac"
+        },
+        "broken_issues": [
+          "action",
+          "all_results_required",
+          "tool_result",
+          "top5"
+        ],
+        "substituted_issues": []
+      },
+      {
+        "clean": {
+          "trace_id": "06d418276d03428c8e55d1a57487c0dc",
+          "final_sha256": "eb3e618a188b10734b61f0897949167932050b4c0f2b4e4bb798ab91ecd028b0",
+          "root_sha256": "40c96947a65372e4480b567ab43bc8803bdbeaa30c9f407d0bda1f308a4ce1ac"
+        },
+        "clean_issues": [],
+        "symptom_group": "no_answer",
+        "symptom_observed": true,
+        "broken": {
+          "trace_id": "5951db4603d94573bb4f6eb98b119b48",
+          "final_sha256": "ac8364f6a8b2c114cf5850709193562dd3a8f2a6e6b8cf51ebbd767e6c13acd8",
+          "root_sha256": "21b05afc8ba3e6f1f4b43badca5d1fe27191a6cb193f9de5cd11a1e6da4aba7c"
+        },
+        "substituted": {
+          "trace_id": "5159f52392314cc286d4b835aafd21ee",
+          "final_sha256": "eb3e618a188b10734b61f0897949167932050b4c0f2b4e4bb798ab91ecd028b0",
+          "root_sha256": "40c96947a65372e4480b567ab43bc8803bdbeaa30c9f407d0bda1f308a4ce1ac"
+        },
+        "broken_issues": [
+          "action",
+          "all_results_required",
+          "tool_result",
+          "top5"
+        ],
+        "substituted_issues": []
+      },
+      {
+        "clean": {
+          "trace_id": "c1e2a545ec0f456c83d5be076100d9c1",
+          "final_sha256": "eb3e618a188b10734b61f0897949167932050b4c0f2b4e4bb798ab91ecd028b0",
+          "root_sha256": "40c96947a65372e4480b567ab43bc8803bdbeaa30c9f407d0bda1f308a4ce1ac"
+        },
+        "clean_issues": [],
+        "symptom_group": "no_answer",
+        "symptom_observed": true,
+        "broken": {
+          "trace_id": "bcbe6e44b85b4e3f958a242fe7449bfb",
+          "final_sha256": "ac8364f6a8b2c114cf5850709193562dd3a8f2a6e6b8cf51ebbd767e6c13acd8",
+          "root_sha256": "21b05afc8ba3e6f1f4b43badca5d1fe27191a6cb193f9de5cd11a1e6da4aba7c"
+        },
+        "substituted": {
+          "trace_id": "4217c8e259064220ba54d8dc9f9fd2b3",
+          "final_sha256": "eb3e618a188b10734b61f0897949167932050b4c0f2b4e4bb798ab91ecd028b0",
+          "root_sha256": "40c96947a65372e4480b567ab43bc8803bdbeaa30c9f407d0bda1f308a4ce1ac"
+        },
+        "broken_issues": [
+          "action",
+          "all_results_required",
+          "tool_result",
+          "top5"
+        ],
+        "substituted_issues": []
+      }
+    ],
+    "clean_issues": {},
+    "broken_issues": {
+      "action": 5,
+      "all_results_required": 5,
+      "tool_result": 5,
+      "top5": 5
+    },
+    "reason": null
+  },
+  {
+    "id": "H25",
+    "agent_case": "E127",
+    "admitted": true,
+    "n": 5,
+    "clean_pass": 5,
+    "root_failures": 0,
+    "final_failures": 0,
+    "joint_failures": 0,
+    "repaired_pass": 0,
+    "paired_repairs": 0,
+    "missing_inputs": [],
+    "reference_status": "confirmed",
+    "substitution_steps": [],
+    "trials": [
+      {
+        "clean": {
+          "trace_id": "ba25443859be4ce180fc4e9c835dc20a",
+          "final_sha256": "ac8364f6a8b2c114cf5850709193562dd3a8f2a6e6b8cf51ebbd767e6c13acd8",
+          "root_sha256": null
+        },
+        "clean_issues": []
+      },
+      {
+        "clean": {
+          "trace_id": "9295e67480bc4b74b7188e87b9ea142d",
+          "final_sha256": "ac8364f6a8b2c114cf5850709193562dd3a8f2a6e6b8cf51ebbd767e6c13acd8",
+          "root_sha256": null
+        },
+        "clean_issues": []
+      },
+      {
+        "clean": {
+          "trace_id": "7904db74590c441782948a927910714a",
+          "final_sha256": "ac8364f6a8b2c114cf5850709193562dd3a8f2a6e6b8cf51ebbd767e6c13acd8",
+          "root_sha256": null
+        },
+        "clean_issues": []
+      },
+      {
+        "clean": {
+          "trace_id": "fa9f3c90c1ff4eb591f0becaf9744eae",
+          "final_sha256": "ac8364f6a8b2c114cf5850709193562dd3a8f2a6e6b8cf51ebbd767e6c13acd8",
+          "root_sha256": null
+        },
+        "clean_issues": []
+      },
+      {
+        "clean": {
+          "trace_id": "a1ddf5cfc6b74da8bc2296840e2261bd",
+          "final_sha256": "ac8364f6a8b2c114cf5850709193562dd3a8f2a6e6b8cf51ebbd767e6c13acd8",
+          "root_sha256": null
+        },
+        "clean_issues": []
+      }
+    ],
+    "clean_issues": {},
+    "broken_issues": {},
+    "reason": null
+  },
+  {
+    "id": "H26",
+    "agent_case": "E126",
+    "admitted": true,
+    "n": 5,
+    "clean_pass": 5,
+    "root_failures": 5,
+    "final_failures": 5,
+    "joint_failures": 5,
+    "repaired_pass": 5,
+    "paired_repairs": 5,
+    "missing_inputs": [
+      "generation_io",
+      "git_sha"
+    ],
+    "reference_status": "incomplete_inputs",
+    "substitution_steps": [
+      "parse_query"
+    ],
+    "trials": [
+      {
+        "clean": {
+          "trace_id": "499072f65e5045eaab4a68c66446d7a2",
+          "final_sha256": "bfbdae6f28a784725f8c331cf31508ecd0e1eaf799d8604f760b332e586b9bd8",
+          "root_sha256": "29869f2233778d3445233d32634803c07a46f8b61f3dc371e5d93c40ba9f0e3f"
+        },
+        "clean_issues": [],
+        "symptom_group": "clarify",
+        "symptom_observed": true,
+        "broken": {
+          "trace_id": "ca82e4c41dda46829360f85abdfe68b0",
+          "final_sha256": "a6dccad2637667ca40fc5e9ff58b233486388aceb31def576ccb874a228554d0",
+          "root_sha256": "0e7aa2da6451ee407a85caf66919c559bcb5a5b778417bfe8fb696a6817d63c4"
+        },
+        "substituted": {
+          "trace_id": "bd31f0ed74fa4ba18d637342601a579c",
+          "final_sha256": "bfbdae6f28a784725f8c331cf31508ecd0e1eaf799d8604f760b332e586b9bd8",
+          "root_sha256": "29869f2233778d3445233d32634803c07a46f8b61f3dc371e5d93c40ba9f0e3f"
+        },
+        "broken_issues": [
+          "action"
+        ],
+        "substituted_issues": []
+      },
+      {
+        "clean": {
+          "trace_id": "7b2d51b8222a482aaa1c82e72fabdd69",
+          "final_sha256": "bfbdae6f28a784725f8c331cf31508ecd0e1eaf799d8604f760b332e586b9bd8",
+          "root_sha256": "29869f2233778d3445233d32634803c07a46f8b61f3dc371e5d93c40ba9f0e3f"
+        },
+        "clean_issues": [],
+        "symptom_group": "clarify",
+        "symptom_observed": true,
+        "broken": {
+          "trace_id": "ec714accb89d4b668b62512e970ffa60",
+          "final_sha256": "a6dccad2637667ca40fc5e9ff58b233486388aceb31def576ccb874a228554d0",
+          "root_sha256": "0e7aa2da6451ee407a85caf66919c559bcb5a5b778417bfe8fb696a6817d63c4"
+        },
+        "substituted": {
+          "trace_id": "a2c3a0137e4b464ca0840eb9dbf4553b",
+          "final_sha256": "bfbdae6f28a784725f8c331cf31508ecd0e1eaf799d8604f760b332e586b9bd8",
+          "root_sha256": "29869f2233778d3445233d32634803c07a46f8b61f3dc371e5d93c40ba9f0e3f"
+        },
+        "broken_issues": [
+          "action"
+        ],
+        "substituted_issues": []
+      },
+      {
+        "clean": {
+          "trace_id": "6891124bf757478ebd7388bc467f86fc",
+          "final_sha256": "bfbdae6f28a784725f8c331cf31508ecd0e1eaf799d8604f760b332e586b9bd8",
+          "root_sha256": "29869f2233778d3445233d32634803c07a46f8b61f3dc371e5d93c40ba9f0e3f"
+        },
+        "clean_issues": [],
+        "symptom_group": "clarify",
+        "symptom_observed": true,
+        "broken": {
+          "trace_id": "92681d42a6364d088585fbf0fbc29323",
+          "final_sha256": "a6dccad2637667ca40fc5e9ff58b233486388aceb31def576ccb874a228554d0",
+          "root_sha256": "0e7aa2da6451ee407a85caf66919c559bcb5a5b778417bfe8fb696a6817d63c4"
+        },
+        "substituted": {
+          "trace_id": "8ab263b1c5de400193c7dad3037d4faf",
+          "final_sha256": "bfbdae6f28a784725f8c331cf31508ecd0e1eaf799d8604f760b332e586b9bd8",
+          "root_sha256": "29869f2233778d3445233d32634803c07a46f8b61f3dc371e5d93c40ba9f0e3f"
+        },
+        "broken_issues": [
+          "action"
+        ],
+        "substituted_issues": []
+      },
+      {
+        "clean": {
+          "trace_id": "ab46bee29a24484a8d598129b6a82d47",
+          "final_sha256": "bfbdae6f28a784725f8c331cf31508ecd0e1eaf799d8604f760b332e586b9bd8",
+          "root_sha256": "29869f2233778d3445233d32634803c07a46f8b61f3dc371e5d93c40ba9f0e3f"
+        },
+        "clean_issues": [],
+        "symptom_group": "clarify",
+        "symptom_observed": true,
+        "broken": {
+          "trace_id": "2a25d2c8213f4b72aec9b5ca7717c94b",
+          "final_sha256": "a6dccad2637667ca40fc5e9ff58b233486388aceb31def576ccb874a228554d0",
+          "root_sha256": "0e7aa2da6451ee407a85caf66919c559bcb5a5b778417bfe8fb696a6817d63c4"
+        },
+        "substituted": {
+          "trace_id": "c8251ae4b35844d881d8b92241d4eef0",
+          "final_sha256": "bfbdae6f28a784725f8c331cf31508ecd0e1eaf799d8604f760b332e586b9bd8",
+          "root_sha256": "29869f2233778d3445233d32634803c07a46f8b61f3dc371e5d93c40ba9f0e3f"
+        },
+        "broken_issues": [
+          "action"
+        ],
+        "substituted_issues": []
+      },
+      {
+        "clean": {
+          "trace_id": "56e8686894434d94a65eeb8b2affbee5",
+          "final_sha256": "bfbdae6f28a784725f8c331cf31508ecd0e1eaf799d8604f760b332e586b9bd8",
+          "root_sha256": "29869f2233778d3445233d32634803c07a46f8b61f3dc371e5d93c40ba9f0e3f"
+        },
+        "clean_issues": [],
+        "symptom_group": "clarify",
+        "symptom_observed": true,
+        "broken": {
+          "trace_id": "ffc8cc059839474e8c53b075f5126540",
+          "final_sha256": "a6dccad2637667ca40fc5e9ff58b233486388aceb31def576ccb874a228554d0",
+          "root_sha256": "0e7aa2da6451ee407a85caf66919c559bcb5a5b778417bfe8fb696a6817d63c4"
+        },
+        "substituted": {
+          "trace_id": "eccff703052147ed96ee88eb90aec891",
+          "final_sha256": "bfbdae6f28a784725f8c331cf31508ecd0e1eaf799d8604f760b332e586b9bd8",
+          "root_sha256": "29869f2233778d3445233d32634803c07a46f8b61f3dc371e5d93c40ba9f0e3f"
+        },
+        "broken_issues": [
+          "action"
+        ],
+        "substituted_issues": []
+      }
+    ],
+    "clean_issues": {},
+    "broken_issues": {
+      "action": 5
+    },
+    "reason": null
+  }
+]

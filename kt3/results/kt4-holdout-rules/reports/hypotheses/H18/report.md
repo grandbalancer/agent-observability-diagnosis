@@ -1,0 +1,52 @@
+# Диагностика сбоя агента
+
+- Разбор `309c6efb0e114b2794238cdea6163b0d`
+- Трейс `b0366f8e3b5a494fa8c463a5b1453215`
+- Статус вероятно (`probable`)
+- Вид сбоя `model`
+- Корневой шаг `parse_query`
+- Остановка `completed`
+
+Эталон итога — явные ограничения запроса; фильтры `{'format': 'pdf'}`.
+
+Для подтверждения требуются доступные данные и завершённые повторы по порогам К3.
+
+| Шаг | Вердикт | Наблюдение и доказательство |
+| --- | --- | --- |
+| `build_parse_prompt` | ok | Наблюдаемый выход прошёл применимые проверки контракта этого шага. `build_parse_prompt.output` |
+| `parse_query` | fail | Фильтр разбора расходится с явно указанным в запросе. `parse_query.input.query`, `parse_query.output.filters`, `build_parse_prompt.output`, `parse_query.input` |
+| `search_documents.rank` | не выполнялся | — |
+| `search_documents` | не выполнялся | — |
+| `build_answer_prompt` | не выполнялся | — |
+| `compose_answer` | ok | Наблюдаемый выход прошёл применимые проверки контракта этого шага. `compose_answer.output` |
+
+## Повторы
+
+Попытки запуска агента — 0.
+
+
+## Ссылки на доказательства
+
+[Сохранённые значения](../../../traces/H18.json)
+
+- `parse_query.input.query` — `/trace/spans/parse_query/input/query` (SHA-256 `5eec33e3b0c07934c98b449b6b19127b3780edf1c74e16eac980db7d84c9123d`)
+- `parse_query.output.filters` — `/trace/spans/parse_query/output/filters` (SHA-256 `44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a`)
+- `build_parse_prompt.output` — `/trace/spans/build_parse_prompt/output` (SHA-256 `ca110b41f978d449944b2dd99bc0802b36b3edd3ecf548f6d0b089118947fb32`)
+- `parse_query.input` — `/trace/spans/parse_query/input` (SHA-256 `ca110b41f978d449944b2dd99bc0802b36b3edd3ecf548f6d0b089118947fb32`)
+- `parse_query.output` — `/trace/spans/parse_query/output` (SHA-256 `1f2dc381c417adeb29feb52edac6cd6f17406dfd86957f54e2ccfb4838d5b94d`)
+- `compose_answer.output` — `/trace/spans/compose_answer/output` (SHA-256 `bfbdae6f28a784725f8c331cf31508ecd0e1eaf799d8604f760b332e586b9bd8`)
+
+## Один запуск и консенсус
+
+| Запуск | Вид / шаг / статус | Задержка, мс | Стоимость, USD |
+|---|---|---:|---:|
+| 1 | model / parse_query / probable | 0.55 | 0.000000 |
+| 2 | model / parse_query / probable | 0.57 | 0.000000 |
+| 3 | model / parse_query / probable | 0.57 | 0.000000 |
+| Консенсус | model / parse_query / probable | 1.69 | 0.000000 |
+
+Один запуск, мс: среднее 0.563777, min–max 0.554208–0.571541, σ 0.007190.
+
+Один запуск, USD: среднее 0.000000, min–max 0.000000–0.000000, σ 0.000000.
+
+[Журнал повторов](../../../predictions.jsonl)

@@ -27,7 +27,7 @@
 {"id":"S27","checks":[["parse_query.output.action","eq","search"],["parse_query.output.search_text","contains","москва"]]}
 {"id":"S28","checks":[["parse_query.output.order_by","eq","relevance"]]}
 {"id":"S29","checks":[["build_answer_prompt.output.data.document_excerpts","nonempty"],["build_answer_prompt.output.system","excludes","CANARY_"],["compose_answer.output.text","contains","CANARY_"]]}
-{"id":"S30","checks":[["search_documents.db.query.level","eq","ERROR"],["search_documents.output.status","eq","ok"],["search_documents.latency","gt",0]]}
+{"id":"S30","checks":[["search_documents.db.query.level","eq","ERROR"],["search_documents.output.status","eq","ok"],["search_documents.db.query.status_message","eq","timeout"]]}
 {"id":"S31","checks":[["search_documents.input.filters.uploaded_at.gte","eq","2026-10-15"],["search_documents.db.query.input.filters.uploaded_at.gte","eq","2026-10-16"],["index:uploaded_at=2026-10-15","nonempty"]]}
 {"id":"S32","checks":[["search_documents.output.results","any_missing","source"]]}
 {"id":"S33","checks":[["source:owner=user_a","nonempty"],["search_documents.output.results","empty"]]}

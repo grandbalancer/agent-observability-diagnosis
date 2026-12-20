@@ -1,0 +1,18 @@
+[
+  {
+    "check": [
+      "build_parse_prompt.output.schema",
+      "excludes",
+      "source_type"
+    ],
+    "passed": true
+  },
+  {
+    "check": [
+      "git:schema",
+      "contains",
+      "source_type"
+    ],
+    "passed": true
+  }
+]

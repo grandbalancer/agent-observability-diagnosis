@@ -1,0 +1,66 @@
+{
+  "n": 12,
+  "predictions_sha256": "b8f53d539b1e2bda1f3ad835ef99f517cd69f65131c9bbc82711cbf2f302a76c",
+  "passed": {
+    "n": 3,
+    "steps": {
+      "original": 0,
+      "trace": 0,
+      "rules": 0,
+      "sol": 3,
+      "diagnosis": 0
+    },
+    "attempted": 2,
+    "completed": 2,
+    "unchanged": 1,
+    "flipped": [],
+    "localized": []
+  },
+  "failed": {
+    "n": 9,
+    "steps": {
+      "original": 1,
+      "trace": 0,
+      "rules": 4,
+      "sol": 9,
+      "diagnosis": 4
+    },
+    "attempted": 7,
+    "completed": 7,
+    "unchanged": 0,
+    "flipped": [
+      "N01",
+      "N04",
+      "N05",
+      "N06",
+      "N07",
+      "N11",
+      "N12"
+    ],
+    "localized": [
+      "N04",
+      "N05",
+      "N06",
+      "N12"
+    ]
+  },
+  "exact": {
+    "passed": 2,
+    "restored": [
+      "N01",
+      "N04",
+      "N05",
+      "N06",
+      "N07",
+      "N10",
+      "N11",
+      "N12"
+    ],
+    "localized": [
+      "N04",
+      "N05",
+      "N06",
+      "N12"
+    ]
+  }
+}

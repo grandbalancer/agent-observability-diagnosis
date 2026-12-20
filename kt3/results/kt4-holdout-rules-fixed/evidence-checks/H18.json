@@ -1,0 +1,10 @@
+[
+  {
+    "check": [
+      "parse_query.output.action",
+      "eq",
+      "clarify"
+    ],
+    "passed": true
+  }
+]

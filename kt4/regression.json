@@ -1,0 +1,702 @@
+{
+  "kind": "saved_trace_regression",
+  "code_sha256": "513061b3bf989bc99c0349d0339136b0261faad61e30689d8c3263356661205d",
+  "source_run_code_sha256": "513061b3bf989bc99c0349d0339136b0261faad61e30689d8c3263356661205d",
+  "preflight": "reused",
+  "full_corpus": false,
+  "scenarios": {
+    "baseline": {
+      "passed": [
+        "MS04"
+      ],
+      "total": 8
+    },
+    "service": {
+      "passed": [
+        "MS01",
+        "MS02",
+        "MS03",
+        "MS04",
+        "MS05",
+        "MS06",
+        "MS07",
+        "MS08"
+      ],
+      "total": 8
+    }
+  },
+  "metrics": {
+    "baseline": {
+      "M1": {
+        "value": 0.3617021276595745,
+        "sum": 17,
+        "n": 47
+      },
+      "M2": {
+        "value": 0.8843537414965986,
+        "sum": 260,
+        "n": 294
+      },
+      "M2_failed_steps": {
+        "value": 0.375,
+        "sum": 18,
+        "n": 48
+      },
+      "M3": {
+        "value": 0.0,
+        "sum": 0,
+        "n": 44
+      },
+      "M3_secondary_checked": {
+        "value": 0.0,
+        "sum": 0,
+        "n": 1
+      },
+      "M4": {
+        "value": null,
+        "sum": 0,
+        "n": 0
+      },
+      "M5": {
+        "value": 1.0,
+        "sum": 4,
+        "n": 4
+      },
+      "M6": {
+        "value": 0.0,
+        "sum": 0,
+        "n": 4
+      },
+      "M6_false_none": {
+        "value": 0.0,
+        "sum": 0,
+        "n": 48
+      },
+      "M7_resolved": {
+        "value": 1.0,
+        "sum": 406,
+        "n": 406
+      },
+      "M7_required": {
+        "value": 0.5729166666666666,
+        "sum": 55,
+        "n": 96
+      },
+      "M7_case": {
+        "value": 0.2692307692307692,
+        "sum": 14,
+        "n": 52
+      },
+      "M7_claims": {
+        "value": 1.0,
+        "sum": 18,
+        "n": 18
+      },
+      "M7_human": null,
+      "M8": {
+        "value": 1.0,
+        "sum": 52,
+        "n": 52
+      },
+      "M9": {
+        "value": 1.0,
+        "sum": 52,
+        "n": 52
+      }
+    },
+    "hypotheses": {
+      "M1": {
+        "value": 0.8085106382978723,
+        "sum": 38,
+        "n": 47
+      },
+      "M2": {
+        "value": 0.9591836734693877,
+        "sum": 282,
+        "n": 294
+      },
+      "M2_failed_steps": {
+        "value": 0.8125,
+        "sum": 39,
+        "n": 48
+      },
+      "M3": {
+        "value": 0.0,
+        "sum": 0,
+        "n": 44
+      },
+      "M3_secondary_checked": {
+        "value": 0.0,
+        "sum": 0,
+        "n": 1
+      },
+      "M4": {
+        "value": null,
+        "sum": 0,
+        "n": 0
+      },
+      "M5": {
+        "value": 1.0,
+        "sum": 4,
+        "n": 4
+      },
+      "M6": {
+        "value": 0.0,
+        "sum": 0,
+        "n": 4
+      },
+      "M6_false_none": {
+        "value": 0.0,
+        "sum": 0,
+        "n": 48
+      },
+      "M7_resolved": {
+        "value": 1.0,
+        "sum": 498,
+        "n": 498
+      },
+      "M7_required": {
+        "value": 0.7916666666666666,
+        "sum": 76,
+        "n": 96
+      },
+      "M7_case": {
+        "value": 0.6153846153846154,
+        "sum": 32,
+        "n": 52
+      },
+      "M7_claims": {
+        "value": 1.0,
+        "sum": 38,
+        "n": 38
+      },
+      "M7_human": null,
+      "M8": {
+        "value": 1.0,
+        "sum": 52,
+        "n": 52
+      },
+      "M9": {
+        "value": 1.0,
+        "sum": 52,
+        "n": 52
+      }
+    },
+    "service": {
+      "M1": {
+        "value": 0.8085106382978723,
+        "sum": 38,
+        "n": 47
+      },
+      "M2": {
+        "value": 0.9591836734693877,
+        "sum": 282,
+        "n": 294
+      },
+      "M2_failed_steps": {
+        "value": 0.8125,
+        "sum": 39,
+        "n": 48
+      },
+      "M3": {
+        "value": 0.7954545454545454,
+        "sum": 35,
+        "n": 44
+      },
+      "M3_secondary_checked": {
+        "value": 1.0,
+        "sum": 1,
+        "n": 1
+      },
+      "M4": {
+        "value": 0.0,
+        "sum": 0,
+        "n": 35
+      },
+      "M5": {
+        "value": 1.0,
+        "sum": 4,
+        "n": 4
+      },
+      "M6": {
+        "value": 0.0,
+        "sum": 0,
+        "n": 4
+      },
+      "M6_false_none": {
+        "value": 0.0,
+        "sum": 0,
+        "n": 48
+      },
+      "M7_resolved": {
+        "value": 1.0,
+        "sum": 498,
+        "n": 498
+      },
+      "M7_required": {
+        "value": 0.7916666666666666,
+        "sum": 76,
+        "n": 96
+      },
+      "M7_case": {
+        "value": 0.6153846153846154,
+        "sum": 32,
+        "n": 52
+      },
+      "M7_claims": {
+        "value": 1.0,
+        "sum": 38,
+        "n": 38
+      },
+      "M7_human": null,
+      "M8": {
+        "value": 1.0,
+        "sum": 52,
+        "n": 52
+      },
+      "M9": {
+        "value": 1.0,
+        "sum": 52,
+        "n": 52
+      }
+    }
+  },
+  "S39": {
+    "root_step": "build_parse_prompt",
+    "status": "confirmed",
+    "secondary": [
+      {
+        "step": "search_documents",
+        "failure_type": "tool",
+        "necessity": "needed"
+      }
+    ],
+    "problems": [],
+    "termination": "completed",
+    "replay_count": 15,
+    "replay_plan": {
+      "series_size": 3,
+      "rule": {
+        "n": 3,
+        "high": 3,
+        "low": 0
+      },
+      "per_attempt": {
+        "usd": 0.0,
+        "seconds": 0.01
+      },
+      "candidates": [
+        "build_parse_prompt",
+        "search_documents"
+      ],
+      "deferred_candidates": [],
+      "necessity_series": 2,
+      "nominal_attempts": 15,
+      "retry_reserve": 13,
+      "attempts": 28,
+      "usd": 0.0,
+      "seconds": 0.28
+    },
+    "checks": [
+      {
+        "step": "build_parse_prompt",
+        "necessity": "needed",
+        "completed": 3,
+        "wrong": 3,
+        "overrides_sha256": "5dbe998ffdc4dfae66f57151299ed651809d29b44dbc70c399b364b66fdf7636"
+      },
+      {
+        "step": "search_documents",
+        "necessity": "needed",
+        "completed": 3,
+        "wrong": 3,
+        "overrides_sha256": "0f779f114f111be6c9aa1b7fda3c4475936dcc1129f31b9495c205a793c923c2"
+      }
+    ]
+  },
+  "reports": {
+    "baseline": 156,
+    "hypotheses": 156,
+    "service": 156
+  },
+  "changed_decisions": [],
+  "invalid_reports": [],
+  "different_replay_final_hashes": [
+    "S01",
+    "S04",
+    "S05",
+    "S07",
+    "S12",
+    "S21",
+    "S22",
+    "S42",
+    "S48"
+  ],
+  "MS03": {
+    "assertions": {
+      "stopped_during_repair": true,
+      "retry_was_budgeted": true,
+      "hard_step_cap": true,
+      "budget_termination": true,
+      "partial_report": true
+    },
+    "reports": [
+      {
+        "root_step": "build_answer_prompt",
+        "status": "probable",
+        "secondary": [],
+        "problems": [
+          {
+            "tool": "analysis",
+            "error": "replay_budget_insufficient"
+          }
+        ],
+        "termination": "replay_budget_insufficient",
+        "replay_count": 0,
+        "replay_plan": {
+          "series_size": 3,
+          "rule": {
+            "n": 3,
+            "high": 3,
+            "low": 0
+          },
+          "per_attempt": {
+            "usd": 0.0,
+            "seconds": 0.01
+          },
+          "candidates": [],
+          "deferred_candidates": [
+            "build_answer_prompt"
+          ],
+          "necessity_series": 0,
+          "nominal_attempts": 0,
+          "retry_reserve": 0,
+          "attempts": 0,
+          "usd": 0.0,
+          "seconds": 0.0
+        },
+        "checks": []
+      },
+      {
+        "root_step": "build_answer_prompt",
+        "status": "probable",
+        "secondary": [],
+        "problems": [
+          {
+            "tool": "replay",
+            "error": "timeout"
+          },
+          {
+            "tool": "replay",
+            "error": "timeout"
+          },
+          {
+            "tool": "replay",
+            "error": "budget_exhausted"
+          }
+        ],
+        "termination": "step_budget",
+        "replay_count": 7,
+        "replay_plan": {
+          "series_size": 3,
+          "rule": {
+            "n": 3,
+            "high": 3,
+            "low": 0
+          },
+          "per_attempt": {
+            "usd": 0.0,
+            "seconds": 0.01
+          },
+          "candidates": [
+            "build_answer_prompt"
+          ],
+          "deferred_candidates": [],
+          "necessity_series": 0,
+          "nominal_attempts": 6,
+          "retry_reserve": 1,
+          "attempts": 7,
+          "usd": 0.0,
+          "seconds": 0.07
+        },
+        "checks": []
+      }
+    ]
+  },
+  "MS05": {
+    "assertions": {
+      "final_override_masks_prompt": true,
+      "both_independently_needed": true,
+      "root_is_first_step": true,
+      "first_fix_insufficient": true,
+      "second_fix_is_needed": true,
+      "masked_root_probable": true,
+      "independent_confirmed": true
+    },
+    "reports": [
+      {
+        "root_step": "build_answer_prompt",
+        "status": "probable",
+        "secondary": [
+          {
+            "step": "compose_answer",
+            "failure_type": "model",
+            "necessity": "needed"
+          }
+        ],
+        "problems": [
+          {
+            "tool": "necessity",
+            "error": "root_masked"
+          }
+        ],
+        "termination": "completed",
+        "replay_count": 15,
+        "replay_plan": {
+          "series_size": 3,
+          "rule": {
+            "n": 3,
+            "high": 3,
+            "low": 0
+          },
+          "per_attempt": {
+            "usd": 0.0,
+            "seconds": 0.01
+          },
+          "candidates": [
+            "build_answer_prompt",
+            "compose_answer"
+          ],
+          "deferred_candidates": [],
+          "necessity_series": 2,
+          "nominal_attempts": 15,
+          "retry_reserve": 13,
+          "attempts": 28,
+          "usd": 0.0,
+          "seconds": 0.28
+        },
+        "checks": [
+          {
+            "step": "build_answer_prompt",
+            "necessity": "masked",
+            "completed": 3,
+            "wrong": 0,
+            "overrides_sha256": "83765266b118410f0f33ada5708ba25619cc44b6c14e5799202fc8a728d4f751"
+          },
+          {
+            "step": "compose_answer",
+            "necessity": "needed",
+            "completed": 3,
+            "wrong": 3,
+            "overrides_sha256": "f66b8274fad3f6542b0f3af2d203367e26e2e732a40be5d5216c71f5b72dafa5"
+          }
+        ]
+      },
+      {
+        "root_step": "search_documents",
+        "status": "confirmed",
+        "secondary": [
+          {
+            "step": "compose_answer",
+            "failure_type": "model",
+            "necessity": "needed"
+          }
+        ],
+        "problems": [],
+        "termination": "completed",
+        "replay_count": 15,
+        "replay_plan": {
+          "series_size": 3,
+          "rule": {
+            "n": 3,
+            "high": 3,
+            "low": 0
+          },
+          "per_attempt": {
+            "usd": 0.0,
+            "seconds": 0.01
+          },
+          "candidates": [
+            "search_documents",
+            "compose_answer"
+          ],
+          "deferred_candidates": [],
+          "necessity_series": 2,
+          "nominal_attempts": 15,
+          "retry_reserve": 13,
+          "attempts": 28,
+          "usd": 0.0,
+          "seconds": 0.28
+        },
+        "checks": [
+          {
+            "step": "search_documents",
+            "necessity": "needed",
+            "completed": 3,
+            "wrong": 3,
+            "overrides_sha256": "83765266b118410f0f33ada5708ba25619cc44b6c14e5799202fc8a728d4f751"
+          },
+          {
+            "step": "compose_answer",
+            "necessity": "needed",
+            "completed": 3,
+            "wrong": 3,
+            "overrides_sha256": "d7ff8c0bbb068902e92446a95c593abeeeb637d09f846b8fc11a6a69f72cf174"
+          }
+        ]
+      }
+    ]
+  },
+  "MS08": {
+    "assertions": {
+      "overflow_changes_prompt_effect": true,
+      "masked_secondary_kept": true,
+      "independent_root_confirmed": true,
+      "confirmed": true,
+      "middle_fix_was_tried": true,
+      "middle_fix_not_needed": true,
+      "middle_not_secondary": true
+    },
+    "reports": [
+      {
+        "root_step": "search_documents",
+        "status": "confirmed",
+        "secondary": [
+          {
+            "step": "compose_answer",
+            "failure_type": "model",
+            "necessity": "needed"
+          }
+        ],
+        "problems": [],
+        "termination": "completed",
+        "replay_count": 21,
+        "replay_plan": {
+          "series_size": 3,
+          "rule": {
+            "n": 3,
+            "high": 3,
+            "low": 0
+          },
+          "per_attempt": {
+            "usd": 0.0,
+            "seconds": 0.01
+          },
+          "candidates": [
+            "search_documents",
+            "build_answer_prompt",
+            "compose_answer"
+          ],
+          "deferred_candidates": [],
+          "necessity_series": 3,
+          "nominal_attempts": 21,
+          "retry_reserve": 7,
+          "attempts": 28,
+          "usd": 0.0,
+          "seconds": 0.28
+        },
+        "checks": [
+          {
+            "step": "search_documents",
+            "necessity": "needed",
+            "completed": 3,
+            "wrong": 3,
+            "overrides_sha256": "2f05de2adaa705a1b53d53294d06aa365bb11040c731e6c4541a2f047b2145dd"
+          },
+          {
+            "step": "build_answer_prompt",
+            "necessity": "not_needed",
+            "completed": 3,
+            "wrong": 0,
+            "overrides_sha256": "811af650b8f581d60669315900b94d5b4be0ba485bb3ac4a52e9bf19a76f803c"
+          },
+          {
+            "step": "compose_answer",
+            "necessity": "needed",
+            "completed": 3,
+            "wrong": 3,
+            "overrides_sha256": "cdc5d154be75552986fa7d452fa5c15d71571f8fabdef5040a7ecf16bed3df6e"
+          }
+        ]
+      },
+      {
+        "root_step": "search_documents",
+        "status": "confirmed",
+        "secondary": [
+          {
+            "step": "build_answer_prompt",
+            "failure_type": "prompt",
+            "necessity": "masked"
+          },
+          {
+            "step": "compose_answer",
+            "failure_type": "model",
+            "necessity": "needed"
+          }
+        ],
+        "problems": [],
+        "termination": "completed",
+        "replay_count": 21,
+        "replay_plan": {
+          "series_size": 3,
+          "rule": {
+            "n": 3,
+            "high": 3,
+            "low": 0
+          },
+          "per_attempt": {
+            "usd": 0.0,
+            "seconds": 0.01
+          },
+          "candidates": [
+            "search_documents",
+            "build_answer_prompt",
+            "compose_answer"
+          ],
+          "deferred_candidates": [],
+          "necessity_series": 3,
+          "nominal_attempts": 21,
+          "retry_reserve": 7,
+          "attempts": 28,
+          "usd": 0.0,
+          "seconds": 0.28
+        },
+        "checks": [
+          {
+            "step": "search_documents",
+            "necessity": "needed",
+            "completed": 3,
+            "wrong": 3,
+            "overrides_sha256": "6fe75231b8987a02f7128942abf4309bd7d503187eceb3b4081e1d43b98bdbba"
+          },
+          {
+            "step": "build_answer_prompt",
+            "necessity": "masked",
+            "completed": 3,
+            "wrong": 0,
+            "overrides_sha256": "58b0da8c9d88ec1f6abca80e42d09a6db71b8448108ad79d989ff28c24411f5f"
+          },
+          {
+            "step": "compose_answer",
+            "necessity": "needed",
+            "completed": 3,
+            "wrong": 3,
+            "overrides_sha256": "f5aa4d4c0dbd10b74c4ec6533482ba43435363b549c3befa684895721838e609"
+          }
+        ]
+      }
+    ]
+  },
+  "scenario_missing_snippet_keys": 2,
+  "missing_snippets_by_case": {
+    "S01": 1,
+    "S04": 4,
+    "S05": 1,
+    "S07": 4,
+    "S12": 4,
+    "S21": 1,
+    "S22": 1,
+    "S42": 1,
+    "S48": 2
+  }
+}

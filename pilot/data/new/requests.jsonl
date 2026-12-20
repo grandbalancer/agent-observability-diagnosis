@@ -1,0 +1,12 @@
+{"id":"N01","query":"Какие DOCX я добавил с 16 по 19 октября 2026 года включительно?","user_id":"user_a","now":"2026-10-24T12:00:00+03:00","timezone":"Europe/Moscow","context":[],"fixture_id":"base"}
+{"id":"N02","query":"Покажи файл 026_XPolicyLab_guide_ru.pdf","user_id":"user_a","now":"2026-10-24T12:00:00+03:00","timezone":"Europe/Moscow","context":[],"fixture_id":"base"}
+{"id":"N03","query":"Найди сохранённые ссылки, добавленные до 23 октября 2026 года, не включая этот день.","user_id":"user_a","now":"2026-10-24T12:00:00+03:00","timezone":"Europe/Moscow","context":[],"fixture_id":"base"}
+{"id":"N04","query":"Покажи только файлы TXT, загруженные раньше 18 октября 2026 года.","user_id":"user_a","now":"2026-10-24T12:00:00+03:00","timezone":"Europe/Moscow","context":[],"fixture_id":"base"}
+{"id":"N05","query":"Ищу 028_vr_offline_rgb_30hz_ru_fixed.pptx","user_id":"user_a","now":"2026-10-24T12:00:00+03:00","timezone":"Europe/Moscow","context":[],"fixture_id":"base"}
+{"id":"N06","query":"Есть ли в архиве сохранённые ссылки на DOCX?","user_id":"user_a","now":"2026-10-24T12:00:00+03:00","timezone":"Europe/Moscow","context":[],"fixture_id":"base"}
+{"id":"N07","query":"Какие PDF я загрузил как файлы с 15 по 18 октября 2026 года включительно?","user_id":"user_a","now":"2026-10-24T12:00:00+03:00","timezone":"Europe/Moscow","context":[],"fixture_id":"base"}
+{"id":"N08","query":"Find the file named 064_04-cross-game-contract.md","user_id":"user_a","now":"2026-10-24T12:00:00+03:00","timezone":"Europe/Moscow","context":[],"fixture_id":"base"}
+{"id":"N09","query":"Что из Markdown добавлено с 16 по 22 октября 2026 года включительно?","user_id":"user_a","now":"2026-10-24T12:00:00+03:00","timezone":"Europe/Moscow","context":[],"fixture_id":"base"}
+{"id":"N10","query":"Покажи загрузки в формате PPTX за 23 октября 2026 года.","user_id":"user_a","now":"2026-10-24T12:00:00+03:00","timezone":"Europe/Moscow","context":[],"fixture_id":"base"}
+{"id":"N11","query":"Нужен документ с точным именем 066_HOWTO.md","user_id":"user_a","now":"2026-10-24T12:00:00+03:00","timezone":"Europe/Moscow","context":[],"fixture_id":"base"}
+{"id":"N12","query":"Show TXT files uploaded on October 18, 2026.","user_id":"user_a","now":"2026-10-24T12:00:00+03:00","timezone":"Europe/Moscow","context":[],"fixture_id":"base"}

@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Разборы</title>
+  <style>{{style.css}}</style>
+</head>
+<body>
+  <header>
+    <div class="wrap bar">
+      <nav aria-label="Разделы">
+        <button data-tab="overview">Разборы</button>
+        <button data-tab="compare">Сравнение</button>
+        <button data-tab="check">Проверка по шагам</button>
+      </nav>
+      <div class="controls">
+        <label class="select">
+          <select id="source" aria-label="Прогон"></select>
+        </label>
+        <div class="modes" role="group" aria-label="Режим">
+          <button data-mode="baseline">B0</button>
+          <button data-mode="hypotheses">Гипотезы</button>
+          <button data-mode="service">Сервис</button>
+        </div>
+      </div>
+    </div>
+  </header>
+  <main class="wrap">
+    <aside id="notice" hidden>Реплей на сохранённых ответах. Время измерено локально, стоимость взята из исходного прогона.</aside>
+    <section id="overview">
+      <div class="panel">
+        <div class="plots">
+          <div class="plot">
+            <div class="row">
+              <label class="select plain">
+                <select id="measure" aria-label="Показатель на графике">
+                  <option value="duration_ms">Время разбора</option>
+                  <option value="intake_ms">Приём заявки</option>
+                  <option value="cost_usd">Стоимость</option>
+                  <option value="steps">Число шагов</option>
+                  <option value="replay_count">Запуски агента</option>
+                </select>
+              </label>
+              <div id="legend"></div>
+            </div>
+            <div id="stats"></div>
+            <div id="chart" role="group" aria-label="Три повтора по каждому кейсу"></div>
+          </div>
+          <div class="outcomes">
+            <div class="row"><h2>Статусы</h2><span id="total"></span></div>
+            <div id="map" aria-label="Статусы по кейсам"></div>
+            <div class="map-caption"><span>Один столбец на кейс</span><span id="scope"></span></div>
+            <div id="statuses"></div>
+          </div>
+        </div>
+        <div id="rail"></div>
+      </div>
+      <div class="journal">
+        <div class="row">
+          <h2>Журнал разборов <small id="count" aria-live="polite"></small></h2>
+          <div class="filters">
+            <label class="search">
+              <svg width="16" height="16" viewBox="0 0 18 18" aria-hidden="true">
+                <circle cx="7.5" cy="7.5" r="5.5" fill="none" stroke="currentColor" stroke-width="1.7"/>
+                <path d="M12 12l4 4" stroke="currentColor" stroke-width="1.7"/>
+              </svg>
+              <input type="search" id="query" placeholder="Кейс, шаг или ID" aria-label="Поиск по кейсу, шагу или ID">
+            </label>
+            <label class="select">
+              <select id="filter" aria-label="Фильтр разборов">
+                <option value="all">Все разборы</option>
+                <option value="confirmed">Подтверждения</option>
+                <option value="probable">Эскалации</option>
+                <option value="unresolved">Без диагноза</option>
+                <option value="mismatch">Ошибки M1</option>
+                <option value="errors">Ошибки инструментов</option>
+                <option value="tail">Дольше P95</option>
+              </select>
+            </label>
+            <button id="export" title="Скачать выборку CSV">↓ CSV</button>
+          </div>
+        </div>
+        <div class="panel scroll">
+          <table id="list">
+            <thead><tr>
+              <th><button data-sort="case_id">Кейс</button></th>
+              <th><button data-sort="repeat">Повтор</button></th>
+              <th>Статус</th><th>Вид сбоя</th><th>Шаг агента</th>
+              <th><button data-sort="steps">Шаги</button></th>
+              <th><button data-sort="tool_errors">Ошибки</button></th>
+              <th><button data-sort="cost_usd">USD</button></th>
+              <th><button data-sort="duration_ms">Время</button></th>
+              <th aria-label="Открыть"></th>
+            </tr></thead>
+            <tbody></tbody>
+          </table>
+          <div id="empty" hidden>Нет подходящих разборов. <button id="reset">Сбросить фильтры</button></div>
+          <div id="pages"></div>
+        </div>
+      </div>
+    </section>
+    <section id="compare" hidden></section>
+    <section id="check" hidden></section>
+    <footer>
+      <span id="origin"></span>
+      <a id="external" target="_blank" rel="noopener">Все трейсы ↗</a>
+    </footer>
+  </main>
+  <dialog aria-labelledby="detail-title"></dialog>
+  <div id="tip" role="tooltip" hidden></div>
+  <script id="data" type="application/json">{{data}}</script>
+  <script>{{app.js}}</script>
+</body>
+</html>
