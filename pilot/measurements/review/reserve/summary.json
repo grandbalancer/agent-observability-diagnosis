@@ -1,0 +1,102 @@
+{
+  "n": 52,
+  "predictions_sha256": "44353e351f1d15dcd4a93222748ec1e37e58719e41416a3c0ad111543c777c3e",
+  "passed": 37,
+  "failed": {
+    "n": 15,
+    "ids": [
+      "RV04",
+      "RV11",
+      "RV14",
+      "RV17",
+      "RV18",
+      "RV19",
+      "RV20",
+      "RV23",
+      "RV25",
+      "RV26",
+      "RV27",
+      "RV32",
+      "RV33",
+      "RV49",
+      "RV50"
+    ]
+  },
+  "step_coverage": {
+    "n": 9,
+    "ids": [
+      "RV04",
+      "RV11",
+      "RV17",
+      "RV19",
+      "RV26",
+      "RV27",
+      "RV32",
+      "RV33",
+      "RV49"
+    ]
+  },
+  "false_signals": {
+    "n": 2,
+    "ids": [
+      "RV39",
+      "RV52"
+    ]
+  },
+  "restored": {
+    "n": 7,
+    "ids": [
+      "RV17",
+      "RV19",
+      "RV23",
+      "RV26",
+      "RV32",
+      "RV33",
+      "RV49"
+    ]
+  },
+  "regressed": {
+    "n": 1,
+    "ids": [
+      "RV08"
+    ]
+  },
+  "first_change": {
+    "evaluated": [
+      "RV17",
+      "RV19",
+      "RV26",
+      "RV32",
+      "RV33",
+      "RV49"
+    ],
+    "restored": [
+      "RV17",
+      "RV19",
+      "RV26",
+      "RV32",
+      "RV33",
+      "RV49"
+    ],
+    "regressed": [],
+    "passed": 43
+  },
+  "candidate": {
+    "named": [
+      "RV17",
+      "RV19",
+      "RV26",
+      "RV32",
+      "RV33",
+      "RV49"
+    ],
+    "relevant": [
+      "RV17",
+      "RV19",
+      "RV26",
+      "RV32",
+      "RV33",
+      "RV49"
+    ]
+  }
+}

@@ -1,0 +1,60 @@
+{
+  "n": 36,
+  "predictions_sha256": "28735d2e5534c08ccaeee5a82d4de4eb023fa0f48b0699a714d21ae00c818ac4",
+  "passed": 32,
+  "failed": {
+    "n": 4,
+    "ids": [
+      "JH04",
+      "JH09",
+      "JH22",
+      "JH33"
+    ]
+  },
+  "step_coverage": {
+    "n": 3,
+    "ids": [
+      "JH04",
+      "JH09",
+      "JH33"
+    ]
+  },
+  "false_signals": {
+    "n": 0,
+    "ids": []
+  },
+  "restored": {
+    "n": 3,
+    "ids": [
+      "JH09",
+      "JH22",
+      "JH33"
+    ]
+  },
+  "regressed": {
+    "n": 0,
+    "ids": []
+  },
+  "first_change": {
+    "evaluated": [
+      "JH09",
+      "JH33"
+    ],
+    "restored": [
+      "JH09",
+      "JH33"
+    ],
+    "regressed": [],
+    "passed": 34
+  },
+  "candidate": {
+    "named": [
+      "JH09",
+      "JH33"
+    ],
+    "relevant": [
+      "JH09",
+      "JH33"
+    ]
+  }
+}

@@ -1,0 +1,11 @@
+id,original_ok,baseline,step,scope,change,after_ok,tool_hit
+E39,False,,search_documents.rank,agent,mixed,True,
+E124,False,,,agent,,,
+E114,False,,,search,year,,True
+E77,False,,search_documents.rank,agent,,,
+E16,True,parse_query,,agent,,,
+E84,False,,build_answer_prompt,agent,,,
+E118,False,,,search,filename,,True
+E81,False,,,agent,,,
+E116,False,,parse_query,agent,duplicate,True,
+E20,False,,search_documents.rank,agent,mixed,True,

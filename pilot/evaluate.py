@@ -56,12 +56,9 @@ def evaluate(folder, labels, reference=None, first=False):
             change = proposal(report)
             row["proposal"] = change["kind"] if change else None
             row["after"] = passes(change["after"], labels[case]) if change else None
-            named = [f["evidence"] for f in report["findings"] if f["step"] == row["root_step"]
-                     and f["status"] == "probable"]
-            if named:
-                candidate = named[0].get("candidate") or named[0].get("doc_id")
-            else:
-                candidate = None
+            evidence = next((f["evidence"] for f in report["findings"]
+                             if f["step"] == row["root_step"] and f["status"] == "probable"), {})
+            candidate = evidence.get("candidate") or evidence.get("doc_id")
             row["candidate"] = candidate
             row["relevant"] = candidate in labels[case]["relevant_doc_ids"] if candidate else None
         if reference is not None and row["ok"] != reference[case]:
@@ -130,6 +127,7 @@ def main():
     source.add_argument("--labels", type=Path)
     source.add_argument("--complaints", action="store_true")
     parser.add_argument("--results", type=Path, required=True)
+    parser.add_argument("--first", action="store_true", help="Для архивных наборов также оценить одну рекомендацию")
     args = parser.parse_args()
     if args.complaints:
         return complaints(args.results)
@@ -145,11 +143,11 @@ def main():
         scores = json.loads(archive.read("junkie/report.json"))["cases"]
         reference = {case: all(scores[case]["metrics"][k]["value"] != 0
                                for k in ("ActionAccuracy", "HitRate@5")) for case in labels}
-    evaluate(args.results / "full-02", labels, reference)
+    evaluate(args.results / "full-02", labels, reference, first=args.first)
     for name in ("new", "injected", "control"):
         source = "new" if name == "injected" else name
         labels = {r["id"]: r for r in jsonl(DATA / source / "labels.jsonl")}
-        evaluate(args.results / name, labels)
+        evaluate(args.results / name, labels, first=args.first)
 
 
 if __name__ == "__main__":
