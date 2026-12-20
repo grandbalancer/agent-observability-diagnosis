@@ -13,6 +13,7 @@ from examples.transfer.score import predictions
 SOURCES = {
     "e876e17a7313f3db912529c709da603dd0bb59e6abb2a5c7df4c9b54a8236902",
     "18e41808e95cb4fbc4ad8cfd7b8fa358f2ed45c69abadd0c5d89ed3143edae0b",
+    "a9ac06467cf8e2aeb3ccd61d2ac42b0b636e09b8686ad5f0a806bdeee1d9c382",
 }
 POLICY_SHA = "065b48503bf780153fc671455cdfddb85b4c6ffb11e2ea93bd940233d804c3e9"
 
