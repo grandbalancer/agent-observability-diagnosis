@@ -1,62 +1,119 @@
-"""Отчёт для инженера."""
+"""Отчёт по шагам вызова с проверяемыми ссылками на исходные данные."""
 
 import json
+import re
+from html import escape
+
+
+def plain(value):
+    text = escape(" ".join(str(value).splitlines()), quote=False)
+    return re.sub(r"([\\`*_\[\]|#])", r"\\\1", text)
+
+
+def inline(value):
+    text = " ".join(str(value).splitlines()).replace("|", r"\|")
+    fence = "`" * (1 + max((len(s) for s in re.findall(r"`+", text)), default=0))
+    return f"{fence} {text} {fence}" if "`" in text else f"`{text}`"
+
+
+def block(value):
+    return "\n".join("    " + line for line in str(value).split("\n"))
+
+
+def show(value):
+    return inline(json.dumps(value, ensure_ascii=False))
+
+
+def evidence_lines(item):
+    evidence = item["evidence"]
+    if item.get("observation_id"):
+        yield f"ID наблюдения {inline(item['observation_id'])}."
+    facts = [evidence["source"], evidence] if "source" in evidence else [evidence]
+    for fact in facts + evidence.get("related", []):
+        yield inline(fact["path"]) + "\n\n" + block(fact["quote"])
+    if evidence.get("field") == "name":
+        yield "Цитата подтверждает только выбор инструмента."
+    if code := evidence.get("code"):
+        ref = inline(f"{code['file']}#{code['line']}")
+        yield f"Место для проверки в коде {ref}\n\n" + block(code["text"])
+
+
+def replay_lines(trial):
+    if trial["baseline"] == "matched":
+        yield "Все вызовы, их результаты и финальный ответ совпали с трейсом."
+    if trial["baseline"] == "mismatch":
+        yield "Исходный запуск дал другой результат. Проверку изменения остановили."
+    if trial["edit"]:
+        action = {"insert_before": "Добавили вызов перед шагом", "replace": "Заменили вызов на шаге",
+                  "repeat": "Повторили шаг", "drop": "Удалили шаг"}[trial["edit"]]
+        yield f"{action} {trial['step']}."
+        if trial["observed"]:
+            yield block(json.dumps(trial["observed"], ensure_ascii=False))
+        if "before_state" in trial:
+            yield f"До {show(trial['before_state'])}\n\nПосле {show(trial['after_state'])}"
+        change = "изменился" if trial["final_changed"] else "остался прежним"
+        yield (f"Ошибок до изменения {trial['errors_before']}, после {trial['errors_after']}. "
+               f"Финальный ответ {change}. Достижение цели требует отдельной проверки.")
+    if trial.get("problem"):
+        yield plain(trial["problem"])
+
+
+def verification_lines(trial):
+    if trial.get("problem"):
+        yield plain(trial["problem"])
+        return
+    expected = show(trial["expected"])
+    yield f"Проверяли поле {inline(trial['outcome'])}. Ожидали {expected}."
+    yield f"Исходный запуск совпал с трейсом в {trial['reproduced']} из {trial['runs']} повторов."
+    yield (f"До замены аргумента условие нарушено в {trial['before_failed']} из {trial['runs']} повторов, "
+           f"после замены в {trial['after_failed']} из {trial['runs']}.")
+    yield f"В последней паре запусков получили {show(trial['before'])} до замены и {show(trial['after'])} после."
+    if not trial["confirmed"]:
+        yield "Этих результатов недостаточно, чтобы подтвердить влияние шага."
 
 
 def markdown(report, profile):
-    lines = [f"# {profile.name}. Разбор {report['trace_id']}"]
-    if report["complaint"]:
-        lines.append(report["complaint"])
-    category = None
+    lines = [f"# {plain(profile.name)}. Разбор {inline(report['trace_id'])}"]
+    extra = report.get("details", "").strip()
+    if extra.startswith("# "):
+        extra = extra.partition("\n")[2].strip()
+    if report["complaint"] and report["complaint"] not in extra:
+        lines.append(plain(report["complaint"]))
     step = report["root_step"]
+    category = profile.taxonomy.get(report["failure_type"])
     if step:
-        category = profile.taxonomy.get(report["failure_type"], "Тип сбоя требует уточнения")
-        title = "Гипотеза" if all(f["basis"] == "model" for f in report["findings"]) else "Нарушение правила"
-        lines.append(f"**{title} на шаге {step}.** {category}.")
+        title = f"Повтор подтвердил влияние шага {step}" if report["status"] == "confirmed" else f"Гипотеза по шагу {step}"
+        lines.append(f"**{title}.** {plain(category or 'Тип сбоя требует уточнения').rstrip('.')}.")
     else:
         lines.append("**Причина не установлена.**")
+    if report.get("steps"):
+        labels = {"fail": "Влияние подтверждено", "suspect": "Гипотеза", "observed": "Расхождение",
+                  "unchecked": "Нет проверки", "ok": "Правило выполнено"}
+        table = ["| Шаг | Вызов | Проверка | Поле трейса |", "| --- | --- | --- | --- |"]
+        for s in report["steps"]:
+            table.append(f"| {s['number']} | {inline(s['name'])} | {labels[s['verdict']]} | {inline(s['path'])} |")
+        lines.append("\n".join(table))
     if report["files"]:
-        lines.append(f"Версия кода `{report['git_sha']}`.")
-    for finding in report["findings"]:
-        evidence = finding["evidence"]
-        reason = finding["reason"] if not step or finding["reason"] != category else ""
-        lines.append(f"Шаг {finding['step']}, `{finding['name']}`. {reason}".strip())
-        if finding.get("observation_id"):
-            lines.append(f"ID наблюдения `{finding['observation_id']}`.")
-        facts = [evidence["source"], evidence] if "source" in evidence else [evidence]
-        for item in facts + evidence.get("related", []):
-            lines.append(f"`{item['path']}`\n\n> " + item["quote"].replace("\n", "\n> "))
-        if evidence.get("field") == "name":
-            lines.append("Цитата подтверждает только выбор инструмента.")
-        if code := evidence.get("code"):
-            lines.append(f"Место для проверки в коде `{code['file']}#{code['line']}`\n\n    {code['text'].strip()}")
-
+        lines.append(f"Версия кода {inline(report['git_sha'])}.")
+    for item in report["findings"]:
+        lines.append(f"## Шаг {item['step']}. {inline(item['name'])}")
+        if item["reason"] != category and item["reason"] not in extra:
+            lines.append(plain(item["reason"]))
+        lines.extend(evidence_lines(item))
     if report["observation"]:
-        lines.append(report["observation"])
+        lines.append(plain(report["observation"]))
     if report["next"]:
-        lines.append(report["next"])
-    if trial := report["replay"]:
-        lines.append("## Локальный повтор")
-        if trial["baseline"] == "matched":
-            lines.append("Все вызовы, их результаты и финальный ответ совпали с трейсом.")
-        if trial["baseline"] == "mismatch":
-            lines.append("Исходный запуск дал другой результат. Проверку изменения остановили.")
-        if trial["edit"]:
-            action = {"insert_before": "Добавили вызов перед шагом", "replace": "Заменили вызов на шаге",
-                      "repeat": "Повторили шаг", "drop": "Удалили шаг"}[trial["edit"]]
-            lines.append(f"{action} {trial['step']}.")
-            if trial["observed"]:
-                lines.append("    " + json.dumps(trial["observed"], ensure_ascii=False))
-            if "before_state" in trial:
-                for label, key in (("До", "before_state"), ("После", "after_state")):
-                    lines.append(f"{label} `{json.dumps(trial[key], ensure_ascii=False)}`")
-            change = "изменился" if trial["final_changed"] else "остался прежним"
-            lines.append(f"Ошибок до изменения {trial['errors_before']}, после {trial['errors_after']}. "
-                         f"Финальный ответ {change}. Достижение цели требует отдельной проверки.")
-        if trial.get("problem"):
-            lines.append(trial["problem"])
-    lines.extend(report["missing"])
-    checks = [f["next"] for f in report["findings"] if f["next"]]
+        lines.append(plain(report["next"]))
+    if trial := report.get("replay"):
+        lines.extend(["## Локальный повтор", *replay_lines(trial)])
+    if trial := report.get("verification"):
+        lines.extend(["## Проверка изменения", *verification_lines(trial)])
+    if extra:
+        lines += ["## Подробности проверки", re.sub(r"^(#+) ", r"#\1 ", extra, flags=re.MULTILINE)]
+    missing = [plain(note) for note in report["missing"] if note not in extra]
+    if missing:
+        lines += ["## Чего не хватило", *missing]
+    checks = list(dict.fromkeys(plain(f["next"]) for f in report["findings"] if f["next"] and f["next"] not in extra))
     if checks:
         lines += ["## Что проверить", *checks]
     return "\n\n".join(lines) + "\n"

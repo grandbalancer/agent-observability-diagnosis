@@ -4,43 +4,57 @@ import argparse
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
-from kt3.common import jsonl
-from kt3.model import append_row
-from kt3.runtime import ToolError
+from .common import ToolError, append_row, json_bytes, sha256
+from .model import ask, cache, fingerprint
+from .project import model_data, normalize, snapshot
+from .service import Project, read_rows
 
-from .model import ask, cache, client, fingerprint
-from .project import Profile, model_data, normalize, snapshot
+
+def pending_requests(args, project):
+    profile = project.profile
+    done = cache(args.out)
+    pending = {}
+    for item in read_rows(args.input):
+        row, _ = project.load_trace(item, complaint=args.complaint)
+        trace = normalize(row, profile)
+        if trace.get("order_ambiguous"):
+            raise ValueError("Для запроса к модели нужен определённый порядок вызовов")
+        files, problem = snapshot(project.repo, trace["sha"], profile.source)
+        if problem and project.repo:
+            raise ValueError(problem)
+        data = model_data(trace, profile, args.complaint, files)
+        key = fingerprint(data)
+        if key not in done:
+            pending[key] = data
+        elif done[key]["usage"].get("request_sha256") != sha256(json_bytes(project.model.request(data))):
+            raise ValueError("В файле уже есть ответы с другими параметрами. Выберите новый --out")
+    return pending
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--project", type=Path, required=True)
     parser.add_argument("--repo", type=Path)
-    parser.add_argument("--model-config", type=Path, help="Настройки модели для --live")
+    parser.add_argument("--model-config", type=Path)
     parser.add_argument("--input", type=Path, required=True)
+    parser.add_argument("--complaint", default="")
     parser.add_argument("--out", type=Path, required=True)
-    parser.add_argument("--workers", type=int, choices=range(1, 5), default=3)
+    parser.add_argument("--workers", type=int, default=3)
     parser.add_argument("--live", action="store_true", required=True)
     args = parser.parse_args()
-    profile = Profile.model_validate_json(args.project.read_bytes())
-    done = cache(args.out)
-    pending = {}
-    for row in jsonl(args.input):
-        trace = normalize(row, profile)
-        files, problem = snapshot(args.repo, trace["sha"], profile.source)
-        if problem and args.repo:
-            parser.error(problem)
-        data = model_data(trace, profile, "", files)
-        key = fingerprint(data)
-        if key not in done:
-            pending[key] = data
+    try:
+        if args.workers < 1:
+            parser.error("Нужен хотя бы один обработчик")
+        project = Project.load(args.project, repo=args.repo, model_config=args.model_config, live=True)
+        pending = pending_requests(args, project)
+    except (ValueError, OSError, TypeError) as exc:
+        parser.error(str(exc))
     if not pending:
         return
-    model = client(args.model_config)
 
     def propose(data):
         try:
-            return ask(model, data)
+            return ask(project.model, data)
         except (ToolError, ValueError) as exc:
             print(fingerprint(data), getattr(exc, "code", "invalid_response"), flush=True)
             return None

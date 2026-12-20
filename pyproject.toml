@@ -1,16 +1,34 @@
 [project]
 name = "agent-observability-diagnosis"
-version = "0.4.0"
+version = "0.5.0"
 description = "Диагностика сбоев LLM-агента по трейсу и повторам"
 requires-python = ">=3.10"
 dependencies = [
-    "httpx>=0.29.0",
-    "openai>=1.90",
+    "httpx>=0.27",
     "pydantic>=2",
+    "python-dotenv>=1",
+]
+
+[project.optional-dependencies]
+api = ["fastapi>=0.115", "uvicorn>=0.30"]
+tokens = ["tiktoken>=0.10"]
+
+[dependency-groups]
+dev = [
+    "openai>=1.90",
     "pypdf==6.10.0",
-    "python-dotenv>=1.2.4",
     "tiktoken>=0.14.0",
 ]
 
-[tool.uv]
-package = false
+[project.scripts]
+diagnose = "diagnose.__main__:main"
+
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools]
+packages = ["diagnose"]
+
+[tool.setuptools.package-data]
+diagnose = ["view.html"]

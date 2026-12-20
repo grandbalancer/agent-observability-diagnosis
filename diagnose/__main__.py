@@ -1,16 +1,12 @@
 """Диагноз по жалобе, записи вызова и настройкам команды."""
 
 import argparse
-import json
 from pathlib import Path
 
-from kt3.common import json_bytes, jsonl, write_json
-
-from .core import analyze
+from .common import json_bytes, write_text
 from .langfuse import fetch
-from .model import cache, client
-from .project import Profile, normalize
-from .report import markdown
+from .service import Project, read_rows, save_report
+from .view import html
 
 
 def prediction(report):
@@ -19,26 +15,41 @@ def prediction(report):
     if report["replay"]:
         trial = report["replay"]
         row["replay"] = {k: v for k, v in trial.items() if k not in {"call", "observed", "before_state", "after_state"}}
+    if report.get("verification"):
+        row["verification"] = report["verification"]
     return row
 
 
-def save_batch(reports, args):
+def save_batch(reports, args, project):
     if len({r["trace_id"] for r in reports}) != len(reports):
         raise ValueError("Повторяется ID запуска")
-    if args.recorded and any(r["model_key"] is None for r in reports):
+    if project.records is not None and any(r["model_key"] is None for r in reports):
         raise ValueError("Для части трейсов нет сохранённого ответа на этот запрос")
-    args.out.mkdir(parents=True, exist_ok=True)
-    temporary = args.out / "predictions.jsonl.part"
-    with temporary.open("wb") as out:
-        for report in reports:
-            out.write(json_bytes(prediction(report)) + b"\n")
-    temporary.replace(args.out / "predictions.jsonl")
+    lines = "".join(json_bytes(prediction(report)).decode() + "\n" for report in reports)
+    write_text(args.out / "predictions.jsonl", lines)
+    write_text(args.out / "report.html", html(reports, project.profile))
+
+
+def run(project, args):
+    if args.langfuse:
+        rows = [fetch(args.langfuse, args.env)]
+    elif not args.input and args.trace:
+        return [project.analyze(trace_id=args.trace, complaint=args.complaint)]
+    elif path := args.input or project.traces:
+        rows = read_rows(path)
+        if args.trace:
+            rows = [project.select(rows, args.trace)]
+    else:
+        raise ValueError("Укажите --input, --trace или --langfuse")
+    if not rows or (len(rows) != 1 and not args.batch):
+        raise ValueError("Для разбора нужен один трейс. Укажите --trace или --batch")
+    return [project.analyze(row, complaint=args.complaint) for row in rows]
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--project", type=Path, required=True)
-    data = parser.add_mutually_exclusive_group(required=True)
+    data = parser.add_mutually_exclusive_group()
     data.add_argument("--input", type=Path)
     data.add_argument("--langfuse", help="ID или ссылка на трейс агента")
     parser.add_argument("--env", type=Path, default=Path(".env"), help="Настройки Langfuse")
@@ -56,33 +67,20 @@ def main():
     args = parser.parse_args()
     if args.langfuse and (args.batch or args.trace):
         parser.error("Для --langfuse достаточно ссылки или ID")
-    if args.batch and (args.live or args.complaint):
-        parser.error("Для пакета сначала запишите ответы командой python -m diagnose.record")
+    if args.model_config and not args.live:
+        parser.error("Для запроса к модели добавьте --live")
     try:
-        profile = Profile.model_validate_json(args.project.read_bytes())
-        if args.langfuse:
-            rows = [fetch(args.langfuse, args.env)]
+        project = Project.load(args.project, repo=args.repo, runner=args.runner, recorded=args.recorded,
+                               model_config=args.model_config, live=args.live)
+        if args.batch and (project.model is not None or args.complaint):
+            parser.error("Для пакета сначала запишите ответы командой python -m diagnose.record")
+        reports = run(project, args)
+        if args.batch:
+            save_batch(reports, args, project)
         else:
-            rows = jsonl(args.input) if args.input.suffix == ".jsonl" else [json.loads(args.input.read_bytes())]
-        if args.trace:
-            rows = [r for r in rows if normalize(r, profile)["id"] == args.trace]
-        if not rows or (len(rows) != 1 and not args.batch):
-            parser.error("Для разбора нужен один трейс. Укажите --trace или --batch")
-        if args.recorded and not args.recorded.is_file():
-            parser.error("Файл ответов не найден")
-        records = cache(args.recorded) if args.recorded else None
-        model = client(args.model_config) if args.live else None
-        reports = [analyze(r, profile, complaint=args.complaint, repo=args.repo, records=records,
-                           model=model, runner=args.runner) for r in rows]
-        if not args.batch:
-            report = reports[0]
-            text = markdown(report, profile)
-            write_json(args.out / "report.json", report)
-            (args.out / "report.md").write_text(text, encoding="utf-8")
-            print(text, end="")
-            return
-        save_batch(reports, args)
-    except (OSError, ValueError) as exc:
+            save_report(reports[0], project.profile, args.out)
+            print((args.out / "report.md").read_text(encoding="utf-8"), end="")
+    except (OSError, ValueError, TypeError) as exc:
         parser.error(str(exc))
 
 

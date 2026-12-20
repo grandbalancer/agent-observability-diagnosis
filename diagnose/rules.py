@@ -1,0 +1,130 @@
+"""Правила читают поля исходного трейса и связывают вызовы по именам и ключам."""
+
+from .common import json_bytes
+from .project import digest, field, original_path, tokens
+
+ABSENT = object()
+
+
+def proof(row, pointer):
+    value = field(row, pointer, ABSENT)
+    if value is ABSENT:
+        raise ValueError(f"Поля {pointer} нет в трейсе")
+    text = value if isinstance(value, str) else json_bytes(value).decode()
+    return {"path": pointer, "sha256": digest(value), "quote": text}
+
+
+def finding(step, category, reason, evidence, next_check, basis="rule"):
+    return {"step": step, "category": category, "status": "probable", "basis": basis,
+                "reason": reason, "evidence": evidence, "next": next_check}
+
+
+def positions(steps, path):
+    selector = tokens(path)[1]
+    if selector.isdecimal():
+        index = int(selector)
+        return [index] if index < len(steps) else []
+    return [i for i, step in enumerate(steps) if step["name"] == selector]
+
+
+def at(path, index):
+    return f"/steps/{index}/" + path.split("/", 3)[3]
+
+
+def shared_target(trace, profile, path):
+    index = int(tokens(path)[1])
+    return sum(index in positions(trace["steps"], link.target) and at(link.target, index) == path
+               for link in profile.links) > 1
+
+
+def resolve(trace, link, missing):
+    steps = trace["steps"]
+    targets = positions(steps, link.target)
+    if not targets:
+        missing.append(f"Нет вызова для {link.target}")
+    for target in targets:
+        source = link.source
+        if source.startswith("/steps/"):
+            candidates = [i for i in positions(steps, source) if i < target]
+            if link.match:
+                left, right = link.match
+                key = field(steps[target], right)
+                candidates = [i for i in candidates if key is not None and
+                              json_bytes(field(steps[i], left)) == json_bytes(key)]
+            if len(candidates) != 1:
+                missing.append(f"Для шага {target + 1} не удалось однозначно выбрать источник {source}")
+                continue
+            if steps[candidates[0]]["error"] and tokens(source)[2] == "output":
+                missing.append(f"Шаг {candidates[0] + 1} завершился ошибкой. Его результат нельзя взять за образец")
+                continue
+            source = at(source, candidates[0])
+        yield target, link.model_copy(update={"source": source, "target": at(link.target, target)})
+
+
+def check_links(row, trace, profile, indices, missing, checked):
+    findings, edits = [], []
+    if trace.get("order_ambiguous"):
+        return findings, edits
+    for rule in profile.links:
+        previous = {}
+        for index, link in resolve(trace, rule, missing):
+            left, right = field(trace, link.source), field(trace, link.target)
+            if left is None or right is None:
+                missing.append(f"Для сравнения нужны оба поля {link.source} и {link.target}")
+                continue
+            checked.add(index + 1)
+            if json_bytes(left) == json_bytes(right):
+                if link.match and not link.outcome and previous.get(link.source) and not trace["steps"][index]["error"]:
+                    for item in previous.pop(link.source):
+                        item["status"] = "observed"
+                        item["reason"] += f". На шаге {index + 1} значение уже совпало. Влияние на итог неизвестно."
+                        item["evidence"]["related"] = [proof(row, original_path(profile, link.target, indices))]
+                continue
+            evidence = proof(row, original_path(profile, link.target, indices))
+            evidence["source"] = proof(row, original_path(profile, link.source, indices))
+            next_check = rule.next_check or f"Проверить, как формируется поле {evidence['path']}."
+            findings.append(finding(index + 1, rule.category, profile.taxonomy[rule.category], evidence, next_check))
+            previous.setdefault(link.source, []).append(findings[-1])
+            if link.outcome:
+                edits.append(link)
+    return findings, edits
+
+
+def check_calls(row, trace, profile, indices, missing, checked):
+    for i, step in enumerate(trace["steps"]):
+        base = original_path(profile, f"/steps/{i}", indices)
+        for rule in profile.violations:
+            if rule.step is not None and rule.step != step["name"]:
+                continue
+            values = [field(row, base + path, ABSENT) for path in rule.when]
+            if any(x is ABSENT for x in values):
+                if rule.step:
+                    missing.append(f"На шаге {i + 1} не хватает полей для проверки {rule.category}")
+                continue
+            checked.add(i + 1)
+            if all(json_bytes(x) == json_bytes(y) for x, y in zip(values, rule.when.values())):
+                facts = [proof(row, base + path) for path in rule.when]
+                yield finding(i + 1, rule.category, profile.taxonomy[rule.category],
+                              dict(facts[0], related=facts[1:]), rule.next_check)
+    last = len(trace["steps"])
+    pointer = original_path(profile, f"/steps/{last - 1}/error", indices)
+    if profile.terminal_error and not trace.get("order_ambiguous") and field(row, pointer, ABSENT) is not ABSENT:
+        checked.add(last)
+        if trace["steps"][-1]["error"]:
+            yield finding(last, profile.terminal_error, "Последний вызов вернул ошибку.", proof(row, pointer),
+                          "Проверить ответ инструмента и условия повторного вызова.")
+
+
+def check_adapter(inspection, profile, indices, missing):
+    missing.extend(inspection.missing)
+    for item in inspection.findings:
+        if (item.category not in profile.taxonomy or not 1 <= item.step <= len(indices)
+                or not item.reason.strip()):
+            missing.append("Проверка вернула неизвестный шаг или тип сбоя")
+            continue
+        base = original_path(profile, f"/steps/{item.step - 1}", indices)
+        if not item.path.startswith(base + "/") or field(inspection.trace, item.path, ABSENT) is ABSENT:
+            missing.append(f"Нет ссылки на наблюдение для шага {item.step}")
+            continue
+        yield finding(item.step, item.category, item.reason, proof(inspection.trace, item.path),
+                      item.next_check, basis="adapter")

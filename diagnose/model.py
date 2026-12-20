@@ -1,19 +1,16 @@
 """Модель предлагает одну проверяемую причину. Решение о статусе остаётся за кодом."""
 
-import json
+import os
 from pathlib import Path
 from typing import Literal
 
-from pydantic import BaseModel
+import httpx
+from pydantic import BaseModel, Field, PositiveInt
 
-from kt3.common import jsonl
-from kt3.model import HypothesisModel, response_format
-from kt3.runtime import ToolError
-
-from .project import digest
+from .common import ToolError, json_bytes, jsonl, sha256
 
 
-class Proposal(BaseModel, extra="forbid"):
+class Proposal(BaseModel, extra="forbid", strict=True):
     step: int
     category: str
     quote: str
@@ -46,27 +43,140 @@ repeat повторяет текущий, replace заменяет его, inser
 Не подменяй финальный ответ. Не называй предполагаемое исправление проверенным."""
 
 
-def client(path=None):
-    config = json.loads((path or Path(__file__).with_name("sol.json")).read_bytes())
-    return HypothesisModel(dict(config, kind="api"))
+def response_format(schema):
+    return {"type": "json_schema", "json_schema": {
+        "name": schema.__name__, "schema": schema.model_json_schema(), "strict": True}}
 
 
 def fingerprint(data):
-    return digest([PROMPT, data, response_format(Proposal)])
+    return sha256(json_bytes([PROMPT, data, response_format(Proposal)]))
+
+
+class ChatModel(BaseModel, extra="forbid", allow_inf_nan=False, str_strip_whitespace=True):
+    """Настройки OpenAI-совместимого сервера. Ключ читаем только из окружения."""
+
+    endpoint: str
+    model_version: str = Field(min_length=1)
+    response_model: str | None = None
+    key_env: str | None = Field(default="DIAGNOSIS_API_KEY", pattern=r"^[A-Za-z_][A-Za-z0-9_]*$")
+    response_format: Literal["json_schema", "json_object"] | None = "json_schema"
+    reasoning_effort: str | None = None
+    temperature: float | None = None
+    seed: int | None = None
+    max_input_bytes: PositiveInt = 1_048_576
+    max_input_tokens: PositiveInt | None = None
+    encoding: str | None = None
+    max_output_tokens: PositiveInt | None = 1536
+    output_parameter: Literal["max_tokens", "max_completion_tokens"] = "max_tokens"
+    timeout: float = Field(default=100, gt=0)
+
+    def request(self, data):
+        request = {"model": self.model_version, "stream": False}
+        prompt = PROMPT
+        if self.response_format == "json_schema":
+            request["response_format"] = response_format(Proposal)
+        else:
+            prompt += "\nВерни только JSON по схеме " + json_bytes(Proposal.model_json_schema()).decode()
+            if self.response_format:
+                request["response_format"] = {"type": self.response_format}
+        request["messages"] = [{"role": "system", "content": prompt},
+                               {"role": "user", "content": json_bytes(data).decode()}]
+        if self.max_output_tokens:
+            request[self.output_parameter] = self.max_output_tokens
+        for name in ("reasoning_effort", "temperature", "seed"):
+            if (value := getattr(self, name)) is not None:
+                request[name] = value
+        return request
+
+    def check_size(self, body):
+        if len(body) > self.max_input_bytes:
+            raise ToolError("input_too_large")
+        if self.max_input_tokens:
+            try:
+                import tiktoken
+            except ImportError:
+                raise ToolError("missing_tokenizer") from None
+
+            size = len(tiktoken.get_encoding(self.encoding).encode_ordinary(body.decode()))
+            if size > self.max_input_tokens:
+                raise ToolError("input_too_large")
+
+    def complete(self, data):
+        body = json_bytes(self.request(data))
+        self.check_size(body)
+        headers = {"Content-Type": "application/json"}
+        if self.key_env:
+            key = os.getenv(self.key_env)
+            if not key:
+                raise ValueError(f"Укажите клиентский ключ в {self.key_env}")
+            headers["Authorization"] = f"Bearer {key}"
+        try:
+            result = httpx.post(self.endpoint, headers=headers, content=body, timeout=self.timeout,
+                                follow_redirects=False, trust_env=False)
+            result.raise_for_status()
+        except httpx.TimeoutException:
+            raise ToolError("timeout") from None
+        except httpx.HTTPStatusError as error:
+            status = error.response.status_code
+            temporary = status in (408, 429) or status >= 500
+            raise ToolError("unavailable" if temporary else "invalid_arguments") from None
+        except httpx.HTTPError:
+            raise ToolError("unavailable") from None
+        try:
+            answer = result.json()
+            if answer["model"] != (self.response_model or self.model_version):
+                raise ToolError("invalid_response")
+            usage = answer.get("usage") or {}
+            counts = usage.get("prompt_tokens"), usage.get("completion_tokens")
+            if any(x is not None and (type(x) is not int or x < 0) for x in counts):
+                raise ToolError("invalid_response")
+            choice = answer["choices"][0]
+            if choice.get("finish_reason") not in (None, "stop"):
+                raise ToolError("incomplete_response")
+            proposal = Proposal.model_validate_json(choice["message"]["content"])
+        except (AttributeError, IndexError, KeyError, TypeError, ValueError):
+            raise ToolError("invalid_response") from None
+        return proposal, {"response_model": answer["model"], "request_sha256": sha256(body),
+                              "input_tokens": counts[0], "output_tokens": counts[1]}
+
+
+def client(path=None):
+    if not path:
+        raise ValueError("Для --live укажите --model-config")
+    try:
+        config = ChatModel.model_validate_json(Path(path).read_bytes())
+        url = httpx.URL(config.endpoint)
+    except (ValueError, httpx.InvalidURL):
+        raise ValueError("Проверьте настройки модели и адрес сервера") from None
+    local = url.host in {"localhost", "127.0.0.1", "::1"}
+    if not url.host or url.userinfo or not (url.scheme == "https" or local and url.scheme == "http"):
+        raise ValueError("Укажите HTTPS или локальный HTTP без учётных данных в адресе")
+    base = url.path.rstrip("/").removesuffix("/chat/completions")
+    config.endpoint = str(url.copy_with(path=base + "/chat/completions"))
+    if config.key_env and not os.getenv(config.key_env):
+        raise ValueError(f"Укажите клиентский ключ в {config.key_env}")
+    if config.max_input_tokens and not config.encoding:
+        raise ValueError("Для подсчёта токенов укажите encoding в настройках модели")
+    return config
 
 
 def ask(model, data):
-    key = fingerprint(data)
-    call = model.for_analysis(key)
-    request, estimate = call._request(PROMPT, data, Proposal)
-    content, usage = call._ask(request, estimate, timeout=100)
-    answer = Proposal.model_validate_json(content)
-    return {"key": key, "proposal": answer.model_dump(),
-            "usage": {k: usage[k] for k in ("response_model", "request_sha256", "input_tokens", "output_tokens")}}
+    answer, usage = model.complete(data)
+    return {"key": fingerprint(data), "proposal": answer.model_dump(), "usage": usage}
 
 
 def cache(path: Path | None):
-    return {row["key"]: row for row in jsonl(path)} if path and path.exists() else {}
+    records = {}
+    if not path or not path.exists():
+        return records
+    for line, row in enumerate(jsonl(path), 1):
+        if (not isinstance(row, dict) or not isinstance(row.get("key"), str)
+                or not isinstance(row.get("usage"), dict) or not isinstance(row.get("proposal"), dict)):
+            raise TypeError(f"В записи {line} нужны key, proposal и usage")
+        if row["key"] in records:
+            raise ValueError(f"В записи {line} повторяется ключ ответа")
+        records[row["key"]] = row
+    return records
 
 
 def obtain(data, records, model=None):

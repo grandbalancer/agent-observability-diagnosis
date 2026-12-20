@@ -1,0 +1,55 @@
+"""Автономная страница по готовым отчётам. Входные трейсы в неё не входят."""
+
+import json
+from pathlib import Path
+
+from .project import Profile
+
+
+def fields(data, names) -> dict[str, object]:
+    return {name: data[name] for name in names.split() if name in data}
+
+
+def finding(item) -> dict[str, object]:
+    result = fields(item, "step name category reason next basis observation_id")
+    evidence = item.get("evidence", {})
+    facts = []
+    if "source" in evidence:
+        facts.append(evidence["source"])
+        result["target"] = evidence["path"]
+    facts.extend([evidence, *evidence.get("related", [])])
+    result["facts"] = [fields(fact, "quote path sha256 field") for fact in facts if "quote" in fact]
+    if evidence.get("code"):
+        result["code"] = fields(evidence["code"], "file line text sha256")
+    return result
+
+
+def summary(report) -> dict[str, object]:
+    row = fields(report, "trace_id trace_sha256 git_sha status root_step failure_type complaint "
+                         "missing observation next details")
+    row["findings"] = [finding(item) for item in report.get("findings", [])]
+    row["steps"] = [fields(step, "number name error verdict path observation_id") for step in report.get("steps", [])]
+    if not row["steps"]:
+        # В старых отчётах сохранены только шаги с наблюдениями.
+        names = {item["step"]: item["name"] for item in row["findings"]}
+        row["steps"] = [{"number": n, "name": names[n], "verdict": "suspect"} for n in sorted(names)]
+    if report.get("replay"):
+        trial = report["replay"]
+        row["replay"] = fields(trial, "baseline edit step final_changed errors_before errors_after problem")
+        if "before_state" in trial and "after_state" in trial:
+            row["replay"]["state_changed"] = trial["before_state"] != trial["after_state"]
+    if verification := report.get("verification"):
+        check = fields(verification, "before_failed after_failed reproduced runs problem outcome high low confirmed")
+        for name in ("expected", "before", "after"):
+            if isinstance(verification.get(name), (str, int, float)):
+                check[name] = verification[name]
+        row["verification"] = check
+    return row
+
+
+def html(reports: list[dict], profile: Profile) -> str:
+    data = {"name": profile.name, "taxonomy": profile.taxonomy, "reports": [summary(r) for r in reports]}
+    # Текст из поля трейса не должен закрыть элемент script с данными.
+    payload = json.dumps(data, ensure_ascii=False, separators=(",", ":")).replace("<", r"\u003c")
+    template = Path(__file__).with_suffix(".html").read_text(encoding="utf-8")
+    return template.replace("{{data}}", payload)

@@ -1,11 +1,29 @@
-"""Один локальный эксперимент после совпадения исходного запуска."""
+"""Запуск доверенной программы повтора. Из трейса берём только данные вызовов."""
 
 import json
 import os
+import re
 import subprocess
 import sys
+from pathlib import Path
 
+from .common import sha256
 from .project import digest
+
+
+def check_version(runner, repo, trace):
+    if "runner_sha256" in trace:
+        if isinstance(runner, list) or sha256(Path(runner).read_bytes()) != trace["runner_sha256"]:
+            return "Версия программы повтора отличается от версии в трейсе"
+        if not repo:
+            return None
+    revision = trace["sha"]
+    if not repo or not isinstance(revision, str) or not re.fullmatch("[0-9a-f]{40}", revision):
+        return "Для повтора нужен репозиторий с версией из трейса или хеш локальной программы"
+    command = ["git", "--no-replace-objects", "-C", str(repo), "cat-file", "-e", f"{revision}^{{commit}}"]
+    if subprocess.run(command, capture_output=True, timeout=10, check=False).returncode:
+        return "В репозитории нет версии из трейса"
+    return None
 
 
 def change(actions, proposal, tools):
@@ -30,35 +48,48 @@ def change(actions, proposal, tools):
     return edited if edited != actions else None
 
 
-def run(runner, repo, trace, actions):
+def run(runner, repo, trace, actions, timeout=30):
     data = {"trace_id": trace["id"], "git_sha": trace["sha"], "steps": actions}
+    command = list(runner) if isinstance(runner, list) else [sys.executable, "-I", str(Path(runner).resolve())]
+    if repo:
+        command.extend(["--repo", str(Path(repo).resolve())])
     process = subprocess.run(
-        [sys.executable, "-I", str(runner.resolve()), "--repo", str(repo.resolve())],
-        input=json.dumps(data), text=True, capture_output=True, timeout=30, check=True,
+        command, input=json.dumps(data, allow_nan=False), text=True, capture_output=True, timeout=timeout, check=True,
         env={"PATH": os.defpath, "PYTHONUTF8": "1"})
     result = json.loads(process.stdout)
-    if not isinstance(result.get("steps"), list) or "final" not in result:
+    if not isinstance(result, dict) or not isinstance(result.get("steps"), list) or "final" not in result:
         raise ValueError("Неверный ответ программы повтора")
     for action, step in zip(actions, result["steps"]):
-        if step["name"] != action["name"] or step["input"] != action["input"]:
+        if not isinstance(step, dict) or "output" not in step or type(step.get("error")) is not bool:
+            raise ValueError("В результате вызова нет выхода или признака ошибки")
+        if step["name"] != action["name"] or digest(step["input"]) != digest(action["input"]):
             raise ValueError("Программа вернула другой вызов")
     if len(result["steps"]) > len(actions):
         raise ValueError("Программа вернула лишние шаги")
     return result
 
 
-def replay(runner, repo, trace, proposal, tools):
-    actions = [{"name": s["name"], "input": s["input"]} for s in trace["steps"]]
+def calls(trace):
+    return [{"name": s["name"], "input": s["input"]} for s in trace["steps"]]
+
+
+def matches(original, trace):
+    return all(key in original and digest(original[key]) == digest(trace[key])
+               for key in ("steps", "final", "state") if key in trace)
+
+
+def replay(runner, repo, trace, proposal, tools, timeout=30):
+    actions = calls(trace)
     baseline = "error"
     try:
-        original = run(runner, repo, trace, actions)
-        if any(digest(original[key]) != digest(trace[key]) for key in ("steps", "final")):
+        original = run(runner, repo, trace, actions, timeout)
+        if not matches(original, trace):
             return {"baseline": "mismatch", "edit": None}
         baseline = "matched"
         trial = {"baseline": baseline, "edit": None}
         edited = change(actions, proposal, tools) if proposal else None
         if edited:
-            after = run(runner, repo, trace, edited)
+            after = run(runner, repo, trace, edited, timeout)
             i = proposal.step - 1 + int(proposal.edit == "repeat")
             if len(after["steps"]) < len(edited):
                 trial["problem"] = "Повтор оборвался до конца списка вызовов. Эффект не оценивали"

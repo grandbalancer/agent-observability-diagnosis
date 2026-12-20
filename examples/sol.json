@@ -3,5 +3,6 @@
   "model_version": "gpt-6.2-sol",
   "reasoning_effort": "medium",
   "max_input_tokens": 48000,
+  "encoding": "o200k_base",
   "max_output_tokens": 1536
 }

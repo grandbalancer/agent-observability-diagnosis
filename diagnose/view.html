@@ -1,0 +1,277 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>Разборы</title>
+<style>
+*{box-sizing:border-box}
+:root{--ink:#20211f;--muted:#62645e;--line:#dfdfdc;--pale:#f5f5f2;--bad:#a53822;--good:#23634e}
+body{margin:0;background:#f8f8f6;color:var(--ink);font:15px/1.48 "Helvetica Neue",Arial,sans-serif;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
+main,.bar{width:min(1180px,92%);margin:auto}
+header{background:white;border-bottom:1px solid var(--line)}
+main{padding:28px 0}
+h1,h2,p,pre{margin:0}
+h1{font-size:29px;letter-spacing:-.7px;line-height:1.22;font-weight:600;margin:6px 0 11px}
+h2{font-size:17px;letter-spacing:-.25px;line-height:1.4;font-weight:600}
+small,.muted,.bar,summary{font-size:14px;color:var(--muted)}
+code,pre{font:13px/1.5 "SFMono-Regular",Menlo,Consolas,monospace;white-space:pre-wrap;overflow-wrap:anywhere}
+a{color:inherit;text-decoration:none}
+a:hover,summary:hover{background:var(--pale)}
+:focus-visible{outline:2px solid var(--bad);outline-offset:-2px}
+.bar,nav,.line,.head,.tools{display:flex;gap:14px;align-items:center}
+.head,.bar{justify-content:space-between}
+.bar{min-height:57px;padding-block:9px}
+.bar strong,nav a,summary{color:var(--ink);font-weight:500}
+nav{white-space:nowrap}
+nav a{padding:6px 9px;border-radius:4px}
+nav a:first-child{text-decoration:underline;text-decoration-color:#bbb;text-underline-offset:4px}
+.line{flex-wrap:wrap;gap:7px 20px}
+.confirmed,.ok{color:var(--good)}
+.fail,.suspect,.error{color:var(--bad)}
+.probable{color:#86471a}
+.unresolved,.unchecked{color:var(--muted)}
+.panel{background:white;border:1px solid var(--line);border-radius:7px;overflow:hidden;margin-top:21px;box-shadow:0 1px 3px #25252505}
+.split{display:grid;grid-template-columns:minmax(0,42%) minmax(0,1fr)}
+.head,.content,summary{padding:17px 22px}
+.steps{border-right:1px solid var(--line);overflow:auto;max-height:65vh}
+.head{position:sticky;top:0;background:white;z-index:2}
+.step{display:grid;grid-template-columns:25px minmax(0,1fr) auto;gap:13px;align-items:center;padding:14px 22px;border-top:1px solid #ececea;position:relative}
+.step:not(:last-child)::after{content:"";position:absolute;top:50%;left:34px;height:100%;border-left:1px solid var(--line)}
+.step b{display:grid;place-items:center;width:25px;height:25px;border-radius:50%;border:1px solid #ccceca;background:white;z-index:1;font-size:12px;font-weight:500}
+.step[aria-current]{background:var(--pale);box-shadow:inset 3px 0 var(--ink)}
+.step[aria-current] b{background:var(--ink);color:white;border-color:var(--ink)}
+.step small{font-size:13px;text-align:right}
+.content{display:grid;gap:13px;align-content:start;min-width:0;grid-template-columns:minmax(0,1fr)}
+.panel>.content:not(:first-child),.content+.split,details,.part{border-top:1px solid var(--line)}
+.part{padding-top:14px}
+.content pre{padding:10px 13px;background:var(--pale);border-radius:4px;font-size:14px;max-height:15em;overflow:auto}
+.content small{display:block;margin-bottom:3px}
+summary{cursor:pointer}
+details[open] summary{padding-bottom:0}
+details .content{gap:8px}
+.trace{font-size:12px}
+.tools{margin:18px 0}
+input,select{font:inherit;min-width:0;color:inherit;border:1px solid #cbcdc9;border-radius:5px;padding:9px 12px;background:white}
+input{flex:1}
+.row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr) 206px;align-items:center;gap:16px;padding:15px 20px}
+.row+.row{border-top:1px solid var(--line)}
+.row small{text-align:right}
+@media(max-width:740px){
+  .bar,.tools{flex-wrap:wrap;gap:8px}
+  nav{width:100%;justify-content:space-between;gap:5px}
+  nav a:first-child{padding-left:0}
+  main{padding-top:19px}
+  h1{font-size:24px}
+  .split,.row{grid-template-columns:minmax(0,1fr)}
+  .steps{border:0;border-bottom:1px solid var(--line);max-height:max(268px,40vh)}
+  .head,.content,summary,.row{padding:14px 15px}
+  .row{gap:3px}
+  .row small{text-align:left}
+  select,input{flex:auto;width:100%;font-size:16px}
+  .step{padding:12px 15px;gap:9px}
+  .step:not(:last-child)::after{left:27px}
+}
+</style>
+</head>
+<body>
+<header><div class="bar"></div></header>
+<main></main>
+<noscript>Для просмотра разборов включите JavaScript.</noscript>
+<script id="data" type="application/json">{{data}}</script>
+<script>
+const {name:project,taxonomy,reports}=JSON.parse(document.getElementById('data').textContent)
+const bar=document.querySelector('.bar'), main=document.querySelector('main')
+const states={confirmed:'Влияние шага подтверждено',probable:'Гипотеза',unresolved:'Причина не установлена'}
+const verdicts={fail:'Влияние подтверждено',ok:'Без расхождений',unchecked:'Нет проверки',suspect:'Гипотеза',observed:'Расхождение'}
+const edits={drop:'Удалили вызов',replace:'Заменили вызов',repeat:'Повторили вызов',insert_before:'Вставили вызов перед шагом'}
+document.title=project+' / Разборы'
+let query='',state=''
+
+// Значения из отчёта добавляем только как текст.
+function el(tag,style,...children){
+  const node=document.createElement(tag)
+  if(style)node.className=style
+  node.append(...children)
+  return node
+}
+function link(to,style,...content){
+  const item=el('a',style,...content)
+  item.href='#'+to
+  return item
+}
+function title(r){
+  const key=r.failure_type
+  if(key && Object.hasOwn(taxonomy,key))return taxonomy[key]
+  return r.root_step ? 'Проверить шаг '+r.root_step : 'Причина не установлена'
+}
+function status(r){
+  return el('small',r.status,states[r.status])
+}
+
+function list(){
+  const search=el('input'), select=el('select'), results=el('div','panel')
+  search.type='search'
+  search.value=query
+  search.placeholder='Найти по ID, жалобе или шагу'
+  search.setAttribute('aria-label',search.placeholder)
+  select.setAttribute('aria-label','Статус разбора')
+  select.add(new Option('Все статусы',''))
+  for(const [key,text] of Object.entries(states)){
+    const count=reports.filter(r=>r.status===key).length
+    if(count)select.add(new Option(text+' ('+count+')',key))
+  }
+  select.value=state
+  function filter(){
+    query=search.value
+    state=select.value
+    results.replaceChildren()
+    reports.forEach((r,i)=>{
+      if(state && state!==r.status)return
+      const text=[r.trace_id,r.complaint,title(r),...r.steps.map(s=>s.name)].join(' ')
+      if(!text.toLowerCase().includes(query.trim().toLowerCase()))return
+      const desc=r.root_step ? title(r) : r.complaint||r.observation||'Без комментария'
+      results.append(link(i+1,'row',el('code',null,r.trace_id),el('span',null,desc),status(r)))
+    })
+    if(!results.childElementCount)results.append(el('p','content','Нет подходящих разборов'))
+  }
+  search.oninput=filter
+  select.onchange=filter
+  filter()
+  main.append(el('h1',null,'Разборы ('+reports.length+')'),el('div','tools',search,select),results)
+}
+
+function stepDetail(r,step){
+  const content=el('section','content',el('h2',null,'Шаг '+step.number+' / ',el('code',null,step.name)))
+  const findings=r.findings.filter(f=>f.step===step.number)
+  if(step.error)content.append(el('p','error','Вызов отмечен ошибкой в трейсе.'))
+  if(!findings.length)content.append(el('p','muted',verdicts[step.verdict]))
+  const meta=el('div','content')
+  if(step.path)meta.append(el('code',null,step.path))
+  const id=step.observation_id || findings[0]?.observation_id
+  if(id)meta.append(el('code',null,'ID наблюдения '+id))
+  for(const f of findings){
+    const category=Object.hasOwn(taxonomy,f.category) ? taxonomy[f.category] : f.category
+    const label=f.basis==='model' ? 'Объяснение модели' : 'Результат проверки'
+    const reason=f.reason && f.reason!==category ? f.reason : category
+    if(reason!==title(r))content.append(el('div',null,el('small',null,label),reason))
+    for(const fact of f.facts){
+      const quote=typeof fact.quote==='string' ? fact.quote : JSON.stringify(fact.quote)
+      const field=f.target ? (fact.path===f.target?'На шаге '+step.number+' ':'Источник ') : ''
+      content.append(el('div',null,el('small',null,field,el('code',null,fact.path)),el('pre',null,quote)))
+      if(fact.field==='name')content.append(el('small',null,'Цитата подтверждает только название вызова.'))
+      if(fact.sha256)meta.append(el('code',null,fact.path+' SHA-256 '+fact.sha256))
+    }
+    if(f.code){
+      content.append(el('div',null,el('small',null,f.code.file+'#'+f.code.line),el('pre',null,f.code.text.trim())))
+      if(f.code.sha256)meta.append(el('code',null,f.code.file+' SHA-256 '+f.code.sha256))
+    }
+    if(f.next)content.append(el('div','part',el('small',null,'Что проверить'),f.next))
+  }
+  const v=r.verification
+  if(v?.runs && 'high' in v && 'low' in v){
+    meta.append(el('p',null,'Для подтверждения нужно воспроизвести исходный запуск не менее '+v.high+' раз из '+v.runs+'. После замены допустимо сбоев до '+v.low+' из '+v.runs+'.'))
+  }
+  if(r.git_sha)meta.append(el('code',null,'Версия кода '+r.git_sha))
+  if(r.trace_sha256)meta.append(el('code',null,'Трейс SHA-256 '+r.trace_sha256))
+  return [content,meta]
+}
+
+function valueText(value){
+  return typeof value==='string' ? '«'+value+'»' : String(value)
+}
+
+function outcome(r,panel){
+  const v=r.verification,t=r.replay
+  if(t || v){
+    const info=el('section','content',el('h2',null,'Локальный повтор'))
+    if(t?.baseline==='matched')info.append('Исходный запуск совпал с трейсом.')
+    if(t?.baseline==='mismatch')info.append('Исходный запуск отличается от трейса. Проверку остановили.')
+    if(t?.edit && Object.hasOwn(edits,t.edit)){
+      const change='state_changed' in t ? ' Состояние '+(t.state_changed?'изменилось.':'осталось прежним.') : ''
+      info.append(el('p',null,edits[t.edit]+' '+t.step+'.'+change+' Финальный ответ '+(t.final_changed?'изменился.':'остался прежним.')))
+      info.append(el('p','muted','Ошибок вызова до изменения '+t.errors_before+', после '+t.errors_after+'.'))
+    }
+    if(v?.runs && !v.problem){
+      const target=r.findings.find(f=>f.target)?.target
+      const change=el('p')
+      if(target)change.append('На шаге '+r.root_step+' изменили ',el('code',null,target),'. ')
+      if(v.outcome){
+        change.append('Проверили поле ',el('code',null,v.outcome),'.')
+        if('expected' in v)change.append(' Ожидали '+valueText(v.expected)+'.')
+      }
+      if(change.childElementCount)info.append(change)
+      if('reproduced' in v)info.append(el('p',null,'Совпадений исходного запуска с трейсом '+v.reproduced+' из '+v.runs+'.'))
+      info.append(el('div','line',el('span',null,'Сбоев до замены ',el('strong',null,v.before_failed+' из '+v.runs)),
+        el('span',null,'После замены ',el('strong',null,v.after_failed+' из '+v.runs))))
+      if('before' in v && 'after' in v){
+        info.append(el('p','muted','В последней паре запусков до замены получили '+valueText(v.before)+', после '+valueText(v.after)+'.'))
+      }
+      if(v.confirmed===false)info.append('Порог подтверждения не достигнут.')
+    }
+    for(const warning of [t?.problem,v?.problem])if(warning)info.append(el('p','error',warning))
+    panel.append(info)
+  }
+  if(r.missing?.length || r.observation || r.next){
+    const info=el('section','content',el('h2',null,'Наблюдения'))
+    for(const value of [r.observation,...(r.missing||[]),r.next])if(value)info.append(el('p',null,value))
+    if(r.root_step)panel.append(info)
+    else panel.prepend(info)
+  }
+}
+
+function report(n,selected){
+  const r=reports[n-1]
+  const nav=el('nav',null,link('all',null,'Все разборы'),el('span',null,n+' из '+reports.length))
+  if(n>1)nav.append(link(n-1,null,'Назад'))
+  if(n<reports.length)nav.append(link(n+1,null,'Далее'))
+  if(reports.length>1)bar.append(nav)
+  const top=el('div','line')
+  if(r.root_step)top.append(status(r),el('small',null,'Шаг '+r.root_step))
+  top.append(el('code','trace muted',r.trace_id))
+  main.append(top,el('h1',null,title(r)))
+  if(r.complaint)main.append(el('p',null,r.complaint))
+  const panel=el('div','panel')
+  const focus=r.root_step || r.findings[0]?.step
+  const chosen=r.steps.find(s=>s.number===selected)||r.steps.find(s=>s.number===focus)||r.steps[0]
+  let technical
+  if(chosen){
+    const steps=el('section','steps',el('h2','head','Шаги вызова'))
+    for(const s of r.steps){
+      const row=link(n+'/'+s.number,'step',el('b',null,s.number),el('code',null,s.name),
+        el('small',s.verdict,verdicts[s.verdict]))
+      if(s===chosen)row.setAttribute('aria-current','step')
+      steps.append(row)
+    }
+    const [detail,meta]=stepDetail(r,chosen)
+    panel.append(el('div','split',steps,detail))
+    if(meta.childElementCount)technical=el('details',null,el('summary',null,'Технические данные'),meta)
+  }else{
+    panel.append(el('p','content','В отчёте нет сведений о шагах.'))
+  }
+  outcome(r,panel)
+  if(technical)panel.append(technical)
+  if(r.details)panel.append(el('details',null,el('summary',null,'Подробности проверки'),
+    el('div','content',el('pre',null,r.details))))
+  main.append(panel)
+  if(chosen){
+    const row=panel.querySelector('[aria-current]')
+    row.parentNode.scrollTop=row.offsetTop-row.parentNode.offsetTop-row.parentNode.clientHeight/2
+    if(selected)row.focus({preventScroll:true})
+    if(selected && matchMedia('(max-width:740px)').matches)panel.querySelector('.split>.content').scrollIntoView()
+  }
+}
+function render(){
+  const [number,step]=location.hash.slice(1).split('/')
+  bar.replaceChildren(el('strong',null,project))
+  main.replaceChildren()
+  window.scrollTo(0,0)
+  if(number==='all' || !reports.length)list()
+  else report(Number(number)>0 && Number.isInteger(+number) && +number<=reports.length ? +number : 1,Number(step))
+}
+window.addEventListener('hashchange',render)
+render()
+</script>
+</body>
+</html>

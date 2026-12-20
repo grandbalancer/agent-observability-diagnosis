@@ -1,87 +1,172 @@
-"""Приведение трассы к последовательности вызовов и чтение кода на версии запуска."""
+"""Поля, операции и правила одного проекта."""
 
 import re
 import subprocess
+from datetime import datetime
 from pathlib import Path
 
-from pydantic import BaseModel, Field, model_validator
+from pydantic import BaseModel, Field, JsonValue, model_validator
 
-from kt3.common import json_bytes, sha256
-from kt3.evidence import resolve
+from .common import json_bytes, sha256
+
+FIELDS = {"id": "/trace_id", "sha": "/metadata/git_sha", "query": "/query",
+          "steps": "/steps", "final": "/final"}
+CALL = {"name": "/name", "input": "/input", "output": "/output", "error": "/error"}
+
+
+def tokens(path):
+    if not path.startswith("/") or re.search(r"~(?![01])", path):
+        raise ValueError(f"Проверьте JSON Pointer {path!r}")
+    return [s.replace("~1", "/").replace("~0", "~") for s in path[1:].split("/")]
+
+
+def field(obj, pointer, default=None):
+    for part in tokens(pointer):
+        if isinstance(obj, dict) and part in obj:
+            obj = obj[part]
+        elif isinstance(obj, list) and re.fullmatch(r"0|[1-9][0-9]*", part) and int(part) < len(obj):
+            obj = obj[int(part)]
+        else:
+            return default
+    return obj
 
 
 class Link(BaseModel, extra="forbid"):
     source: str
     target: str
     category: str
+    next_check: str = ""
+    match: tuple[str, str] | None = None
+    outcome: str | None = None
+
+    @model_validator(mode="after")
+    def check_paths(self):
+        left, right = tokens(self.source), tokens(self.target)
+        if len(right) < 3 or right[0] != "steps" or right[2] not in {"input", "output"}:
+            raise ValueError("Укажите вход или выход шага в target")
+        if left[0] != "query" and not (len(left) >= 3 and left[0] == "steps" and left[2] in {"input", "output"}):
+            raise ValueError("Для сравнения нужен вопрос или значение предыдущего шага")
+        if self.match and (left[0] != "steps" or any(tokens(p)[0] not in CALL for p in self.match)):
+            raise ValueError("Для связи по ключу нужны два шага и пути к ключам")
+        if self.outcome is not None and (tokens(self.outcome)[0] not in {"state", "final"} or right[2] != "input"):
+            raise ValueError("Для повтора нужны вход вызова и критерий по final или state")
+        return self
 
 
 class Violation(BaseModel, extra="forbid"):
-    when: dict[str, str] = Field(min_length=1)
+    when: dict[str, JsonValue] = Field(min_length=1)
     category: str
     next_check: str
+    step: str | None = None
+
+
+class Confirmation(BaseModel, extra="forbid", strict=True):
+    runs: int = 7
+    high: int = 6
+    low: int = 1
+
+    @model_validator(mode="after")
+    def thresholds(self):
+        if not 0 <= self.low < self.high <= self.runs:
+            raise ValueError("Для подтверждения нужно 0 <= low < high <= runs")
+        return self
 
 
 class Profile(BaseModel, extra="forbid"):
-    name: str
-    guidance: str
+    name: str = Field(min_length=1)
+    guidance: str = ""
     taxonomy: dict[str, str] = Field(min_length=1)
     fields: dict[str, str] = {}
     call: dict[str, str] = {}
+    order_by: str | list[str] | None = None
+    error_values: list[JsonValue] = [True, "ERROR"]
     source: dict[str, tuple[int, int]] = {}
     tools: list[str] = []
     links: list[Link] = []
     violations: list[Violation] = []
     terminal_error: str | None = None
+    confirmation: Confirmation = Confirmation()
 
     @model_validator(mode="after")
     def validate_rules(self):
+        if self.fields.keys() - FIELDS.keys() - {"runner_sha256", "state"} or self.call.keys() - CALL.keys() - {"id"}:
+            raise ValueError("Проверьте имена полей в fields и call")
+        if any(not name.strip() or not text.strip() for name, text in self.taxonomy.items()):
+            raise ValueError("Каждому виду сбоя нужны код и описание")
+        for path in [*self.fields.values(), *self.call.values()]:
+            tokens(path)
+        if self.order_by is not None and not self.order_by:
+            raise ValueError("Укажите поле для определения порядка шагов")
+        for path in self.order_fields:
+            tokens(path)
         for rule in self.violations:
-            if rule.category not in self.taxonomy or not all(k.startswith("/") for k in rule.when):
-                raise ValueError("Проверьте категорию и пути полей в правиле")
-        for check in self.links:
-            if not re.fullmatch(r"/steps/(0|[1-9][0-9]*)/(input|output)(/.*)?", check.target):
-                raise ValueError(f"Неверный путь {check.target}")
-            if check.category not in self.taxonomy:
-                raise ValueError(f"В таксономии нет {check.category}")
-        if self.terminal_error is not None and self.terminal_error not in self.taxonomy:
-            raise ValueError(f"В таксономии нет {self.terminal_error}")
+            for path in rule.when:
+                tokens(path)
+        categories = {rule.category for rule in self.violations + self.links}
+        if self.terminal_error is not None:
+            categories.add(self.terminal_error)
+        if missing := categories - self.taxonomy.keys():
+            raise ValueError(f"В таксономии нет {', '.join(sorted(missing))}")
         return self
 
+    @property
+    def order_fields(self):
+        return [self.order_by] if isinstance(self.order_by, str) else self.order_by or []
 
-def field(obj, pointer, default=None):
-    try:
-        return resolve(obj, pointer)
-    except (KeyError, IndexError, TypeError):
-        return default
+
+def order_value(value):
+    if type(value) in (float, int):
+        return value
+    if isinstance(value, str):
+        moment = datetime.fromisoformat(value.replace("Z", "+00:00"))
+        if moment.tzinfo:
+            return moment.timestamp()
+    raise ValueError("В order_by нужен номер или время с часовым поясом")
+
+
+def prepare_trace(row, profile):
+    """Сохраняем исходные позиции, чтобы сортировка не изменила ссылки на трейс."""
+    if not isinstance(row, dict):
+        raise TypeError("Ожидается объект с данными одного вызова")
+    trace = {k: field(row, p) for k, p in (FIELDS | profile.fields).items()}
+    if "state" in row and "state" not in trace:
+        trace["state"] = row["state"]
+    items = trace["steps"]
+    if not isinstance(trace["id"], str) or not trace["id"].strip() or not isinstance(items, list) or not items:
+        raise ValueError("Нужны ID трейса и непустой массив шагов")
+    if not all(isinstance(item, dict) for item in items):
+        raise ValueError("Каждый шаг должен быть объектом")
+    indices = list(range(len(items)))
+    if profile.order_fields:
+        keys = [tuple(order_value(field(item, p)) for p in profile.order_fields) for item in items]
+        indices.sort(key=keys.__getitem__)
+        if len(set(keys)) < len(keys):
+            trace["order_ambiguous"] = True
+    steps = []
+    errors = [json_bytes(value) for value in profile.error_values]
+    for i in indices:
+        call = {k: field(items[i], profile.call.get(k, p)) for k, p in CALL.items()}
+        if not isinstance(call["name"], str) or not call["name"].strip():
+            raise ValueError(f"Не задано имя шага {i + 1}")
+        call["error"] = json_bytes(call["error"]) in errors
+        steps.append(call)
+    return dict(trace, steps=steps), indices
 
 
 def normalize(row, profile):
-    paths = {"id": "/trace_id", "sha": "/metadata/git_sha", "query": "/query",
-             "steps": "/steps", "final": "/final"} | profile.fields
-    fields = {"name": "/name", "input": "/input", "output": "/output", "error": "/error"} | profile.call
-    if set(paths) != {"id", "sha", "query", "steps", "final"} or set(fields) != {"name", "input", "output", "error"}:
-        raise ValueError("Проверьте имена полей в профиле")
-    trace = {key: field(row, path) for key, path in paths.items()}
-    if not isinstance(trace["id"], str) or not trace["id"] or not isinstance(trace["steps"], list):
-        raise ValueError("Нужны ID трейса и массив шагов")
-    steps = []
-    for i, item in enumerate(trace["steps"], 1):
-        call = {key: field(item, path) for key, path in fields.items()}
-        if not isinstance(call["name"], str) or not call["name"]:
-            raise ValueError(f"Не задано имя шага {i}")
-        call["error"] = call["error"] is True or call["error"] == "ERROR"
-        steps.append(call)
-    return dict(trace, steps=steps)
+    return prepare_trace(row, profile)[0]
 
 
-def original_path(profile, path):
+def original_path(profile, path, indices=None):
     parts = path.split("/")
-    if parts[1] == "steps" and len(parts) >= 4:
-        steps = profile.fields.get("steps", "/steps")
+    if parts[1] == "steps" and len(parts) >= 3:
+        base = profile.fields.get("steps", FIELDS["steps"])
+        position = indices[int(parts[2])] if indices is not None else parts[2]
+        if len(parts) == 3:
+            return f"{base}/{position}"
         attr = profile.call.get(parts[3], "/" + parts[3])
-        return f"{steps}/{parts[2]}{attr}" + "".join("/" + k for k in parts[4:])
-    return profile.fields.get(parts[1], "/" + parts[1]) + "".join("/" + k for k in parts[2:])
+        return f"{base}/{position}{attr}" + "".join("/" + k for k in parts[4:])
+    return (FIELDS | profile.fields)[parts[1]] + "".join("/" + k for k in parts[2:])
 
 
 def snapshot(repo, revision, paths):
