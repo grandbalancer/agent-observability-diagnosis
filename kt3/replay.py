@@ -5,9 +5,7 @@ import os
 from pathlib import Path
 
 from .adapters.junkie_ref import Sandbox
-from .agent import JunkieRef
-from .common import (AGENT_EVAL, JUNKIE_COMMIT, KT3, PROMPTS, jsonl,
-                     load_agent_inputs, sha256)
+from .common import AGENT_EVAL, JUNKIE_COMMIT, KT3, PROMPTS, jsonl, sha256
 from .suite import agent_request, case_file, make_agent
 from .corpus import Corpus
 from .diagnosis import analyze

@@ -13,7 +13,7 @@ from ..corpus import matches, words
 
 def named_document(query, complaint, eligible):
     titles = {doc_id: set(words(filename(row["path"]), False)) for doc_id, row in eligible.items()}
-    for text in (query, complaint):
+    for text, other in ((query, complaint), (complaint, query)):
         exact = [doc_id for doc_id, row in eligible.items()
                  if filename(row["path"]).casefold() in text.casefold()]
         if len(exact) == 1:
@@ -22,6 +22,12 @@ def named_document(query, complaint, eligible):
         near = [doc_id for doc_id, title in titles.items() if len(tokens & title) >= 2]
         if len(near) == 1:
             return near[0]
+        # Одно слово из названия может совпасть случайно. Проверяем, что
+        # общие слова запроса и жалобы указывают только на один файл.
+        if query:
+            tokens &= set(words(other, False))
+            if sum(bool(title & tokens) for title in titles.values()) != 1:
+                continue
         terms = {term for term in tokens if re.fullmatch(r"[a-z][a-z0-9]{5,}", term)}
         distinctive = [doc_id for doc_id, title in titles.items() if title & terms]
         if not near and len(distinctive) == 1:
@@ -58,6 +64,36 @@ def stated_filters(query, now=None):
     return filters
 
 
+def trim_expansion(text, tokens):
+    # После переноса фильтров в отдельные поля часть слов запроса исчезает.
+    # Оставшиеся слова должны идти в том же порядке, без добавок посередине.
+    parts = text.split()
+    vocabulary = set(tokens)
+    kept = [w for w in parts if set(re.findall(r"\w+", w.casefold())) <= vocabulary]
+    original = " ".join(kept)
+    if len(kept) == len(parts) or original not in " ".join(parts) or not words(original, False):
+        return text
+    order = iter(tokens)
+    return original if all(w in order for w in re.findall(r"\w+", original.casefold())) else text
+
+
+def literal_search(fields, parsed):
+    """Вариант разбора для повтора по словам пользователя."""
+    text = parsed.get("search_text")
+    if (parsed.get("action") != "search" or fields.get("context") or parsed.get("selected_ids")
+            or not isinstance(text, str) or len(text) > TEXT_CHARS or len(fields["query"]) > QUERY_CHARS):
+        return parsed
+    query = fields["query"].casefold()
+    tokens = re.findall(r"\w+", query)
+    filters = dict(parsed["filters"])
+    fmt = parsed["filters"].get("format")
+    if isinstance(fmt, str) and fmt.casefold() not in tokens and "format" not in stated_filters(query):
+        del filters["format"]
+    if parsed["filters"].get("source_type") in ("file", "url") and not re.search(r"\b(ссылк|файл|url|link|file)", query):
+        del filters["source_type"]
+    return parsed | {"filters": filters, "search_text": trim_expansion(text, tokens)}
+
+
 def explicit_order(query):
     if re.search(r"\bсначала\s+новые\b", query.casefold()):
         return "uploaded_at_desc"
@@ -78,7 +114,11 @@ def shown_result(row, existing):
 def required_results(trace, source, complaint):
     query = trace["session"]["query"]
     tool = trace["spans"].get("search_documents", {}).get("input", {})
-    eligible = eligible_documents(trace, source, tool.get("filters", {}) | stated_filters(query, trace["metadata"].get("now")))
+    filters = tool.get("filters", {})
+    parse = trace["spans"].get("parse_query", {})
+    if parse.get("input") and parse.get("output") and filters == parse["output"].get("filters"):
+        filters = literal_search(parse["input"], parse["output"])["filters"]
+    eligible = eligible_documents(trace, source, filters | stated_filters(query, trace["metadata"].get("now")))
     named = named_document(query, complaint, eligible)
     if named:
         return {named}
@@ -139,8 +179,9 @@ def replacement(step, trace, source, required, reference=None):
         query = span["input"]["query"]
         requested = {k: v for k, v in stated_filters(query, span["input"].get("now")).items() if k in schema}
         requested |= {k: v for k, v in reference.get("filters", {}).items() if k in schema}
-        value = original | {"filters": original["filters"] | requested,
-                            "order_by": explicit_order(query) or original["order_by"]}
+        value = literal_search(span["input"], original)
+        value = value | {"filters": value["filters"] | requested,
+                         "order_by": explicit_order(query) or original["order_by"]}
         expected = parse_action(reference.get("action"))
         if expected and expected != original.get("action"):
             value["action"] = expected

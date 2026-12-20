@@ -2,11 +2,22 @@
 from ..common import bounded_history
 from ..corpus import matches
 from ..evidence import lookup, verify_citation
-from .junkie_reference import eligible_documents, explicit_order, named_document, stated_filters
+from .junkie_reference import (eligible_documents, explicit_order, literal_search, named_document,
+                               required_results, stated_filters)
 
 
 # Поля, которые должны быть доступны для независимой проверки причины.
+SEARCH_PROOF = ("parse_query", "parse_query.input", "parse_query.output", "search_documents.input",
+                "search_documents.output")
+TARGET_PROOF = (*SEARCH_PROOF, "request.complaint", "source:{doc}", "trace.metadata.user_id",
+                "session.query", "trace.metadata.now")
 PROOFS = {
+    "changed_prompt_query": ("build_parse_prompt", "session.query", "build_parse_prompt.output.query"),
+    "changed_source": ("search_documents", "search_documents.output.results", "source:{doc}", "trace.metadata.user_id"),
+    "unrequested_filter": SEARCH_PROOF,
+    "extra_search_words": SEARCH_PROOF,
+    "target_filtered_out": TARGET_PROOF,
+    "target_missing_after_rewrite": TARGET_PROOF,
     "lost_time_or_history": ("build_parse_prompt", "build_parse_prompt.output", "trace.metadata.now", "session.context"),
     "changed_context": ("build_parse_prompt", "build_parse_prompt.output.context", "session.context"),
     "template_revision": ("build_parse_prompt", "build_parse_prompt.output", "build_parse_prompt.metadata.prompt_version", "git:prompts/parse.md"),
@@ -55,6 +66,36 @@ def make_claims(step, reason, evidence, expected=None):
 def holds(claim, values, artifact):
     reason = claim["predicate"]
     a, *rest = values
+    if reason == "changed_prompt_query":
+        return a != rest[0]
+    if reason == "changed_source":
+        document, owner = rest
+        return document["owner_id"] == owner and any(
+            row["doc_id"] == claim["document"] and row["source"] and row["source"] != document["path"]
+            for row in a)
+    if reason in {"unrequested_filter", "target_filtered_out", "extra_search_words", "target_missing_after_rewrite"}:
+        parsed, arguments, output = rest[:3]
+        if (output["status"] != "ok" or not isinstance(output["results"], list)
+                or arguments["filters"] != parsed["filters"]
+                or arguments["query"] != parsed["search_text"]):
+            return False
+        results = output["results"]
+        candidate = literal_search(a, parsed)
+        if reason == "extra_search_words":
+            return not results and candidate["search_text"] != parsed["search_text"]
+        changed_filter = candidate["filters"] != parsed["filters"]
+        if reason == "unrequested_filter":
+            return not results and changed_filter
+        complaint, document, owner, query, now = rest[3:]
+        if not results or query != a["query"] or now != a.get("now"):
+            return False
+        target = required_results(artifact["trace"], artifact["source_manifest"], complaint)
+        shown = {row["doc_id"] for row in results}
+        if document["owner_id"] != owner or claim["document"] not in target - shown:
+            return False
+        if reason == "target_filtered_out":
+            return changed_filter and not matches(document, parsed["filters"])
+        return candidate["search_text"] != parsed["search_text"]
     if reason == "lost_time_or_history":
         now, history = rest
         return bool(now and not a.get("now")) or len(a["context"]) != len(bounded_history(history))

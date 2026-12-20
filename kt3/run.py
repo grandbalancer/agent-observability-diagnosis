@@ -12,10 +12,9 @@ from pathlib import Path
 from time import perf_counter
 from urllib.parse import urlsplit
 
-from .agent import JunkieRef
 from .adapters.junkie_schema import AGENT_MODEL, SCHEMA
 from .common import (AGENT_EVAL, JUNKIE_COMMIT, PROMPTS, SEED, SERVICE_EVAL,
-                     jsonl, load_agent_inputs, sha256, source_version, write_json)
+                     jsonl, sha256, source_version, write_json)
 from .suite import agent_request, make_agent, portable_path
 from .corpus import Corpus
 from .telemetry import record_analysis

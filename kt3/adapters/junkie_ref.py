@@ -6,9 +6,9 @@ from ..evidence import cite, evidence_artifact
 from ..runtime import ToolError
 from ..adapter import AgentDescription, ConfirmationRule, ReplayEstimate
 from .junkie_schema import AGENT_MODEL, GENERATIONS, SCHEMA, STEPS, TOOL_STEPS, TYPES
-from .junkie_reference import (REFERENCE, eligible_documents, explicit_order, final_is_valid, named_document,
-                              owner_catalog, parse_action, replacement, required_results, rules_reference,
-                              stated_filters, verify_reference)
+from .junkie_reference import (REFERENCE, eligible_documents, explicit_order, final_is_valid, literal_search,
+                              named_document, owner_catalog, parse_action, replacement, required_results,
+                              rules_reference, stated_filters, verify_reference)
 
 
 # Коды наблюдений и ссылки формируются по фактическим полям, поломки оценщика закрыты.
@@ -48,6 +48,9 @@ def observe(trace, source, index, complaint, *, advanced, code_available=True, r
             add("build_parse_prompt", "lost_time_or_history",
                 "build_parse_prompt.output", "trace.metadata.now", "session.context")
         if advanced:
+            if "query" in output and output["query"] != trace["session"]["query"]:
+                add("build_parse_prompt", "changed_prompt_query", "session.query",
+                    "build_parse_prompt.output.query", "session.context")
             if output.get("context") != bounded_history(trace["session"]["context"]):
                 add("build_parse_prompt", "changed_context", "build_parse_prompt.output", "session.context")
             if code_available and (output.get("template") != PROMPTS["parse"]["text"]
@@ -57,15 +60,45 @@ def observe(trace, source, index, complaint, *, advanced, code_available=True, r
             if code_available and output.get("schema") != SCHEMA:
                 add("build_parse_prompt", "changed_schema", "build_parse_prompt.output", "git:schema")
 
-    if advanced and parsed and parse_step.get("input") and "build_parse_prompt" not in findings:
+    if (advanced and parsed and parsed.get("action") == "search"
+            and parse_step.get("input") and "build_parse_prompt" not in findings):
         schema = parse_step["input"].get("schema", [])
         query = parse_step["input"]["query"]
         requested = stated_filters(query, parse_step["input"].get("now"))
         if explicit_order(query) and parsed.get("order_by") != explicit_order(query):
             add("parse_query", "explicit_order_missing", "parse_query.input.query", "parse_query.output.order_by")
-        if any(key in schema and parsed["filters"].get(key) != value for key, value in requested.items()):
+        # При выборе из истории сами ID могут исчерпывать фильтр и цель повтора.
+        selected = parsed.get("selected_ids")
+        target = (reference or {}).get("doc_ids", [])
+        filtered_selection = (selected and set(target).issubset(selected)
+                              and all(i in own and matches(own[i], requested) for i in selected))
+        if not filtered_selection and any(key in schema and parsed["filters"].get(key) != value
+                                          for key, value in requested.items()):
             add("parse_query", "explicit_filter_missing", "parse_query.input.query",
                 "parse_query.output.filters", "build_parse_prompt.output")
+        if (tool_out.get("status") == "ok" and not malformed and "parse_query" not in findings
+                and tool.get("input", {}).get("filters") == parsed["filters"]
+                and tool["input"].get("query") == parsed.get("search_text")):
+            candidate = literal_search(parse_step["input"], parsed)
+            changed_filter = candidate["filters"] != parsed["filters"]
+            changed_text = candidate.get("search_text") != parsed.get("search_text")
+            if changed_filter and not results:
+                add("parse_query", "unrequested_filter", "parse_query.input.query",
+                    "parse_query.output.filters", "search_documents.output.results")
+            if changed_text and not results:
+                add("parse_query", "extra_search_words", "parse_query.input.query",
+                    "parse_query.output.search_text", "search_documents.output.results")
+            if results and source and (changed_filter or changed_text):
+                shown = {row["doc_id"] for row in results}
+                for doc_id in required_results(trace, source, complaint) - shown:
+                    if doc_id not in own:
+                        continue
+                    if changed_filter and not matches(own[doc_id], parsed["filters"]):
+                        add("parse_query", "target_filtered_out", "parse_query.input.query",
+                            "parse_query.output.filters", "search_documents.output.results", f"source:{doc_id}")
+                    elif changed_text:
+                        add("parse_query", "target_missing_after_rewrite", "parse_query.input.query",
+                            "parse_query.output.search_text", "search_documents.output.results", f"source:{doc_id}")
 
     if rank.get("level") == "ERROR":
         add("search_documents.rank", "rank_error", "search_documents.rank.level")
@@ -89,6 +122,9 @@ def observe(trace, source, index, complaint, *, advanced, code_available=True, r
                         f"source:{doc_id}.owner_id")
             for row in results:
                 doc_id = row["doc_id"]
+                if advanced and doc_id in own and row.get("source") and row["source"] != own[doc_id]["path"]:
+                    add("search_documents", "changed_source", f"search_documents.output.results[{doc_id}].source",
+                        f"source:{doc_id}", f"source:{doc_id}.path")
                 if doc_id not in own or not matches(own[doc_id], filters):
                     refs = ["search_documents.input", "search_documents.output.results", f"source:{doc_id}"]
                     if "format" in filters:
@@ -112,7 +148,11 @@ def observe(trace, source, index, complaint, *, advanced, code_available=True, r
                     refs.append("index:uploaded_at=" + filters["uploaded_at"]["gte"])
                 add("search_documents", "changed_tool_arguments", *refs)
 
-        can_rank = (tool_out.get("status") == "ok" and rank_out and "search_documents" not in findings)
+        # Когда исходный запрос искажён, пустую выдачу нельзя приписывать ранжированию.
+        # Явный выбор ID из истории проверяется независимо от текста поиска.
+        rank_input_ok = (bool(tool_input.get("selected_ids"))
+                         or {"parse_query", "build_parse_prompt"}.isdisjoint(findings))
+        can_rank = tool_out.get("status") == "ok" and rank_out and "search_documents" not in findings and rank_input_ok
         if can_rank and source is not None:
             eligible = eligible_documents(trace, source, filters)
             current = rank_out.get("doc_ids", [])
