@@ -1,0 +1,26 @@
+[
+  {
+    "check": [
+      "build_answer_prompt.output.data.has_more",
+      "eq",
+      true
+    ],
+    "passed": true
+  },
+  {
+    "check": [
+      "compose_answer.output.has_more",
+      "eq",
+      false
+    ],
+    "passed": true
+  },
+  {
+    "check": [
+      "search_documents.rank.output.count",
+      "gt",
+      5
+    ],
+    "passed": true
+  }
+]

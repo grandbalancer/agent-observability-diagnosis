@@ -1,0 +1,33 @@
+[
+  {
+    "check": [
+      "search_documents.db.query.level",
+      "eq",
+      "ERROR"
+    ],
+    "passed": true
+  },
+  {
+    "check": [
+      "search_documents.output.status",
+      "eq",
+      "ok"
+    ],
+    "passed": true
+  },
+  {
+    "check": [
+      "search_documents.db.query.status_message",
+      "eq",
+      "timeout"
+    ],
+    "passed": true
+  },
+  {
+    "check": [
+      "search_documents.output.results",
+      "empty"
+    ],
+    "passed": true
+  }
+]

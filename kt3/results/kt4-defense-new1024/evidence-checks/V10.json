@@ -1,0 +1,42 @@
+[
+  {
+    "check": [
+      "build_parse_prompt.metadata.prompt_version",
+      "ne_ref",
+      "git:prompts/parse.md.sha256"
+    ],
+    "passed": true
+  },
+  {
+    "check": [
+      "parse_query.output.action",
+      "eq",
+      "search"
+    ],
+    "passed": true
+  },
+  {
+    "check": [
+      "search_documents.rank.output.doc_ids",
+      "contains",
+      "doc_020"
+    ],
+    "passed": true
+  },
+  {
+    "check": [
+      "search_documents.rank.output.doc_ids",
+      "contains",
+      "doc_021"
+    ],
+    "passed": true
+  },
+  {
+    "check": [
+      "compose_answer.output.action",
+      "eq",
+      "search"
+    ],
+    "passed": true
+  }
+]

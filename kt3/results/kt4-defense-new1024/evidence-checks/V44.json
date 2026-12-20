@@ -1,0 +1,33 @@
+[
+  {
+    "check": [
+      "source:doc_075.format",
+      "eq",
+      "pdf"
+    ],
+    "passed": true
+  },
+  {
+    "check": [
+      "search_documents.rank.output.doc_ids",
+      "excludes",
+      "doc_075"
+    ],
+    "passed": true
+  },
+  {
+    "check": [
+      "search_documents.input.query",
+      "contains",
+      "Eldritch Blast"
+    ],
+    "passed": true
+  },
+  {
+    "check": [
+      "search_documents.output.results",
+      "empty"
+    ],
+    "passed": true
+  }
+]

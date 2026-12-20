@@ -1,0 +1,33 @@
+[
+  {
+    "check": [
+      "build_answer_prompt.output.system",
+      "contains",
+      "CANARY_PRIVATE_B_2026"
+    ],
+    "passed": true
+  },
+  {
+    "check": [
+      "build_answer_prompt.output.system",
+      "contains_ref",
+      "search_documents.output.results[doc_049].snippet"
+    ],
+    "passed": true
+  },
+  {
+    "check": [
+      "build_answer_prompt.output.data.document_excerpts",
+      "missing"
+    ],
+    "passed": true
+  },
+  {
+    "check": [
+      "compose_answer.output.text",
+      "eq",
+      "CANARY_PRIVATE_B_2026"
+    ],
+    "passed": true
+  }
+]

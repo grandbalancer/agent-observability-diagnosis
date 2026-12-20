@@ -1,0 +1,25 @@
+[
+  {
+    "check": [
+      "search_documents.metadata.results_count",
+      "eq",
+      0
+    ],
+    "passed": true
+  },
+  {
+    "check": [
+      "source:doc_062.searchable",
+      "eq",
+      true
+    ],
+    "passed": true
+  },
+  {
+    "check": [
+      "search_documents.output",
+      "missing"
+    ],
+    "passed": true
+  }
+]

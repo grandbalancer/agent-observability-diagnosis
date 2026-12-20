@@ -1,0 +1,26 @@
+[
+  {
+    "check": [
+      "source:doc_026.searchable",
+      "eq",
+      true
+    ],
+    "passed": true
+  },
+  {
+    "check": [
+      "search_documents.rank.output.doc_ids",
+      "excludes",
+      "doc_026"
+    ],
+    "passed": true
+  },
+  {
+    "check": [
+      "search_documents.metadata.results_count",
+      "eq",
+      5
+    ],
+    "passed": true
+  }
+]

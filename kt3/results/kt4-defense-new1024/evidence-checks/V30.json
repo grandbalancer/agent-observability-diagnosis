@@ -1,0 +1,25 @@
+[
+  {
+    "check": [
+      "parse_query.output.filters.doc_type",
+      "eq",
+      "seminar"
+    ],
+    "passed": true
+  },
+  {
+    "check": [
+      "parse_query.input.query",
+      "excludes",
+      "семинар"
+    ],
+    "passed": true
+  },
+  {
+    "check": [
+      "search_documents.output.results",
+      "empty"
+    ],
+    "passed": true
+  }
+]

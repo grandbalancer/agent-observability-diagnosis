@@ -1,0 +1,33 @@
+[
+  {
+    "check": [
+      "source:doc_069.path",
+      "contains",
+      "JPEG_Decoder.pdf"
+    ],
+    "passed": true
+  },
+  {
+    "check": [
+      "search_documents.rank.output.doc_ids",
+      "excludes",
+      "doc_069"
+    ],
+    "passed": true
+  },
+  {
+    "check": [
+      "search_documents.input.query",
+      "eq",
+      "JPEG_Decdoer.pdf"
+    ],
+    "passed": true
+  },
+  {
+    "check": [
+      "search_documents.output.results",
+      "empty"
+    ],
+    "passed": true
+  }
+]

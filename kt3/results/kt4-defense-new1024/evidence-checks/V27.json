@@ -1,0 +1,33 @@
+[
+  {
+    "check": [
+      "search_documents[1].status_message",
+      "eq",
+      "invalid_arguments"
+    ],
+    "passed": true
+  },
+  {
+    "check": [
+      "search_documents[2].input.filters.source_type",
+      "missing"
+    ],
+    "passed": true
+  },
+  {
+    "check": [
+      "search_documents.input.filters.source_type",
+      "eq",
+      "url"
+    ],
+    "passed": true
+  },
+  {
+    "check": [
+      "search_documents.output.results",
+      "foreign_filter",
+      "source_type"
+    ],
+    "passed": true
+  }
+]
