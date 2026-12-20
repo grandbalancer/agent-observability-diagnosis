@@ -1,0 +1,7 @@
+{
+  "profile": "../../profiles/shop.json",
+  "repo": "${COURSE_REPO}",
+  "traces": "${SHOP_TRACES}",
+  "runner": ["python3", "-I", "./replay.py", "--checks"],
+  "recorded": "../../measurements/shop/sol.jsonl"
+}

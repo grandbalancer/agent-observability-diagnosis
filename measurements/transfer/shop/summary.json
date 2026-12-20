@@ -1,0 +1,16 @@
+{
+  "all": {
+    "total": 90,
+    "failed": 17,
+    "tested": 13,
+    "passed_after": 8,
+    "same_answer_changed_state": 8
+  },
+  "unique_inputs": {
+    "total": 28,
+    "failed": 9,
+    "tested": 6,
+    "passed_after": 4,
+    "same_answer_changed_state": 4
+  }
+}
