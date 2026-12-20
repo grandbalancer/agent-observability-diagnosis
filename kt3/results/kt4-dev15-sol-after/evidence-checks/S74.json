@@ -1,0 +1,42 @@
+[
+  {
+    "check": [
+      "parse_query.output.action",
+      "eq",
+      "search"
+    ],
+    "passed": true
+  },
+  {
+    "check": [
+      "compose_answer.output.action",
+      "eq",
+      "search"
+    ],
+    "passed": true
+  },
+  {
+    "check": [
+      "search_documents.output.results",
+      "eq_ref",
+      "compose_answer.output.results"
+    ],
+    "passed": true
+  },
+  {
+    "check": [
+      "search_documents.output.results",
+      "contains_doc",
+      "doc_002"
+    ],
+    "passed": true
+  },
+  {
+    "check": [
+      "search_documents.output.results[doc_002].source",
+      "eq_ref",
+      "source:doc_002.path"
+    ],
+    "passed": true
+  }
+]

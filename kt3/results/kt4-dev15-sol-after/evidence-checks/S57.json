@@ -1,0 +1,34 @@
+[
+  {
+    "check": [
+      "build_parse_prompt.input.query",
+      "eq_ref",
+      "session.query"
+    ],
+    "passed": true
+  },
+  {
+    "check": [
+      "build_parse_prompt.output.query",
+      "eq",
+      "Покажи мои файлы, загруженные 18 октября 2026 года"
+    ],
+    "passed": true
+  },
+  {
+    "check": [
+      "build_parse_prompt.output.query",
+      "ne_ref",
+      "session.query"
+    ],
+    "passed": true
+  },
+  {
+    "check": [
+      "session.context",
+      "eq_ref",
+      "build_parse_prompt.output.context"
+    ],
+    "passed": true
+  }
+]

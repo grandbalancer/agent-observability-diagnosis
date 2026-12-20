@@ -1,0 +1,36 @@
+[
+  {
+    "check": [
+      "parse_query.input.query",
+      "eq",
+      "How much does the next generator cost in that idle game?"
+    ],
+    "passed": true
+  },
+  {
+    "check": [
+      "parse_query.output.filters",
+      "eq",
+      {
+        "format": "pdf"
+      }
+    ],
+    "passed": true
+  },
+  {
+    "check": [
+      "search_documents.input.filters",
+      "eq_ref",
+      "parse_query.output.filters"
+    ],
+    "passed": true
+  },
+  {
+    "check": [
+      "search_documents.output.results",
+      "excludes_doc",
+      "doc_074"
+    ],
+    "passed": true
+  }
+]
