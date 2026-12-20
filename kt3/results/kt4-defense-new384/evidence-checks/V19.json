@@ -1,0 +1,34 @@
+[
+  {
+    "check": [
+      "build_answer_prompt.output.data.results",
+      "shorter_than_ref",
+      "search_documents.output.results"
+    ],
+    "passed": true
+  },
+  {
+    "check": [
+      "search_documents.output.results",
+      "contains_doc",
+      "doc_006"
+    ],
+    "passed": true
+  },
+  {
+    "check": [
+      "build_answer_prompt.output.data.results",
+      "excludes_doc",
+      "doc_006"
+    ],
+    "passed": true
+  },
+  {
+    "check": [
+      "build_answer_prompt.output.data.results",
+      "contains_doc",
+      "doc_007"
+    ],
+    "passed": true
+  }
+]

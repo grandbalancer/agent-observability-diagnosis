@@ -1,0 +1,33 @@
+[
+  {
+    "check": [
+      "index:doc_008.content_events",
+      "ne_ref",
+      "source:doc_008.content_events"
+    ],
+    "passed": true
+  },
+  {
+    "check": [
+      "search_documents.rank.output.doc_ids",
+      "excludes",
+      "doc_008"
+    ],
+    "passed": true
+  },
+  {
+    "check": [
+      "source:doc_008.content_events",
+      "nonempty"
+    ],
+    "passed": true
+  },
+  {
+    "check": [
+      "search_documents.input.filters.content_date.event",
+      "eq",
+      "application_date"
+    ],
+    "passed": true
+  }
+]

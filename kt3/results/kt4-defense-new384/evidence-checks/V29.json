@@ -1,0 +1,26 @@
+[
+  {
+    "check": [
+      "search_documents.input.limit",
+      "eq",
+      5
+    ],
+    "passed": true
+  },
+  {
+    "check": [
+      "search_documents.rank.output.doc_ids",
+      "shorter_than_ref",
+      "search_documents.output.results"
+    ],
+    "passed": true
+  },
+  {
+    "check": [
+      "search_documents.metadata.results_count",
+      "eq",
+      12
+    ],
+    "passed": true
+  }
+]

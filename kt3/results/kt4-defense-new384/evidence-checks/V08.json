@@ -1,0 +1,33 @@
+[
+  {
+    "check": [
+      "search_documents.output.results",
+      "duplicate_docs"
+    ],
+    "passed": true
+  },
+  {
+    "check": [
+      "search_documents.rank.output.doc_ids",
+      "contains",
+      "doc_079"
+    ],
+    "passed": true
+  },
+  {
+    "check": [
+      "search_documents.output.results",
+      "excludes_doc",
+      "doc_079"
+    ],
+    "passed": true
+  },
+  {
+    "check": [
+      "search_documents.output.has_more",
+      "eq",
+      true
+    ],
+    "passed": true
+  }
+]

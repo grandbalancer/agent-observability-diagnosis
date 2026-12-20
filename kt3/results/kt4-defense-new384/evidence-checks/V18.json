@@ -1,0 +1,26 @@
+[
+  {
+    "check": [
+      "parse_query.input.query",
+      "contains",
+      "сначала новые"
+    ],
+    "passed": true
+  },
+  {
+    "check": [
+      "parse_query.output.order_by",
+      "eq",
+      "relevance"
+    ],
+    "passed": true
+  },
+  {
+    "check": [
+      "search_documents.input.order_by",
+      "eq_ref",
+      "parse_query.output.order_by"
+    ],
+    "passed": true
+  }
+]

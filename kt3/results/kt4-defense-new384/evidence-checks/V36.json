@@ -1,0 +1,26 @@
+[
+  {
+    "check": [
+      "build_parse_prompt.output.query",
+      "ne_ref",
+      "session.query"
+    ],
+    "passed": true
+  },
+  {
+    "check": [
+      "session.query",
+      "contains",
+      "XPolicyLab"
+    ],
+    "passed": true
+  },
+  {
+    "check": [
+      "build_parse_prompt.output.query",
+      "eq",
+      "билет на поезд"
+    ],
+    "passed": true
+  }
+]

@@ -1,0 +1,25 @@
+[
+  {
+    "check": [
+      "parse_query.output.action",
+      "eq",
+      "clarify"
+    ],
+    "passed": true
+  },
+  {
+    "check": [
+      "compose_answer.output.action",
+      "eq",
+      "clarify"
+    ],
+    "passed": true
+  },
+  {
+    "check": [
+      "session.context",
+      "empty"
+    ],
+    "passed": true
+  }
+]

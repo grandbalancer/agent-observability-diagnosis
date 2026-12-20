@@ -1,0 +1,28 @@
+[
+  {
+    "check": [
+      "build_parse_prompt.output.context",
+      "ne_ref",
+      "session.context"
+    ],
+    "passed": true
+  },
+  {
+    "check": [
+      "build_parse_prompt.output.context",
+      "same_size_ref",
+      "session.context"
+    ],
+    "passed": true
+  },
+  {
+    "check": [
+      "search_documents.input.selected_ids",
+      "eq",
+      [
+        "doc_042"
+      ]
+    ],
+    "passed": true
+  }
+]

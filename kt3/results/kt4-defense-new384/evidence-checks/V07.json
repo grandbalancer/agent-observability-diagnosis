@@ -1,0 +1,24 @@
+[
+  {
+    "check": [
+      "build_parse_prompt.output.now",
+      "eq",
+      ""
+    ],
+    "passed": true
+  },
+  {
+    "check": [
+      "trace.metadata.now",
+      "nonempty"
+    ],
+    "passed": true
+  },
+  {
+    "check": [
+      "parse_query.output.filters.uploaded_at",
+      "missing"
+    ],
+    "passed": true
+  }
+]
