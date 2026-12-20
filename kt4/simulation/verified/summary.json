@@ -1,0 +1,21 @@
+{
+  "H0": {
+    "cases": 20,
+    "minutes": 2.521368333333333,
+    "counted_minutes": 481.4176266666667,
+    "correct": 12
+  },
+  "service": {
+    "cases": 20,
+    "minutes": 3.0726316666666666,
+    "counted_minutes": 302.1179166666667,
+    "correct": 15
+  },
+  "target": {
+    "service_vs_h0": 0.6275589009038361,
+    "time_half_of_h0": false,
+    "time_at_most_300": false,
+    "accuracy_not_lower": true,
+    "met": false
+  }
+}

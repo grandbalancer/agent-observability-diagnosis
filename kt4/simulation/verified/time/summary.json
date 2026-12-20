@@ -1,0 +1,117 @@
+{
+  "pairs": 10000,
+  "seed": 42,
+  "pilot_minutes": [
+    7,
+    6,
+    5,
+    3,
+    9
+  ],
+  "model": "gpt-6.2-sol",
+  "target": {
+    "max_ratio": 0.5,
+    "max_counted_minutes": 300,
+    "accuracy_not_lower": true
+  },
+  "H0": {
+    "cases": 20,
+    "errors": 8,
+    "api_seconds": 151.2821,
+    "active_minutes": {
+      "p10": 104.8727,
+      "p50": 119.376,
+      "p90": 135.0935
+    },
+    "counted_minutes": {
+      "p10": 543.5471,
+      "p50": 554.1457,
+      "p90": 565.9742
+    }
+  },
+  "service": {
+    "cases": 20,
+    "errors": 5,
+    "api_seconds": 184.3579,
+    "selective": {
+      "active_minutes": {
+        "p10": 53.8856,
+        "p50": 60.5669,
+        "p90": 67.5413
+      },
+      "counted_minutes": {
+        "p10": 340.9912,
+        "p50": 346.5252,
+        "p90": 352.461
+      },
+      "active_minutes_saved": {
+        "p10": 49.9907,
+        "p50": 58.8227,
+        "p90": 68.3431
+      },
+      "service_vs_h0": {
+        "p10": 0.6186,
+        "p50": 0.6252,
+        "p90": 0.6319
+      },
+      "accuracy_not_lower": true,
+      "within_half": 0,
+      "within_300": 0,
+      "met": 0
+    },
+    "extended": {
+      "active_minutes": {
+        "p10": 79.0932,
+        "p50": 89.1752,
+        "p90": 99.6975
+      },
+      "counted_minutes": {
+        "p10": 359.6304,
+        "p50": 367.6551,
+        "p90": 376.4607
+      },
+      "active_minutes_saved": {
+        "p10": 24.6568,
+        "p50": 30.2715,
+        "p90": 36.1825
+      },
+      "service_vs_h0": {
+        "p10": 0.6567,
+        "p50": 0.6632,
+        "p90": 0.6704
+      },
+      "accuracy_not_lower": true,
+      "within_half": 0,
+      "within_300": 0,
+      "met": 0
+    },
+    "full": {
+      "active_minutes": {
+        "p10": 119.3872,
+        "p50": 134.7612,
+        "p90": 151.1937
+      },
+      "counted_minutes": {
+        "p10": 388.9747,
+        "p50": 401.2661,
+        "p90": 414.8947
+      },
+      "active_minutes_saved": {
+        "p10": -17.4184,
+        "p50": -15.376,
+        "p90": -13.3592
+      },
+      "service_vs_h0": {
+        "p10": 0.7127,
+        "p50": 0.7239,
+        "p90": 0.7358
+      },
+      "accuracy_not_lower": true,
+      "within_half": 0,
+      "within_300": 0,
+      "met": 0
+    }
+  },
+  "journal_sha256": "011e1f721d112e8a860b20265c290aaac67daa9154ab8d6029338ebc333ce724",
+  "reports": "kt4-defense-old"
+}
