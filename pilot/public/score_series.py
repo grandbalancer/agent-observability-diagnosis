@@ -11,11 +11,11 @@ def score(predictions, snapshot):
     with ZipFile(snapshot) as archive:
         scores = json.loads(archive.read("observations.json"))
     passed = {r["id"]: all(r["metrics"][name]["value"] != 0 for name in ("ActionAccuracy", "HitRate@5"))
-              for r in scores if r["arm"] == "Junkie" and r["split"] == "dev"}
+              for r in scores if r["arm"] == "Junkie" and r["split"] == "dev" and "HitRate@5" in r["metrics"]}
     items = list(map(json.loads, predictions.read_text().splitlines()))
     by_id = {row["trace_id"]: row for row in items}
-    if len(by_id) != len(items) or not by_id.keys() <= passed.keys():
-        raise ValueError("В прогнозах дубли или неизвестные запуски")
+    if not items or len(by_id) != len(items) or by_id.keys() != passed.keys():
+        raise ValueError("Состав прогнозов не совпадает с запусками поиска")
     rows = []
     for row in items:
         if not row["proposal"]:

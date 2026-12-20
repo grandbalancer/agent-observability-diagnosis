@@ -30,6 +30,7 @@ def arguments():
     parser.add_argument("--expected-doc", help="ID файла, который явно назвал пользователь")
     parser.add_argument("--code", type=Path)
     parser.add_argument("--corpus", type=Path)
+    parser.add_argument("--cache-dir", type=Path, help="Планы и оценки карточек из сохранённого прогона")
     model = parser.add_mutually_exclusive_group()
     model.add_argument("--recorded", type=Path)
     model.add_argument("--live", action="store_true", help="отправить поля запроса и жалобу в CLIProxyAPI")
@@ -48,7 +49,7 @@ def arguments():
     if args.expected_doc and not args.code:
         parser.error("Для проверки файла нужен локальный повтор")
 
-    if args.recorded and (args.bge or args.turion or args.year_policy != "unknown"):
+    if args.recorded and (args.cache_dir or args.bge or args.turion or args.year_policy != "unknown"):
         parser.error("--recorded запускает первую версию диагностики")
     return parser, args
 
@@ -81,16 +82,18 @@ def analyze(trace, engine, args):
 
     from .investigate import investigate
 
-    plans = cached()
+    plans = cached(args.cache_dir / "plans.jsonl") if args.cache_dir else cached()
+    scores = rank.recorded(args.cache_dir / "ranks.jsonl") if args.cache_dir else rank.recorded()
     try:
         plan = get_plan(trace, plans, args.complaint, client() if args.live else None)
     except (ToolError, ValueError):
         plan = get_plan(trace, plans, args.complaint)
         plan["fallback"] = True
     scorer = partial(rank.local, model_path=args.bge, python=args.python) if args.bge else None
-    judge = (partial(turion.local, model_path=args.turion, python=args.turion_python)
-             if args.turion else turion.recorded())
-    report = investigate(trace, engine, plan, rank.recorded(), complaint=args.complaint,
+    judge = turion.recorded(args.cache_dir / "turion.jsonl") if args.cache_dir else turion.recorded()
+    if args.turion:
+        judge = partial(turion.local, model_path=args.turion, python=args.turion_python)
+    report = investigate(trace, engine, plan, scores, complaint=args.complaint,
                          expected_doc=args.expected_doc, year_policy=args.year_policy, scorer=scorer, judge=judge,
                          check_passages=True)
     if report["before"]:

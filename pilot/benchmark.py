@@ -4,13 +4,13 @@ import argparse
 import sys
 from pathlib import Path
 
-from kt3.common import json_bytes, sha256
+from kt3.common import json_bytes, jsonl, sha256
 from kt3.evidence import resolve
 
 from . import rank, turion
 from .collect import verify_choices
 from .engine import Engine
-from .plan import DATA, cached, get_plan
+from .plan import DATA, cached, get_plan, jobs
 from .search import inputs, variants
 from .traces import load, read
 
@@ -31,6 +31,11 @@ def predict(traces, engine, plans, scores, folder, judge, check_passages):
     for trace in traces:
         case = trace["trace_id"].rsplit("/", 1)[-1]
         plan = get_plan(trace, plans)
+        if len(plan["calls"]) != len(list(jobs(trace))):
+            raise ValueError(f"Неполный план запроса {case}")
+        pairs = inputs(variants(trace, engine, plan))
+        if not pairs.keys() <= scores.keys() or not pairs.keys() <= judge.keys():
+            raise ValueError(f"Не хватает оценок BGE или Turion для {case}")
         report = investigate(trace, engine, plan, scores, judge=judge, check_passages=check_passages)
         if not report["before"] or report["missing"]:
             raise ValueError(f"Неполный повтор {case}, {report['missing']}")
@@ -56,8 +61,8 @@ def main():
     model.add_argument("--bge", type=Path)
     model.add_argument("--turion", type=Path)
     parser.add_argument("--python", default=sys.executable)
-    parser.add_argument("--ranks", type=Path, default=rank.RANKS)
-    parser.add_argument("--judgements", type=Path, default=turion.RANKS)
+    parser.add_argument("--ranks", type=Path)
+    parser.add_argument("--judgements", type=Path)
     parser.add_argument("--passages", action="store_true", help="Проверить совпадения в тексте документов")
     args = parser.parse_args()
     engine = Engine(args.code, args.corpus)
@@ -65,6 +70,12 @@ def main():
         verify_choices(args.batch)
         plans = cached(args.batch / "plans.jsonl")
         records = [read(p) for p in sorted((args.batch / "traces").glob("*.json"))]
+        ids = [record["trace_id"].rsplit("/", 1)[-1] for record in records]
+        expected = [row["id"] for row in jsonl(args.batch / "requests.jsonl")]
+        if not ids or sorted(ids) != sorted(expected) or len(set(ids)) != len(ids):
+            parser.error("Состав трейсов отличается от набора запросов")
+        if any(len(get_plan(t, plans)["calls"]) != len(list(jobs(t))) for t in records):
+            parser.error("В plans.jsonl не хватает записей")
         batches = [(args.batch.name, records)]
     else:
         plans = cached()
@@ -82,9 +93,11 @@ def main():
             for key in sorted(pairs):
                 file.write(json_bytes(dict(key=key, logit=scores[key], revision=reranker.REVISION)) + b"\n")
         return
-    scores = rank.recorded(args.ranks)
+    folder = args.batch or DATA
+    scores = rank.recorded(args.ranks or folder / "ranks.jsonl")
+    judge = turion.recorded(args.judgements or folder / "turion.jsonl")
     for name, traces in batches:
-        predict(traces, engine, plans, scores, args.out / name, turion.recorded(args.judgements), args.passages)
+        predict(traces, engine, plans, scores, args.out / name, judge, args.passages)
 
 
 if __name__ == "__main__":
