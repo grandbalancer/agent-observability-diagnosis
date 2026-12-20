@@ -6,6 +6,7 @@ score — считает учтённые минуты и долю верных 
 import argparse
 import csv
 import json
+import math
 import random
 import re
 from collections import Counter
@@ -17,6 +18,7 @@ from kt4.blind import card
 
 PARTICIPANTS = ("P1", "P2")
 MODES = ("H0", "service")
+MODE_NAMES = {"H0": "без отчёта", "service": "с отчётом"}
 PENALTY = 60
 ANSWER_COLUMNS = ["card", "mode", "minutes", "failure_type", "root_step", "comment"]
 
@@ -58,8 +60,8 @@ def public_report(text, number):
 
 def render_cards(cards):
     lines = ["# Карточки замера", "",
-             "Запишите вид сбоя и первый неверный шаг. Поле null обозначает недоступное значение. "
-             "Каталоги приведены в формате columns/rows.", ""]
+             ("Запишите вид сбоя и первый неверный шаг. Поле null обозначает недоступное значение. "
+             "Каталоги приведены в формате columns/rows."), ""]
     for number, item in cards:
         lines += [f"## Карточка {number:02}", "", item["complaint"], ""]
         for field in ("session", "metadata", "steps", "final", "source", "index", "code_reference"):
@@ -112,7 +114,7 @@ def prepare(args):
             if mode == "service":
                 text = (reports / "reports" / "service" / case_id / "report.md").read_text(encoding="utf-8")
                 (folder / "reports" / f"card-{number:02}.md").write_text(public_report(text, number), encoding="utf-8")
-            answers.append([f"{number:02}", "с отчётом" if mode == "service" else "без отчёта", "", "", "", ""])
+            answers.append([f"{number:02}", MODE_NAMES[mode], "", "", "", ""])
             key.append({"participant": person, "card": f"{number:02}", "case_id": case_id, "mode": mode,
                         "failure_class": by_id[case_id]["failure_class"]})
         (folder / "cards.md").write_text(render_cards(cards), encoding="utf-8")
@@ -143,16 +145,43 @@ def correct(answer, expected):
     return (kind, step) == (expected["failure_type"], expected["root_step"])
 
 
+def checked_minutes(answer, item):
+    card = f"{item['participant']}/{item['card']}"
+    mode = item["mode"]
+    if answer["mode"] not in (mode, MODE_NAMES[mode]):
+        raise SystemExit(f"{card}. Проверьте режим и порядок файлов P1, P2")
+    kind = (answer["failure_type"] or "").strip()
+    step = (answer["root_step"] or "").strip()
+    if kind in ("none", "unresolved"):
+        if step:
+            raise SystemExit(f"{card}. Для {kind} оставьте шаг пустым")
+    elif kind not in TYPES.values() or step not in STEPS:
+        raise SystemExit(f"{card}. Укажите вид сбоя и шаг из таксономии")
+    try:
+        minutes = float(answer["minutes"] or "")
+    except ValueError:
+        raise SystemExit(f"{card}. Укажите время в минутах") from None
+    if not math.isfinite(minutes) or minutes <= 0:
+        raise SystemExit(f"{card}. Время должно быть положительным конечным числом")
+    return minutes
+
+
 def score(args):
     expected = {c["id"]: c["expected"] for c in jsonl(args.cases)}
     with args.key.open(encoding="utf-8") as stream:
         key = {(row["participant"], row["card"]): row for row in csv.DictReader(stream)}
     rows = []
     for person, path in zip(PARTICIPANTS, args.answers):
-        with path.open(encoding="utf-8") as stream:
-            for answer in csv.DictReader(stream):
-                item = key.pop((person, answer["card"].zfill(2)))
-                minutes = float(answer["minutes"])
+        with path.open(encoding="utf-8-sig") as stream:
+            reader = csv.DictReader(stream)
+            if not set(ANSWER_COLUMNS[:-1]).issubset(reader.fieldnames or ()):
+                raise SystemExit(f"{person}. Проверьте заголовки answers.csv")
+            for answer in reader:
+                number = (answer["card"] or "").strip().zfill(2)
+                item = key.pop((person, number), None)
+                if item is None:
+                    raise SystemExit(f"{person}/{number}. Неверный номер или повтор карточки")
+                minutes = checked_minutes(answer, item)
                 good = correct(answer, expected[item["case_id"]])
                 rows.append({**item, "minutes": minutes, "answer": [answer["failure_type"], answer["root_step"]],
                              "correct": good, "counted": minutes if good and minutes <= PENALTY else PENALTY})
