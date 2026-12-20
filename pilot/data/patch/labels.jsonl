@@ -1,0 +1,28 @@
+{"id":"PB01","action":"no_result","relevant_doc_ids":[],"basis":"В руководстве по фирменному стилю есть макет студенческого билета. Скан выданного владельцу билета отсутствует.","group":"personal_item"}
+{"id":"PB02","action":"search","relevant_doc_ids":["doc_006"],"basis":"В шапке заявления декану перечислены обе программы. Остальные два заявления адресованы академическому руководителю.","group":"forms"}
+{"id":"PB03","action":"no_result","relevant_doc_ids":[],"basis":"Общежитие упоминается в задаче по дискретной математике. Формы заявления на заселение в архиве нет.","group":"forms"}
+{"id":"PB04","action":"search","relevant_doc_ids":["doc_050"],"basis":"В слове students переставлены соседние буквы e и n. Других подходящих имён в каталоге нет.","group":"filename"}
+{"id":"PB05","action":"search","relevant_doc_ids":["doc_058"],"basis":"В слове «цитированию» пропущена буква «а». Остальные части имени и расширение совпадают.","group":"filename"}
+{"id":"PB06","action":"no_result","relevant_doc_ids":[],"basis":"В архиве есть вопросы к коллоквиуму по этому курсу. Свидетельства о его окончании нет.","group":"personal_item"}
+{"id":"PB07","action":"no_result","relevant_doc_ids":[],"basis":"Доступные заявления касаются сведений о студенте и учебного плана. Бланка для отпуска нет.","group":"forms"}
+{"id":"PB08","action":"search","relevant_doc_ids":["doc_075"],"basis":"Из восьми записей с источником url за указанный день одна имеет формат PDF, остальные семь имеют формат HTML.","group":"upload_date"}
+{"id":"PB09","action":"no_result","relevant_doc_ids":[],"basis":"В рекомендациях по оформлению списка источников упомянуты свидетельства о регистрации программ. Персонального свидетельства в архиве нет.","group":"personal_item"}
+{"id":"PB10","action":"no_result","relevant_doc_ids":[],"basis":"Есть материалы воркшопа по LeRobot. Именного входного билета среди документов нет.","group":"personal_item"}
+{"id":"PB11","action":"no_result","relevant_doc_ids":[],"basis":"Учебные материалы разбирают расчёт и уплату налога. В архиве нет квитанции о платеже пользователя за февраль.","group":"personal_item"}
+{"id":"PB12","action":"no_result","relevant_doc_ids":[],"basis":"Обе программы перечислены в шапке заявления об изменении личных данных. Образца для перевода между программами нет.","group":"forms"}
+{"id":"PB13","action":"search","relevant_doc_ids":["doc_004"],"basis":"Среди четырёх загрузок 15 октября 2026 года только один документ представляет собой семинар.","group":"upload_date"}
+{"id":"PB14","action":"search","relevant_doc_ids":["doc_008"],"basis":"В бланке для факультатива или проекта предусмотрен выбор между включением и исключением.","group":"forms"}
+{"id":"PB15","action":"search","relevant_doc_ids":["doc_005","doc_006","doc_007","doc_008"],"basis":"На 18 октября 2026 года приходятся один PDF и три документа DOCX.","group":"upload_date"}
+{"id":"PB16","action":"search","relevant_doc_ids":["doc_007"],"basis":"Только в бланке замены предмета рядом с полем подписи проставлена дата 23.10.2025.","group":"forms"}
+{"id":"PB17","action":"no_result","relevant_doc_ids":[],"basis":"Лицензионное соглашение описывает оплату шрифтов. Квитанции о конкретной покупке нет.","group":"personal_item"}
+{"id":"PB18","action":"search","relevant_doc_ids":["doc_027","doc_028","doc_036","doc_037","doc_046"],"basis":"У пяти файлов за 23 октября 2026 года формат PPTX. Презентации, экспортированные в PDF, не подходят.","group":"upload_date"}
+{"id":"PB19","action":"search","relevant_doc_ids":["doc_073"],"basis":"В каталоге есть единственный файл с таким именем и расширением.","group":"filename"}
+{"id":"PB20","action":"no_result","relevant_doc_ids":[],"basis":"Все четыре записи за 15 октября 2026 года добавлены как файлы. В этот день ссылок не сохраняли.","group":"upload_date"}
+{"id":"PB21","action":"no_result","relevant_doc_ids":[],"basis":"Среди имён в архиве нет такого журнала или сходного варианта названия.","group":"filename"}
+{"id":"PB22","action":"search","relevant_doc_ids":["doc_060"],"basis":"Имя файла с пробелом и расширением полностью совпадает с записью в каталоге.","group":"filename"}
+{"id":"PB23","action":"search","relevant_doc_ids":["doc_006","doc_007","doc_008"],"basis":"Если отсчитать шесть дней назад от 24 октября 2026 года по Москве, получим 18 октября. В этот день загружены три файла DOCX.","group":"upload_date"}
+{"id":"PB24","action":"search","relevant_doc_ids":["doc_007","doc_008"],"basis":"У двух шаблонов совпадают адресат и программа. Третий адресован декану.","group":"forms"}
+{"id":"PB25","action":"search","relevant_doc_ids":["doc_025"],"basis":"Полное имя вместе с числовым префиксом указывает на один PDF.","group":"filename"}
+{"id":"PB26","action":"no_result","relevant_doc_ids":[],"basis":"Очная форма обучения указана в двух незаполненных заявлениях. Выданной студенту справки об обучении нет.","group":"personal_item"}
+{"id":"PB27","action":"no_result","relevant_doc_ids":[],"basis":"В каталоге нет ни указанного имени, ни близкого написания.","group":"filename"}
+{"id":"PB28","action":"no_result","relevant_doc_ids":[],"basis":"Указан 2025 год. Вся история загрузок этого архива относится к октябрю 2026 года.","group":"upload_date"}
