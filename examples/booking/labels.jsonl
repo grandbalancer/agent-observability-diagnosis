@@ -1,0 +1,2 @@
+{"trace_id": "booking-01", "failed": true, "root_step": 2, "failure_type": "flight_mismatch"}
+{"trace_id": "booking-02", "failed": false}

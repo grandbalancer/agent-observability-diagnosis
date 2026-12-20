@@ -131,6 +131,16 @@ uv run --frozen --no-dev --extra api python -m diagnose.api --project team=profi
 
 ## Как оценить профиль
 
+В [двух запусках бронирования](../examples/booking/new.jsonl) агент оба раза сообщил, что оформил бронь. В одном из них он передал в `reserve` другой рейс. Это короткий пример проверки своего профиля. Разметка нужна только для второй команды.
+
+```sh
+uv run --frozen --no-dev diagnose --project examples/booking/project.json \
+  --input examples/booking/new.jsonl --batch --out .venv/booking
+uv run --frozen --no-dev python -m diagnose.score \
+  --labels examples/booking/labels.jsonl --predictions .venv/booking/predictions.jsonl
+```
+
+
 Для оценки возьмите новые запуски. Если один и тот же клиент повторял запрос, оставьте все его повторы в одной группе. В `labels.jsonl` укажите исход каждого запуска. Когда инженер установил причину, добавьте номер шага и код сбоя.
 
 ```jsonl
