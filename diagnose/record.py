@@ -3,6 +3,7 @@
 import argparse
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
+from threading import Event
 
 from .common import ToolError, append_row, json_bytes, sha256
 from .model import ask, cache, fingerprint
@@ -53,18 +54,29 @@ def main():
     if not pending:
         return
 
+    paused = Event()
+
     def propose(data):
+        if paused.is_set():
+            return None
         try:
             return ask(project.model, data)
         except (ToolError, ValueError) as exc:
-            print(fingerprint(data), getattr(exc, "code", "invalid_response"), flush=True)
+            code = getattr(exc, "code", "invalid_response")
+            if code == "retry_later":
+                paused.set()
+            print(fingerprint(data), code, flush=True)
             return None
 
     with ThreadPoolExecutor(args.workers) as pool:
-        for i, answer in enumerate(pool.map(propose, pending.values()), 1):
+        saved = 0
+        for answer in pool.map(propose, pending.values()):
             if answer:
                 append_row(args.out, answer)
-            print(i, "/", len(pending), flush=True)
+                saved += 1
+                print(saved, "/", len(pending), flush=True)
+    if paused.is_set():
+        parser.error("Сервер попросил паузу. Готовые ответы сохранены. Позже повторите команду с тем же файлом")
     if not pending.keys() <= cache(args.out).keys():
         parser.error("Часть ответов отсутствует, запустите команду ещё раз с тем же файлом")
 

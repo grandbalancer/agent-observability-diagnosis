@@ -130,7 +130,9 @@ class ChatModel(BaseModel, extra="forbid", allow_inf_nan=False, str_strip_whites
             raise ToolError("timeout") from None
         except httpx.HTTPStatusError as error:
             status = error.response.status_code
-            temporary = status in (408, 429) or status >= 500
+            if status == 429 or (status == 503 and "retry-after" in error.response.headers):
+                raise ToolError("retry_later") from None
+            temporary = status == 408 or status >= 500
             raise ToolError("unavailable" if temporary else "invalid_arguments") from None
         except httpx.HTTPError:
             raise ToolError("unavailable") from None
