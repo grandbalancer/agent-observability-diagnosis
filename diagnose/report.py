@@ -123,8 +123,11 @@ def markdown(report, profile):
         lines.append("\n".join(table))
     if report["files"]:
         lines.append(f"Версия кода {inline(report['git_sha'])}.")
-    for item in report["findings"]:
-        lines.append(f"## Шаг {item['step']}. {inline(item['name'])}")
+    previous_step = None
+    for item in sorted(report["findings"], key=lambda row: row["step"]):
+        if item["step"] != previous_step:
+            lines.append(f"## Шаг {item['step']}. {inline(item['name'])}")
+            previous_step = item["step"]
         if item["reason"] != category and item["reason"] not in extra:
             lines.append(plain(item["reason"]))
         lines.extend(evidence_lines(item))

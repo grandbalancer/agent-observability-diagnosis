@@ -215,7 +215,7 @@ class Analyzer:
                       trace_id=trace["id"], trace_sha256=digest(trace), complaint=complaint, git_sha=trace["sha"],
                       files={k: v["sha256"] for k, v in files.items()}, findings=findings, missing=missing,
                       replay=None, verification=None, model_key=result["key"] if result else None,
-                      usage=result["usage"] if result else None,
+                      usage=dict(sorted(result["usage"].items())) if result else None,
                       observation=proposal.reason if result and proposal.step == 0 else "",
                       next=proposal.next_check if result and proposal.step == 0 else "")
         if decision or failed_check:
