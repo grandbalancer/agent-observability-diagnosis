@@ -11,6 +11,7 @@
   "call": {"error": "/level"},
   "terminal_error": "provider",
   "links": [
-    {"source": "/steps/0/output/flight", "target": "/steps/1/input/flight", "category": "flight_mismatch"}
+    {"source": "/steps/select/output/flight", "target": "/steps/reserve/input/flight", "category": "flight_mismatch",
+     "next_check": "Проверить, из какого варианта агент взял номер рейса для брони."}
   ]
 }

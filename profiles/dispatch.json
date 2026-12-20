@@ -1,0 +1,17 @@
+{
+  "name": "Доставка заказов",
+  "taxonomy": {
+    "wrong_address": "Адрес доставки расходится с адресом в заказе"
+  },
+  "fields": {"runner_sha256": "/metadata/runner_sha256"},
+  "tools": ["deliver"],
+  "links": [{
+    "source": "/steps/get_order/output/address",
+    "target": "/steps/deliver/input/address",
+    "match": ["/input/order_id", "/input/order_id"],
+    "category": "wrong_address",
+    "next_check": "Проверить, выбирает ли агент адрес по номеру заказа, когда за рейс открыто несколько заказов.",
+    "outcome": "/state/delivered_to"
+  }],
+  "confirmation": {"runs": 3, "high": 3, "low": 0}
+}

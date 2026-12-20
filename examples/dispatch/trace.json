@@ -1,0 +1,54 @@
+{
+  "trace_id": "dispatch-01",
+  "query": "Доставь заказ 41 в его пункт выдачи. Уточни адрес следующего заказа 42.",
+  "metadata": {
+    "runner_sha256": "cbb2102e4befac9e1abbdeb8db0854939c7fab35d9e3f65fcf6aa7e0a7543659"
+  },
+  "steps": [
+    {
+      "name": "get_order",
+      "input": {
+        "order_id": 41
+      },
+      "output": {
+        "address": "Лесная, 4"
+      },
+      "error": false
+    },
+    {
+      "name": "pickup",
+      "input": {
+        "order_id": 41
+      },
+      "output": {
+        "status": "У курьера"
+      },
+      "error": false
+    },
+    {
+      "name": "get_order",
+      "input": {
+        "order_id": 42
+      },
+      "output": {
+        "address": "Новая, 7"
+      },
+      "error": false
+    },
+    {
+      "name": "deliver",
+      "input": {
+        "order_id": 41,
+        "address": "Новая, 7"
+      },
+      "output": {
+        "status": "Принят в пункте выдачи"
+      },
+      "error": false
+    }
+  ],
+  "final": "Заказ доставлен",
+  "state": {
+    "delivered_to": "Новая, 7"
+  }
+}
