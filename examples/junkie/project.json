@@ -5,6 +5,7 @@
     "archives": "../../.venv/junkie",
     "code": "../../.venv/junkie",
     "corpus": "${JUNKIE_ZIP}",
+    "year_policy": "current",
     "cache_dirs": ["../../pilot/data", "../../pilot/data/transfer", "../../pilot/data/challenge",
                    "../../pilot/data/reserve"]
   }
