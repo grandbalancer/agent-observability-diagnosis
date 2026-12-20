@@ -1,6 +1,6 @@
 # Как повторить замер
 
-Команды запускаем из корня репозитория. Для пересчёта по сохранённым прогнозам нужен доступ к GitHub за исходными данными. К модели эти команды не обращаются.
+Команды запускаем из корня репозитория. Для пересчёта по сохранённым прогнозам нужны исходные данные из GitHub и открытых выгрузок Sierra. Модель вызываем только в разделе «Новый запрос к модели».
 
 ```sh
 uv sync --frozen
@@ -75,18 +75,28 @@ cmp .venv/retry/summary.json measurements/transfer/shop/retries/summary.json
 
 ## Обращения к оператору связи
 
-В [источнике](https://raw.githubusercontent.com/sierra-research/tau2-bench/main/web/leaderboard/public/submissions/gpt-5-2-none_sierra_2026-02-26/submission.json) четыре запуска на задачу. Взяли первые. Команда экспорта проверяет хеш файла и оставляет `id` и `messages`. Шаги читаем из исходного массива сообщений. Для разборов достаточно профиля, указавшего эти поля.
+В выгрузках [GPT-5.2](https://raw.githubusercontent.com/sierra-research/tau2-bench/main/web/leaderboard/public/submissions/gpt-5-2-none_sierra_2026-02-26/submission.json) и [GLM-5](https://raw.githubusercontent.com/sierra-research/tau2-bench/main/web/leaderboard/public/submissions/glm-5-think_sierra_2026-03-02/submission.json) четыре запуска на задачу. Взяли первые. Команда экспорта проверяет хеш файла и оставляет `id` и `messages`. Шаги читаем из исходного массива сообщений.
+
+Чтобы собрать полный профиль в форме, откройте [профиль оператора](../../profiles/telecom.json), вставьте [условия успеха](../../examples/transfer/criteria.txt) и загрузите текст регламента из `policy` первого запуска. Команда ниже собирает тот же файл. Во всех запусках сверяем хеш регламента с заранее сохранённым.
 
 ```sh
-phone=.venv/operator
-mkdir -p "$phone"
-url=https://sierra-tau-bench-public.s3.us-west-2.amazonaws.com/submissions/gpt-5-2-none_sierra_2026-02-26/trajectories
-curl -fLsS "$url/gpt-5.2_none_telecom_gpt-5.2_4trials.json" -o "$phone/results.json"
-uv run --frozen python -m examples.transfer.telecom "$phone/results.json" --export "$phone/traces.jsonl"
-uv run --frozen python -m diagnose.check --project profiles/telecom.json --input "$phone/traces.jsonl"
-uv run --frozen python -m examples.transfer.telecom "$phone/results.json" \
-  --score measurements/transfer/operator > "$phone/summary.json"
-cmp "$phone/summary.json" measurements/transfer/operator/summary.json
+url=https://sierra-tau-bench-public.s3.us-west-2.amazonaws.com/submissions
+mkdir -p .venv/operator .venv/operator_glm
+curl -fLsS --retry 2 "$url/gpt-5-2-none_sierra_2026-02-26/trajectories/gpt-5.2_none_telecom_gpt-5.2_4trials.json" \
+  -o .venv/operator/results.json
+curl -fLsS --retry 2 "$url/glm-5-think_sierra_2026-03-02/trajectories/glm-5_enabled_telecom_gpt-5.2_4trials.json" \
+  -o .venv/operator_glm/results.json
+for name in operator operator_glm
+do
+  phone=.venv/$name
+  uv run --frozen python -m examples.transfer.telecom "$phone/results.json" \
+    --export "$phone/traces.jsonl" --full "$phone/full.json"
+  uv run --frozen python -m diagnose.check --project "$phone/full.json" --input "$phone/traces.jsonl"
+  uv run --frozen python -m examples.transfer.telecom "$phone/results.json" \
+    --score "measurements/transfer/$name" --full "$phone/full.json" > "$phone/summary.json"
+  cmp "$phone/summary.json" "measurements/transfer/$name/summary.json"
+done
+cmp .venv/operator/full.json .venv/operator_glm/full.json
 ```
 
-Для нового прогона с моделью используйте команды выше с `profiles/support.json` и `profiles/telecom.json`. В обоих запусках на вход подайте `"$phone/traces.jsonl"`, флаг `--failed-check` пропустите. Настройки модели лежат в `examples/sol.json`. Для сверки положите прогнозы и журнал решений в подкаталоги `support` и `telecom` одного каталога и укажите его в `--score`.
+Для нового прогона с моделью выберите `phone=.venv/operator` или `phone=.venv/operator_glm`. Используйте команды из раздела «Новый запрос к модели» с профилями `profiles/support.json`, `profiles/telecom.json` и `"$phone/full.json"`. Входом служит `"$phone/traces.jsonl"`. Во всех командах пропустите флаг `--failed-check`. Для сверки положите прогнозы и журнал решений в подкаталоги `support`, `telecom` и `full` одного каталога. Укажите его в `--score` и передайте `--full "$phone/full.json"`.
