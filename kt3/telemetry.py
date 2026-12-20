@@ -2,15 +2,14 @@
 from threading import Lock
 from time import perf_counter
 
-from .common import PROMPTS, json_bytes, sha256
 from .adapters.junkie_telemetry import agent_fields
-from .suite import safe_analyze as analyze
+from .common import PROMPTS, json_bytes, sha256
 from .runtime import Runtime, capture
-
+from .suite import safe_analyze as analyze
 
 file_lock = Lock()
 MODEL_PROMPT = {"select_hypotheses": "diagnose", "propose_reference": "reference"}
-ERRORS = {"timeout", "unavailable", "invalid_arguments", "not_found", "budget_exhausted",
+ERRORS = {"timeout", "unavailable", "rate_limit", "invalid_arguments", "not_found", "budget_exhausted",
           "invalid_response", "input_too_large", "replay_failed", "replay_budget_insufficient", "service_error"}
 
 
@@ -34,7 +33,17 @@ def findings(items):
     return [{"step": item["step"], "reasons": item["reasons"]} for item in items]
 
 
-def record_analysis(path, run, summary, case_id, repeat, trace_id, complaint, adapter, **kwargs):
+def rate_limit(report):
+    return max((max(1, e["retry_after"]) for e in report["events"]
+                if e["name"] in Runtime.MODEL_TOOLS and e["error"] == "rate_limit"), default=0)
+
+
+def rejected_by_api(report):
+    calls = [e for e in report["events"] if e["name"] in Runtime.MODEL_TOOLS]
+    return bool(calls) and all(e["error"] == "rate_limit" for e in calls)
+
+
+def record_analysis(path, run, summary, case_id, repeat, trace_id, complaint, adapter, *, wait_for_api=False, **kwargs):
     if not path:
         return analyze(trace_id, complaint, adapter, **kwargs)
     observer = Observation(adapter)
@@ -44,6 +53,8 @@ def record_analysis(path, run, summary, case_id, repeat, trace_id, complaint, ad
     finally:
         capture.reset(token)
     row = observer.export(report, run, summary, case_id, repeat, complaint)
+    if wait_for_api and rejected_by_api(report):
+        path = path.with_name("api-pauses.jsonl")
     data = json_bytes(row) + b"\n"
     with file_lock, path.open("ab") as stream:
         stream.write(data)
@@ -175,7 +186,7 @@ class Observation:
             if span["name"] in MODEL_PROMPT:
                 prompt = MODEL_PROMPT[span["name"]]
                 span.update(model=summary["diagnosis_model"], prompt=prompt,
-                            prompt_sha256=PROMPTS[prompt]["sha256"])
+                            prompt_sha256=summary.get("prompts", PROMPTS)[prompt]["sha256"])
         intake = self.intake_ms
         output = {key: report[key] for key in ("root_step", "failure_type", "status", "termination", "secondary")}
         inputs = {"findings": findings(report["findings"]), "missing": report["missing"],

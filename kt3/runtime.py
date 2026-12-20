@@ -1,11 +1,9 @@
-from dataclasses import dataclass
 from collections import Counter
 from contextvars import ContextVar
+from dataclasses import dataclass
 from datetime import datetime, timezone
 from time import perf_counter
 from uuid import uuid4
-
-
 
 capture = ContextVar("capture", default=None)
 
@@ -106,6 +104,9 @@ class Runtime:
             return result
         except ToolError as exc:
             event.update(status="error", error=exc.code)
+            if exc.code == "rate_limit":
+                event["retry_after"] = getattr(exc, "retry_after", 60)
+                raise
             if name in self.MODEL_TOOLS and event["cost_usd"] == 0:
                 event["cost_usd"] = reserve
                 event["cost_kind"] = "reserved_upper_bound"

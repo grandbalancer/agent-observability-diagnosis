@@ -4,14 +4,15 @@ import json
 import os
 from pathlib import Path
 
-from .common import JUNKIE_COMMIT, KT3, PROMPTS, jsonl, sha256
-from .suite import agent_file, agent_request, case_file, make_agent, make_sandbox
+from .adapters.junkie_reference import run_prompts
+from .common import JUNKIE_COMMIT, KT3, jsonl, sha256
 from .corpus import Corpus
 from .diagnosis import analyze
 from .model import RecordedModel
 from .runtime import Limits
 from .scenarios import scenarios
 from .score import render
+from .suite import agent_file, agent_request, case_file, make_agent, make_sandbox
 
 
 def scenario_reports(folder, mode):
@@ -23,7 +24,7 @@ def recorded_model(folder):
     summary = json.loads((folder / "summary.json").read_bytes())
     if not summary["diagnosis_model"]:
         return None
-    for name, prompt in PROMPTS.items():
+    for name, prompt in run_prompts(summary.get("verify_source")).items():
         if summary["prompts"][name]["sha256"] != prompt["sha256"]:
             raise ValueError(f"Изменился промпт {name}")
     model_dir = KT3 / "model_runs" / folder.name

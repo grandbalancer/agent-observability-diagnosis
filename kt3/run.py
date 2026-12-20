@@ -5,28 +5,37 @@ import os
 import platform
 from concurrent.futures import ThreadPoolExecutor
 from copy import copy
-from itertools import count as counter
 from dataclasses import asdict
 from datetime import datetime, timezone
+from itertools import count as counter
 from pathlib import Path
-from time import perf_counter
+from time import perf_counter, sleep
 from urllib.parse import urlsplit
 
+from .adapters.junkie_reference import run_prompts
 from .adapters.junkie_schema import AGENT_MODEL, SCHEMA
-from .common import (AGENT_EVAL, JUNKIE_COMMIT, PROMPTS, SEED, SERVICE_EVAL,
-                     jsonl, sha256, source_version, write_json)
-from .suite import agent_file, agent_request, make_agent, make_sandbox, portable_path
+from .common import (
+    AGENT_EVAL,
+    JUNKIE_COMMIT,
+    SEED,
+    SERVICE_EVAL,
+    jsonl,
+    sha256,
+    source_version,
+    write_json,
+)
 from .corpus import Corpus
-from .telemetry import record_analysis
 from .evidence import evidence_artifact
 from .evidence_eval import check as check_evidence
 from .model import HypothesisModel, RecordedModel
-from .replay import recorded_model, scenario_reports
 from .preflight import check_agent, gold_check
-from .runtime import Limits, Runtime, ToolError
 from .repeat_metrics import case_table, comparison, dev_report
+from .replay import recorded_model, scenario_reports
+from .runtime import Limits, Runtime, ToolError
 from .scenarios import scenarios
 from .score import consensus, render, score
+from .suite import agent_file, agent_request, make_agent, make_sandbox, portable_path
+from .telemetry import rate_limit, record_analysis, rejected_by_api
 
 
 def count_model_calls(summary, reports):
@@ -49,6 +58,29 @@ def count_model_calls(summary, reports):
             if event.get("reasoning_tokens") is not None:
                 stats["reasoning_tokens"] += event["reasoning_tokens"]
                 stats["responses_with_reasoning_usage"] += 1
+
+
+def resume_rejected(reports, diagnose, summary, case_id, mode):
+    # Пауза нужна после любого 429. Повторяем только разборы без единого ответа модели.
+    waited = 0
+    recent = reports
+    while delay := max(map(rate_limit, recent), default=0):
+        waited += delay
+        if waited > Limits().seconds:
+            raise SystemExit("Шлюз недоступен дольше бюджета разбора")
+        summary.setdefault("api_pauses", []).append({
+            "id": case_id, "mode": mode, "seconds": delay,
+            "rejected": [r["analysis_id"] for r in recent if rejected_by_api(r)],
+            "partial": [r["analysis_id"] for r in recent if rate_limit(r) and not rejected_by_api(r)],
+        })
+        sleep(delay)
+        recent = []
+        for i, report in enumerate(reports):
+            if rejected_by_api(report):
+                reports[i] = diagnose(i)
+                recent.append(reports[i])
+                if rate_limit(reports[i]):
+                    break
 
 
 def run_dev(args, cases, gold, agent, modes, model, summary):
@@ -97,6 +129,7 @@ def run_dev(args, cases, gold, agent, modes, model, summary):
                     analysis_id = ids[case_id, mode, i + 1] if args.recorded_from else None
                     return record_analysis(log, args.telemetry, summary, case_id, i + 1,
                                    trace["trace_id"], case["complaint"], copy(adapter), mode=mode, analysis_id=analysis_id,
+                                   wait_for_api=args.wait_for_api,
                                    model=model if mode != "baseline" else None,
                                    reference_matches=judge if mode == "known" else None)
 
@@ -105,6 +138,8 @@ def run_dev(args, cases, gold, agent, modes, model, summary):
                         reports = list(pool.map(diagnose, range(args.repeats)))
                 else:
                     reports = [diagnose(i) for i in range(args.repeats)]
+                if args.wait_for_api:
+                    resume_rejected(reports, diagnose, summary, case_id, mode)
                 count_model_calls(summary, reports)
                 for i, report in enumerate(reports, 1):
                     stream.write(json.dumps({"id": case_id, "repeat": i, **report}, ensure_ascii=False) + "\n")
@@ -150,6 +185,7 @@ def main():
     parser.add_argument("--cases-file", type=Path, help="Набор кейсов, по умолчанию dev.jsonl")
     parser.add_argument("--agent-cases", type=Path, help="Запросы агента для holdout, по умолчанию kt2/agent_eval/dev.jsonl")
     parser.add_argument("--verify-source", action="store_true", help="Сверять выдачу с исходными документами")
+    parser.add_argument("--wait-for-api", action="store_true", help="При HTTP 429 дождаться доступности API")
     parser.add_argument("--evidence-checks", type=Path,
                         help="Условия проверки доказательств, по умолчанию evidence_checks.jsonl для dev")
     parser.add_argument("--mode", choices=("both", "ablation", "baseline", "service", "hypotheses", "known"), default="both")
@@ -162,6 +198,10 @@ def main():
     parser.add_argument("--model-config", type=Path,
                         help="Явно включить внешнюю модель: выбор гипотез и предложение эталона итога")
     args = parser.parse_args()
+    if args.verify_source and args.suite in {"all", "scenarios"}:
+        parser.error("Для --verify-source укажите --suite dev, dev15 или holdout")
+    if args.wait_for_api and (not args.model_config or not args.telemetry or args.suite in {"all", "scenarios"}):
+        parser.error("--wait-for-api требует --model-config, --telemetry и отдельный набор кейсов")
     if args.case and args.suite == "scenarios":
         parser.error("--case применяется к dev")
     if not args.junkie.exists():
@@ -241,11 +281,11 @@ def main():
                "model_responses_sha256": None,
                "model_receives_complaint": bool(model and model.config.get("include_complaint")),
                "model_receives_source_catalog": bool(model and model.config.get("include_source_catalog")),
-               "diagnosis_engine": "local-contract-checks-v5",
+               "diagnosis_engine": "local-contract-checks-v6" if args.verify_source else "local-contract-checks-v5",
                "agent_parameters": {"temperature": 0, "seed": SEED},
                "model_parameters": None, "model_usage": {},
                "usd_per_million": {"input": model.input_price, "output": model.output_price} if model else None,
-               "prompts": PROMPTS, "limits": asdict(Limits()), "suite": args.suite,
+               "prompts": run_prompts(args.verify_source), "limits": asdict(Limits()), "suite": args.suite,
                "modes": list(modes), "repeats": args.repeats, "case_filter": args.case}
     summary["tool_timeouts_seconds"] = Runtime.TIMEOUTS
     summary["tool_call_limits"] = {**Runtime.CALL_LIMITS, "replay": summary["limits"]["replays"]}

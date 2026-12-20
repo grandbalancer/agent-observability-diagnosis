@@ -81,7 +81,12 @@ class HypothesisModel:
         except openai.APITimeoutError:
             raise ToolError("timeout") from None
         except openai.APIStatusError as exc:
-            temporary = exc.status_code in (408, 429) or exc.status_code >= 500
+            retry = exc.response.headers.get("retry-after", "")
+            if exc.status_code == 429 or (exc.status_code == 503 and retry):
+                error = ToolError("rate_limit")
+                error.retry_after = int(retry) if retry.isdecimal() else 60
+                raise error from None
+            temporary = exc.status_code == 408 or exc.status_code >= 500
             raise ToolError("unavailable" if temporary else "invalid_arguments") from None
         except openai.APIError:
             raise ToolError("unavailable") from None
@@ -120,6 +125,8 @@ class HypothesisModel:
             return content, usage
         except ToolError as exc:
             row["error"] = exc.code
+            if exc.code == "rate_limit":
+                row["retry_after"] = exc.retry_after
             raise
         finally:
             if self.responses_path and self.config.get("kind") != "recorded":
@@ -196,5 +203,8 @@ class RecordedModel(HypothesisModel):
         if sha256(json_bytes(request)) != row["request_sha256"]:
             raise ValueError(f"Изменился запрос {key}")
         if row.get("error"):
-            raise ToolError(row["error"])
+            error = ToolError(row["error"])
+            if "retry_after" in row:
+                error.retry_after = row["retry_after"]
+            raise error
         return row["content"], row["usage"].copy()

@@ -124,6 +124,8 @@ def analyze(trace_id, complaint, sandbox: AgentAdapter, *, mode="service", limit
                             break
                     except ToolError as exc:
                         problems.append({"tool": "select_hypotheses", "error": exc.code})
+                        if exc.code == "rate_limit":
+                            break
                         if exc.code == "budget_exhausted":
                             raise
                 if proposal:
