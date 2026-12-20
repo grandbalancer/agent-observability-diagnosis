@@ -120,15 +120,44 @@ def complaints(folder):
         writer.writerows(rows)
 
 
+def history(folder):
+    from .history import MODES
+
+    labels = {r["id"]: r["expected"] for r in jsonl(ROOT / "kt2/agent_eval/dev.jsonl")}
+    for group in ("reserve", "transfer"):
+        labels.update({r["id"]: r for r in jsonl(DATA / group / "labels.jsonl")})
+    calls = jsonl(DATA / "history.jsonl")
+    predictions = jsonl(folder / "predictions.jsonl")
+    if [r["id"] for r in predictions] != [r["id"] for r in calls]:
+        raise ValueError("Выборки запросов и ответов не совпали")
+    results = {}
+    for row in predictions:
+        case, mode, repeat = row["id"].split("/")[-3:]
+        attempts = results.setdefault(case, {m: {} for m in MODES})[mode]
+        if repeat in attempts:
+            raise ValueError("Повторяется запуск " + row["id"])
+        attempts[repeat] = passes(row, labels[case])
+    with (folder / "cases.csv").open("w", encoding="utf-8", newline="") as stream:
+        writer = csv.writer(stream, lineterminator="\n")
+        writer.writerow(["id", *MODES])
+        for case, modes in results.items():
+            if not all(set(runs) == {"1", "2", "3"} for runs in modes.values()):
+                raise ValueError("Не хватает повторов для " + case)
+            writer.writerow([case, *(sum(modes[m].values()) for m in MODES)])
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     source = parser.add_mutually_exclusive_group(required=True)
     source.add_argument("--archives", type=Path)
     source.add_argument("--labels", type=Path)
     source.add_argument("--complaints", action="store_true")
+    source.add_argument("--history", action="store_true")
     parser.add_argument("--results", type=Path, required=True)
     parser.add_argument("--first", action="store_true", help="Для архивных наборов также оценить одну рекомендацию")
     args = parser.parse_args()
+    if args.history:
+        return history(args.results)
     if args.complaints:
         return complaints(args.results)
     if args.labels:
