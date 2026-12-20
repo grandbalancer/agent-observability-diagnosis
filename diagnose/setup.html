@@ -300,7 +300,7 @@ example.onclick=()=>{
   byId('taxonomy').value='flight_mismatch При бронировании изменился номер рейса'
   byId('guidance').value='Забронировать выбранный рейс.'
   byId('traces').value=['AB402','AB420'].map((flight,i)=>JSON.stringify({
-    id:'booking-0'+(i+1),input:'Забронируй первый рейс',output:'Бронь оформлена',
+    id:'example-0'+(i+1),input:'Забронируй первый рейс',output:'Бронь оформлена',
     observations:[{name:'select',output:{flight:'AB402'}},{name:'reserve',input:{flight}}]
   })).join('\n')
   byId('fields-id').value='/id'

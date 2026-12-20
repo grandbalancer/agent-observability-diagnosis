@@ -1,0 +1,83 @@
+"""Сверить результаты пакетного разбора с независимой разметкой команды."""
+
+import argparse
+import json
+from pathlib import Path
+
+from .common import jsonl
+
+
+def indexed(rows):
+    result = {}
+    for row in rows:
+        key = row["trace_id"]
+        if not isinstance(key, str) or not key.strip() or key in result:
+            raise ValueError("Нужен один результат на каждый непустой trace_id")
+        result[key] = row
+    return result
+
+
+def signals(failed, passed, alerts):
+    detected = len(alerts & failed)
+    false_alerts = len(alerts & passed)
+    return {
+        "detected": detected,
+        "missed": len(failed) - detected,
+        "false_alerts": false_alerts,
+        "recall": detected / len(failed) if failed else None,
+        "false_alert_rate": false_alerts / len(passed) if passed else None,
+        "precision": detected / len(alerts) if alerts else None,
+    }
+
+
+def score(labels, predictions):
+    expected, actual = indexed(labels), indexed(predictions)
+    if not expected or expected.keys() != actual.keys():
+        raise ValueError("Нужна разметка и прогноз для одних и тех же запусков")
+    failed, alerts = set(), set()
+    steps, categories = [], []
+    for key, label in expected.items():
+        row = actual[key]
+        if type(label["failed"]) is not bool:
+            raise ValueError("В failed укажите true или false")
+        if label["failed"]:
+            failed.add(key)
+        for item in [label, row]:
+            step = item.get("root_step")
+            if step is not None and (type(step) is not int or step < 1):
+                raise ValueError("Номера шагов начинаются с единицы")
+        if row["status"] not in {"probable", "confirmed", "unresolved"}:
+            raise ValueError("Неизвестный статус диагноза")
+        if (row["root_step"] is None) != (row["status"] == "unresolved"):
+            raise ValueError("Статус диагноза не соответствует выбранному шагу")
+        if row["root_step"] is not None:
+            alerts.add(key)
+        if label.get("root_step") is not None:
+            steps.append(row["root_step"] == label["root_step"])
+        if label.get("failure_type") is not None:
+            if not isinstance(label["failure_type"], str) or not label["failure_type"].strip():
+                raise ValueError("В failure_type укажите код сбоя")
+            categories.append(row["failure_type"] == label["failure_type"])
+        if not label["failed"] and (label.get("root_step") or label.get("failure_type")):
+            raise ValueError("Успешному запуску приписали причину сбоя")
+    passed = expected.keys() - failed
+    result = {"failed": len(failed), "passed": len(passed), **signals(failed, passed, alerts)}
+    for name, matches in [("step", steps), ("category", categories)]:
+        if matches:
+            result[name] = {"labeled": len(matches), "exact": sum(matches), "accuracy": sum(matches) / len(matches)}
+    return result
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--labels", type=Path, required=True)
+    parser.add_argument("--predictions", type=Path, required=True)
+    args = parser.parse_args()
+    try:
+        print(json.dumps(score(jsonl(args.labels), jsonl(args.predictions)), indent=2))
+    except (OSError, TypeError, ValueError, KeyError) as exc:
+        parser.error(str(exc))
+
+
+if __name__ == "__main__":
+    main()
