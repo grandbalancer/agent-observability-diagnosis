@@ -3,18 +3,18 @@
 import argparse
 import sys
 from functools import partial
-from subprocess import SubprocessError
 from pathlib import Path
+from subprocess import SubprocessError
 
 from kt3.common import write_json
 from kt3.runtime import ToolError
-from . import rank, summary, turion
+
+from . import rank, tool_replay, turion
 from .diagnose import diagnose
-from .plan import cached, get_plan, jobs
-from .engine import Engine
+from .integration import engine_for, review
 from .report import markdown
 from .suggest import ask, client
-from .traces import load, read, select
+from .traces import lookup, read
 
 
 def arguments():
@@ -54,58 +54,20 @@ def arguments():
     return parser, args
 
 
-def source_trace(args):
-    if args.input:
-        return read(args.input)
-    key = args.trace.strip()
-    versions = ("02", "01") if "/" in key or len(key) == 32 else ("02",)
-    if args.version:
-        versions = (args.version,)
-    traces = [t for version in versions for t in load(args.archives, version)]
-    return select(traces, key)
-
-
 def analyze(trace, engine, args):
-    from .complaints import date_test, tool_report
-    from .tool_replay import ToolReplay
-
-    if isinstance(engine, ToolReplay):
-        if args.recorded or args.live or args.expected_doc:
-            raise ValueError("В full-01 доступна только проверка инструмента без вызова модели и подстановки ID")
-        report = tool_report(trace, engine, args.year_policy, args.complaint)
-        return report, summary.search_markdown(trace, report)
     if args.recorded:
+        if isinstance(engine, tool_replay.ToolReplay):
+            raise ValueError("В full-01 доступна только проверка инструмента без вызова модели и подстановки ID")
         proposal, usage = ask(client(args.recorded), trace, "")
         report = diagnose(trace, args.complaint, engine, proposal, args.expected_doc)
         report.update(usage=usage, model_saw_complaint=False)
         return report, markdown(trace, report)
 
-    from .investigate import investigate
-    from .search import filter_checks
-
-    plans = cached(args.cache_dir / "plans.jsonl") if args.cache_dir else cached()
-    scores = rank.recorded(args.cache_dir / "ranks.jsonl") if args.cache_dir else rank.recorded()
-    try:
-        plan = get_plan(trace, plans, args.complaint, client() if args.live else None)
-    except (ToolError, ValueError):
-        plan = get_plan(trace, plans, args.complaint)
-        plan["fallback"] = True
     scorer = partial(rank.local, model_path=args.bge, python=args.python) if args.bge else None
-    judge = turion.recorded(args.cache_dir / "turion.jsonl") if args.cache_dir else turion.recorded()
-    if args.turion:
-        judge = partial(turion.local, model_path=args.turion, python=args.turion_python)
-    report = investigate(trace, engine, plan, scores, complaint=args.complaint,
-                         expected_doc=args.expected_doc, year_policy=args.year_policy, scorer=scorer, judge=judge,
-                         review_changes=True)
-    if report["before"]:
-        report["date_test"] = date_test(engine, report)
-        if not report["findings"]:
-            report["filter_checks"] = filter_checks(trace, engine, report["before"])
-    if plan.get("fallback"):
-        report["missing"].append("Sol недоступна, использовали сохранённые ответы при наличии")
-    if len(plan["calls"]) < len(list(jobs(trace, args.complaint))):
-        report["missing"].append("Для нового плана запроса нужен запуск с --live")
-    return report, summary.markdown(trace, report)
+    judge = partial(turion.local, model_path=args.turion, python=args.turion_python) if args.turion else None
+    return review(trace, engine, complaint=args.complaint, expected_doc=args.expected_doc,
+                  year_policy=args.year_policy, cache_dirs=[args.cache_dir] if args.cache_dir else [],
+                  planner=client if args.live else None, scorer=scorer, judge=judge)
 
 
 def main():
@@ -115,13 +77,8 @@ def main():
         return project_main()
     parser, args = arguments()
     try:
-        trace = source_trace(args)
-        from . import tool_replay
-
-        if args.code and trace["metadata"]["run_git_commit"] == tool_replay.COMMIT:
-            engine = tool_replay.ToolReplay(args.code / "full-01", args.corpus)
-        else:
-            engine = Engine(args.code, args.corpus) if args.code else None
+        trace = read(args.input) if args.input else lookup(args.archives, args.trace, args.version)
+        engine = engine_for(trace["metadata"]["run_git_commit"], args.code, args.corpus)
         report, text = analyze(trace, engine, args)
     except (ValueError, OSError, SubprocessError, ToolError) as exc:
         parser.error(str(exc))

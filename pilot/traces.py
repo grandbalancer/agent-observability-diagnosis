@@ -13,7 +13,6 @@ from kt4.real_junkie import ARCHIVES, archive_bytes
 from kt4.restore_path import records
 from kt4.upload import uid
 
-
 SESSION = ("id", "fixture_id", "query", "context", "user_id", "now", "timezone")
 
 
@@ -112,13 +111,25 @@ def load(archives: Path, version="02"):
 
 
 def read(path: Path):
-    data = json.loads(Path(path).read_text(encoding="utf-8"))
+    return from_record(json.loads(Path(path).read_text(encoding="utf-8")))
+
+
+def from_record(data):
     if not isinstance(data, dict) or set(data) != {"run", "session", "row"}:
         raise ValueError("Нужен один JSON с полями run, session и row")
     try:
         return normalize(data["row"], data["session"], data["run"])
     except (KeyError, TypeError, AttributeError) as exc:
         raise ValueError("Проверьте поля записи Junkie") from exc
+
+
+def lookup(archives: Path, trace_id: str, version=None):
+    key = trace_id.strip()
+    versions = ("02", "01") if "/" in key or len(key) == 32 else ("02",)
+    if version:
+        versions = (version,)
+    traces = [t for v in versions for t in load(archives, v)]
+    return select(traces, key)
 
 
 def select(traces, trace_id):

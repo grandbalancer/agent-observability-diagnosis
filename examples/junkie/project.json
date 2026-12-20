@@ -1,0 +1,11 @@
+{
+  "profile": "../../profiles/junkie.json",
+  "adapter": "pilot.integration:Adapter",
+  "options": {
+    "archives": "../../.venv/junkie",
+    "code": "../../.venv/junkie",
+    "corpus": "${JUNKIE_ZIP}",
+    "cache_dirs": ["../../pilot/data", "../../pilot/data/transfer", "../../pilot/data/challenge",
+                   "../../pilot/data/reserve"]
+  }
+}
