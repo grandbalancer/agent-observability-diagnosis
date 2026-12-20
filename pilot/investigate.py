@@ -9,6 +9,7 @@ from .choice import choice_finding
 from .constraints import constraint_probe
 from .content import content_finding
 from .diagnose import locate, observe, outcome, references
+from .engine import Divergence
 from .index import index_finding
 from .prepare import FILES
 from .report import NEXT, REASONS
@@ -160,12 +161,23 @@ def investigate(trace, engine=None, plan=None, scores=None, *, complaint="", exp
     if engine and trace["complete"]:
         try:
             inspect_replay(trace, engine, plan, scores or {}, report, year_policy, scorer, judge)
+        except Divergence as exc:
+            if report["before"]:
+                report["missing"].append("Для изменения нужен новый вызов модели")
+            else:
+                report["findings"].append(dict(
+                    step=exc.step, status="probable", reason=str(exc) + ".",
+                    evidence=dict(path=exc.path, recorded=exc.saved, replayed=exc.repeated),
+                    next="Сверить поле с логом шага и версию данных с моментом обращения."))
+                report["divergence"] = exc.path
         except ValueError as exc:
             report["missing"].append(str(exc))
     else:
         report["missing"].append("Нет признака полноты трейса" if engine else "Локальный повтор выключен")
     before = report["before"]
     verdicts, checks = inspect_steps(trace, before)
+    if "divergence" in report:
+        checks.append(("Совпадение с исполнением кода", False, report["divergence"]))
     failed = next((k for k, v in verdicts.items() if v == "fail"), None)
     if failed:
         report["findings"].insert(0, dict(

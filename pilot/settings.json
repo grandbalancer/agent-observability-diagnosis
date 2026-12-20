@@ -1,11 +1,14 @@
 {
   "steps": {
     "parse_query": "Разбор запроса и фильтров",
+    "build_parse_prompt": "Подготовка запроса для модели",
+    "search_arguments": "Передача плана в поиск",
     "search_documents": "Вызов поиска",
     "search_documents.rank": "Отбор и порядок документов",
     "build_answer_prompt": "Подготовка контекста для выбора",
     "choose": "Выбор документа",
     "get_document": "Открытие документа",
+    "answer": "Сборка ответа",
     "metadata": "Извлечение текста и разметка документов"
   },
   "window": 128,

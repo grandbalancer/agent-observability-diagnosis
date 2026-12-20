@@ -33,7 +33,7 @@ def arguments():
     model = parser.add_mutually_exclusive_group()
     model.add_argument("--recorded", type=Path)
     model.add_argument("--live", action="store_true", help="отправить поля запроса и жалобу в CLIProxyAPI")
-    parser.add_argument("--year-policy", choices=("current", "unknown"), default="current")
+    parser.add_argument("--year-policy", choices=("current", "unknown"), default="unknown")
     parser.add_argument("--bge", type=Path, help="локальный снимок BAAI/bge-reranker-v2-m3")
     parser.add_argument("--python", default=sys.executable, help="интерпретатор с torch и transformers")
     parser.add_argument("--turion", type=Path, help="файл весов Turion Jev 0.8B Q4_K_M")
@@ -48,7 +48,7 @@ def arguments():
     if args.expected_doc and not args.code:
         parser.error("Для проверки файла нужен локальный повтор")
 
-    if args.recorded and (args.bge or args.turion or args.year_policy != "current"):
+    if args.recorded and (args.bge or args.turion or args.year_policy != "unknown"):
         parser.error("--recorded запускает первую версию диагностики")
     return parser, args
 
@@ -65,6 +65,14 @@ def source_trace(args):
 
 
 def analyze(trace, engine, args):
+    from .complaints import date_test, tool_report
+    from .tool_replay import ToolReplay
+
+    if isinstance(engine, ToolReplay):
+        if args.recorded or args.live or args.expected_doc:
+            raise ValueError("В full-01 доступна только проверка инструмента без вызова модели и подстановки ID")
+        report = tool_report(trace, engine, args.year_policy, args.complaint)
+        return report, summary.search_markdown(trace, report)
     if args.recorded:
         proposal, usage = ask(client(args.recorded), trace, "")
         report = diagnose(trace, args.complaint, engine, proposal, args.expected_doc)
@@ -84,6 +92,8 @@ def analyze(trace, engine, args):
              if args.turion else turion.recorded())
     report = investigate(trace, engine, plan, rank.recorded(), complaint=args.complaint,
                          expected_doc=args.expected_doc, year_policy=args.year_policy, scorer=scorer, judge=judge)
+    if report["before"]:
+        report["date_test"] = date_test(engine, report)
     if plan.get("fallback"):
         report["missing"].append("Sol недоступна, использовали сохранённые ответы при наличии")
     if len(plan["calls"]) < len(list(jobs(trace, args.complaint))):
@@ -99,7 +109,12 @@ def main():
     parser, args = arguments()
     try:
         trace = source_trace(args)
-        engine = Engine(args.code, args.corpus) if args.code else None
+        from . import tool_replay
+
+        if args.code and trace["metadata"]["run_git_commit"] == tool_replay.COMMIT:
+            engine = tool_replay.ToolReplay(args.code / "full-01", args.corpus)
+        else:
+            engine = Engine(args.code, args.corpus) if args.code else None
         report, text = analyze(trace, engine, args)
     except (ValueError, OSError, SubprocessError, ToolError) as exc:
         parser.error(str(exc))

@@ -13,6 +13,10 @@ LABELS = {
     "empty_filter": "Без пустого фильтра", "filter_mixed": "Два языка без фильтра",
 }
 FILES = {
+    "build_parse_prompt": "junkie/service.py, Service._plan",
+    "search_arguments": "junkie/service.py, Service.query",
+    "search_documents": "junkie/archive.py, Archive.search",
+    "answer": "junkie/service.py, Service._finish",
     "metadata": "junkie/archive.py, junkie/rules.py",
     "parse_query": "junkie/prompts/query.txt",
     "choose": "junkie/prompts/choose.txt",
@@ -22,6 +26,8 @@ FILES = {
 
 
 def explain(evidence):
+    if "replayed" in evidence:
+        return f"В записи {inline(evidence['recorded'])}. На тех же входах код вернул {inline(evidence['replayed'])}."
     if "before_count" in evidence:
         return (f"Число файлов после фильтрации в исходном запуске {evidence['before_count']}, "
                 f"после замены {evidence['after_count']}.")
@@ -43,6 +49,9 @@ def explain(evidence):
     if "recovered_terms" in evidence:
         return "После извлечения появились слова " + inline(evidence["recovered_terms"]) + "."
     if "matches" in evidence:
+        if evidence.get("outside_history"):
+            return ("В прошлом ответе совпал " + inline(evidence["matches"]) + ". "
+                    "Среди новых кандидатов это же слово есть в " + inline(evidence["outside_history"]) + ".")
         return "Совпадения " + inline(evidence["matches"]) + "."
     return ""
 
@@ -85,6 +94,12 @@ def markdown(trace, report):
         lines.append("")
     if report["before"]:
         lines += ["Локальный повтор совпал с исходным запуском.", ""]
+    if test := report.get("date_test"):
+        def result(key):
+            return "пропускает" if test[key] else "исключает"
+
+        lines += [f"Проверили границу на тестовой записи с датой загрузки {test['uploaded_at']}. "
+                  f"Фильтр из трейса её {result('original')}, предложенный фильтр {result('proposed')}.", ""]
     if any(t.get("scope") == "candidates" for t in report["trials"]):
         lines += ["С другим списком кандидатов нужен новый вызов `choose`. Итог для него неизвестен.", ""]
     if any(t["kind"] == "selection" for t in report["trials"]):
@@ -119,3 +134,27 @@ def markdown(trace, report):
     for missing in report["missing"]:
         lines += [escape(missing) + ".", ""]
     return "\n".join(lines).rstrip() + "\n"
+
+
+def search_markdown(trace, report):
+    check = report["search"]
+    lines = ["# Разбор " + inline(trace["trace_id"]), "", inline(trace["session"]["query"]), ""]
+    if report["complaint"]:
+        lines += ["Жалоба " + inline(report["complaint"]), ""]
+    lines += [check["reason"], ""]
+    if check["before"]:
+        lines += ["Вход `/calls/0/arguments` " + inline(trace["calls"][0]["arguments"]), ""]
+        if check["scope"] == "page":
+            ids = check["before"]["result_doc_ids"]
+            lines += ["Исходная выдача " + inline(", ".join(ids) or "пусто"), ""]
+    if check["after"]:
+        lines += ["Замена в фильтре " + inline(check["change"]), "",
+                  "Поиск вернул " + inline(", ".join(check["after"]["result_doc_ids"]) or "пусто"), ""]
+    if check["kind"] == "filename":
+        lines += ["Проверить запасной поиск по имени при одной опечатке. При нескольких совпадениях нужен выбор.", ""]
+    elif check["kind"] == "year":
+        lines += ["Сверить с командой, какой год брать, когда указаны только день и месяц.", ""]
+    elif check["before"] and "uploaded_at" in trace["calls"][0]["arguments"]["filters"]:
+        lines += ["Если команда берёт год обращения, повторите с `--year-policy current`.", ""]
+    lines += ["Проверка ограничена поиском в `junkie/archive.py`. Кто сформировал аргументы, по этой записи неизвестно."]
+    return "\n".join(lines) + "\n"

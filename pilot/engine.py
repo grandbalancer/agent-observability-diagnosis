@@ -12,6 +12,26 @@ from kt4.real_junkie import DOCUMENTS, SOURCE_HASH
 from .prepare import COMMIT, load_code
 
 
+class Divergence(ValueError):
+    """Первое расхождение записи и повтора на той же версии."""
+
+    def __init__(self, step, path, saved, repeated):
+        super().__init__(f"При повторе отличается {path}")
+        self.step = step
+        self.path = path
+        self.saved = saved
+        self.repeated = repeated
+
+
+def compare(step, path, saved, repeated):
+    if saved == repeated:
+        return
+    if isinstance(saved, dict) and isinstance(repeated, dict):
+        for key in sorted(saved.keys() & repeated.keys()):
+            compare(step, f"{path}/{key}", saved[key], repeated[key])
+    raise Divergence(step, path, saved, repeated)
+
+
 def unpack(corpus_zip, root):
     if text_sha256(DOCUMENTS) != SOURCE_HASH:
         raise ValueError("Изменился манифест корпуса")
@@ -40,9 +60,13 @@ class RecordedClient:
         if not isinstance(saved.get("output"), dict) or not isinstance(saved.get("input"), dict):
             raise ValueError(f"Нет входа или выхода {purpose}")
         if (purpose != saved.get("purpose") or purpose not in {"query", "choose"}
-                or sha256(messages[0]["content"].encode()) != saved.get("prompt_sha256")
-                or json.loads(messages[-1]["content"]) != saved["input"]):
-            raise ValueError(f"Изменился вход {purpose}")
+                or sha256(messages[0]["content"].encode()) != saved.get("prompt_sha256")):
+            raise ValueError(f"Не совпал вызов или версия промпта {purpose}")
+        incoming = json.loads(messages[-1]["content"])
+        if self.change is not None and incoming != saved["input"]:
+            raise ValueError(f"Для нового входа {purpose} нужен новый ответ модели")
+        step = "build_parse_prompt" if purpose == "query" else "build_answer_prompt"
+        compare(step, f"/model_steps/{len(self.calls)}/input", saved["input"], incoming)
         self.calls.append(purpose)
         if purpose == "choose" and self.change and "choose" in self.change:
             doc_id = self.change["choose"]
@@ -54,7 +78,18 @@ class RecordedClient:
         return saved["output"]
 
 
-def verify(trace, result, attempts):
+def verify_search(trace, pos, arguments, attempt):
+    if pos >= len(trace["calls"]) or trace["calls"][pos]["name"] != "search_documents":
+        raise ValueError("Не совпала последовательность инструментов")
+    call = trace["calls"][pos]
+    compare("search_arguments", f"/calls/{pos}/arguments", call["arguments"], arguments)
+    fields = {"result_doc_ids": "ids", "has_more": "has_more", "after_filters": "after_filters"}
+    for name, key in fields.items():
+        if name in call.get("output", {}):
+            compare("search_documents", f"/calls/{pos}/output/{name}", call["output"][name], attempt[key])
+
+
+def verify(trace, result):
     if len(trace["model_steps"]) != len(result["trace"]["model_steps"]):
         raise ValueError("Не совпала последовательность вызовов модели")
     keys = ("name", "arguments", "status", "read_doc_ids", "filename_fallback", "error_code")
@@ -63,16 +98,14 @@ def verify(trace, result, attempts):
         a.get(key) != b.get(key) for a, b in zip(original, repeated) for key in keys
     ):
         raise ValueError("Не совпали вызовы инструментов")
-    searches = [call for call in original if call["name"] == "search_documents"]
-    fields = {"result_doc_ids": "ids", "has_more": "has_more", "after_filters": "after_filters"}
-    for call, attempt in zip(searches, attempts, strict=True):
-        saved = call.get("output", {})
-        for name, key in fields.items():
-            if name in saved and saved[name] != attempt[key]:
-                raise ValueError(f"Не совпала выдача поиска {name}")
     for key in ("status", "action", "result_doc_ids", "has_more", "error_code"):
-        if result.get(key) != trace["final"].get(key):
-            raise ValueError(f"Не совпал итог {key}")
+        if key not in trace["final"] and result.get(key) is not None:
+            raise ValueError(f"В записи нет поля {key}")
+        if result.get(key) != trace["final"].get(key) and any(
+            c["name"] == "search_documents" and "result_doc_ids" not in c.get("output", {}) for c in original
+        ):
+            raise ValueError("Итог отличается, но в записи нет выдачи до сборки ответа")
+        compare("answer", f"/final/{key}", trace["final"].get(key), result.get(key))
 
 
 class Engine:
@@ -132,6 +165,10 @@ class Engine:
             attempts.append({"ids": [item["doc_id"] for item in found["results"]],
                              "has_more": found["has_more"], "after_filters": count,
                              "filename_fallback": args.get("fuzzy_filename", False)})
+            if change is None and repair is None:
+                # До choose, чтобы ошибка выдачи не выглядела сменой входа модели.
+                calls = agent.tool_calls
+                verify_search(trace, len(calls) - 1, calls[-1]["arguments"], attempts[-1])
             return found
 
         archive.search = record_search
@@ -145,6 +182,6 @@ class Engine:
         if change and "choose" in change and "choose" not in client.calls:
             raise ValueError("Шаг выбора не был вызван")
         if change is None and repair is None:
-            verify(trace, result, attempts)
+            verify(trace, result)
         return {"action": result["action"], "result_doc_ids": result["result_doc_ids"],
                 "has_more": result.get("has_more"), "attempts": attempts}

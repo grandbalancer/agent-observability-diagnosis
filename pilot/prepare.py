@@ -57,5 +57,8 @@ if __name__ == "__main__":
     args = parser.parse_args()
     prepare(args.folder)
     if args.archives:
+        from .tool_replay import prepare as prepare_search
+
+        prepare_search(args.folder / "full-01")
         for name in ARCHIVES:
             (args.folder / f"{name}.zip").write_bytes(archive_bytes(name, None))
