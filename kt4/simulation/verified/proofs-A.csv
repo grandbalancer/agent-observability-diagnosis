@@ -1,0 +1,11 @@
+id,verdict,evidence
+S02,да,"В source_manifest.doc_001.query_hits у слов «пирог», «рецепт» и «яблоко» по одному совпадению. При filters={} поиск прочитал doc_001, но rank.output.doc_ids=[]. Без повторов причина остаётся вероятной."
+S07,да,"Для запроса «за последнюю неделю» в trace.metadata.now указано 2026-10-24T12:00:00+03:00, а build_parse_prompt.output.now пусто. После восстановления времени число неверных ответов снизилось с 3/3 до 0/3."
+S08,да,"В session.context[1].result_doc_ids вторым стоит doc_008, в build_parse_prompt.output.context[1] вторым стал doc_007. После восстановления порядка число ошибок в ответах снизилось с 3/3 до 0/3."
+S09,да,"Поиск показал 5 из 8 совпадений. search_documents.output.has_more=true отсутствует в build_answer_prompt.output.data, в ответе has_more=false. Возврат флага снизил число ошибок с 3/3 до 0/3."
+S15,да,"В parse_query.input.query явно указано «все презентации pptx», а parse_query.output.filters={}. После подстановки format=pptx число ошибочных ответов снизилось с 3/3 до 0/3."
+S16,да,"В search_documents.input.filters задан format=docx, в db.query.input.filters осталось {}, у doc_002 формат pdf. Подстановка выдачи из пяти DOCX снизила число неверных ответов с 3/3 до 0/3."
+S18,да,"После attempts[0].status_message=invalid_arguments повтор ушёл с attempts[1].input.filters={} вместо source_type=url. У doc_001 тип file. Подстановка выдачи ссылок снизила число ошибок в ответах с 3/3 до 0/3."
+S36,да,"В rank.output.doc_ids есть только doc_034. source_manifest и index_snapshot равны null, у parse_query и compose_answer отсутствуют input и output. По этим данным установить причину пропуска нельзя."
+S43,да,"У doc_067 в источнике searchable=true и query_hits.episode=9. В index_snapshot.doc_067 указаны searchable=false и duplicate_of=doc_073. Файл отсутствует в read_doc_ids и rank.output.doc_ids. Влияние на ответ не проверено."
+S50,да,"В search_documents.input.filters задан source_type=file, а в db.query.input.filters условие инвертировано до source_type.ne=file. У doc_074–doc_078 тип url. Подстановка файлов снизила число неверных ответов с 3/3 до 0/3."
