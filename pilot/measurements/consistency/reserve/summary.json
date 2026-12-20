@@ -1,0 +1,51 @@
+{
+  "total": 202,
+  "verified_sha256": 202,
+  "changed": {
+    "total": 127,
+    "unavailable": 0,
+    "matched": 0,
+    "correct": 127,
+    "accuracy": 1.0,
+    "by_step": {
+      "answer": {
+        "answer": 39
+      },
+      "query": {
+        "query": 11
+      },
+      "search_arguments": {
+        "search_arguments": 39
+      },
+      "search_documents": {
+        "search_documents": 38
+      }
+    }
+  },
+  "unchanged": {
+    "total": 23,
+    "unavailable": 0,
+    "matched": 17,
+    "correct": 6,
+    "accuracy": 0.2608695652173913,
+    "by_step": {
+      "answer": {
+        "none": 9
+      },
+      "query": {},
+      "search_arguments": {
+        "search_arguments": 6
+      },
+      "search_documents": {
+        "none": 8
+      }
+    }
+  },
+  "control": {
+    "total": 52,
+    "unavailable": 0,
+    "matched": 52,
+    "false_alarms": 0,
+    "false_alarm_rate": 0.0
+  }
+}
