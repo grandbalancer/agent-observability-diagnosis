@@ -76,6 +76,8 @@ class Confirmation(BaseModel, extra="forbid", strict=True):
 class Profile(BaseModel, extra="forbid"):
     name: str = Field(min_length=1)
     guidance: str = ""
+    policy: str = ""
+    success_criteria: str = ""
     taxonomy: dict[str, str] = Field(min_length=1)
     fields: dict[str, str] = {}
     call: dict[str, str] = {}
@@ -201,7 +203,12 @@ def model_data(trace, profile, complaint, files, *, failed_check=False):
     code = {name: "\n".join(f"{i} {s}" for i, s in enumerate(src["lines"], src["start"]))
             for name, src in files.items()}
     steps = [dict(step=i, **call) for i, call in enumerate(trace["steps"], 1)]
-    data = {"instructions": profile.guidance, "taxonomy": profile.taxonomy, "tools": profile.tools,
+    instructions = profile.guidance
+    if profile.policy:
+        instructions += "\n\nРегламент команды\n" + profile.policy
+    if profile.success_criteria:
+        instructions += "\n\nПо каким условиям команда оценивает результат\n" + profile.success_criteria
+    data = {"instructions": instructions, "taxonomy": profile.taxonomy, "tools": profile.tools,
             "query": trace["query"], "complaint": complaint, "steps": steps, "final": trace["final"],
             "source": code}
     if failed_check:

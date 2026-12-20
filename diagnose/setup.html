@@ -94,6 +94,13 @@ input::file-selector-button{font:inherit;background:#f5f5f2;padding:7px 11px;bor
     <label>Название проекта<input id="name" required></label>
     <label>Виды сбоев<textarea id="taxonomy" rows="3" required placeholder="wrong_value Изменилось значение между вызовами&#10;tool Инструмент вернул ошибку"></textarea></label>
     <label>Что должен сделать агент<textarea id="guidance" rows="2" placeholder="Цель и условия, которые нужно соблюдать"></textarea></label>
+    <label>Как понять, что задача решена<textarea id="success_criteria" rows="2" placeholder="Бронь оформлена на выбранный рейс, деньги списаны один раз"></textarea></label>
+    <details id="policy-section">
+      <summary>Регламент команды</summary>
+      <p>Загрузите текст или вставьте нужные разделы с исключениями. Регламент попадёт в профиль и в каждый запрос к модели.</p>
+      <input type="file" id="policy-file" accept=".txt,.md,text/plain,text/markdown" aria-label="Загрузить регламент">
+      <label>Текст регламента<textarea id="policy" rows="5"></textarea></label>
+    </details>
     <label>Где искать значения из объяснения
       <input id="references" placeholder="Имена операций через запятую">
     </label>
@@ -237,19 +244,21 @@ byId('live').onchange=toggleModel
 form.oninput=event=>{
   if(event.target.id==='saved')return
   if(event.target.id==='traces')byId('file').value=''
+  if(event.target.id==='policy')byId('policy-file').value=''
   byId('open').disabled=example.disabled=true
   invalidate()
 }
 form.onreset=()=>{
   rules.replaceChildren()
   byId('mapping').open=false
+  byId('policy-section').open=false
   byId('open').disabled=example.disabled=false
   byId('terminal').replaceChildren(new Option('Пропустить',''))
   byId('model-options').disabled=byId('model-options').hidden=true
   for(const list of document.querySelectorAll('datalist'))list.replaceChildren()
   invalidate()
 }
-byId('file').onchange=async event=>{
+async function readFile(event,target){
   const file=event.target.files[0]
   if(!file)return
   invalidate()
@@ -258,8 +267,8 @@ byId('file').onchange=async event=>{
   try{
     const text=await file.text()
     if(id===version){
-      byId('traces').value=text
-      suggestions()
+      byId(target).value=text
+      if(target==='traces')suggestions()
     }
   }catch{
     if(id===version)result.textContent='Не удалось прочитать файл.'
@@ -267,6 +276,8 @@ byId('file').onchange=async event=>{
     if(id===version)check.disabled=false
   }
 }
+byId('file').onchange=event=>readFile(event,'traces')
+byId('policy-file').onchange=event=>readFile(event,'policy')
 
 function categories(){
   return value('taxonomy').split(/\r?\n/).map(line=>line.trim().split(/\s+/)).filter(parts=>parts[0])
@@ -338,7 +349,9 @@ function readProfile(){
   }
   const data={name:value('name'),taxonomy}
   if(!data.name)throw Error('Укажите название проекта.')
-  if(value('guidance'))data.guidance=value('guidance')
+  for(const key of ['guidance','success_criteria','policy']){
+    if(value(key))data[key]=value(key)
+  }
   if(list('references').length)data.reference_steps=list('references')
   if(list('order').length)data.order_by=list('order')
   if(value('terminal'))data.terminal_error=value('terminal')
@@ -402,7 +415,8 @@ function loadProfile(config){
   if(!data.name||!data.taxonomy)throw Error('Выберите профиль с названием и таксономией.')
   byId('name').value=data.name
   byId('taxonomy').value=Object.entries(data.taxonomy).map(([code,text])=>code+' '+text).join('\n')
-  byId('guidance').value=data.guidance??''
+  for(const key of ['guidance','success_criteria','policy'])byId(key).value=data[key]??''
+  byId('policy-section').open=Boolean(data.policy)
   byId('references').value=(data.reference_steps??[]).join(', ')
   byId('order').value=[].concat(data.order_by??[]).join(', ')
   byId('mapping').open=Boolean(data.fields||data.call||data.order_by)
