@@ -1,4 +1,4 @@
-"""Набор кейсов прогона: dev по умолчанию или файл holdout из сводки.
+"""Наборы прогона и выбор версии агента для повтора по записям.
 
 Модуль отдельно от common.py: тот входит в отпечаток кода агента.
 """
@@ -36,10 +36,15 @@ def agent_request(case, gold):
     return request
 
 
-def make_agent(corpus, split):
+def make_agent(corpus, suite):
     from .agent import JunkieRef
     from .holdout_agent import HoldoutAgent
-    return HoldoutAgent(corpus) if split == "holdout" else JunkieRef(corpus)
+    from .dev_agent import DevAgent
+    if suite == "holdout":
+        return HoldoutAgent(corpus)
+    if suite == "dev15":
+        return DevAgent(corpus)
+    return JunkieRef(corpus)
 
 
 def failure_site(exc):

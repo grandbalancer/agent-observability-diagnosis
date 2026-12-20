@@ -147,8 +147,8 @@ def main():
                         help="ZIP указанного коммита или путь к корню распакованного Junkie")
     parser.add_argument("--out", type=Path, required=True)
     parser.add_argument("--cache", type=Path, help="Необязательный локальный кэш текста")
-    parser.add_argument("--suite", choices=("all", "dev", "scenarios", "holdout"), default="all",
-                        help="all — dev и сценарии; holdout — кейсы из --cases-file без сценариев")
+    parser.add_argument("--suite", choices=("all", "dev", "dev15", "scenarios", "holdout"), default="all",
+                        help="all (dev и сценарии), dev15 (дополнительный срез), holdout (из --cases-file)")
     parser.add_argument("--cases-file", type=Path, help="Набор кейсов, по умолчанию dev.jsonl")
     parser.add_argument("--evidence-checks", type=Path,
                         help="Условия проверки доказательств, по умолчанию evidence_checks.jsonl для dev")
@@ -174,8 +174,9 @@ def main():
         parser.error("Для holdout укажите --cases-file и --evidence-checks")
     if args.suite != "holdout" and (args.cases_file or args.evidence_checks):
         parser.error("--cases-file и --evidence-checks применяются к holdout")
-    service_path = args.cases_file or SERVICE_EVAL / "dev.jsonl"
-    args.evidence_checks = args.evidence_checks or SERVICE_EVAL / "evidence_checks.jsonl"
+    folder = SERVICE_EVAL / "dev15" if args.suite == "dev15" else SERVICE_EVAL
+    service_path = args.cases_file or folder / "dev.jsonl"
+    args.evidence_checks = args.evidence_checks or folder / "evidence_checks.jsonl"
     agent_path = AGENT_EVAL / "dev.jsonl"
     cases = jsonl(service_path)
     split = "holdout" if args.suite == "holdout" else "dev"
@@ -201,14 +202,15 @@ def main():
     started = perf_counter()
     timestamp = datetime.now(timezone.utc).isoformat()
     corpus = Corpus(args.junkie, args.cache)
-    agent = make_agent(corpus, split)
+    agent = make_agent(corpus, args.suite)
+    version = {"holdout": "holdout-1.4", "dev15": "1.5"}.get(args.suite, "1.4.1")
     modes = {"both": ("baseline", "service"), "ablation": ("baseline", "hypotheses", "service")}.get(args.mode, (args.mode,))
     code_version = source_version()
     summary = {"schema_version": 8, "workers": args.workers, "started_at": timestamp, "python": platform.python_version(),
                "platform": platform.system(), "pypdf": corpus.pdf_version,
                "code_sha256": code_version, "junkie_commit": JUNKIE_COMMIT, "agent_code_fingerprint": agent.version,
                "corpus_sha256": corpus.digest,
-               "service_dev_version": "1.4.1" if split == "dev" else "holdout-1.4",
+               "service_dev_version": version,
                "service_eval_split": split, "service_eval_file": portable_path(service_path),
                "service_dev_sha256": sha256(service_path.read_bytes()),
                "evidence_checks_sha256": sha256(args.evidence_checks.read_bytes()),
@@ -254,7 +256,7 @@ def main():
     summary["setup_duration_ms"] = (perf_counter() - started) * 1000
     args.out.mkdir(parents=True, exist_ok=True)
     valid = True
-    if args.suite in {"all", "dev", "holdout"}:
+    if args.suite != "scenarios":
         valid = run_dev(args, cases, gold, agent, modes, model, summary)
     if args.suite in {"all", "scenarios"}:
         summary["scenarios"] = {}

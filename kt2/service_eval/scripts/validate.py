@@ -30,6 +30,7 @@ TYPE_STEPS = {
 EXPECTED_COUNTS = {
     "dev": {"retrieval": 11, "prompt": 11, "model": 11, "tool": 11,
             "no_failure": 4, "incomplete": 4, "compound": 2},
+    "dev15": {"prompt": 3, "model": 6, "tool": 3, "no_failure": 10},
     "holdout": {"retrieval": 5, "prompt": 5, "model": 5, "tool": 5,
                 "no_failure": 3, "incomplete": 2, "compound": 1},
 }
@@ -146,20 +147,29 @@ def check_split(rows, split):
     if dict(counts) != EXPECTED_COUNTS[split]:
         err(f"{split}: состав {dict(counts)} не совпадает с {EXPECTED_COUNTS[split]}")
     for r in rows:
-        check_case(r, split)
+        check_case(r, "dev" if split == "dev15" else split)
     return counts
 
 
-dev = load_jsonl(SERVICE / "dev.jsonl")
-dev_counts = check_split(dev, "dev")
-dev_groups = {r["agent_case"]["junkie_group_id"] for r in dev}
-evidence = load_jsonl(SERVICE / "evidence_checks.jsonl")
-if Counter(row["id"] for row in evidence) != Counter(row["id"] for row in dev):
-    err("evidence_checks.jsonl: один набор условий на каждый dev-кейс")
-for row in evidence:
-    if not row.get("checks") or any(not isinstance(check, list) or len(check) not in (2, 3)
-                                    for check in row["checks"]):
-        err(f'{row["id"]}: некорректные условия проверки доказательств')
+def check_dev(folder, name):
+    cases = load_jsonl(folder / "dev.jsonl")
+    counts = check_split(cases, name)
+    evidence = load_jsonl(folder / "evidence_checks.jsonl")
+    if Counter(row["id"] for row in evidence) != Counter(row["id"] for row in cases):
+        err(f"{name}: один набор условий на каждый кейс")
+    for row in evidence:
+        if not row.get("checks") or any(not isinstance(check, list) or len(check) not in (2, 3)
+                                        for check in row["checks"]):
+            err(f'{row["id"]}: некорректные условия проверки доказательств')
+    print(f"{name}: {len(cases)} кейсов, {dict(counts)}")
+    return cases
+
+
+dev = check_dev(SERVICE, "dev")
+extra = check_dev(SERVICE / "dev15", "dev15")
+if {r["id"] for r in dev} & {r["id"] for r in extra}:
+    err("dev15: повторяются id исходного dev")
+dev_groups = {r["agent_case"]["junkie_group_id"] for r in dev + extra}
 
 manifest = json.loads((SERVICE / "holdout/manifest.json").read_text(encoding="utf-8"))
 if args.holdout is not None:
@@ -194,7 +204,7 @@ else:
     holdout_groups = set(manifest["junkie_group_ids"])
     state = "скрыт, содержимое и хеш не проверены"
 
-if dev_counts and dict(Counter(manifest["counts"])) != EXPECTED_COUNTS["holdout"]:
+if dict(Counter(manifest["counts"])) != EXPECTED_COUNTS["holdout"]:
     err("holdout: состав в манифесте не совпадает с ожидаемым")
 overlap = dev_groups & holdout_groups
 if overlap:
@@ -202,9 +212,9 @@ if overlap:
 if reserve_groups & holdout_groups:
     err("holdout использует группы резерва few-shot")
 
-print(f"dev: {len(dev)} кейсов, {dict(dev_counts)}")
 print(f"holdout: {sum(manifest['counts'].values())} кейсов, {state}")
 print(f"dev sha256: {sha256(SERVICE / 'dev.jsonl')}")
+print(f"dev15 sha256: {sha256(SERVICE / 'dev15/dev.jsonl')}")
 if errors:
     print(f"\nОшибок: {len(errors)}")
     for e in errors:

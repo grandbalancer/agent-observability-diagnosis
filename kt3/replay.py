@@ -107,8 +107,8 @@ def main():
         parser.error("Нет такого analysis_id в сохранённых запусках")
     try:
         model = recorded_model(folder)
-        split = json.loads((folder / "summary.json").read_bytes()).get("service_eval_split", "dev")
-        agent = make_agent(Corpus(args.junkie, args.cache), split)
+        summary = json.loads((folder / "summary.json").read_bytes())
+        agent = make_agent(Corpus(args.junkie, args.cache), summary.get("suite", "dev"))
         gold = {row["id"]: row for row in jsonl(AGENT_EVAL / "dev.jsonl")}
         if "id" in old:
             new = replay_dev(folder, old, agent, gold, model)
