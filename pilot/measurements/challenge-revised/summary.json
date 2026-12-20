@@ -47,6 +47,19 @@
       "JH22",
       "JH33"
     ],
-    "regressed": []
+    "regressed": [],
+    "passed": 35
+  },
+  "candidate": {
+    "named": [
+      "JH09",
+      "JH22",
+      "JH33"
+    ],
+    "relevant": [
+      "JH09",
+      "JH22",
+      "JH33"
+    ]
   }
 }

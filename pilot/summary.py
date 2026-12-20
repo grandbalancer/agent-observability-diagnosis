@@ -86,6 +86,8 @@ def markdown(trace, report):
         details = explain(item["evidence"])
         if details:
             lines += [details, ""]
+        if original_hit := item["evidence"].get("original_fragment"):
+            lines += [explain(original_hit), ""]
     if report["location"]:
         lines += ["Проверяем " + inline(", ".join(report["target"]["ids"])) + ". "
                   + LOCATION[report["location"]], ""]

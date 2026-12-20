@@ -39,6 +39,13 @@
       "JH14"
     ],
     "restored": [],
-    "regressed": []
+    "regressed": [],
+    "passed": 32
+  },
+  "candidate": {
+    "named": [
+      "JH14"
+    ],
+    "relevant": []
   }
 }

@@ -81,6 +81,23 @@
       "RV33",
       "RV49"
     ],
-    "regressed": []
+    "regressed": [],
+    "passed": 42
+  },
+  "candidate": {
+    "named": [
+      "RV01",
+      "RV17",
+      "RV19",
+      "RV32",
+      "RV33",
+      "RV49"
+    ],
+    "relevant": [
+      "RV19",
+      "RV32",
+      "RV33",
+      "RV49"
+    ]
   }
 }

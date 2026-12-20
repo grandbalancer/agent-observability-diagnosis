@@ -56,6 +56,14 @@ def evaluate(folder, labels, reference=None, first=False):
             change = proposal(report)
             row["proposal"] = change["kind"] if change else None
             row["after"] = passes(change["after"], labels[case]) if change else None
+            named = [f["evidence"] for f in report["findings"] if f["step"] == row["root_step"]
+                     and f["status"] == "probable"]
+            if named:
+                candidate = named[0].get("candidate") or named[0].get("doc_id")
+            else:
+                candidate = None
+            row["candidate"] = candidate
+            row["relevant"] = candidate in labels[case]["relevant_doc_ids"] if candidate else None
         if reference is not None and row["ok"] != reference[case]:
             raise ValueError(f"Расхождение с оценщиком Junkie в {case}")
         if folder.name in {"new", "injected"}:
@@ -73,6 +81,11 @@ def evaluate(folder, labels, reference=None, first=False):
             "evaluated": [r["id"] for r in rows if r["proposal"]],
             "restored": [r["id"] for r in rows if not r["ok"] and r["after"]],
             "regressed": [r["id"] for r in rows if r["ok"] and r["after"] is False],
+            "passed": sum(r["after"] if r["proposal"] else r["ok"] for r in rows),
+        }
+        stats["candidate"] = {
+            "named": [r["id"] for r in rows if r["candidate"]],
+            "relevant": [r["id"] for r in rows if r["relevant"]],
         }
     if "exact" in rows[0]:
         stats["exact"] = summarize(rows, "exact", "exact_trials", "inexact_trials")

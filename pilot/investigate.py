@@ -153,7 +153,7 @@ def inspect_replay(trace, engine, plan, scores, report, policy, scorer, judge):
 
 
 def investigate(trace, engine=None, plan=None, scores=None, *, complaint="", expected_doc=None,
-                year_policy="current", scorer=None, judge=None, check_passages=False):
+                year_policy="current", scorer=None, judge=None, check_passages=False, review_changes=False):
     plan = plan or {}
     report = dict(trace_id=trace["trace_id"], complaint=complaint, expected_doc=expected_doc,
                   status="unresolved", root_step=None, before=None, target=None, location=None,
@@ -161,7 +161,7 @@ def investigate(trace, engine=None, plan=None, scores=None, *, complaint="", exp
     if engine and trace["complete"]:
         try:
             inspect_replay(trace, engine, plan, scores or {}, report, year_policy, scorer, judge)
-            if check_passages:
+            if check_passages or review_changes:
                 from .support import compare_pages
 
                 compare_pages(trace, engine, report)
@@ -196,6 +196,10 @@ def investigate(trace, engine=None, plan=None, scores=None, *, complaint="", exp
     report.update(decision(report["findings"], set(settings.steps)))
     for trial in report["trials"]:
         trial["effect"] = outcome(before, trial["after"], report["target"])
+    if review_changes:
+        from .advice import review
+
+        review(report, engine)
     report.update(observation=observe(trace, before), checks=checks, references=references(trace, checks))
     if trace.get("cards"):
         report["card_hashes"] = {c["doc_id"]: sha256(json_bytes(c)) for c in trace["cards"]}
