@@ -29,11 +29,16 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     for arg in ("code", "corpus", "traces", "out"):
         parser.add_argument("--" + arg, type=Path, required=True)
+    parser.add_argument("--ignore-digests", action="store_true", help="Сравнение при прежнем составе полей")
     args = parser.parse_args()
     engine = Engine(args.code, args.corpus)
     rows = {}
     for source in sorted(args.traces.glob("*.json")):
         trace = read(source)
+        if args.ignore_digests:
+            for step in trace["model_steps"]:
+                step.pop("response_sha256", None)
+                step.pop("output_sha256", None)
         key = trace["trace_id"]
         if key in rows:
             parser.error(f"Повторный ID {key}")

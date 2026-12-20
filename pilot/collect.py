@@ -16,6 +16,7 @@ from .suggest import client as sol_client
 REQUESTS_SHA = "63fbf89a18abb984d036d80b9b1cb08bc0ff67c9d7a2cd4d61a5d92d0bcd6618"
 CONTROL_SHA = "319fe6ba5a76ffdef7557fb249df76af457393e5460699a4a390fe84da305e6d"
 CHALLENGE_SHA = "47c8890d7d532f36a9ecc567e6128ae5299086409fe9306f58875179b6ca8fb0"
+RESERVE_SHA = "e13061f527e09c8b940f197f9b9d166379b5a2ca67e1dc073acd09e35ff83474"
 
 
 def public_choice(data):
@@ -56,14 +57,15 @@ class Sol:
                        response_format={"type": "json_object"}, max_tokens=max(1024, max_tokens))
         estimate = len(self.model.encoding.encode_ordinary(json_bytes(request).decode()))
         content, usage = self.model._ask(request, estimate, timeout=60)
-        record = dict(analysis_id=self.model.analysis_id, purpose=purpose, **usage)
+        value = json.loads(content)
+        if not isinstance(value, dict):
+            raise ValueError("От модели ожидался объект JSON")
+        record = dict(analysis_id=self.model.analysis_id, purpose=purpose,
+                      response_sha256=sha256(json_bytes(value)), **usage)
         if purpose == "choose":
             record["candidate_fields"] = ["doc_id", "filename"]
         self.calls.append(record)
         append_row(self.journal, record)
-        value = json.loads(content)
-        if not isinstance(value, dict):
-            raise ValueError("От модели ожидался объект JSON")
         return value
 
 
@@ -88,6 +90,10 @@ def collect(engine, client, session):
                         "trace", "parsed_query"))
     row["id"] = session["id"]
     row["trace"]["metadata"] = {"git_sha": COMMIT}
+    if isinstance(client, Sol):
+        steps = row["trace"].get("model_steps", [])
+        for step, call in zip(steps, client.calls, strict=True):
+            step["response_sha256"] = call["response_sha256"]
     return row
 
 
@@ -98,7 +104,7 @@ def main():
     args = parser.parse_args()
     sessions = jsonl(args.requests)
     digest = sha256(json_bytes(sessions))
-    if digest not in {REQUESTS_SHA, CONTROL_SHA, CHALLENGE_SHA}:
+    if digest not in {REQUESTS_SHA, CONTROL_SHA, CHALLENGE_SHA, RESERVE_SHA}:
         parser.error("Сетевой запуск разрешён только для зафиксированных учебных запросов")
 
     run_id = "new-" + digest[:12]

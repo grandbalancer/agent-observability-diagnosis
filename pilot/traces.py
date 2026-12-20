@@ -8,7 +8,7 @@ from zipfile import ZipFile
 
 from kt3.adapters.junkie_live import import_trace
 from kt3.adapters.junkie_schema import SCHEMA
-from kt3.common import ROOT
+from kt3.common import ROOT, json_bytes, sha256
 from kt4.real_junkie import ARCHIVES, archive_bytes
 from kt4.restore_path import records
 from kt4.upload import uid
@@ -47,6 +47,9 @@ def model_step(raw):
             inputs["candidates"] = [pick(c, ("doc_id", "title", "filename")) for c in data["candidates"]]
         step["input"] = inputs
     if "output" in raw:
+        if "response_sha256" in raw:
+            step["response_sha256"] = raw["response_sha256"]
+            step["output_sha256"] = sha256(json_bytes(raw["output"]))
         step["output"] = arguments(raw["output"], (
             "action", "query", "order_by", "open_first", "doc_id", "question", "reason"))
     return step

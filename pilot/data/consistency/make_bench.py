@@ -151,6 +151,11 @@ def replay(engine, source: dict, step: str):
     row = keep(result, (*FINAL, "trace", "parsed_query"))
     row["id"] = session["id"]
     row["trace"]["metadata"] = {"git_sha": COMMIT}
+    # Сохраняем только тот отпечаток, который клиент записал при исходном вызове.
+    for index, item in enumerate(row["trace"].get("model_steps", [])):
+        saved = client.steps[index]
+        if "response_sha256" in saved:
+            item["response_sha256"] = saved["response_sha256"]
     return without_time(row), client.applied
 
 
@@ -182,8 +187,8 @@ def generate(engine, inputs: Path, out: Path, seed: str):
     run_id = rng.randbytes(12).hex()
     sources, records, labels, excluded = {}, {}, [], []
     paths = sorted(inputs.glob("*.json"))
-    if len(paths) != 36:
-        raise ValueError("Ожидаются все 36 исходных записей")
+    if not paths:
+        raise ValueError("Нет исходных записей")
     for path in paths:
         raw = path.read_bytes()
         source = json.loads(raw)

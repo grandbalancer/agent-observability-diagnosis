@@ -67,6 +67,12 @@ class RecordedClient:
             raise ValueError(f"Для нового входа {purpose} нужен новый ответ модели")
         step = "build_parse_prompt" if purpose == "query" else "build_answer_prompt"
         compare(step, f"/model_steps/{len(self.calls)}/input", saved["input"], incoming)
+        if "response_sha256" in saved:
+            digest = saved["response_sha256"]
+            if not isinstance(digest, str) or len(digest) != 64 or digest.strip("0123456789abcdef"):
+                raise ValueError("Неверная контрольная сумма ответа модели")
+            compare("parse_query" if purpose == "query" else "choose",
+                    f"/model_steps/{len(self.calls)}/output_sha256", saved["output_sha256"], digest)
         self.calls.append(purpose)
         if purpose == "choose" and self.change and "choose" in self.change:
             doc_id = self.change["choose"]
