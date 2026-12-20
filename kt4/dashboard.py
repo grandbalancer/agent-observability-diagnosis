@@ -15,7 +15,7 @@ from dotenv import load_dotenv
 from kt3.adapters.junkie_schema import TYPES
 from kt3.common import ROOT, jsonl, sha256
 from kt3.suite import case_file
-from kt3.score import percentile
+from kt3.score import consensus, percentile
 from kt4.restore_path import records
 
 
@@ -108,6 +108,9 @@ def indicators(rows) -> dict[str, str | int]:
     statuses = Counter(r["status"] for r in rows)
     if set(statuses) - {"confirmed", "probable", "unresolved"}:
         raise ValueError("В Langfuse встретился неизвестный статус разбора")
+    escalated = statuses["probable"] + statuses["unresolved"]
+    by_case = sum(consensus([r["diagnosis"] for r in group])["status"] != "confirmed"
+                  for group in cases.values())
     errors = sum(r["tool_errors"] for r in rows)
     stopped = sum("budget" in r["termination"] for r in rows)
     return {
@@ -123,9 +126,11 @@ def indicators(rows) -> dict[str, str | int]:
         "По расходу токенов, USD": f"{sum(r['usage_usd'] for r in rows):.6f}",
         "Резерв при ошибках, USD": f"{sum(r['reserved_usd'] for r in rows):.6f}",
         "Суммарная стоимость, USD": f"{stats['total_cost_usd']:.6f}",
-        "Отказ от диагноза (`unresolved`)": share(statuses["unresolved"], len(rows)),
-        "Эскалации инженеру (`probable`)": share(statuses["probable"], len(rows)),
         "Подтверждено (`confirmed`)": share(statuses["confirmed"], len(rows)),
+        "Предварительный вывод (`probable`)": share(statuses["probable"], len(rows)),
+        "Отказ от диагноза (`unresolved`)": share(statuses["unresolved"], len(rows)),
+        "Эскалации инженеру по запускам": share(escalated, len(rows)),
+        "Эскалации инженеру по консенсусу": share(by_case, len(cases)),
         "Остановки по бюджету": share(stopped, len(rows)),
         "Отказы диагноста (`service_error`)": share(sum(r["termination"] == "service_error" for r in rows), len(rows)),
         "Ошибки вызовов инструментов": share(errors, sum(steps)),
@@ -154,7 +159,9 @@ def replay_series(runs, root) -> tuple[list, list, list]:
 def predict(rules, runs, rule) -> tuple[str | None, str, str]:
     """Восстанавливаем диагноз на выбранных кейсах по наблюдениям и сериям подстановок."""
     if not rules["findings"]:
-        return None, "unresolved", "Недостающие поля " + ", ".join(rules["missing"])
+        missing = ", ".join(rules["missing"])
+        reason = "Недостающие поля " + missing if missing else "Нет нарушений и полного эталона"
+        return None, "unresolved", reason
     finding = rules["findings"][0]
     root = finding["step"]
     evidence = ", ".join(finding["reasons"])
@@ -179,22 +186,30 @@ def predict(rules, runs, rule) -> tuple[str | None, str, str]:
     return root, "confirmed" if confirmed else "probable", evidence
 
 
-def forecast(spans, rule) -> tuple[str | None, str | None, str, str]:
-    """Прогноз по выходам спанов: шаг, вид, статус и наблюдение.
+def forecast_clean(out, basis):
+    """Принятый эталон может проверять только часть запроса."""
+    if "complete_reference" not in out and "check_result" not in out:
+        # В первых прогонах проверку итога не записывали. Сохраняем исходный прогноз.
+        return None, "none", "probable", f"Принят эталон {basis}. В журнале нет проверки итога"
+    if not out.get("complete_reference", {}).get("complete"):
+        return None, None, "unresolved", f"Эталон {basis} проверяет только часть условий"
+    if not out.get("check_result", {}).get("correct"):
+        return None, None, "unresolved", f"Совпадение с эталоном {basis} не подтверждено"
+    return None, "none", "probable", f"Итог совпал с полным эталоном {basis}"
 
-    Если правила нарушений не нашли, смотрим принятый эталон итога: от модели (`check_reference`)
-    или из правил (`rules_reference`). Нет расхождений с ним — «сбоя нет» со статусом не выше probable.
-    """
-    out = {s["name"]: s["output"] for s in spans if s["output"] is not None}
+
+def forecast(spans, rule) -> tuple[str | None, str | None, str, str]:
+    """Восстанавливаем шаг, вид и статус по спанам до отчёта."""
+    out = {s["name"]: s["output"] for s in spans if s["name"] != "report" and s["output"] is not None}
     rules = out["rules"]
     runs = [s["output"] for s in spans if s["name"] == "replay" and s["output"] and "correct" in s["output"]]
     reference = next((out[name] for name in ("check_reference", "rules_reference")
                       if out.get(name, {}).get("basis")), None)
-    if not rules["findings"] and reference:
+    if not rules["findings"] and reference and not rules["missing"]:
         checked = out.get("rules_with_reference", rules)
         basis = {"model": "модели", "rules": "из правил"}.get(reference["basis"], reference["basis"])
         if not checked["findings"]:
-            return None, "none", "probable", f"Нарушений нет, итог совпал с эталоном {basis}"
+            return forecast_clean(out, basis)
         root, status, evidence = predict(checked, runs, rule)
         status = "probable" if reference["basis"] == "model" else status
         return root, TYPES.get(root), status, f"{evidence}. Эталон {basis}"
@@ -202,11 +217,37 @@ def forecast(spans, rule) -> tuple[str | None, str | None, str, str]:
     return root, TYPES.get(root), status, evidence
 
 
+def check_all(rows, observations) -> str:
+    """Сверяем прогноз с отчётом для каждого запуска сервиса, включая повторы."""
+    mismatches = []
+    checked = skipped = 0
+    for row in rows:
+        if row["mode"] != "service":
+            continue
+        spans, actual = observations(row)
+        if not any(s["name"] == "rules" and s["output"] is not None for s in spans):
+            skipped += 1
+            continue
+        predicted = forecast(spans, row["rule"])[:3]
+        if predicted != (actual["root_step"], actual["failure_type"], actual["status"]):
+            mismatches.append(row["case_id"])
+        checked += 1
+    if not checked:
+        return "Нет запусков сервиса с выходом правил."
+    text = f"Прогноз совпал с отчётом в {checked - len(mismatches)} из {checked} запусков сервиса."
+    if skipped:
+        text = f"В {checked} из {checked + skipped} запусков есть выход правил. " + text
+    if mismatches:
+        text += " Расхождения в " + ", ".join(sorted(set(mismatches))) + "."
+    return text
+
+
 def self_check(rows, expected, observations, link, examples=EXAMPLES) -> list[str]:
     cases = {r["case_id"]: r for r in rows if r["mode"] == "service" and r["repeat"] == 1}
     lines = ["## Проверка по шагам", "",
-             "Берём первый запуск сервиса. Для прогноза доступны только выходы `rules`, принятого эталона итога, `replay` "
-             "и пороги подтверждения. Шаг, вид сбоя и статус сверяем с отчётом после прогноза. "
+             check_all(rows, observations), "",
+             "В таблице показываем первый запуск сервиса. Восстанавливаем решение по выходам правил, эталону и повторам агента. "
+             "Если в журнале есть результат сверки с эталоном, учитываем его. Шаг, вид сбоя и статус сверяем с отчётом после прогноза. "
              "Отдельно сравниваем шаг и вид сбоя из отчёта с разметкой набора.", "",
              "| Кейс | Наблюдение | Прогноз | Отчёт | Проверка по разметке |",
              "|---|---|---|---|---|"]
@@ -241,7 +282,7 @@ def self_check(rows, expected, observations, link, examples=EXAMPLES) -> list[st
         lines.append(f"| {name} | {evidence} | {predicted} | {report} | "
                      f"{'верно' if correct else 'расхождение'} ({gold['root_step']}, {gold['failure_type']}) |")
     if not checked:
-        return ["Проверка по шагам недоступна, в прогоне нет выбранных разборов сервиса."]
+        return lines[:4] + ["В прогоне нет выбранных примеров."]
     predictions = checked - crashes
     outcome = f"Совпадений с отчётом {matches}/{predictions}" if predictions else "Прогнозов нет"
     if crashes:
@@ -282,8 +323,10 @@ def dashboard(client, name, summary, log=None, examples=EXAMPLES) -> str:
         fetched = {}
 
         def observations(row):
-            trace = client.get(f"{TRACES}/{row['analysis_id']}").raise_for_status().json()
-            fetched[row["analysis_id"]] = trace
+            key = row["analysis_id"]
+            if key not in fetched:
+                fetched[key] = client.get(f"{TRACES}/{key}").raise_for_status().json()
+            trace = fetched[key]
             return trace["observations"], trace["output"]
 
         def link(row):
@@ -311,6 +354,8 @@ def dashboard(client, name, summary, log=None, examples=EXAMPLES) -> str:
     for label in columns[0]:
         lines.append(f"| {label} | " + " | ".join(str(c[label]) for c in columns) + " |")
     lines += ["", f"Время до первого токена (TTFT), P50 и P95 неприменимы. {ttft}", "",
+              "Инженеру передаём предварительные выводы и разборы без диагноза. Отказы диагноста уже входят в число разборов без диагноза. "
+              "По консенсусу считаем одно решение на кейс. Если ни один вывод не набрал большинства, кейс тоже уходит инженеру.", "",
               "Статусы и остановки считаем от числа разборов. Знаменатель для ошибок инструментов "
               "включает все вызовы `Runtime.call`, в том числе обращения к модели. "
               "Повторы агента включают неудачные попытки. Стоимость рассчитана по ставкам конфигурации. В итог входит резерв за вызовы без данных о расходе.", "",

@@ -9,7 +9,7 @@ import httpx
 from dotenv import dotenv_values
 
 from kt3.common import ROOT
-from kt4.dashboard import EXAMPLES, forecast, indicators, read_traces, validate
+from kt4.dashboard import EXAMPLES, check_all, forecast, indicators, read_traces, validate
 from kt4.restore_path import records
 from kt4.upload import uid
 
@@ -95,7 +95,12 @@ def dataset(results: Path, log: str, examples, client: httpx.Client | None):
     groups, expected = validate(rows, summary)
     gold = {case: [g["root_step"], g["failure_type"]] for case, g in expected.items()
             if g["score_type_step"] and g["failure_type"] != "none"}
-    result = {"gold": gold}
+
+    def observations(row):
+        record = logs[row["analysis_id"]]
+        return record["spans"], record["output"]
+
+    result = {"gold": gold, "all_checks": check_all(rows, observations)}
     for mode in sorted(groups):
         group = groups[mode]
         group.sort(key=lambda r: (r["case_id"], r["repeat"]))

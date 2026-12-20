@@ -2,7 +2,8 @@ const $ = selector => document.querySelector(selector)
 const all = selector => [...document.querySelectorAll(selector)]
 const data = JSON.parse($('#data').textContent)
 const modes = {baseline:'B0', hypotheses:'Гипотезы', service:'Сервис'}
-const statuses = {confirmed:'Подтверждено', probable:'Нужна проверка', unresolved:'Без диагноза'}
+const statuses = {confirmed:'Подтверждено', probable:'Предварительно', unresolved:'Без диагноза'}
+const escalated = r => r.status==='probable' || r.status==='unresolved'
 const kinds = {retrieval:'Поиск', tool:'Инструмент', prompt:'Промпт', model:'Модель', none:'Нет сбоя'}
 const labels = ['P50','P95','Максимум']
 const pageSize = 12
@@ -79,15 +80,17 @@ function drawChart() {
 
 function drawStatuses() {
   $('#total').textContent = num(runs.length)+' разборов'
-  $('#scope').textContent = `${groups.length} кейса × ${groups[0].length} повтора`
+  $('#scope').textContent = `Кейсов ${groups.length}, повторов ${groups[0].length}`
   $('#map').innerHTML = groups.map((group,i) =>
     `<button data-group="${i}" data-id="${group[0].analysis_id}" aria-label="${group[0].case_id}  ${group.map(r => statuses[r.status]).join(', ')}">
       ${group.map(r => `<i data-id="${r.analysis_id}" class="${r.status}"></i>`).join('')}
     </button>`).join('')
-  $('#statuses').innerHTML = Object.entries(statuses).map(([status,name]) => {
+  const toReview = runs.filter(escalated).length
+  $('#statuses').innerHTML = Object.keys(statuses).map(status => {
     const n = runs.filter(r => r.status===status).length
     return `<button data-status="${status}">${statusText(status)}<b>${n}</b><span>${pct(n,runs.length)}</span></button>`
-  }).join('')
+  }).join('') + `<button data-status="escalated" title="Предварительные выводы и разборы без диагноза">
+    <span>Всего инженеру</span><b>${toReview}</b><span>${pct(toReview,runs.length)}</span></button>`
 }
 
 function drawRail() {
@@ -113,6 +116,8 @@ function filterRuns() {
   filtered = runs.filter(r => {
     if (q && ![r.case_id,r.step,r.trace_id,r.analysis_id].join(' ').toLowerCase().includes(q)) return false
     if (filter==='mismatch') return miss(r)
+    if (filter==='escalated') return escalated(r)
+    if (filter==='service_error') return r.termination==='service_error'
     if (filter==='errors') return r.tool_errors>0
     if (filter==='tail') return r.duration_ms>threshold
     return filter==='all' || filter===r.status
@@ -181,6 +186,7 @@ function showRun(id) {
       <button aria-label="Закрыть" id="close">×</button></div>
     <div class="detail">
       <div class="row report">${statusText(r.status)} <div>${diagnosis(r.step,r.kind)}</div></div>
+      ${r.termination==='service_error' ? '<p class="bad">Ошибка диагноста. Разбор передан инженеру.</p>' : ''}
       <small>${expected}</small>
       <div class="repeat">${buttons.join('')}</div>
       <div class="facts">
@@ -226,6 +232,7 @@ function compare() {
     </table></div>
     <div class="notes">
       <p>В M1 входят кейсы с размеченной парой «шаг и вид сбоя». Для консенсуса берём совпавший диагноз хотя бы в двух повторах. Разброс равен разнице между лучшим и худшим результатом.</p>
+      <p>Инженеру передаём предварительные выводы и разборы без диагноза, включая ошибки диагноста. По консенсусу считаем одно решение на кейс. Если ни один вывод не набрал большинства, кейс тоже уходит инженеру.</p>
       <p>P50 и P95 до первого токена (TTFT) неприменимы. ${ttft} Полное время (E2E) измеряем от приёма заявки до готовности отчёта. Для трёх повторов считаем время от старта первого до конца последнего.</p>
       <p>В числе вызовов учитываем и обращения к модели. Стоимость рассчитываем по тарифам прогона. Если расход токенов неизвестен, в сумму входит резерв.</p>
     </div>`
@@ -253,7 +260,8 @@ function check() {
       <td class="${ok?'':'bad'}">${ok?'Верно':diagnosis(...gold)}</td></tr>`
   })
   $('#check').innerHTML = `<div class="notes">
-    <p>Для первого повтора сервиса восстанавливаем диагноз по выходам <code>rules</code>, принятого эталона итога и <code>replay</code>. С отчётом сверяем шаг, вид сбоя и статус. С разметкой ${suite} сравниваем шаг и вид сбоя из отчёта.</p>
+    <p>${esc(data[source].all_checks)}</p>
+    <p>Диагноз восстанавливаем по выходам правил, проверке эталона и повторам агента. С отчётом сверяем шаг, вид сбоя и статус. В таблице показываем первый запуск выбранных примеров. С разметкой ${suite} сравниваем шаг и вид сбоя из отчёта.</p>
     <h2>Совпало с отчётом ${matches}/${checks.length-failures}, с разметкой ${correct}/${checks.length}</h2>
     ${failures ? `<p>Отказов до прогноза ${failures}. Учитываем их только при сравнении с разметкой.</p>` : ''}</div>
     <div class="panel scroll"><table class="checks"><thead><tr><th>Кейс</th><th>Наблюдение</th>
