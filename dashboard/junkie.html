@@ -1,0 +1,667 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">
+<title>Разбор поиска</title>
+<style>*{box-sizing:border-box}
+:root{--ink:#20211f;--muted:#63655f;--line:#dfdfdc;--pale:#f5f5f2;--bad:#a53822;--good:#23634e;--mono:"SFMono-Regular",Menlo,Consolas,monospace}
+body{margin:0;font:15px/1.45 "Helvetica Neue",Arial,sans-serif;background:#f8f8f6;color:var(--ink);font-variant-numeric:tabular-nums}
+button,a,select{color:inherit;font:inherit;cursor:pointer;touch-action:manipulation}
+button,select{border:0;background:transparent;padding:0}
+a{text-decoration:none}
+button:hover,a:hover{color:#121310}
+:focus-visible{outline:2px solid #a53822;outline-offset:3px}
+p,h1,h2,h3,pre,figure,dl,dd{margin:0}
+h1,h2,h3{font-weight:600;line-height:1.3}
+h1{font-size:30px;letter-spacing:-.85px}
+h2{font-size:18px;letter-spacing:-.35px}
+h3{font-size:15px}
+code,pre,.mono{font:13px/1.5 var(--mono);overflow-wrap:anywhere}
+small,.muted{font-size:13px;color:var(--muted)}
+.wrap{width:min(1220px,92%);margin:auto}
+header{background:white;border-bottom:1px solid var(--line)}
+.bar,nav,.line,.head,.chooser,.seg,.toggle,.cells,.legend,.sample{display:flex;align-items:center}
+.bar,.line,.head,.chooser{justify-content:space-between;gap:16px}
+.bar{height:61px}
+nav{height:100%;gap:28px}
+nav>a{height:100%;border-bottom:2px solid transparent;display:flex;align-items:center;font-weight:500;color:var(--muted);padding-top:2px;font-size:14px}
+nav a[aria-current]{border-color:currentColor;color:#151614}
+.method,.link{font-size:14px;font-weight:500}
+.method span,.link span{margin-left:3px}
+.link{text-decoration:underline;text-decoration-color:#adada7;text-underline-offset:3px}
+.link:hover{text-decoration-color:#333}
+main{padding-block:21px 25px}
+.chooser{margin-bottom:21px}
+.seg{background:white;padding:3px;border-radius:6px;border:1px solid #d9d9d5;gap:3px;box-shadow:0 1px 1px #22220605}
+.seg a,.seg button{font-size:14px;line-height:31px;font-weight:500;white-space:nowrap;padding:0 13px;border-radius:4px;color:#565751}
+.seg [aria-current],.seg [aria-pressed=true]{background:#252624;color:white}
+.seg :is(button,a):not([aria-current]):not([aria-pressed=true]):hover{background:#f3f3ef}
+.seg a b{font-size:13px;margin-right:6px;font-weight:500;opacity:.84}
+.toggle{gap:10px}
+.toggle>span,.eyebrow{font-size:14px;color:var(--muted)}
+.intro{margin:0 0 19px}
+.intro p{margin-top:5px;color:#52534e;font-size:15px}
+.panel{background:white;border:1px solid var(--line);border-radius:7px;overflow:hidden;box-shadow:0 1px 3px #25252505}
+.split{display:grid;grid-template-columns:minmax(0,1.08fr) minmax(0,1fr)}
+.split>div,.half{min-width:0}
+.split>div+div,.split>.half+.half{border-left:1px solid var(--line)}
+.head{padding:18px 23px}
+.head small{text-align:right}
+.snap{font-size:12px;color:var(--muted);font-family:var(--mono)}
+tr,td,th{text-align:left}
+.step{padding:12px 23px;display:grid;align-items:center;grid-template-columns:25px 128px minmax(0,1fr) 14px;gap:12px;text-align:left;width:100%;border-top:1px solid #ececea;min-height:65px;position:relative}
+.step:hover{background:#f7f7f4}
+.step b{display:block;font-size:14px;font-weight:500}
+.step code{display:block;font-size:13px}
+.step .no{display:grid;place-items:center;border:1px solid #ccccca;border-radius:50%;height:25px;width:25px;font-size:12px;color:#555651;background:white;z-index:1}
+.step .desc{display:block;min-width:0}
+.step small{font-size:12px;display:block;margin-top:2px}
+.step .chev{font-size:21px;color:#8b8c86}
+.step:not(:last-child):after{content:"";position:absolute;left:35px;top:50%;height:100%;border-left:1px solid #d9d9d5}
+.step .desc code+code{margin-top:2px}
+.step.key .no{background:#30312f;color:#fff;border-color:#30312f}
+.trace{display:flex;flex-direction:column}
+.trace-meta{overflow-wrap:anywhere;padding:15px 23px;display:flex;flex-wrap:wrap;gap:6px;color:var(--muted);font-size:12px;align-items:center;margin-top:auto;border-top:1px solid #ececea}
+.trace-meta code{font-size:12px}
+.replay{padding:18px 23px;display:flex;flex-direction:column;gap:14px;min-height:330px}
+.replay h2{font-size:18px}
+.field{display:flex;flex-wrap:wrap;align-items:center;gap:10px;background:var(--pale);border-radius:4px;padding:11px 13px}
+.field code{font-size:14px}
+.field strong{font-family:var(--mono);font-size:14px;font-weight:600}
+.arrow{font-weight:400;color:#787974}
+.why{font-size:14.5px;line-height:1.48}
+.match{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));border-block:1px solid var(--line);padding-block:12px}
+.match>div{padding-right:10px}
+.match>div+div{padding-left:19px;padding-right:0;border-left:1px solid var(--line)}
+.match small,.match code{display:block}
+.match b{display:block;font-family:var(--mono);font-size:17px;line-height:1.45;font-weight:500;margin:4px 0}
+.match code{font-size:13px}
+.bad{color:var(--bad)}
+.good{color:var(--good)}
+.replayFoot{margin-top:auto}
+.replayFoot .line{gap:5px;flex-wrap:wrap}
+.subtext{font-size:13px;color:var(--muted);line-height:1.55}
+.warning{padding:9px 13px;border-left:2px solid #b5422a;background:#fff7f4;font-size:14px}
+.warning code{font-size:13px}
+.strip{display:grid;grid-template-columns:repeat(4,minmax(0,1fr)) auto;padding:17px 0;border-top:1px solid var(--line);align-items:center;background:#fdfdfc}
+.strip>div{padding-inline:23px}
+.strip>div+div{border-left:1px solid var(--line)}
+.strip b{display:block;font-size:21px;line-height:1.35;font-weight:500;letter-spacing:-.4px;margin-top:2px}
+.strip small{display:block}
+.strip a{margin:0 24px}
+.foot{display:flex;justify-content:space-between;align-items:baseline;gap:14px;flex-wrap:wrap;color:var(--muted);font-size:13px;padding:15px 1px 0}
+.foot code{font-size:12px}
+.score{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr)}
+.score>section{padding:19px 23px;min-width:0}
+.score>section+section{border-left:1px solid var(--line)}
+.barRow{display:grid;grid-template-columns:132px 1fr auto;gap:14px;align-items:center;margin-top:17px;font-size:14px}
+.barRow b{font-size:15px;font-weight:500}
+.rail{height:13px;background:#ecece8;border-radius:2px;overflow:hidden;display:flex}
+.rail i,.legend i{background:#4a4b48}
+.rail .extra,.legend .extra{background:var(--good)}
+.legend{margin-top:16px;gap:18px;flex-wrap:wrap}
+.legend small{display:flex;gap:7px;align-items:center}
+.legend i{display:block;height:10px;width:10px;border-radius:1px}
+.legend .remain{background:#e9e9e6;border:1px solid #dadad7}
+.control{border-top:1px solid var(--line);padding:15px 23px}
+.control h3{margin-bottom:3px}
+.control p{font-size:14px}
+.advance{display:grid;grid-template-columns:1.15fr 1fr;gap:0}
+.advance>section:nth-child(2){border-left:1px solid var(--line)}
+.advance .head{padding-block:16px}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{padding:11px 13px;border-top:1px solid #e8e8e4;font-weight:400;white-space:nowrap}
+th{background:#f8f8f6;color:var(--muted);font-size:12px;font-weight:500}
+td:first-child,th:first-child{padding-left:23px}
+td:last-child,th:last-child{padding-right:23px}
+td:not(:first-child),th:not(:first-child){text-align:right}
+td a{font-weight:500;text-decoration:underline;text-underline-offset:3px;text-decoration-color:#bebfbb}
+.compact{border-top:1px solid var(--line)}
+.compact .head{padding-block:17px}
+.compact td,.compact th{padding-block:9px}
+.compact tr:last-child td{font-weight:500}
+.kpis{display:grid;grid-template-columns:1fr 1fr;gap:15px 20px}
+.kpis b{display:block;font-size:22px;font-weight:500;line-height:1.3}
+.kpis small{font-size:13px}
+.metricsFoot{margin:12px 0 0;font-size:13px;color:var(--muted)}
+.scroll{overflow-x:auto;min-width:0}
+.codePanel{padding:20px 23px}
+.codePanel+.codePanel{border-top:1px solid var(--line)}
+.codePanel p{margin:7px 0 12px;max-width:980px;font-size:14px}
+.source{display:block;background:#f6f6f4;white-space:pre-wrap;overflow-wrap:anywhere;border-radius:5px;padding:13px 16px;color:#272923;line-height:1.6;font-size:13px;tab-size:4}
+.add{display:block;background:#e6efe9;color:#1c513d;margin-inline:-16px;padding-inline:16px}
+.file{font:12px var(--mono);color:var(--muted)}
+.codePanel h3{margin:17px 0 8px;font-size:14px}
+dialog{color:inherit;background:white;box-shadow:0 18px 100px #25252236;border:none;border-radius:8px;max-height:92dvh;padding:0;width:min(660px,94vw)}
+dialog::backdrop{background:#17181465}
+body:has(dialog[open]){overflow:hidden}
+dialog .head{border-bottom:1px solid var(--line);position:sticky;top:0;background:white;z-index:1}
+.close{font-size:28px;line-height:1;color:#62635e}
+#detailBody{padding:18px 23px 23px}
+#detailBody h3{margin:16px 0 6px}
+#detailBody h3:first-child{margin-top:0}
+#detailBody p{margin-block:7px;font-size:14px;line-height:1.6}
+#detailBody dl{margin-top:12px}
+#detailBody dl>div{display:grid;grid-template-columns:42% 58%;padding:10px 0;border-top:1px solid #e9e9e6;gap:0;font:13px/1.55 var(--mono);overflow-wrap:anywhere}
+#detailBody dt{color:var(--muted);padding-right:10px}
+#detailBody .foot{font-size:12px}
+@media(max-width:1150px){
+.wrap{width:95%}
+.step{grid-template-columns:25px 110px minmax(0,1fr) 12px;gap:9px}
+.step small{font-size:11px}
+.seg a,.seg button{padding-inline:9px;font-size:13px}
+.strip>div{padding-inline:16px}
+th,td{padding-inline:8px}
+}
+@media(max-width:990px){
+.split,.advance,.score{grid-template-columns:1fr}
+.split>div+div,.advance>section:nth-child(2),.score>section+section{border-left:none;border-top:1px solid var(--line)}
+.replay{min-height:0}
+.chooser{flex-wrap:wrap;gap:10px}
+.strip{grid-template-columns:1fr 1fr 1fr 1fr;gap:14px 0}
+.strip a{grid-column:1/-1;justify-self:start;margin-inline:16px}
+.strip b{font-size:19px}
+.advance section{min-width:0}
+.seg{max-width:100%;flex-wrap:wrap}
+}
+@media(max-width:680px){
+.wrap{width:94%}
+.bar{height:auto;min-height:53px;gap:5px;flex-wrap:wrap}
+nav{gap:16px;height:49px}
+nav>a,.method{font-size:13px}
+.method{padding-bottom:9px}
+main{padding-top:14px}
+.chooser{margin-bottom:15px}
+h1{font-size:23px;letter-spacing:-.4px}
+.intro p{font-size:14px}
+.head,.replay,.codePanel,.score>section,.control,#detailBody{padding:15px}
+.head,.line{flex-wrap:wrap;gap:7px}
+.step{padding:10px 15px;grid-template-columns:25px minmax(0,1fr) 12px;gap:3px 10px;min-height:63px}
+.step .no{grid-row:1/3}
+.step .desc{grid-column:2}
+.step .chev{grid-column:3;grid-row:1/3}
+.step b,.step small{display:inline-block;margin-right:10px}
+.step:not(:last-child):after{left:27px}
+.step code,.match code{font-size:12px}
+.strip{grid-template-columns:1fr 1fr}
+.strip>div:nth-child(3){border-left:none}
+.strip small{font-size:12px}
+.match>div+div{padding-left:12px}
+.match b{font-size:15px}
+.trace-meta{padding-inline:15px}
+.barRow{grid-template-columns:96px minmax(0,1fr) auto;gap:9px;font-size:13px}
+.barRow b{font-size:13px}
+.legend{gap:9px}
+.source{font-size:12px}
+.foot{gap:7px}
+.seg a b{margin-right:4px;font-size:12px}
+.seg a,.seg button{line-height:30px;padding-inline:8px}
+#detailBody dl>div{grid-template-columns:1fr;gap:4px}
+}
+
+@media(min-width:1120px) and (max-height:800px){
+ main{padding-block:17px 13px}
+ .chooser{margin-bottom:17px}
+ .intro{margin-bottom:16px}
+ .codePanel{padding-block:13px}
+ .codePanel p{margin-block:5px 9px}
+ .codePanel h3{margin-block:11px 6px}
+ .source{padding-block:10px;line-height:1.53}
+ .step{min-height:61px;padding-block:10px}
+ .trace-meta{padding-block:12px}
+ .strip{padding-block:15px}
+ .foot{padding-top:12px}
+}
+@media(min-width:991px){
+ .advance .head{min-height:70px}
+ .advance table tbody tr:last-child td{height:44px}
+}
+
+.shortLabel{display:none}
+.statsRow{border-top:0;border-bottom:1px solid var(--line);grid-template-columns:repeat(4,minmax(0,1fr))}
+.studySplit{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.12fr)}
+.studySplit section{min-width:0}
+.studySplit section+section{border-left:1px solid var(--line)}
+.studySplit .head{padding-block:14px}
+.studySplit th,.studySplit td,.audit th,.audit td{padding-block:7px}
+.studySplit th,.studySplit td{padding-inline:10px}
+.studySplit th:first-child,.studySplit td:first-child{padding-left:23px}
+.studySplit th:last-child,.studySplit td:last-child{padding-right:23px}
+.studySplit tr[data-row]{cursor:pointer}
+.studySplit tr[data-row]:hover{background:#f7f7f4}
+.studySplit tr.picked{background:#f2f2ef;box-shadow:inset 3px 0 #262724}
+.studySplit tr.picked a{text-decoration:none;font-weight:600}
+.studySplit tr[data-row]:not(.picked) td:first-child a:hover{text-decoration-color:#262724}
+.reading{padding:15px 23px}
+.reading .question{font-size:15px;line-height:1.5;margin-block:13px}
+.docLine{border-top:1px solid #e7e7e4;padding:9px 0}
+.docLine>div{display:flex;align-items:center;gap:7px 15px;flex-wrap:wrap;margin-top:3px}
+.docLine .good,.docLine .bad{font-weight:600}
+.outcomeText{padding:11px 14px;background:#f4f6f3;border-left:2px solid #38735d;font-size:14px;margin-top:6px;line-height:1.45}
+.outcomeText.issue{border-color:#aa3923;background:#fbf5f2}
+.boxNote{font-size:14px;color:#53544f;padding:15px 23px;border-top:1px solid #eaeae7}
+.hist .boxNote{padding:12px 0 0}
+.hist td,.hist th,.hist td:first-child,.hist td:last-child,.hist th:first-child,.hist th:last-child{padding-inline:6px;font-size:13px}
+.hist td code{font-size:12px}
+.audit{margin-top:14px}
+.audit th,.audit td{padding-inline:9px;font-size:13px}
+.audit th:first-child,.audit td:first-child{padding-left:8px}
+.audit th:last-child,.audit td:last-child{padding-right:8px}
+.audit td code{font-size:12px}
+.audit thead{position:sticky;top:0}
+@media(max-width:1100px){
+ .studySplit{grid-template-columns:1fr 1.1fr}
+ .studySplit .head,.reading{padding:14px}
+ .studySplit th,.studySplit td{padding-inline:8px}
+ .studySplit th:first-child,.studySplit td:first-child{padding-left:14px}
+ .studySplit th:last-child,.studySplit td:last-child{padding-right:14px}
+}
+@media(max-width:990px){
+ .studySplit{grid-template-columns:1fr}
+ .studySplit section+section{border-left:0;border-top:1px solid var(--line)}
+ .studyPanel .strip{grid-template-columns:1fr 1fr}
+ .statsRow>div:nth-child(3){border-left:0}
+ .statsRow b{font-size:19px}
+}
+@media(max-width:680px){
+ nav{width:100%;gap:5px;justify-content:space-between}
+ nav>a{font-size:12px;text-align:center;justify-content:center}
+ .shortLabel{display:inline}.fullLabel{display:none}
+ .studies{width:100%;justify-content:space-between}
+ .studies a{flex:1;text-align:center}
+ .statsRow>div{padding-inline:13px}
+ .statsRow{align-items:start}
+ .statsRow small{min-height:34px}
+ .statsRow b{font-size:18px}
+ .studySplit th,.studySplit td{padding-inline:5px;font-size:12px}
+ .studySplit td code{font-size:11px}
+ .studySplit th{white-space:normal;font-size:11px}
+ .studySplit th:first-child,.studySplit td:first-child{padding-left:10px}
+ .studySplit th:last-child,.studySplit td:last-child{padding-right:10px}
+ .studySplit .head h2{font-size:16px}
+ .studySplit .head .link{font-size:13px}
+ .studySplit .boxNote{padding:11px 14px}
+ .studyPanel .control .line{gap:7px;margin-bottom:5px}
+ .studyPanel .hist td:first-child{white-space:normal}
+ .studyPanel .hist td{padding-inline:4px}
+ .hist .boxNote{padding:10px 0 0}
+ .docLine>div{gap:5px 10px}
+ .studySplit .reading .question{font-size:14px}
+ .outcomeText{font-size:14px}
+ .audit td{padding-inline:5px}
+}
+
+.reading{scroll-margin-top:13px}
+</style>
+</head>
+<body>
+<header><div class="wrap bar">
+<nav aria-label="Разделы"><a id="traceLink" href="#E119">Разбор запроса</a><a id="resultsLink" href="#results">Результаты</a><a id="patchLink" href="#patch">Правки в коде</a><a id="studyLink" href="#transfer">Новые вопросы</a></nav>
+<button class="method" aria-haspopup="dialog" id="about">Как проверяли <span aria-hidden="true">↗</span></button>
+</div></header>
+<main id="main" class="wrap"></main>
+<dialog aria-labelledby="detail"><div class="head"><h2 id="detail"></h2><button class="close" aria-label="Закрыть">×</button></div><div id="detailBody"></div></dialog>
+<script type="application/json" id="data">{"cases":{"E119":[{"id":"E119","tid":"03d1d667a9754a0a928ef36e82a5d34f","num":1,"question":"SimpleVLA-R.pdf","date":"2026-10-24T12:00:00+03:00","tz":"Europe/Moscow","plan":"565e3731a7773b72","verify":true,"open":false,"filename":"SimpleVLA-R.pdf","type":null,"format":"pdf","day":null,"terms":"","translation":null,"calls":[{"name":"search_documents","span":"9cf9762be173885d","matched":0,"filtered":0,"docs":[],"fallback":false,"terms":"","filename":"SimpleVLA-R.pdf"},{"name":"search_documents","span":"db4de8e0c1271d7e","matched":1,"filtered":39,"docs":["doc_005"],"fallback":true,"terms":"\"SimpleVLA-R.pdf\""}],"select":{"span":"87bcd9bfceeb5e35","action":"no_result"},"original":{"action":"no_result","docs":[],"model":["query","choose"],"tools":["search_documents","search_documents"]},"after":{"action":"search","docs":["doc_005"],"model":["query"],"tools":["search_documents","search_documents"],"date":null},"ok":false,"good":true,"control":null,"gold":["doc_005"],"expect":"search","rule":"filename","snippet":false},{"id":"E119","tid":"a310a7d76906ca0e7f3d2fcb629d39c6","num":2,"question":"SimpleVLA-R.pdf","date":"2026-10-24T12:00:00+03:00","tz":"Europe/Moscow","plan":"6fa3cbf557075f9c","verify":true,"open":true,"filename":"SimpleVLA-R.pdf","type":null,"format":"pdf","day":null,"terms":"","translation":null,"calls":[{"name":"search_documents","span":"93e32e461be1ae0e","matched":0,"filtered":0,"docs":[],"fallback":false,"terms":"","filename":"SimpleVLA-R.pdf"},{"name":"search_documents","span":"d6703319cdf350f5","matched":1,"filtered":39,"docs":["doc_005"],"fallback":true,"terms":"\"SimpleVLA-R.pdf\""}],"select":{"span":"727b0bec9a066c04","action":"no_result"},"original":{"action":"no_result","docs":[],"model":["query","choose"],"tools":["search_documents","search_documents"]},"after":{"action":"search","docs":["doc_005"],"model":["query"],"tools":["search_documents","search_documents","get_document"],"date":null},"ok":false,"good":true,"control":null,"gold":["doc_005"],"expect":"search","rule":"filename","snippet":false},{"id":"E119","tid":"04784566e7b445ecdfde2efb78cde342","num":3,"question":"SimpleVLA-R.pdf","date":"2026-10-24T12:00:00+03:00","tz":"Europe/Moscow","plan":"b4d2188d9139c945","verify":true,"open":true,"filename":"SimpleVLA-R.pdf","type":null,"format":null,"day":null,"terms":"","translation":null,"calls":[{"name":"search_documents","span":"9ad98f2cd7621dd8","matched":0,"filtered":0,"docs":[],"fallback":false,"terms":"","filename":"SimpleVLA-R.pdf"},{"name":"search_documents","span":"2d4cbd07901dfc1d","matched":1,"filtered":82,"docs":["doc_005"],"fallback":true,"terms":"\"SimpleVLA-R.pdf\""}],"select":{"span":"717096676bb7ac55","action":"no_result"},"original":{"action":"no_result","docs":[],"model":["query","choose"],"tools":["search_documents","search_documents"]},"after":{"action":"search","docs":["doc_005"],"model":["query"],"tools":["search_documents","search_documents","get_document"],"date":null},"ok":false,"good":true,"control":null,"gold":["doc_005"],"expect":"search","rule":"filename","snippet":false}],"E114":[{"id":"E114","tid":"6773acdbf2b1f45875a26614996a7b6c","num":1,"question":"pdf из загрузок 15 октября","date":"2026-10-24T12:00:00+03:00","tz":"Europe/Moscow","plan":"1c13bd104acd0da8","verify":false,"open":false,"filename":null,"type":null,"format":"pdf","day":{"gte":"2025-10-15","lt":"2025-10-16"},"terms":"","translation":null,"calls":[{"name":"search_documents","span":"55c7eb0fac0d52b7","matched":0,"filtered":0,"docs":[],"fallback":false,"terms":"","day":{"gte":"2025-10-15","lt":"2025-10-16"}}],"select":null,"original":{"action":"no_result","docs":[],"model":["query"],"tools":["search_documents"]},"after":{"action":"search","docs":["doc_002","doc_003","doc_004"],"model":["query"],"tools":["search_documents"],"date":{"gte":"2026-10-15","lt":"2026-10-16"}},"ok":false,"good":true,"control":null,"gold":["doc_002","doc_003","doc_004"],"expect":"search","rule":"year","snippet":false},{"id":"E114","tid":"a73dc25108a98eb7ff60a4b649393e26","num":2,"question":"pdf из загрузок 15 октября","date":"2026-10-24T12:00:00+03:00","tz":"Europe/Moscow","plan":"c78f535699033993","verify":false,"open":false,"filename":null,"type":null,"format":"pdf","day":{"gte":"2025-10-15","lt":"2025-10-16"},"terms":"","translation":null,"calls":[{"name":"search_documents","span":"d63a6fb3a0a86c7d","matched":0,"filtered":0,"docs":[],"fallback":false,"terms":"","day":{"gte":"2025-10-15","lt":"2025-10-16"}}],"select":null,"original":{"action":"no_result","docs":[],"model":["query"],"tools":["search_documents"]},"after":{"action":"search","docs":["doc_002","doc_003","doc_004"],"model":["query"],"tools":["search_documents"],"date":{"gte":"2026-10-15","lt":"2026-10-16"}},"ok":false,"good":true,"control":null,"gold":["doc_002","doc_003","doc_004"],"expect":"search","rule":"year","snippet":false},{"id":"E114","tid":"301d467057209f5207f2a4c75c99d2bb","num":3,"question":"pdf из загрузок 15 октября","date":"2026-10-24T12:00:00+03:00","tz":"Europe/Moscow","plan":"24606253b924fc31","verify":false,"open":false,"filename":null,"type":null,"format":"pdf","day":{"gte":"2025-10-15","lt":"2025-10-16"},"terms":"","translation":null,"calls":[{"name":"search_documents","span":"67def3995199eef7","matched":0,"filtered":0,"docs":[],"fallback":false,"terms":"","day":{"gte":"2025-10-15","lt":"2025-10-16"}}],"select":null,"original":{"action":"no_result","docs":[],"model":["query"],"tools":["search_documents"]},"after":{"action":"search","docs":["doc_002","doc_003","doc_004"],"model":["query"],"tools":["search_documents"],"date":{"gte":"2026-10-15","lt":"2026-10-16"}},"ok":false,"good":true,"control":null,"gold":["doc_002","doc_003","doc_004"],"expect":"search","rule":"year","snippet":false}],"E122":[{"id":"E122","tid":"a09f276c4823c75d5ed3b704d419e4d1","num":1,"question":"изменить учетные даные заявление","date":"2026-10-24T12:00:00+03:00","tz":"Europe/Moscow","plan":"ae09c4e04883b564","verify":true,"open":false,"filename":null,"type":"application_form","format":null,"day":null,"terms":"изменение учетных данных заявление","translation":"change account data application form","calls":[{"name":"search_documents","span":"ba2c75af06a980c6","matched":3,"filtered":3,"docs":["doc_006","doc_008","doc_007"],"fallback":false,"terms":"изменение учетных данных заявление"},{"name":"search_documents","span":"886bdde205e86ff7","matched":1,"filtered":3,"docs":["doc_006"],"fallback":false,"terms":"change account data application form"}],"select":{"span":"4ceb65f5f17b9062","action":"no_result"},"original":{"action":"no_result","docs":[],"model":["query","choose"],"tools":["search_documents","search_documents"]},"after":{"action":"search","docs":["doc_006","doc_008","doc_007"],"model":["query"],"tools":["search_documents","search_documents"],"date":null},"ok":false,"good":true,"control":null,"gold":["doc_006"],"expect":"search","rule":"application_form","snippet":false},{"id":"E122","tid":"ffd03d10b314508c350a2967ca11f11c","num":2,"question":"изменить учетные даные заявление","date":"2026-10-24T12:00:00+03:00","tz":"Europe/Moscow","plan":"6a6d5736bd707f89","verify":true,"open":false,"filename":null,"type":"application_form","format":null,"day":null,"terms":"изменение учетных данных заявление","translation":"change account data application form request","calls":[{"name":"search_documents","span":"0158867075a8f764","matched":3,"filtered":3,"docs":["doc_006","doc_008","doc_007"],"fallback":false,"terms":"изменение учетных данных заявление"},{"name":"search_documents","span":"ce7e1fe4202771de","matched":1,"filtered":3,"docs":["doc_006"],"fallback":false,"terms":"change account data application form request"}],"select":{"span":"a6bca6ec2efa1451","action":"no_result"},"original":{"action":"no_result","docs":[],"model":["query","choose"],"tools":["search_documents","search_documents"]},"after":{"action":"search","docs":["doc_006","doc_008","doc_007"],"model":["query"],"tools":["search_documents","search_documents"],"date":null},"ok":false,"good":true,"control":null,"gold":["doc_006"],"expect":"search","rule":"application_form","snippet":false},{"id":"E122","tid":"7d96965de2a74601a451fb923191c559","num":3,"question":"изменить учетные даные заявление","date":"2026-10-24T12:00:00+03:00","tz":"Europe/Moscow","plan":"70d74288eba65219","verify":false,"open":false,"filename":null,"type":"application_form","format":null,"day":null,"terms":"изменение учетных данных заявление","translation":"account credentials change application form","calls":[{"name":"search_documents","span":"842922194d448a39","matched":3,"filtered":3,"docs":["doc_006","doc_008","doc_007"],"fallback":false,"terms":"изменение учетных данных заявление"},{"name":"search_documents","span":"737fff31b6bf8ac0","matched":1,"filtered":3,"docs":["doc_006"],"fallback":false,"terms":"account credentials change application form"}],"select":null,"original":{"action":"search","docs":["doc_006","doc_008","doc_007"],"model":["query"],"tools":["search_documents","search_documents"]},"after":{"action":"search","docs":["doc_006","doc_008","doc_007"],"model":["query"],"tools":["search_documents","search_documents"],"date":null},"ok":true,"good":true,"control":null,"gold":["doc_006"],"expect":"search","rule":null,"snippet":false}],"E20":[{"id":"E20","tid":"3b5f7eee70df799065c20b2867250a78","num":1,"question":"elective replacement form","date":"2026-10-24T12:00:00+03:00","tz":"Europe/Moscow","plan":"a95261610c7ff235","verify":true,"open":false,"filename":null,"type":"application_form","format":null,"day":null,"terms":"elective replacement form","translation":"бланк заявления замена электива выбор дисциплины","calls":[{"name":"search_documents","span":"0ff2a60434a98bab","matched":0,"filtered":3,"docs":[],"fallback":false,"terms":"elective replacement form"},{"name":"search_documents","span":"08c79deb43f1abe3","matched":1,"filtered":3,"docs":["doc_007"],"fallback":false,"terms":"бланк заявления замена электива выбор дисциплины"},{"name":"get_document","span":"98e0cca204d9b78d","docs":["doc_007"],"fallback":false}],"select":{"span":"58af87d1acb356ed","action":"open","doc":"doc_007"},"original":{"action":"search","docs":["doc_007"],"model":["query","choose"],"tools":["search_documents","search_documents","get_document"]},"after":{"action":"search","docs":["doc_007"],"model":["query"],"tools":["search_documents","search_documents"],"date":null},"ok":true,"good":true,"control":null,"gold":["doc_007"],"expect":"search","rule":"application_form","snippet":true},{"id":"E20","tid":"5270522253662762eb4220a0c53e1b07","num":2,"question":"elective replacement form","date":"2026-10-24T12:00:00+03:00","tz":"Europe/Moscow","plan":"f4c3aca998838acb","verify":true,"open":false,"filename":null,"type":"application_form","format":null,"day":null,"terms":"elective replacement form","translation":"заявление на замену электива выбор дисциплины","calls":[{"name":"search_documents","span":"0c88d4ce0702d98f","matched":0,"filtered":3,"docs":[],"fallback":false,"terms":"elective replacement form"},{"name":"search_documents","span":"fd10ccc9543eb6a1","matched":3,"filtered":3,"docs":["doc_007","doc_008","doc_006"],"fallback":false,"terms":"заявление на замену электива выбор дисциплины"}],"select":{"span":"94013cb54967168c","action":"no_result"},"original":{"action":"no_result","docs":[],"model":["query","choose"],"tools":["search_documents","search_documents"]},"after":{"action":"search","docs":["doc_007","doc_008","doc_006"],"model":["query"],"tools":["search_documents","search_documents"],"date":null},"ok":false,"good":true,"control":null,"gold":["doc_007"],"expect":"search","rule":"application_form","snippet":false},{"id":"E20","tid":"fde6a4ca4f3dd30f2e6f32e306c8b92c","num":3,"question":"elective replacement form","date":"2026-10-24T12:00:00+03:00","tz":"Europe/Moscow","plan":"a0bfa33557b92162","verify":true,"open":false,"filename":null,"type":"application_form","format":null,"day":null,"terms":"elective replacement form","translation":"бланк заявления замена электива выбор дисциплины","calls":[{"name":"search_documents","span":"6ffac871aa0f9e1c","matched":0,"filtered":3,"docs":[],"fallback":false,"terms":"elective replacement form"},{"name":"search_documents","span":"233c7fc74a7353ec","matched":1,"filtered":3,"docs":["doc_007"],"fallback":false,"terms":"бланк заявления замена электива выбор дисциплины"},{"name":"get_document","span":"b53168ff506f70b3","docs":["doc_007"],"fallback":false}],"select":{"span":"2061456dd35c3732","action":"open","doc":"doc_007"},"original":{"action":"search","docs":["doc_007"],"model":["query","choose"],"tools":["search_documents","search_documents","get_document"]},"after":{"action":"search","docs":["doc_007"],"model":["query"],"tools":["search_documents","search_documents"],"date":null},"ok":true,"good":true,"control":null,"gold":["doc_007"],"expect":"search","rule":"application_form","snippet":true}],"E79":[{"id":"E79","tid":"b77c384ccd11b67bbf97b64419573904","num":1,"question":"есть у меня договор аренды квартиры?","date":"2026-10-24T12:00:00+03:00","tz":"Europe/Moscow","plan":"7fe726ac279d0e37","verify":true,"open":false,"filename":null,"type":null,"format":null,"day":null,"terms":"договор аренды квартиры","translation":"apartment lease agreement rental contract","calls":[{"name":"search_documents","span":"3915b75c1684bc55","matched":10,"filtered":82,"docs":["doc_043","doc_047","doc_061","doc_042","doc_019"],"fallback":false,"terms":"договор аренды квартиры"},{"name":"search_documents","span":"23d67ed596f92d01","matched":9,"filtered":82,"docs":["doc_045","doc_068","doc_039","doc_064","doc_067"],"fallback":false,"terms":"apartment lease agreement rental contract"}],"select":{"span":"5892fbe92ae8609b","action":"no_result"},"original":{"action":"no_result","docs":[],"model":["query","choose"],"tools":["search_documents","search_documents"]},"after":{"action":"no_result","docs":[],"model":["query","choose"],"tools":["search_documents","search_documents"],"date":null},"ok":true,"good":true,"control":["doc_043","doc_045","doc_047","doc_061","doc_068"],"controlOK":false,"gold":[],"expect":"no_result","rule":"control","snippet":false},{"id":"E79","tid":"ac8e02b673feb2b32b086fea6ba6ef2d","num":2,"question":"есть у меня договор аренды квартиры?","date":"2026-10-24T12:00:00+03:00","tz":"Europe/Moscow","plan":"98c5f8ab776effec","verify":true,"open":false,"filename":null,"type":null,"format":null,"day":null,"terms":"договор аренды квартиры","translation":"apartment lease agreement rental contract","calls":[{"name":"search_documents","span":"7313f0469c496c3c","matched":10,"filtered":82,"docs":["doc_043","doc_047","doc_061","doc_042","doc_019"],"fallback":false,"terms":"договор аренды квартиры"},{"name":"search_documents","span":"4a5af987c01dcfa9","matched":9,"filtered":82,"docs":["doc_045","doc_068","doc_039","doc_064","doc_067"],"fallback":false,"terms":"apartment lease agreement rental contract"}],"select":{"span":"eeda4d3984b049f6","action":"no_result"},"original":{"action":"no_result","docs":[],"model":["query","choose"],"tools":["search_documents","search_documents"]},"after":{"action":"no_result","docs":[],"model":["query","choose"],"tools":["search_documents","search_documents"],"date":null},"ok":true,"good":true,"control":["doc_043","doc_045","doc_047","doc_061","doc_068"],"controlOK":false,"gold":[],"expect":"no_result","rule":"control","snippet":false},{"id":"E79","tid":"0652411939402fd2f73a12abc3277788","num":3,"question":"есть у меня договор аренды квартиры?","date":"2026-10-24T12:00:00+03:00","tz":"Europe/Moscow","plan":"4a3cdb8dcb24dc40","verify":true,"open":false,"filename":null,"type":null,"format":null,"day":null,"terms":"договор аренды квартиры","translation":"apartment lease agreement rental contract housing","calls":[{"name":"search_documents","span":"c22751f70fe853d8","matched":10,"filtered":82,"docs":["doc_043","doc_047","doc_061","doc_042","doc_019"],"fallback":false,"terms":"договор аренды квартиры"},{"name":"search_documents","span":"bb4c608dcb46db3c","matched":9,"filtered":82,"docs":["doc_045","doc_068","doc_039","doc_064","doc_067"],"fallback":false,"terms":"apartment lease agreement rental contract housing"}],"select":{"span":"0c0b863a58dd81f9","action":"no_result"},"original":{"action":"no_result","docs":[],"model":["query","choose"],"tools":["search_documents","search_documents"]},"after":{"action":"no_result","docs":[],"model":["query","choose"],"tools":["search_documents","search_documents"],"date":null},"ok":true,"good":true,"control":["doc_043","doc_045","doc_047","doc_061","doc_068"],"controlOK":false,"gold":[],"expect":"no_result","rule":"control","snippet":false}]},"stats":{"filename":{"attempt":26,"helped":3,"harmed":0,"questions":14,"changed":1},"application_form":{"attempt":5,"helped":3,"harmed":0,"questions":2,"changed":2},"control":{"attempt":21,"helped":0,"harmed":18,"questions":7,"changed":6},"year":{"attempt":3,"helped":3,"harmed":0,"questions":1,"changed":1}},"bySeries":[{"count":140,"before":130,"after":133,"steps":163,"calls":152,"attempt":12,"bad":0,"restored":3},{"count":140,"before":128,"after":132,"steps":160,"calls":150,"attempt":11,"bad":0,"restored":4},{"count":140,"before":131,"after":133,"steps":160,"calls":150,"attempt":11,"bad":0,"restored":2}],"code":{"name":"    if filters.get(\"filename\") or filters.get(\"doc_type\") == \"application_form\":\n        plan[\"verify_item\"] = False","year":"    old = filters.get(\"uploaded_at\")\n    explicit = re.search(r\"\\d{4}|год|лет\\b|прошл|следующ|предыдущ|вчера|сегодня|завтра|year|ago|last|next\", request, re.I)\n    if (old and old.get(\"gte\") and old.get(\"lt\") and now and timezone and not context and not explicit\n            and len(re.findall(r\"\\d+\", request)) == 1\n            and date.fromisoformat(old[\"lt\"]) - date.fromisoformat(old[\"gte\"]) == timedelta(days=1)):\n        day = parse_query(request, now, timezone)[\"filters\"].get(\"uploaded_at\")\n        if day and old.keys() == day.keys() and all(old[k] and old[k][4:] == v[4:] for k, v in day.items()):\n            filters[\"uploaded_at\"] = day","service":"            normalize_search(value, payload[\"query\"], selected)\n            normalize_search(value, payload[\"query\"], selected, now=now, timezone=timezone)"},"totals":{"runs":420,"before":389,"after":398,"restored":9,"regressed":0,"original_calls":483,"original_tools":695,"original_bad_sources":0,"patched_calls":452,"patched_tools":689,"patched_bad_sources":0},"more":{"tf":[{"id":"TF01","ok":false,"expected":"search","gold":["doc_036"],"before":{"a":"no_result","d":[]},"signal":false,"helped":false,"prior":false,"pSig":false},{"id":"TF02","ok":true,"expected":"search","gold":["doc_065"],"before":{"a":"search","d":["doc_075","doc_016","doc_065","doc_045","doc_074"]},"signal":false,"helped":false,"prior":true,"pSig":false},{"id":"TF03","ok":true,"expected":"search","gold":["doc_013"],"before":{"a":"search","d":["doc_013"]},"signal":false,"helped":false,"prior":true,"pSig":false},{"id":"TF04","ok":false,"expected":"no_result","gold":[],"before":{"a":"search","d":["doc_011"]},"signal":false,"helped":false,"prior":false,"pSig":false},{"id":"TF05","ok":false,"expected":"no_result","gold":[],"before":{"a":"search","d":["doc_073","doc_043","doc_029","doc_047","doc_033"]},"signal":false,"helped":false,"prior":false,"pSig":false},{"id":"TF06","ok":false,"expected":"search","gold":["doc_075"],"before":{"a":"search","d":["doc_033","doc_072","doc_040","doc_061","doc_059"]},"signal":true,"helped":true,"prior":true,"pSig":true,"candidate":"doc_075","near":true,"after":{"a":"search","d":["doc_075","doc_033","doc_062","doc_076","doc_016"]},"query":"правила настольной игры рюкзак седло крепление вместимость фунты","addition":"board game rules backpack saddle capacity pounds","question":"Где в правилах настольной игры указано, что рюкзак можно повесить на седло? Хочу сверить ещё его вместимость в фунтах."},{"id":"TF07","ok":false,"expected":"search","gold":["doc_076"],"before":{"a":"search","d":["doc_014","doc_016","doc_028","doc_015","doc_043"]},"signal":false,"helped":false,"prior":false,"pSig":false},{"id":"TF08","ok":true,"expected":"search","gold":["doc_027"],"before":{"a":"search","d":["doc_027"]},"signal":false,"helped":false,"prior":true,"pSig":false},{"id":"TF09","ok":false,"expected":"search","gold":["doc_012"],"before":{"a":"search","d":["doc_015","doc_017","doc_018","doc_016","doc_002"]},"signal":false,"helped":false,"prior":false,"pSig":false},{"id":"TF10","ok":false,"expected":"search","gold":["doc_067"],"before":{"a":"search","d":["doc_029","doc_034","doc_033","doc_030","doc_071"]},"signal":true,"helped":true,"prior":true,"pSig":true,"candidate":"doc_067","near":true,"after":{"a":"search","d":["doc_067","doc_029","doc_034","doc_071","doc_033"]},"query":"разбор корзина три товара третий товар отсутствует объект в сцене манипулятора","addition":"cart three items third missing manipulator scene","question":"Найди разбор, почему в корзину можно положить три товара, а для третьего в сцене с манипулятором уже нет объекта."},{"id":"TF11","ok":false,"expected":"search","gold":["doc_015"],"before":{"a":"search","d":["doc_075","doc_027","doc_076","doc_005","doc_062"]},"signal":true,"helped":true,"prior":true,"pSig":true,"candidate":"doc_015","near":true,"after":{"a":"search","d":["doc_015","doc_075","doc_027","doc_076","doc_005"]},"query":"counting combinatorics lucky tickets six-digit transit tickets equal sums of first and last three digits","addition":"комбинаторика шестизначные счастливые билеты равные суммы","question":"Find the counting example with six-digit transit tickets. The first three digits had to add up to the same total as the last three."},{"id":"TF12","ok":true,"expected":"search","gold":["doc_016"],"before":{"a":"search","d":["doc_016","doc_077","doc_059","doc_034","doc_014"]},"signal":false,"helped":false,"prior":true,"pSig":false},{"id":"TF13","ok":true,"expected":"search","gold":["doc_026"],"before":{"a":"search","d":["doc_026","doc_015","doc_065","doc_014","doc_016"]},"signal":false,"helped":false,"prior":true,"pSig":true},{"id":"TF14","ok":true,"expected":"search","gold":["doc_032"],"before":{"a":"search","d":["doc_032"]},"signal":false,"helped":false,"prior":true,"pSig":false},{"id":"TF15","ok":true,"expected":"no_result","gold":[],"before":{"a":"no_result","d":[]},"signal":false,"helped":false,"prior":true,"pSig":false},{"id":"TF16","ok":true,"expected":"search","gold":["doc_074"],"before":{"a":"search","d":["doc_074","doc_075","doc_080","doc_076","doc_077"]},"signal":false,"helped":false,"prior":true,"pSig":false},{"id":"TF17","ok":true,"expected":"search","gold":["doc_002"],"before":{"a":"search","d":["doc_002","doc_013","doc_014","doc_015","doc_061"]},"signal":false,"helped":false,"prior":true,"pSig":false},{"id":"TF18","ok":false,"expected":"search","gold":["doc_010"],"before":{"a":"search","d":["doc_076","doc_040","doc_071","doc_009","doc_078"]},"signal":false,"helped":false,"prior":false,"pSig":false},{"id":"TF19","ok":false,"expected":"search","gold":["doc_033"],"before":{"a":"no_result","d":[]},"signal":false,"helped":false,"prior":false,"pSig":false},{"id":"TF20","ok":false,"expected":"search","gold":["doc_003"],"before":{"a":"search","d":["doc_005","doc_075","doc_062","doc_027","doc_063"]},"signal":false,"helped":false,"prior":false,"pSig":false},{"id":"TF21","ok":false,"expected":"search","gold":["doc_045"],"before":{"a":"search","d":["doc_043","doc_047","doc_042","doc_041","doc_036"]},"signal":true,"helped":true,"prior":true,"pSig":true,"candidate":"doc_045","near":true,"after":{"a":"search","d":["doc_045","doc_043","doc_047","doc_042","doc_041"]},"query":"отчёт для бюджета стартовая ставка аренды Иннополис сравнение с объявлениями Циан","addition":"budget report starting rent Innopolis Cian listings","question":"В каком отчёте для бюджета сравнивали стартовую ставку аренды в Иннополисе с объявлениями на Циане?"},{"id":"TF22","ok":false,"expected":"no_result","gold":[],"before":{"a":"search","d":["doc_075","doc_074","doc_005","doc_076","doc_016"]},"signal":false,"helped":false,"prior":false,"pSig":true},{"id":"TF23","ok":false,"expected":"search","gold":["doc_059"],"before":{"a":"search","d":["doc_005","doc_080","doc_078","doc_062","doc_075"]},"signal":false,"helped":false,"prior":false,"pSig":false},{"id":"TF24","ok":true,"expected":"search","gold":["doc_022","doc_024"],"before":{"a":"search","d":["doc_024","doc_022","doc_065","doc_004","doc_023"]},"signal":false,"helped":false,"prior":true,"pSig":false},{"id":"TF25","ok":false,"expected":"no_result","gold":[],"before":{"a":"search","d":["doc_045","doc_081","doc_076","doc_080","doc_063"]},"signal":true,"helped":false,"prior":false,"pSig":true,"candidate":"doc_007","near":false,"after":{"a":"search","d":["doc_008","doc_045","doc_007","doc_081","doc_056"]},"query":"signed approval program director elective course replacement substitution","addition":"подписанное согласование руководителя программы замена факультатива","question":"Do I have the signed approval from my program director confirming that my elective course was replaced?"},{"id":"TF26","ok":false,"expected":"search","gold":["doc_044"],"before":{"a":"no_result","d":[]},"signal":false,"helped":false,"prior":false,"pSig":false},{"id":"TF27","ok":true,"expected":"search","gold":["doc_029","doc_030"],"before":{"a":"search","d":["doc_034","doc_029","doc_030","doc_073","doc_039"]},"signal":false,"helped":false,"prior":true,"pSig":false},{"id":"TF28","ok":true,"expected":"search","gold":["doc_021"],"before":{"a":"search","d":["doc_014","doc_019","doc_021","doc_013","doc_028"]},"signal":false,"helped":false,"prior":true,"pSig":false},{"id":"TF29","ok":true,"expected":"search","gold":["doc_053"],"before":{"a":"search","d":["doc_053"]},"signal":false,"helped":false,"prior":true,"pSig":false},{"id":"TF30","ok":false,"expected":"no_result","gold":[],"before":{"a":"search","d":["doc_046","doc_041","doc_044","doc_045","doc_015"]},"signal":false,"helped":false,"prior":false,"pSig":false},{"id":"TF31","ok":true,"expected":"search","gold":["doc_068"],"before":{"a":"search","d":["doc_068"]},"signal":false,"helped":false,"prior":true,"pSig":false},{"id":"TF32","ok":true,"expected":"search","gold":["doc_019"],"before":{"a":"search","d":["doc_019","doc_078","doc_076","doc_071","doc_040"]},"signal":false,"helped":false,"prior":true,"pSig":false},{"id":"TF33","ok":true,"expected":"search","gold":["doc_017"],"before":{"a":"search","d":["doc_017","doc_015","doc_013","doc_018","doc_012"]},"signal":false,"helped":false,"prior":true,"pSig":false},{"id":"TF34","ok":false,"expected":"search","gold":["doc_038"],"before":{"a":"search","d":["doc_036"]},"signal":false,"helped":false,"prior":false,"pSig":false},{"id":"TF35","ok":true,"expected":"search","gold":["doc_040"],"before":{"a":"search","d":["doc_040","doc_034","doc_033","doc_014","doc_015"]},"signal":false,"helped":false,"prior":true,"pSig":false},{"id":"TF36","ok":false,"expected":"search","gold":["doc_013"],"before":{"a":"search","d":["doc_027","doc_045","doc_005","doc_076","doc_064"]},"signal":false,"helped":false,"prior":false,"pSig":false},{"id":"TF37","ok":false,"expected":"search","gold":["doc_023"],"before":{"a":"clarify","d":[]},"signal":false,"helped":false,"prior":false,"pSig":false},{"id":"TF38","ok":true,"expected":"search","gold":["doc_061"],"before":{"a":"search","d":["doc_061","doc_045","doc_005","doc_078","doc_039"]},"signal":false,"helped":false,"prior":true,"pSig":false},{"id":"TF39","ok":true,"expected":"search","gold":["doc_072"],"before":{"a":"search","d":["doc_072"]},"signal":false,"helped":false,"prior":true,"pSig":false},{"id":"TF40","ok":false,"expected":"search","gold":["doc_005"],"before":{"a":"search","d":["doc_014","doc_043","doc_042","doc_034","doc_057"]},"signal":true,"helped":true,"prior":true,"pSig":true,"candidate":"doc_029","near":false,"after":{"a":"search","d":["doc_005","doc_029","doc_034","doc_014","doc_031"]},"query":"статья иллюстрация обучение робота поднимать переставлять банку научился подталкивать","addition":"robot learning lift relocate push can illustration","question":"Найди статью с картинкой, где робота учили поднимать и переставлять банку, а он сам научился её подталкивать."},{"id":"TF41","ok":false,"expected":"search","gold":["doc_043"],"before":{"a":"no_result","d":[]},"signal":true,"helped":true,"prior":true,"pSig":true,"candidate":"doc_043","near":true,"after":{"a":"search","d":["doc_043"]},"query":"tax project brief spreadsheet slide deck","addition":"налоговый проект бриф февраль 2026 таблица презентация","question":"Find the tax project brief dated February 2026 in its heading. It asks us for a spreadsheet and a slide deck."},{"id":"TF42","ok":true,"expected":"search","gold":["doc_081"],"before":{"a":"search","d":["doc_081","doc_080","doc_075","doc_078","doc_076"]},"signal":false,"helped":false,"prior":true,"pSig":false},{"id":"TF43","ok":true,"expected":"search","gold":["doc_050"],"before":{"a":"search","d":["doc_050","doc_049","doc_053","doc_052","doc_055"]},"signal":false,"helped":false,"prior":true,"pSig":false},{"id":"TF44","ok":false,"expected":"search","gold":["doc_031"],"before":{"a":"search","d":["doc_071","doc_005","doc_075","doc_074","doc_081"]},"signal":false,"helped":false,"prior":true,"pSig":true}],"pb":[{"id":"PB01","group":"personal_item","ok":true,"flag":true,"calls":2,"a":"no_result","d":[],"expected":"no_result","gold":[]},{"id":"PB02","group":"forms","ok":true,"flag":false,"calls":1,"a":"search","d":["doc_006","doc_008","doc_007"],"expected":"search","gold":["doc_006"]},{"id":"PB03","group":"forms","ok":false,"flag":false,"calls":1,"a":"search","d":["doc_008","doc_007","doc_006"],"expected":"no_result","gold":[],"query":"Do I have an application form for a room in the student dorm?"},{"id":"PB04","group":"filename","ok":true,"flag":false,"calls":1,"a":"search","d":["doc_050"],"expected":"search","gold":["doc_050"]},{"id":"PB05","group":"filename","ok":true,"flag":false,"calls":1,"a":"search","d":["doc_058"],"expected":"search","gold":["doc_058"]},{"id":"PB06","group":"personal_item","ok":true,"flag":true,"calls":2,"a":"no_result","d":[],"expected":"no_result","gold":[]},{"id":"PB07","group":"forms","ok":false,"flag":false,"calls":1,"a":"search","d":["doc_008","doc_007"],"expected":"no_result","gold":[],"query":"Есть у меня бланк заявления на академический отпуск?"},{"id":"PB08","group":"upload_date","ok":true,"flag":false,"calls":1,"a":"search","d":["doc_075"],"expected":"search","gold":["doc_075"]},{"id":"PB09","group":"personal_item","ok":true,"flag":true,"calls":2,"a":"no_result","d":[],"expected":"no_result","gold":[]},{"id":"PB10","group":"personal_item","ok":true,"flag":true,"calls":2,"a":"no_result","d":[],"expected":"no_result","gold":[]},{"id":"PB11","group":"personal_item","ok":true,"flag":true,"calls":2,"a":"no_result","d":[],"expected":"no_result","gold":[]},{"id":"PB12","group":"forms","ok":false,"flag":false,"calls":1,"a":"search","d":["doc_006","doc_008","doc_007"],"expected":"no_result","gold":[],"query":"Ищу образец заявления на перевод с «Журналистики» на «Медиакоммуникации»."},{"id":"PB13","group":"upload_date","ok":true,"flag":false,"calls":1,"a":"search","d":["doc_004"],"expected":"search","gold":["doc_004"]},{"id":"PB14","group":"forms","ok":true,"flag":false,"calls":1,"a":"search","d":["doc_008","doc_007"],"expected":"search","gold":["doc_008"]},{"id":"PB15","group":"upload_date","ok":true,"flag":false,"calls":1,"a":"search","d":["doc_005","doc_006","doc_007","doc_008"],"expected":"search","gold":["doc_005","doc_006","doc_007","doc_008"]},{"id":"PB16","group":"forms","ok":true,"flag":false,"calls":1,"a":"search","d":["doc_007","doc_008","doc_006"],"expected":"search","gold":["doc_007"]},{"id":"PB17","group":"personal_item","ok":true,"flag":true,"calls":2,"a":"no_result","d":[],"expected":"no_result","gold":[]},{"id":"PB18","group":"upload_date","ok":true,"flag":false,"calls":1,"a":"search","d":["doc_027","doc_028","doc_036","doc_037","doc_046"],"expected":"search","gold":["doc_027","doc_028","doc_036","doc_037","doc_046"]},{"id":"PB19","group":"filename","ok":true,"flag":false,"calls":1,"a":"search","d":["doc_073"],"expected":"search","gold":["doc_073"]},{"id":"PB20","group":"upload_date","ok":true,"flag":false,"calls":1,"a":"no_result","d":[],"expected":"no_result","gold":[]},{"id":"PB21","group":"filename","ok":true,"flag":false,"calls":1,"a":"no_result","d":[],"expected":"no_result","gold":[]},{"id":"PB22","group":"filename","ok":true,"flag":false,"calls":1,"a":"search","d":["doc_060"],"expected":"search","gold":["doc_060"]},{"id":"PB23","group":"upload_date","ok":true,"flag":false,"calls":1,"a":"search","d":["doc_006","doc_007","doc_008"],"expected":"search","gold":["doc_006","doc_007","doc_008"]},{"id":"PB24","group":"forms","ok":true,"flag":false,"calls":1,"a":"search","d":["doc_008","doc_007","doc_006"],"expected":"search","gold":["doc_007","doc_008"]},{"id":"PB25","group":"filename","ok":true,"flag":false,"calls":1,"a":"search","d":["doc_025"],"expected":"search","gold":["doc_025"]},{"id":"PB26","group":"personal_item","ok":true,"flag":true,"calls":2,"a":"no_result","d":[],"expected":"no_result","gold":[]},{"id":"PB27","group":"filename","ok":true,"flag":false,"calls":1,"a":"no_result","d":[],"expected":"no_result","gold":[]},{"id":"PB28","group":"upload_date","ok":true,"flag":false,"calls":1,"a":"no_result","d":[],"expected":"no_result","gold":[]}],"history":[{"id":"E83","attempts":[[{"a":"clarify","d":[],"ok":false},{"a":"clarify","d":[],"ok":false},{"a":"clarify","d":[],"ok":false}],[{"a":"clarify","d":[],"ok":false},{"a":"clarify","d":[],"ok":false},{"a":"clarify","d":[],"ok":false}],[{"a":"clarify","d":[],"ok":false},{"a":"clarify","d":[],"ok":false},{"a":"clarify","d":[],"ok":false}]],"gold":["doc_030"]},{"id":"E84","attempts":[[{"a":"no_result","d":[],"ok":false},{"a":"no_result","d":[],"ok":false},{"a":"no_result","d":[],"ok":false}],[{"a":"clarify","d":[],"ok":false},{"a":"clarify","d":[],"ok":false},{"a":"clarify","d":[],"ok":false}],[{"a":"search","d":["doc_054"],"ok":true},{"a":"search","d":["doc_054"],"ok":true},{"a":"search","d":["doc_054"],"ok":true}]],"gold":["doc_054"]},{"id":"RV16","attempts":[[{"a":"clarify","d":[],"ok":false},{"a":"clarify","d":[],"ok":false},{"a":"clarify","d":[],"ok":false}],[{"a":"clarify","d":[],"ok":false},{"a":"clarify","d":[],"ok":false},{"a":"clarify","d":[],"ok":false}],[{"a":"search","d":["doc_043"],"ok":true},{"a":"search","d":["doc_043"],"ok":true},{"a":"search","d":["doc_043"],"ok":true}]],"gold":["doc_043"]},{"id":"TF14","attempts":[[{"a":"search","d":["doc_032"],"ok":true},{"a":"search","d":["doc_032"],"ok":true},{"a":"search","d":["doc_032"],"ok":true}],[{"a":"search","d":["doc_032"],"ok":true},{"a":"search","d":["doc_032"],"ok":true},{"a":"search","d":["doc_032"],"ok":true}],[{"a":"search","d":["doc_032"],"ok":true},{"a":"search","d":["doc_032"],"ok":true},{"a":"search","d":["doc_032"],"ok":true}]],"gold":["doc_032"]},{"id":"TF29","attempts":[[{"a":"search","d":["doc_053"],"ok":true},{"a":"clarify","d":[],"ok":false},{"a":"search","d":["doc_053"],"ok":true}],[{"a":"clarify","d":[],"ok":false},{"a":"clarify","d":[],"ok":false},{"a":"clarify","d":[],"ok":false}],[{"a":"clarify","d":[],"ok":false},{"a":"clarify","d":[],"ok":false},{"a":"clarify","d":[],"ok":false}]],"gold":["doc_053"]},{"id":"TF37","attempts":[[{"a":"clarify","d":[],"ok":false},{"a":"clarify","d":[],"ok":false},{"a":"clarify","d":[],"ok":false}],[{"a":"clarify","d":[],"ok":false},{"a":"clarify","d":[],"ok":false},{"a":"clarify","d":[],"ok":false}],[{"a":"search","d":["doc_023"],"ok":true},{"a":"search","d":["doc_023"],"ok":true},{"a":"search","d":["doc_023"],"ok":true}]],"gold":["doc_023"]}]}}</script>
+<script>const $=s=>document.querySelector(s)
+const data=JSON.parse($('#data').textContent)
+const names={E119:'Имя файла',E114:'Год загрузки',E122:'Бланк',E20:'Фрагмент',E79:'Контроль'}
+const ids=Object.keys(names)
+const esc=x=>String(x).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
+const mono=x=>'<code>'+esc(x)+'</code>'
+const docs=arr=>arr.length?arr.join(', '):'Нет документов'
+const link=(url,label)=>`<a class="link" href="#${url}">${label}<span aria-hidden="true">↗</span></a>`
+const seriesId=n=>String(n).padStart(2,'0')
+const tab=(id,active,label)=>`<a href="#${id}" ${active?'aria-current="page"':''}>${label}</a>`
+let current='E119', run=1, section='trace',rule='name',resultsView='rule'
+const record=()=>data.cases[current][run-1]
+const traceURL=(id,n)=>id+(n>1?'/'+n:'')
+const ctx=()=>traceURL(current,run)
+const showCase=(x)=> {
+ const text={
+ E119:'Повторный поиск с учётом возможной опечатки нашёл файл. Модель отклонила его при дополнительной проверке.',
+ E114:'Пользователь указал день и месяц. Модель подставила 2025 год, хотя запрос поступил в 2026 году.',
+ E122:x.verify?'Поиск нашёл заявление, но модель отклонила все три документа.':'В третьей серии модель сразу отключила проверку бланка. Выдача с правкой и без неё совпала.',
+ E20:x.snippet?'Нужный бланк уже был в выдаче. После правки изменился только фрагмент текста в карточке.':'Во второй серии модель отклонила найденные бланки. После правки в выдачу вернулся нужный файл.',
+ E79:'Подходящего договора в разметке нет. Без проверки поиск вернул бы пять посторонних документов.'}
+ return text[x.id]
+}
+function traceEntries(x){
+ const entries=[]
+ let param=x.id==='E114'?'uploaded_at.gte = '+x.day.gte:x.filename?'filename = '+x.filename:x.type?'doc_type = '+x.type:'query = '+x.terms
+ entries.push({title:'План модели',tag:'query',span:x.plan,lines:[param,x.day?'uploaded_at.lt = '+x.day.lt:'verify_item = '+x.verify],key:true,
+  fields:[['purpose','query'],['output.action','search'],['output.query',x.terms],['output.translation',x.translation],['filters.filename',x.filename],['filters.doc_type',x.type],['filters.format',x.format],['filters.uploaded_at.gte',x.day?.gte],['filters.uploaded_at.lt',x.day?.lt],['output.verify_item',x.verify],['output.open_first',x.open],['session.now',x.date],['session.timezone',x.tz]]})
+ function addCall(c,i){
+  let label=c.name==='get_document'?'Открытие':c.fallback?'Повтор поиска':i>0?'По переводу':x.filename?'Точное имя':'Поиск'
+  let summary=c.docs.length===0?'result_ids = []':docs(c.docs)
+  entries.push({title:label,tag:c.name,span:c.span,lines:[summary],extra:c.fallback?'filename_fallback = true':c.matched!==undefined?'after_filters = '+c.filtered+', matched = '+c.matched:'',
+   fields:[['name',c.name],['arguments.query',c.terms],['filters.filename',c.filename],['filters.uploaded_at.gte',c.day?.gte],['filters.uploaded_at.lt',c.day?.lt],['filename_fallback',c.fallback||undefined],['after_filters',c.filtered],['matched',c.matched],['result_ids',c.docs]]})
+ }
+ x.calls.filter(c=>c.name==='search_documents').forEach(addCall)
+ if(x.select)entries.push({title:'Выбор модели',tag:'choose',span:x.select.span,lines:['action = '+x.select.action],bad:!x.ok,fields:[['purpose','choose'],['output.action',x.select.action],['output.doc_id',x.select.doc]]})
+ x.calls.filter(c=>c.name==='get_document').forEach(addCall)
+ return entries
+}
+function caseChooser(x){
+ return `<div class="chooser"><div class="seg" aria-label="Запросы">${ids.map(id=>tab(traceURL(id,run),id===current,'<b>'+id+'</b>'+names[id])).join('')}</div>
+ <div class="toggle"><span>Серия</span><div class="seg" aria-label="Серия">${[1,2,3].map(n=>tab(traceURL(x.id,n),run===n,seriesId(n))).join('')}</div></div></div>`
+}
+function chain(x){
+ return `<div class="trace">
+  <div class="head"><h2>Исходный трейс</h2><small>Выберите шаг, чтобы увидеть поля</small></div>
+  <div>${traceEntries(x).map((entry,i)=>`<button class="step ${entry.key?'key':''}" data-step="${i}" aria-haspopup="dialog"><span class="no">${i+1}</span>
+   <span><b>${entry.title}</b><small>${entry.tag}</small></span>
+   <span class="desc ${entry.bad?'bad':''}">${entry.lines.map(mono).join('')}${entry.extra?'<small>'+esc(entry.extra)+'</small>':''}</span>
+   <span class="chev" aria-hidden="true">›</span></button>`).join('')}</div>
+  <div class="trace-meta"><span>trace_id</span>${mono(x.tid)}</div>
+ </div>`
+}
+function reason(x){
+ if(x.id==='E114')return 'Запрос поступил 24 октября 2026 года по московскому времени. Подставили 2026 год в обе границы фильтра, сохранив день и месяц.'
+ if(x.control)return 'Оставили проверку личного документа. В контрольном повторе её отключили отдельно, чтобы измерить риск ложной выдачи.'
+ if(!x.verify)return 'Флаг уже был выключен в ответе модели. Обе версии пропускают дополнительный выбор файла.'
+ if(x.snippet)return 'Пропустили выбор и открытие файла. Поиск сразу вернул карточку с тем же идентификатором.'
+ if(x.open)return 'Отключили дополнительную проверку. Флаг open_first остался включён, поэтому сервис открыл единственный файл без выбора модели.'
+ return x.filename?'Для поиска по имени отключили дополнительную проверку. Сервис вернул единственного кандидата без повторного решения модели.':'Для бланка отключили дополнительную проверку. Сервис вернул три файла без повторного решения модели.'
+}
+function field(x){
+ if(x.day)return `<code>uploaded_at.gte</code>${mono(x.day.gte)}<span class="arrow">→</span><strong>${x.after.date.gte}</strong>`
+ if(x.control)return `<code>verify_item = true</code><span>Патч сохраняет проверку</span>`
+ if(!x.verify)return `<code>verify_item = false</code><span>Без замены</span>`
+ return `<code>verify_item = true</code><span class="arrow">→</span><strong>false</strong>`
+}
+function outcome(name,row,ok){
+ return `<div><small>${name}</small><b class="${ok?'good':'bad'}">${esc(row.action)}</b>${mono(docs(row.docs))}</div>`
+}
+function evidence(x){
+ if(x.control)return `<div class="warning"><b>Без проверки получили ошибочную выдачу</b><br>${mono(docs(x.control))}</div>`
+ const relevant=x.after.docs.filter(d=>x.gold.includes(d))
+ let note=x.snippet?'Эталонный файл doc_007 сохранился. Смена сниппета на оценку не повлияла.':x.after.docs.length===3&&relevant.length===1?'Среди трёх файлов подходит только '+mono(relevant[0])+'. Остальные два в эталоне отсутствуют.':x.after.docs.length===3?'Все три файла совпали с разметкой за 15 октября 2026 года.':'Найденный файл '+mono(relevant[0])+' совпал с разметкой.'
+ return `<p class="why">${note}</p>`
+}
+function replay(x){
+ return `<div class="replay">
+  <div class="line"><h2>Повтор на исходниках</h2>${link('patch/'+(x.day?'year':'name'),'Открыть код')}</div>
+  <div class="field">${field(x)}</div>
+  <p class="why">${reason(x)}</p>
+  <div class="match">${outcome('Исходный ответ',x.original,x.ok)}${outcome('После правки',x.after,x.good)}</div>
+  ${evidence(x)}
+  <div class="replayFoot"><div class="line"><span class="subtext">Вызовы модели за этот запуск &nbsp;${x.original.model.length} → ${x.after.model.length}</span><button class="link" data-info="compare" aria-haspopup="dialog">Сверить шаги <span>↗</span></button></div></div>
+ </div>`
+}
+function renderTrace(){
+ const x=record()
+ return caseChooser(x)+`<div class="intro"><h1>${esc(x.question)}</h1><p>${showCase(x)}</p></div>
+ <div class="panel">
+ <div class="split">${chain(x)}${replay(x)}</div>
+ <div class="strip">
+  <div><small>Открытая выборка</small><b>140 вопросов × 3</b></div>
+  <div><small>Успешные ответы</small><b>389 → 398</b></div>
+  <div><small>Ошибки</small><b>31 → 22</b></div>
+  <div><small>Вызовы модели</small><b>483 → 452</b></div>
+  ${link('results','Все 420 запусков')}
+ </div></div>
+ <div class="foot"><span>Показаны сохранённые результаты локального повтора. Новых обращений к модели нет.</span><span>Версия исходников &nbsp;${mono('305d6b4')}</span></div>`
+}
+
+function renderResults(){
+ const t=data.totals
+ const rows=[['Имя файла','filename','E119'],['Бланк заявления','application_form','E122'],['Год загрузки','year','E114']]
+ const ruleRows=rows.map(([label,key,id])=>{
+  const r=data.stats[key]
+  return `<tr><td><a href="#${id}">${label} ↗</a></td><td>${r.attempt}</td><td>${r.questions}</td><td>${r.helped}</td><td>${r.harmed}</td></tr>`
+ }).join('')
+ const byRule=`<table><thead><tr><th>Условие</th><th>Замен</th><th>Вопросов</th><th>Лучше</th><th>Хуже</th></tr></thead>
+ <tbody>${ruleRows}<tr><td>Всего</td><td>34</td><td>17</td><td>9</td><td>0</td></tr></tbody></table>`
+ const bySeries=`<table><thead><tr><th>Серия</th><th>Замен</th><th>Успешные ответы</th><th>Лучше</th><th>Хуже</th></tr></thead>
+ <tbody>${data.bySeries.map((r,i)=>`<tr><td>${seriesId(i+1)}</td><td>${r.attempt}</td><td>${r.before} → ${r.after} из ${r.count}</td><td>${r.restored}</td><td>${r.bad}</td></tr>`).join('')}
+ <tr><td>Всего</td><td>34</td><td>389 → 398 из 420</td><td>9</td><td>0</td></tr></tbody></table>`
+ const effects=ids.filter(id=>id!=='E79').map(id=>`<tr><td><a href="#${id}">${id} ↗</a></td>${data.cases[id].map(x=>`<td><a href="#${traceURL(id,x.num)}" class="${x.ok?'muted':'good'}" aria-label="${id}, серия ${x.num}">${x.snippet?'Сниппет':x.ok?'Без изменений':'Исправлен'}</a></td>`).join('')}</tr>`).join('')
+ const bar=(label,n)=>`<div class="barRow"><span>${label}</span><div class="rail"><i style="width:${100*t.before/t.runs}%"></i><i class="extra" style="width:${100*(n-t.before)/t.runs}%"></i></div><b>${n} из 420</b></div>`
+ return `<div class="intro"><h1>Исправили 9 ответов на 4 вопроса</h1><p>В трёх сериях повторяются одни и те же 140 вопросов. В 34 запусках по 17 вопросам проверили замену одного поля плана.</p></div>
+ <div class="panel">
+ <div class="score"><section><h2>Успешные ответы</h2>${bar('Исходный код',t.before)}${bar('После правки',t.after)}
+ <div class="legend"><small><i></i>389 исходных</small><small><i class="extra"></i>9 исправленных</small><small><i class="remain"></i>22 ошибки остались</small></div>
+ </section>
+ <section><div class="kpis"><div><small>Доля успешных ответов</small><b>92,62% → 94,76%</b></div><div><small>Ухудшения по критерию</small><b>0 из 420</b></div>
+ <div><small>Вызовы модели по записям</small><b>483 → 452</b></div><div><small>Вызовы инструментов</small><b>695 → 689</b></div></div></section></div>
+ <div class="advance compact"><section><div class="head"><h2>Результат замены</h2><div class="seg"><button data-view="rule" aria-pressed="${resultsView==='rule'}">По условию</button><button data-view="run" aria-pressed="${resultsView==='run'}">По серии</button></div></div>
+ <div class="scroll">${resultsView==='rule'?byRule:bySeries}</div></section>
+ <section><div class="head"><h2>По вопросам</h2><small>Нажмите на результат серии</small></div><div class="scroll"><table>
+ <thead><tr><th>Кейс</th><th>Серия 01</th><th>Серия 02</th><th>Серия 03</th></tr></thead><tbody>${effects}</tbody></table></div></section></div>
+ <div class="control"><div class="line"><h3 class="bad">При отключении проверки в контрольной группе ухудшились 18 ответов из 21</h3>${link('E79','Пример E79')}</div>
+ <p>Отдельно отключили ${mono('verify_item')} в остальных планах с этой проверкой. На шести из семи вопросов появились ложные совпадения.</p></div>
+ </div>
+ <div class="foot"><span>Успех требует верного действия и хотя бы одного подходящего файла в первой пятёрке, когда ожидается поиск.</span>${link('patch','Код правки')}</div>
+ <p class="subtext">Ещё в двух ответах E20 изменился фрагмент текста в карточке. Действие и состав выдачи сохранились. ${link("new28","Патч на 28 новых вопросах")}</p>`
+}
+function codeBlock(text,focus){
+ const lines=text.split('\n')
+ const common=Math.min(...lines.map(l=>l.search(/\S/)))
+ return `<pre class="source">${lines.map(l=>`<span style="display:block" class="${l.includes(focus)?'add':''}">${esc(l.slice(common))}</span>`).join('')}</pre>`
+}
+function renderPatch(){
+ const isYear=rule==='year'
+ return `<div class="chooser"><div class="seg">${tab('patch/name',!isYear,'Имя файла и бланк')}${tab('patch/year',isYear,'Год загрузки')}</div>${isYear?link('E114','Открыть E114'):link(current==='E114'?'E119':ctx(),'Открыть '+(current==='E114'?'E119':current))}</div>
+ <div class="intro"><h1>${isYear?'Год загрузки берём из даты обращения':'Когда можно пропустить выбор модели'}</h1>
+ <p>${isYear?'Уточняем границы одного дня, если в запросе отсутствует год и нет истории диалога.':'До поиска нормализуем план модели. Для точного имени файла и бланка отключаем дополнительную проверку.'}</p></div>
+ <div class="panel">
+ <div class="codePanel"><div class="line"><h2>normalize_search</h2><span class="file">junkie/retrieval.py</span></div>
+ <p>${isYear?'Сравниваем обе границы с разбором даты по местному времени. День и месяц должны совпасть. Остальные фильтры сохраняются.':'Условие повторяет инструкцию модели из файла '+mono('junkie/prompts/query.txt')+'. Значение '+mono('open_first')+' сохраняется.'}</p>
+ ${codeBlock(isYear?data.code.year:data.code.name,isYear?'filters["uploaded_at"] = day':'plan["verify_item"] = False')}
+ ${isYear?`<h3>Замена вызова в junkie/service.py</h3>${codeBlock(data.code.service.split('\n').map((s,i)=>(i?'+ ':'- ')+s.trim()).join('\n'),'now=now')}`:
+ `<h3>Инструкция модели</h3><p>«Для тематического поиска, бланков, списков и точного имени файла verify_item=false.»</p>`}
+ </div>
+ <div class="codePanel"><div class="line"><h2>${isYear?'3 замены по одному вопросу':'31 замена по 16 вопросам'}</h2>${link('results','Сводка')}</div>
+ <p>${isYear?'Все три исправления относятся к запросу «pdf из загрузок 15 октября». Правило зависит от того, распознает ли парсер формулировку даты.':'Исправлено 6 ответов. Для личных документов оставили проверку. В контрольной пробе её отключение ухудшило 18 из 21 ответа.'}</p>
+ <div class="legend">${(isYear?['E114']:['E119','E122','E20','E79']).map(id=>link(id,id+' '+names[id])).join('')}</div>
+ </div>
+ </div><div class="foot"><span>Фрагменты из pilot/public/junkie.patch. Повтор на локальной копии исходников версии 305d6b4.</span></div>`
+}
+
+const studies={transfer:'Диагност на 44 запросах',new28:'Патч на 28 вопросах',history:'Выбор в 6 диалогах'}
+const shorthand={transfer:'Диагност 44',new28:'Патч 28',history:'Диалоги 6'}
+const groups={filename:'Имя файла',forms:'Бланки',upload_date:'Дата загрузки',personal_item:'Личный документ'}
+const tf=data.more.tf,pb=data.more.pb,dialogues=data.more.history
+let study='transfer',example='TF06'
+function studyView(target,part){
+ study=target
+ const rows=target==='history'?dialogues:target==='new28'?pb.filter(r=>!r.ok):tf.filter(r=>r.signal)
+ example=rows.some(r=>r.id===part)?part:({history:'E84',new28:'PB03',transfer:'TF06'})[study]
+ const tabs=Object.keys(studies).map(k=>tab(k,k===study,'<span class="fullLabel">'+studies[k]+'</span><span class="shortLabel">'+shorthand[k]+'</span>')).join('')
+ const version=study==='new28'?'305d6b4':'full-02 / 7363802'
+ return `<div class="chooser"><div class="seg studies" aria-label="Отдельные проверки">${tabs}</div><small>Версия агента &nbsp;${mono(version)}</small></div>`+
+     (study==='history'?historyPanel():study==='new28'?pbPanel():tfPanel())
+}
+const cards=items=>`<div class="strip statsRow">${items.map(([k,v])=>`<div><small>${k}</small><b>${v}</b></div>`).join('')}</div>`
+const inspectAll=(name)=>`<button class="link" data-more="all" aria-haspopup="dialog">${name} <span>↗</span></button>`
+const pickRow=(path,row,cells)=>`<tr data-row="${path}/${row.id}" class="${row.id===example?'picked':''}"><td>${tab(path+'/'+row.id,row.id===example,row.id)}</td>${cells}</tr>`
+const reportID=r=>r.d.length?r.d.join(', '):r.a
+function tfPanel(){
+ const r=tf.find(item=>item.id===example),shown=tf.filter(item=>item.signal)
+ const rows=shown.map(t=>pickRow('transfer',t,`<td class="${t.helped?'good':'bad'}">${t.helped?'Исправлен':'Ошибка'}</td><td class="${t.near?'':'bad'}">${mono(t.candidate)}</td><td>${t.gold.length?mono(t.gold[0]):'Нет файла'}</td>`)).join('')
+ const explanation=r.id==='TF40'?'Нужная статья doc_005 вернулась на первое место. В объяснении диагност указал соседний файл doc_029.':r.id==='TF25'?'В архиве нет подписанного разрешения. Вместо пустой выдачи агент вернул бланки, а диагност выделил doc_007.':r.id==='TF41'?'Агент сменил no_result на search и вернул нужный файл doc_043.':'Нужный файл '+r.candidate+' вышел на первое место. Диагност указал его и в отчёте.'
+ const showIDs=obj=>obj.d.length?obj.d.map(id=>`<code class="${r.gold.includes(id)?'good':id===r.candidate&&!r.near?'bad':''}">${id}</code>`).join(' '):mono('no_result')
+ return `<div class="intro"><h1>Верных ответов стало 27 из 44 вместо 21</h1><p>Диагност дал рекомендации для 7 из 23 ошибок. Ещё 16 ошибок остались без рекомендации.</p></div>
+ <div class="panel studyPanel">
+ ${cards([['Рекомендации при ошибке','7 из 23'],['Исправили ответ','6 из 7'],['Верный файл в отчёте','5 из 7'],['Ложные сигналы','0 из 21']])}
+ <div class="studySplit">
+ <section><div class="head"><h2>Семь рекомендаций</h2>${inspectAll('Все 44 запроса')}</div>
+ <div class="scroll"><table><thead><tr><th>Запрос</th><th>Ответ</th><th>В отчёте</th><th>В разметке</th></tr></thead><tbody>${rows}</tbody></table></div></section>
+ <section class="reading">
+ <div class="line"><h2>${r.id} / Поиск на двух языках</h2><button class="link" data-more="query" aria-haspopup="dialog">Поля запроса <span>↗</span></button></div>
+ <p class="question">${esc(r.question)}</p>
+ <div class="docLine"><small>Исходный ответ</small><div>${showIDs(r.before)}</div></div>
+ <div class="docLine"><small>После расширения запроса</small><div>${showIDs(r.after)}</div></div>
+ <p class="outcomeText ${r.near?'':'issue'}">${explanation}</p>
+ </section></div>
+ <div class="control"><div class="line"><h3>Что дала дополнительная проверка рекомендации</h3><button class="link" data-more="versions">Сравнить версии <span>↗</span></button></div>
+ <p>На тех же 44 запросах сняли одну ложную тревогу и потеряли одно исправление. Предыдущая версия давала 28 верных ответов.</p></div>
+ </div><div class="foot"><span>Проверили действие и попадание нужного файла в первую пятёрку. Разметка не указывает первый ошибочный шаг.</span></div>`
+}
+function pbPanel(){
+ const r=pb.find(t=>t.id===example)
+ const rows=Object.entries(groups).map(([group,title])=>{
+  const qs=pb.filter(t=>t.group===group),n=qs.filter(t=>t.ok).length
+  return `<tr><td>${title}</td><td>${n}/7</td><td>${n}/7</td><td>${qs.filter(t=>t.flag).length}/7</td></tr>`
+ }).join('')
+ const options=pb.filter(t=>!t.ok).map(t=>tab('new28/'+t.id,t.id===example,t.id)).join('')
+ return `<div class="intro"><h1>После правки осталось 25 верных ответов из 28</h1><p>Для каждой из четырёх групп подготовили семь вопросов. Обе версии кода проверили на одних и тех же записанных ответах GPT 6.2 Sol.</p></div>
+ <div class="panel studyPanel">${cards([['Исходный код','25 из 28'],['После правки','25 из 28'],['Изменений в выдаче','0 из 28'],['Вызовы модели','35 → 35']])}
+ <div class="studySplit"><section><div class="head"><h2>Четыре группы</h2>${inspectAll('Все 28 вопросов')}</div>
+ <div class="scroll"><table><thead><tr><th>Запросы</th><th>До</th><th>После</th><th>verify_item = true</th></tr></thead><tbody>${rows}</tbody></table></div>
+ <p class="boxNote">Модель включила дополнительную проверку только для личных документов. Для имён файлов и бланков она уже была отключена.</p></section>
+ <section class="reading">
+ <div class="line"><h2>Три ошибки</h2><div class="seg">${options}</div></div>
+ <p class="question">${esc(r.query)}</p>
+ <div class="docLine"><small>Ожидался ответ</small><div>${mono(r.expected)}</div></div>
+ <div class="docLine"><small>Обе версии вернули</small><div>${mono(r.a)} &nbsp;${mono(docs(r.d))}</div></div>
+ <p class="outcomeText issue">Агент нашёл бланки другого назначения. Для этого вопроса подходящего документа в архиве нет.</p></section></div>
+ <div class="control"><div class="line"><h3>На открытых повторах исправили 9 ответов на 4 вопроса</h3>${link('results','Итоги 420 запусков')}</div>
+ <p>На новых вопросах улучшение не повторилось. Группы подобраны под условия патча, поэтому частоту этих ошибок в работе сервиса здесь не измеряли.</p></div>
+ </div><div class="foot"><span>Проверяли верность действия и наличие подходящего файла в первой пятёрке при поиске.</span>${link('patch','Правки в коде')}</div>`
+}
+function historyPanel(){
+ const r=dialogues.find(t=>t.id===example),modes=['Имена','С историей','С историей и словами']
+ const labels={E83:'Модель во всех девяти ответах просила уточнение. Добавленные поля не помогли выбрать файл.',E84:'В уточнении «the Ansible one» пользователь имел в виду инструкцию по Ansible. Когда добавили совпавшие слова, модель трижды выбрала doc_054.',RV16:'Совпавшие слова помогли во всех трёх повторах. Раньше модель каждый раз просила уточнение.',TF14:'Модель находила нужный файл уже по имени. Добавление других полей не изменило результат.',TF29:'С одними именами модель дважды выбрала нужный файл. После добавления истории она каждый раз просила уточнение.',TF37:'По одним именам и с историей модель просила уточнение. После добавления совпавших слов выбрала doc_023 во всех повторах.'}
+ const body=dialogues.map(t=>pickRow('history',t,t.attempts.map(a=>`<td>${a.filter(x=>x.ok).length}/3</td>`).join(''))).join('')
+ const repeat=r.attempts.map((a,i)=>`<tr><td>${modes[i]}</td>${a.map(v=>`<td class="${v.ok?'good':''}">${v.d.length?mono(v.d[0]):v.a==='clarify'?'Уточнить':'Нет файла'}</td>`).join('')}</tr>`).join('')
+ return `<div class="intro"><h1>С совпадениями по словам получили 12 верных ответов из 18</h1>
+ <p>Для шести диалогов повторили только шаг ${mono('choose')}. GPT 6.2 Sol трижды ответила на каждый вариант входа. Список кандидатов оставили прежним.</p></div>
+ <div class="panel studyPanel">${cards([['Только имена файлов','5 из 18'],['Имена и история','3 из 18'],['Имена, история и совпадения','12 из 18'],['Новые ответы модели','6 × 3 × 3 = 54']])}
+ <div class="studySplit"><section><div class="head"><h2>Верные выборы</h2><small>Выберите диалог</small></div><div class="scroll"><table>
+ <thead><tr><th>Диалог</th><th>Имена</th><th>С историей</th><th>С историей и словами</th></tr></thead><tbody>${body}</tbody></table></div></section>
+ <section class="reading hist"><div class="line"><h2>${r.id} / Три повтора</h2><span class="muted">Нужен ${mono(r.gold[0])}</span></div>
+ <p class="question">${labels[r.id]}</p><div class="scroll"><table><thead><tr><th>Вариант</th><th>1</th><th>2</th><th>3</th></tr></thead><tbody>${repeat}</tbody></table></div>
+ <p class="boxNote">Во всех вариантах модель видела запрос и ID кандидатов без разметки. В последнем варианте добавили слова запроса, найденные в каждом файле.</p></section>
+ </div><div class="control"><div class="line"><h3>В TF29 история помешала выбору</h3>${link('history/TF29','Показать TF29')}</div>
+ <p>По именам файлов модель дала два верных ответа из трёх. С историей все три раза попросила уточнение.</p></div>
+ </div><div class="foot">Это отдельный опыт на шести диалогах. Его результаты не входят в оценки патча и диагноста.</div>`
+}
+
+function studyDetails(mode){
+ if(mode==='methods'){
+  if(study==='history')return details('Как проверяли выбор файла',`<h3>Шесть диалогов и 54 новых ответа</h3>
+   <p>Из имеющихся записей взяли все случаи, где была история диалога и отдельный вызов ${mono('choose')}. У каждого вопроса оставили свой исходный список кандидатов.</p>
+   <p>На вход модели подавали запрос, ID и имена файлов. Во втором варианте добавляли историю, в третьем ещё и совпавшие слова из запроса для каждого файла. Верный ID оставался у оценщика.</p>
+   <p>Проверили каждый набор полей трижды, меняя порядок вариантов. Итог после нового решения модели собрал код агента версии full-02.</p><p class="muted">Источник &nbsp;${mono('pilot/measurements/history/cases.csv')} и 54 строки ${mono('predictions.jsonl')}.</p>`)
+  if(study==='new28')return details('Как проверяли патч',`<h3>Версия 305d6b4</h3>
+   <p>Отдельный агент составил 28 новых вопросов к тому же архиву. Четыре группы выбрали заранее, чтобы проверить пострадавшие от ошибок сценарии.</p>
+   <p>Сначала записали решения GPT 6.2 Sol на исходной версии. Затем повторили оба варианта кода с этими записями. Вход и промпт очередного вызова должны совпадать с исходными.</p>
+   <p>До сверки с разметкой сохранили прогнозы. Сравнили действие, список файлов и число вызовов. При поиске нужен хотя бы один подходящий файл среди первых пяти.</p>
+   <p class="muted">Источники &nbsp;${mono('pilot/measurements/patch/original.jsonl')}, ${mono('patched.jsonl')} и разметка ${mono('pilot/data/patch/labels.jsonl')}.</p>`)
+  return details('Как проверяли рекомендации',`<h3>Версия full-02</h3>
+   <p>Другой агент составил вопросы к тому же архиву и ожидаемые ответы. Для двух вариантов диагностики взяли одни и те же 44 запуска. Прогнозы сохранили до сверки с разметкой.</p>
+   <h3>Одна рекомендация на запрос</h3><p>Учитывали только выбранную рекомендацию. Если диагност её не дал, оставляли исходный ответ. Успех требует верного действия и при поиске хотя бы одного подходящего документа среди первых пяти.</p>
+   <h3>Две разные оценки</h3><p>Отдельно сверяли ID из объяснения с разметкой. Совпадение с ответом не доказывает, что диагност верно установил первый ошибочный шаг.</p>
+   <p class="muted">Источники &nbsp;${mono('pilot/measurements/transfer/cases.csv')}, ${mono('transfer-before/cases.csv')} и ${mono('pilot/data/transfer/labels.jsonl')}.</p>`)
+ }
+ if(mode==='all'&&study==='new28'){
+  const rows=pb.map(t=>`<tr><td>${t.id}</td><td>${groups[t.group]}</td><td>${mono(t.expected)}</td><td class="${t.ok?'':'bad'}">${mono(t.a)}</td><td>${t.calls}</td></tr>`).join('')
+  return details('28 вопросов к патчу',`<p>Действие, порядок файлов и число вызовов совпали во всех 28 парах. Ошибки выделены цветом.</p><div class="scroll audit"><table><thead><tr><th>ID</th><th>Группа</th><th>Эталон</th><th>Обе версии</th><th>Вызовы</th></tr></thead><tbody>${rows}</tbody></table></div>`)
+ }
+ if(mode==='all'){
+  const rows=tf.map(t=>`<tr><td>${t.signal?link('transfer/'+t.id,t.id):esc(t.id)}</td><td>${t.ok?'Верно':'Ошибка'}</td><td>${t.signal?'Два языка':'Нет'}</td><td class="${t.helped?'good':''}">${t.signal?(t.helped?'Исправлен':'Ошибка'):t.ok?'Верно':'Ошибка'}</td><td>${t.signal?mono(t.candidate):''}</td></tr>`).join('')
+  return details('44 запроса к диагносту',`<p>В 16 случаях ошибка осталась без рекомендации. На 21 верном ответе сигналов не было.</p><div class="scroll audit"><table><thead><tr><th>ID</th><th>Исходно</th><th>Рекомендация</th><th>Итог</th><th>Файл в отчёте</th></tr></thead><tbody>${rows}</tbody></table></div>`)
+ }
+ if(mode==='versions')return details('Обе версии на одних 44 запросах',`<div class="scroll audit"><table>
+ <thead><tr><th>Что сравнили</th><th>Прежний диагност</th><th>С проверкой</th></tr></thead>
+ <tbody><tr><td>Рекомендации</td><td>10</td><td>7</td></tr><tr><td>Ложные сигналы</td><td>1 из 21</td><td>0 из 21</td></tr>
+ <tr><td>Исправлено</td><td>7 из 23</td><td>6 из 23</td></tr><tr><td>Верные ответы</td><td>28 из 44</td><td>27 из 44</td></tr></tbody></table></div>
+ <h3>Три снятые рекомендации</h3>
+ <p>В TF13 исходный ответ уже был верным. В TF22 предложенное изменение не помогало. В TF44 проверка сняла полезную рекомендацию, которая возвращала верный ответ.</p>
+ <p>Проверка учитывает, какие документы выбыли при снятии фильтра, и сравнивает фрагменты исходной и новой выдачи. Для рекомендации учитываем только одно выбранное изменение.</p>`)
+ if(mode==='query'){
+  const r=tf.find(t=>t.id===example)
+  details(r.id+' / Поля запроса',`<h3>Исходное поле ${mono('query')}</h3><p>${mono(r.query)}</p><h3>Добавили слова на втором языке</h3><p>${mono(r.addition)}</p>
+   <h3>Ответы агента и разметка</h3>${pairs([['before.action',r.before.a],['before.result_doc_ids',r.before.d],['after.action',r.after.a],['after.result_doc_ids',r.after.d],['expected.action',r.expected],['relevant_doc_ids',r.gold],['candidate',r.candidate]])}
+   <p class="muted">Проверяли гипотезу о ранжировании ${mono('search_documents.rank')}. Верность первого ошибочного шага по этой разметке неизвестна.</p>`)
+ }
+}
+document.addEventListener('click',event=>{
+ const btn=event.target.closest('[data-more]')
+ if(btn)studyDetails(btn.dataset.more)
+ const row=event.target.closest('tr[data-row]')
+ if(row&&!event.target.closest('a'))location.hash=row.dataset.row
+ if(event.target.closest('dialog a'))modal.close()
+})
+
+const modal=$('dialog')
+function details(title,content){
+ $('#detail').textContent=title
+ $('#detailBody').innerHTML=content
+ modal.showModal()
+ modal.scrollTop=0
+}
+function pairs(rows){
+ return '<dl>'+rows.filter(([_,v])=>v!==undefined).map(([k,v])=>`<div><dt>${esc(k)}</dt><dd>${esc(JSON.stringify(v))}</dd></div>`).join('')+'</dl>'
+}
+function openStep(i){
+ const x=record(),s=traceEntries(x)[i]
+ details(x.id+' / '+s.title,`<p>Серия ${seriesId(run)}. Выбранные поля исходного шага.</p>${pairs([['span_id',s.span],...s.fields])}<div class="foot">trace_id ${mono(x.tid)}</div>`)
+}
+function openCompare(){
+ const x=record()
+ const row=(label,b,a)=>`<tr><td>${label}</td><td>${esc(b)}</td><td>${esc(a)}</td></tr>`
+ details(x.id+' / Сверка шагов',`<div class="scroll"><table class="compact"><thead><tr><th>Шаг или действие</th><th>Исходный код</th><th>После правки</th></tr></thead><tbody>
+ ${['query','choose','search_documents','get_document'].map(name=>row(name,...[x.original,x.after].map(o=>[...o.model,...o.tools].filter(k=>k===name).length))).join('')}
+ ${row('Итог',x.original.action,x.after.action)}</tbody></table></div>
+ <h3>Эталон и результат</h3><p>Ожидаемое действие &nbsp;${mono(x.expect)}. ${x.gold.length?'В разметке &nbsp;'+mono(docs(x.gold))+'.':'Релевантных файлов нет.'}</p>
+ <p>После правки &nbsp;${mono(docs(x.after.docs))}.</p>
+ ${x.day?`<p>Интервал до замены ${mono('['+x.day.gte+', '+x.day.lt+')')}. После замены ${mono('['+x.after.date.gte+', '+x.after.date.lt+')')}.</p>`:''}
+ ${x.control?`<p>Отдельная проба с ${mono('verify_item = false')} привела к действию ${mono('search')}. Получены ${mono(docs(x.control))}. В патче эта замена отсутствует.</p>`:''}
+ <p class="muted">Каждое число показывает, сколько раз вызван соответствующий шаг за один запуск. Ответы модели взяты из записи.</p>`)
+}
+function method(){
+ if(section==='study')return studyDetails('methods')
+ details('Как проверяли',`<h3>140 вопросов в трёх сериях</h3>
+ <p>Взяли открытые записи поиска на выборке dev. Каждый вопрос встречается в трёх сериях. Результаты на 28 новых вопросах показаны отдельно.</p>
+ <h3>Повтор на исходниках</h3>
+ <p>На версии ${mono('305d6b4')} воспроизвели все 420 запусков. Перед выдачей записанного ответа модели сверяли назначение шага, промпт и вход. При несовпадении повтор останавливался.</p>
+ <p>Сначала по одному меняли поля плана. Затем применили патч к копии исходников и повторили все запросы. Действие и набор документов совпали с прогнозом замены. Новых запросов к модели не делали.</p>
+ <h3>Критерий успеха</h3>
+ <p>Ожидаемое действие должно совпасть с ответом. Если нужен поиск, среди первых пяти результатов должен быть хотя бы один подходящий документ. В E122 подходит один файл из трёх.</p>
+ <h3>Что остаётся за рамками проверки</h3>
+ <p>Успех по этому критерию не гарантирует качество каждой карточки или порядок выдачи. Изменение числа записанных вызовов не даёт замера задержки и стоимости живого сервиса.</p>
+ <h3>Откуда взяты данные</h3>
+ <p class="muted">Записи открытого прогона команды Junkie, версия 305d6b4. Сводка и пробы сохранены в ${mono('pilot/measurements/series/patch.json')} и ${mono('policy.jsonl')}. Разметка взята из ${mono('kt2/agent_eval/dev.jsonl')}.</p>`)
+}
+function render(){
+ const [target,part]=location.hash.slice(1).split('/')
+ if(modal.open)modal.close()
+ section=Object.hasOwn(studies,target)?'study':target==='results'||target==='patch'?target:'trace'
+ if(section==='trace'){
+  current=ids.includes(target)?target:'E119'
+  run=['1','2','3'].includes(part)?Number(part):1
+ }
+ if(section==='patch')rule=part==='year'?'year':'name'
+ $('#traceLink').href='#'+ctx()
+ $('#patchLink').href='#patch/'+(current==='E114'?'year':'name')
+ for(const a of document.querySelectorAll('nav a')){
+  if(a.id===section+'Link')a.setAttribute('aria-current','page')
+  else a.removeAttribute('aria-current')
+ }
+ document.title=section==='study'?studies[target]:section==='trace'?current+' / Разбор запроса':section==='results'?'Результаты 420 запусков':'Правки в коде'
+ $('#main').innerHTML=section==='study'?studyView(target,part):section==='trace'?renderTrace():section==='results'?renderResults():renderPatch()
+ if(section==='study'&&part&&window.innerWidth<991) $('.reading').scrollIntoView({block:'start'})
+ else window.scrollTo(0,0)
+}
+$('#about').onclick=method
+$('.close').onclick=()=>modal.close()
+modal.onclick=e=>{if(e.target===modal)modal.close()}
+document.addEventListener('click',e=>{
+ const b=e.target.closest('button')
+ if(!b)return
+ if(b.dataset.step!==undefined)openStep(+b.dataset.step)
+ if(b.dataset.info==='compare')openCompare()
+ if(b.dataset.view){
+  resultsView=b.dataset.view
+  $('#main').innerHTML=renderResults()
+  document.querySelector('[data-view="'+resultsView+'"]').focus({preventScroll:true})
+ }
+})
+window.addEventListener('hashchange',render)
+render()
+</script>
+</body></html>
