@@ -193,8 +193,6 @@ def snapshot(repo, revision, paths):
 
 
 def model_data(trace, profile, complaint, files, *, failed_check=False):
-    if type(failed_check) is not bool:
-        raise TypeError("Для failed_check нужно логическое значение")
     code = {name: "\n".join(f"{i} {s}" for i, s in enumerate(src["lines"], src["start"]))
             for name, src in files.items()}
     steps = [dict(step=i, **call) for i, call in enumerate(trace["steps"], 1)]

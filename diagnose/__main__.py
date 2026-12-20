@@ -27,9 +27,8 @@ def save_batch(reports, args, project):
         raise ValueError("Для части трейсов нет сохранённого ответа на этот запрос")
     lines = "".join(json_bytes(prediction(report)).decode() + "\n" for report in reports)
     write_text(args.out / "predictions.jsonl", lines)
-    decisions = [{"trace_id": r["trace_id"], **r["model_decision"]} for r in reports if "model_decision" in r]
-    if decisions:
-        write_text(args.out / "decisions.jsonl", "".join(json_bytes(d).decode() + "\n" for d in decisions))
+    decisions = ({"trace_id": r["trace_id"], **r["model_decision"]} for r in reports if "model_decision" in r)
+    write_text(args.out / "decisions.jsonl", "".join(json_bytes(d).decode() + "\n" for d in decisions))
     write_text(args.out / "report.html", html(reports, project.profile))
 
 
@@ -76,7 +75,7 @@ def main():
     try:
         project = Project.load(args.project, repo=args.repo, runner=args.runner, recorded=args.recorded,
                                model_config=args.model_config, live=args.live)
-        if args.batch and (project.model is not None or args.complaint):
+        if args.batch and project.model is not None:
             parser.error("Для пакета сначала запишите ответы командой python -m diagnose.record")
         reports = run(project, args)
         if args.batch:

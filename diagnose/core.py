@@ -159,6 +159,8 @@ class Analyzer:
             report["status"] = rules[0]["status"] = "confirmed"
 
     def run(self, row, complaint="", inspection=None, *, failed_check=False):
+        if type(failed_check) is not bool:
+            raise TypeError("Для failed_check нужно логическое значение")
         profile = self.profile
         trace, indices = prepare_trace(row, profile)
         files, problem = snapshot(self.repo, trace["sha"], profile.source)
@@ -170,9 +172,12 @@ class Analyzer:
             findings.extend(check_adapter(inspection, profile, indices, missing))
 
         proposal = result = model_finding = decision = None
+        use_model = self.model is not None or self.records is not None
         if trace.get("order_ambiguous"):
             missing.append("У нескольких вызовов совпадает порядок. Добавьте номер события в order_by")
-        elif self.model is not None or self.records is not None:
+            if use_model:
+                decision = "ambiguous_order"
+        elif use_model:
             data = model_data(trace, profile, complaint, files, failed_check=failed_check)
             proposal, result, model_finding, decision = model_check(
                 data, trace, profile, files, self.records, self.model, missing, indices)
@@ -192,8 +197,8 @@ class Analyzer:
                       usage=result["usage"] if result else None,
                       observation=proposal.reason if result and proposal.step == 0 else "",
                       next=proposal.next_check if result and proposal.step == 0 else "")
-        if decision:
-            report["model_decision"] = {"failed_check": failed_check, "result": decision,
+        if decision or failed_check:
+            report["model_decision"] = {"failed_check": failed_check, "result": decision or "not_requested",
                                         "proposed_step": proposal.step if proposal else None}
         if inspection is not None:
             report.update(details=inspection.details, facts=inspection.facts)
