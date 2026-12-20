@@ -9,21 +9,20 @@ from diagnose.model import fingerprint
 from diagnose.project import digest, model_data, normalize
 from diagnose.service import Project
 from examples.retail.dataset import sources
-from examples.transfer.export import inputs, read_file, select
+from examples.retail.dataset import trace as dialogue
+from examples.transfer.export import ENVIRONMENTS, TEAMS, inputs, read_file, select
 
 
 def cases(folder, domain):
     if domain in ("airline", "retail"):
-        from examples.retail.dataset import trace
-
         data = sources(folder / domain, domain)
-        rows = [trace(key, item["messages"]) for key, item in data.items()]
+        rows = [dialogue(key, item["messages"]) for key, item in data.items()]
         profile = "incident"
     else:
         rows = select(folder, domain)
         entries = {entry[2].stem: entry for entry in inputs(folder, domain)}
         data = {r["trace_id"]: read_file(entries[r["trace_id"]]) for r in rows}
-        profile = "interaction"
+        profile = "team" if domain in TEAMS else "interaction"
     project = Project.load(Path(f"profiles/{profile}.json"))
     traces = {}
     gold = {}
@@ -48,6 +47,17 @@ def by_id(path, traces):
     return result
 
 
+def validate_step(row, decision, size):
+    step = row["root_step"]
+    if row["status"] == "probable":
+        if type(step) is not int or not 1 <= step <= size:
+            raise ValueError(f"Некорректный номер шага {row['trace_id']}")
+        if decision["result"] != "accepted" or decision["proposed_step"] != step:
+            raise ValueError(f"Прогноз и журнал расходятся {row['trace_id']}")
+    elif row["status"] != "unresolved" or step is not None or decision["result"] == "accepted":
+        raise ValueError(f"Неожиданный статус разбора {row['trace_id']}")
+
+
 def predictions(path, profile, traces, failed_check):
     rows = by_id(path, traces)
     decisions = by_id(path.with_name("decisions.jsonl"), traces)
@@ -57,14 +67,7 @@ def predictions(path, profile, traces, failed_check):
         if (row["trace_sha256"] != digest(trace) or row["model_key"] != fingerprint(request)
                 or decision["failed_check"] is not failed_check):
             raise ValueError(f"Не совпал трейс или режим запроса {key}")
-        step = row["root_step"]
-        if row["status"] == "probable":
-            if type(step) is not int or not 1 <= step <= len(trace["steps"]):
-                raise ValueError(f"Некорректный номер шага {key}")
-            if decision["result"] != "accepted" or decision["proposed_step"] != step:
-                raise ValueError(f"Прогноз и журнал расходятся {key}")
-        elif row["status"] != "unresolved" or step is not None or decision["result"] == "accepted":
-            raise ValueError(f"Неожиданный статус разбора {key}")
+        validate_step(row, decision, len(trace["steps"]))
     return {k: row["root_step"] for k, row in rows.items()}
 
 
@@ -87,7 +90,7 @@ def compare(folder, domain, before, after):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("folder", type=Path)
-    parser.add_argument("domain", choices=["airline", "retail", "alfworld", "webshop"])
+    parser.add_argument("domain", choices=["airline", "retail", *ENVIRONMENTS, *TEAMS])
     parser.add_argument("before", type=Path)
     parser.add_argument("after", type=Path)
     print(json.dumps(compare(**vars(parser.parse_args())), indent=2))
