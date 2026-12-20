@@ -1,0 +1,111 @@
+{
+  "n": 44,
+  "predictions_sha256": "84b57687889642ba19553a022d07a818fc20f433487f86b2333c0b9550acd3ea",
+  "passed": 21,
+  "failed": {
+    "n": 23,
+    "ids": [
+      "TF01",
+      "TF04",
+      "TF05",
+      "TF06",
+      "TF07",
+      "TF09",
+      "TF10",
+      "TF11",
+      "TF18",
+      "TF19",
+      "TF20",
+      "TF21",
+      "TF22",
+      "TF23",
+      "TF25",
+      "TF26",
+      "TF30",
+      "TF34",
+      "TF36",
+      "TF37",
+      "TF40",
+      "TF41",
+      "TF44"
+    ]
+  },
+  "step_coverage": {
+    "n": 7,
+    "ids": [
+      "TF06",
+      "TF10",
+      "TF11",
+      "TF21",
+      "TF25",
+      "TF40",
+      "TF41"
+    ]
+  },
+  "false_signals": {
+    "n": 0,
+    "ids": []
+  },
+  "restored": {
+    "n": 12,
+    "ids": [
+      "TF06",
+      "TF07",
+      "TF10",
+      "TF11",
+      "TF18",
+      "TF19",
+      "TF21",
+      "TF23",
+      "TF36",
+      "TF40",
+      "TF41",
+      "TF44"
+    ]
+  },
+  "regressed": {
+    "n": 1,
+    "ids": [
+      "TF28"
+    ]
+  },
+  "first_change": {
+    "evaluated": [
+      "TF06",
+      "TF10",
+      "TF11",
+      "TF21",
+      "TF25",
+      "TF40",
+      "TF41"
+    ],
+    "restored": [
+      "TF06",
+      "TF10",
+      "TF11",
+      "TF21",
+      "TF40",
+      "TF41"
+    ],
+    "regressed": [],
+    "passed": 27
+  },
+  "candidate": {
+    "named": [
+      "TF06",
+      "TF10",
+      "TF11",
+      "TF21",
+      "TF25",
+      "TF40",
+      "TF41"
+    ],
+    "relevant": [
+      "TF06",
+      "TF10",
+      "TF11",
+      "TF21",
+      "TF41"
+    ]
+  }
+}
