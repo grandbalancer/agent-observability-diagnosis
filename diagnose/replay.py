@@ -137,7 +137,7 @@ def replay(runner, repo, trace, proposal, tools, timeout=30):
         original = run(runner, repo, trace, actions, timeout)
         if not matches(original, trace):
             return {"baseline": "mismatch", "edit": None}
-        trial["baseline"] = "matched"
+        trial = {"baseline": "matched", "edit": None}
         if "checks" in original:
             trial["checks_before"] = original["checks"]
         edited = change(actions, proposal, tools) if proposal else None

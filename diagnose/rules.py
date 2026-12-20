@@ -123,6 +123,20 @@ def retry_key(number, rule, step, trace):
     return number, step["name"], digest(step["input"])
 
 
+def terminal_failure(row, trace, profile, indices, checked):
+    if not profile.terminal_error or trace.get("order_ambiguous"):
+        return None
+    last = len(trace["steps"])
+    pointer = original_path(profile, f"/steps/{last - 1}/error", indices)
+    if field(row, pointer, ABSENT) is ABSENT:
+        return None
+    checked.add(last)
+    if trace["steps"][-1]["error"]:
+        return finding(last, profile.terminal_error, "Последний вызов вернул ошибку.", proof(row, pointer),
+                       "Проверить ответ инструмента и условия повторного вызова.")
+    return None
+
+
 def check_calls(row, trace, profile, indices, missing, checked):
     pending = {}
     findings = []
@@ -151,13 +165,8 @@ def check_calls(row, trace, profile, indices, missing, checked):
                 findings.append(item)
                 if key is not None:
                     pending.setdefault(key, []).append(item)
-    last = len(trace["steps"])
-    pointer = original_path(profile, f"/steps/{last - 1}/error", indices)
-    if profile.terminal_error and not trace.get("order_ambiguous") and field(row, pointer, ABSENT) is not ABSENT:
-        checked.add(last)
-        if trace["steps"][-1]["error"]:
-            findings.append(finding(last, profile.terminal_error, "Последний вызов вернул ошибку.", proof(row, pointer),
-                                    "Проверить ответ инструмента и условия повторного вызова."))
+    if failure := terminal_failure(row, trace, profile, indices, checked):
+        findings.append(failure)
     return findings
 
 

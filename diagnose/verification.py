@@ -52,6 +52,14 @@ def linked_fields(trace, profile):
     return fields
 
 
+def link_problem(original, trace, steps, profile):
+    current = linked_fields(trace | {"steps": steps}, profile)
+    for source, target in sorted(original.keys() | current.keys()):
+        if not current.get((source, target)):
+            return f"После замены не удалось подтвердить связь {source} и {target}"
+    return None
+
+
 def verify(runner, repo, trace, link, profile, timeout):
     index = int(tokens(link.target)[1])
     actions = calls(trace)
@@ -76,10 +84,8 @@ def verify(runner, repo, trace, link, profile, timeout):
         after = run(runner, repo, trace, edited, timeout)
         if problem := pair_problem(before, after, trace, index, link.outcome):
             return {"problem": problem}
-        current = linked_fields(trace | {"steps": after["steps"]}, profile)
-        for source, target in sorted(original.keys() | current.keys()):
-            if not current.get((source, target)):
-                return {"problem": f"После замены не удалось подтвердить связь {source} и {target}"}
+        if problem := link_problem(original, trace, after["steps"], profile):
+            return {"problem": problem}
         review_final |= unchanged_answer(before, after)
         if i == 0:
             failures = {k: {"before": 0, "after": 0} for k in before.get("checks", {})}
@@ -93,16 +99,15 @@ def verify(runner, repo, trace, link, profile, timeout):
         before_failed += digest(old) != digest(expected)
         after_failed += digest(new) != digest(expected)
         pairs.append({"before": digest(before), "after": digest(after), "matched": matched})
+    checks_passed = not any(item["after"] for item in failures.values())
     result = {
         "runs": limits.runs, "before_failed": before_failed, "after_failed": after_failed, "reproduced": reproduced,
-        "confirmed": reproduced >= limits.high and after_failed <= limits.low,
+        "confirmed": reproduced >= limits.high and after_failed <= limits.low and checks_passed,
         "high": limits.high, "low": limits.low, "outcome": link.outcome, "expected": expected,
         "before": old, "after": new, "pairs": pairs,
     }
     if failures:
         result["check_failures"] = failures
-        if any(item["after"] for item in failures.values()):
-            result["confirmed"] = False
     if review_final:
         result["review_final"] = True
     return result
