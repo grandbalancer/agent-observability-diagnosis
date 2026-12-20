@@ -22,7 +22,7 @@ def pending_requests(args, project):
         files, problem = snapshot(project.repo, trace["sha"], profile.source)
         if problem and project.repo:
             raise ValueError(problem)
-        data = model_data(trace, profile, args.complaint, files)
+        data = model_data(trace, profile, args.complaint, files, failed_check=args.failed_check)
         key = fingerprint(data)
         if key not in done:
             pending[key] = data
@@ -38,6 +38,7 @@ def main():
     parser.add_argument("--model-config", type=Path)
     parser.add_argument("--input", type=Path, required=True)
     parser.add_argument("--complaint", default="")
+    parser.add_argument("--failed-check", action="store_true", help="Независимая проверка уже выявила сбой")
     parser.add_argument("--out", type=Path, required=True)
     parser.add_argument("--workers", type=int, default=3)
     parser.add_argument("--live", action="store_true", required=True)

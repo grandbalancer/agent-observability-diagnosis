@@ -27,6 +27,9 @@ def save_batch(reports, args, project):
         raise ValueError("Для части трейсов нет сохранённого ответа на этот запрос")
     lines = "".join(json_bytes(prediction(report)).decode() + "\n" for report in reports)
     write_text(args.out / "predictions.jsonl", lines)
+    decisions = [{"trace_id": r["trace_id"], **r["model_decision"]} for r in reports if "model_decision" in r]
+    if decisions:
+        write_text(args.out / "decisions.jsonl", "".join(json_bytes(d).decode() + "\n" for d in decisions))
     write_text(args.out / "report.html", html(reports, project.profile))
 
 
@@ -34,7 +37,7 @@ def run(project, args):
     if args.langfuse:
         rows = [fetch(args.langfuse, args.env)]
     elif not args.input and args.trace:
-        return [project.analyze(trace_id=args.trace, complaint=args.complaint)]
+        return [project.analyze(trace_id=args.trace, complaint=args.complaint, failed_check=args.failed_check)]
     elif path := args.input or project.traces:
         rows = read_rows(path)
         if args.trace:
@@ -43,7 +46,7 @@ def run(project, args):
         raise ValueError("Укажите --input, --trace или --langfuse")
     if not rows or (len(rows) != 1 and not args.batch):
         raise ValueError("Для разбора нужен один трейс. Укажите --trace или --batch")
-    return [project.analyze(row, complaint=args.complaint) for row in rows]
+    return [project.analyze(row, complaint=args.complaint, failed_check=args.failed_check) for row in rows]
 
 
 def main():
@@ -57,6 +60,7 @@ def main():
     parser.add_argument("--model-config", type=Path, help="Настройки модели для --live")
     parser.add_argument("--runner", type=Path, help="Локальный скрипт для повтора в тестовой среде")
     parser.add_argument("--complaint", default="")
+    parser.add_argument("--failed-check", action="store_true", help="Независимая проверка уже выявила сбой")
     parser.add_argument("--out", type=Path, required=True)
     mode = parser.add_mutually_exclusive_group()
     mode.add_argument("--trace")

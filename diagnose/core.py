@@ -45,11 +45,20 @@ def citation(trace, proposal):
 
 def from_model(trace, proposal, profile, files, missing, indices):
     if not proposal.step:
-        return None
+        return None, "no_hypothesis"
+    if not 1 <= proposal.step <= len(trace["steps"]):
+        missing.append("Модель указала шаг за пределами трейса")
+        return None, "invalid_step"
+    if proposal.category not in profile.taxonomy:
+        missing.append("В таксономии нет предложенного вида сбоя")
+        return None, "unknown_category"
+    if not proposal.reason.strip():
+        missing.append("Модель не объяснила выбор шага")
+        return None, "missing_reason"
     evidence = citation(trace, proposal)
-    if not evidence or proposal.category not in profile.taxonomy or not proposal.reason.strip():
-        missing.append("Не удалось проверить шаг, цитату или тип сбоя из ответа модели")
-        return None
+    if not evidence:
+        missing.append("Цитата модели не найдена на указанном шаге")
+        return None, "invalid_quote"
     evidence["path"] = original_path(profile, evidence["path"], indices)
     if proposal.file or proposal.line:
         src = files.get(proposal.file)
@@ -58,20 +67,21 @@ def from_model(trace, proposal, profile, files, missing, indices):
                                 "text": src["lines"][proposal.line - src["start"]]}
         else:
             missing.append("Ссылка модели на код вне доступного фрагмента. Приводим только трейс")
-    return finding(proposal.step, proposal.category, proposal.reason, evidence, proposal.next_check, "model")
+    item = finding(proposal.step, proposal.category, proposal.reason, evidence, proposal.next_check, "model")
+    return item, "accepted"
 
 
-def model_check(trace, profile, complaint, files, records, model, missing, indices):
-    data = model_data(trace, profile, complaint, files)
+def model_check(data, trace, profile, files, records, model, missing, indices):
     try:
         proposal, result = obtain(data, records or {}, model)
-        item = from_model(trace, proposal, profile, files, missing, indices)
-        return proposal, result, item
+        item, decision = from_model(trace, proposal, profile, files, missing, indices)
+        return proposal, result, item, decision
     except ValueError:
         missing.append("Ответ модели не соответствует формату диагноза")
+        return None, None, None, "invalid_response"
     except ToolError as exc:
         missing.append(f"Нет ответа модели ({exc.code})")
-    return None, None, None
+        return None, None, None, exc.code
 
 
 def step_list(row, trace, profile, indices, findings, checked, verdict):
@@ -148,7 +158,7 @@ class Analyzer:
         if result.get("confirmed"):
             report["status"] = rules[0]["status"] = "confirmed"
 
-    def run(self, row, complaint="", inspection=None):
+    def run(self, row, complaint="", inspection=None, *, failed_check=False):
         profile = self.profile
         trace, indices = prepare_trace(row, profile)
         files, problem = snapshot(self.repo, trace["sha"], profile.source)
@@ -159,12 +169,13 @@ class Analyzer:
         if inspection is not None:
             findings.extend(check_adapter(inspection, profile, indices, missing))
 
-        proposal = result = model_finding = None
+        proposal = result = model_finding = decision = None
         if trace.get("order_ambiguous"):
             missing.append("У нескольких вызовов совпадает порядок. Добавьте номер события в order_by")
         elif self.model is not None or self.records is not None:
-            proposal, result, model_finding = model_check(trace, profile, complaint, files, self.records, self.model,
-                                                         missing, indices)
+            data = model_data(trace, profile, complaint, files, failed_check=failed_check)
+            proposal, result, model_finding, decision = model_check(
+                data, trace, profile, files, self.records, self.model, missing, indices)
             if model_finding:
                 if any(f["status"] == "observed" and f["step"] == proposal.step
                        and f["category"] == proposal.category for f in findings):
@@ -181,6 +192,9 @@ class Analyzer:
                       usage=result["usage"] if result else None,
                       observation=proposal.reason if result and proposal.step == 0 else "",
                       next=proposal.next_check if result and proposal.step == 0 else "")
+        if decision:
+            report["model_decision"] = {"failed_check": failed_check, "result": decision,
+                                        "proposed_step": proposal.step if proposal else None}
         if inspection is not None:
             report.update(details=inspection.details, facts=inspection.facts)
         self.local_check(trace, report, edits, proposal if model_finding else None)
@@ -189,5 +203,5 @@ class Analyzer:
         return report
 
 
-def analyze(row, profile, *, complaint="", inspection=None, **options):
-    return Analyzer(profile, **options).run(row, complaint, inspection)
+def analyze(row, profile, *, complaint="", inspection=None, failed_check=False, **options):
+    return Analyzer(profile, **options).run(row, complaint, inspection, failed_check=failed_check)

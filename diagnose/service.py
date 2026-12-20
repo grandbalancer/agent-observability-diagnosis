@@ -139,9 +139,9 @@ class Project(Analyzer):
             raise ValueError("В проекте нет источника для поиска по ID")
         return row, inspection
 
-    def analyze(self, row=None, *, trace_id=None, complaint=""):
+    def analyze(self, row=None, *, trace_id=None, complaint="", failed_check=False):
         row, inspection = self.load_trace(row, trace_id=trace_id, complaint=complaint)
-        return self.run(row, complaint, inspection)
+        return self.run(row, complaint, inspection, failed_check=failed_check)
 
 
 def save_report(report, profile, directory: Path):

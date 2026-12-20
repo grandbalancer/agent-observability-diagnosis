@@ -79,6 +79,8 @@ def markdown(report, profile):
         extra = extra.partition("\n")[2].strip()
     if report["complaint"] and report["complaint"] not in extra:
         lines.append(plain(report["complaint"]))
+    if report.get("model_decision", {}).get("failed_check"):
+        lines.append("При запуске разбора указали, что агент не прошёл проверку результата.")
     step = report["root_step"]
     category = profile.taxonomy.get(report["failure_type"])
     if step:

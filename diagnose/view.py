@@ -26,7 +26,7 @@ def finding(item) -> dict[str, object]:
 
 def summary(report) -> dict[str, object]:
     row = fields(report, "trace_id trace_sha256 git_sha status root_step failure_type complaint "
-                         "missing observation next details")
+                         "missing observation next details model_decision")
     row["findings"] = [finding(item) for item in report.get("findings", [])]
     row["steps"] = [fields(step, "number name error verdict path observation_id") for step in report.get("steps", [])]
     if not row["steps"]:

@@ -232,6 +232,7 @@ function report(n,selected){
   top.append(el('code','trace muted',r.trace_id))
   main.append(top,el('h1',null,title(r)))
   if(r.complaint)main.append(el('p',null,r.complaint))
+  if(r.model_decision?.failed_check)main.append(el('p',null,'При запуске разбора указали, что агент не прошёл проверку результата.'))
   const panel=el('div','panel')
   const focus=r.root_step || r.findings[0]?.step
   const chosen=r.steps.find(s=>s.number===selected)||r.steps.find(s=>s.number===focus)||r.steps[0]

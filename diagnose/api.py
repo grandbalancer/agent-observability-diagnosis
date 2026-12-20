@@ -13,7 +13,7 @@ import uvicorn
 from fastapi import FastAPI, HTTPException
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import FileResponse, JSONResponse
-from pydantic import BaseModel, model_validator
+from pydantic import BaseModel, StrictBool, model_validator
 
 from .service import Project, save_report
 
@@ -27,6 +27,7 @@ class AnalysisRequest(BaseModel, extra="forbid"):
     trace_id: str | None = None
     trace: dict | None = None
     complaint: str = ""
+    failed_check: StrictBool = False
 
     @model_validator(mode="after")
     def check_source(self):
@@ -59,13 +60,14 @@ def create_app(projects: dict[str, Project], out: Path, workers: int = 2) -> Fas
     @app.exception_handler(RequestValidationError)
     async def invalid_request(request, error):
         # Стандартный ответ валидации может содержать весь присланный трейс.
-        message = "Нужны project и один из trace_id или trace. Допустим комментарий complaint."
+        message = "Нужны project и один из trace_id или trace. Допустимы complaint и логическое поле failed_check."
         return JSONResponse({"detail": message}, status_code=422)
 
     def execute(analysis_id, project, body):
         folder = out / str(analysis_id)
         active[analysis_id] = "running"
-        report = project.analyze(body.trace, trace_id=body.trace_id, complaint=body.complaint)
+        report = project.analyze(body.trace, trace_id=body.trace_id, complaint=body.complaint,
+                                 failed_check=body.failed_check)
         save_report(report, project.profile, folder)
         (folder / "completed").touch()
 
