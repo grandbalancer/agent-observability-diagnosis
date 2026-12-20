@@ -75,18 +75,20 @@ cmp .venv/retry/summary.json measurements/transfer/shop/retries/summary.json
 
 ## Обращения к оператору связи
 
-В выгрузках [GPT-5.2](https://raw.githubusercontent.com/sierra-research/tau2-bench/main/web/leaderboard/public/submissions/gpt-5-2-none_sierra_2026-02-26/submission.json) и [GLM-5](https://raw.githubusercontent.com/sierra-research/tau2-bench/main/web/leaderboard/public/submissions/glm-5-think_sierra_2026-03-02/submission.json) четыре запуска на задачу. Взяли первые. Команда экспорта проверяет хеш файла и оставляет `id` и `messages`. Шаги читаем из исходного массива сообщений.
+В выгрузках [GPT-5.2](https://raw.githubusercontent.com/sierra-research/tau2-bench/main/web/leaderboard/public/submissions/gpt-5-2-none_sierra_2026-02-26/submission.json), [GLM-5](https://raw.githubusercontent.com/sierra-research/tau2-bench/main/web/leaderboard/public/submissions/glm-5-think_sierra_2026-03-02/submission.json) и [Sonnet 4.5](https://raw.githubusercontent.com/sierra-research/tau2-bench/main/web/leaderboard/public/submissions/claude-sonnet-4-5_sierra_2026-02-26/submission.json) четыре запуска на задачу. Взяли первые. Команда экспорта проверяет хеш файла и оставляет `id` и `messages`. Шаги читаем из исходного массива сообщений.
 
 Чтобы собрать полный профиль в форме, откройте [профиль оператора](../../profiles/telecom.json), вставьте [условия успеха](../../examples/transfer/criteria.txt) и загрузите текст регламента из `policy` первого запуска. Команда ниже собирает тот же файл. Во всех запусках сверяем хеш регламента с заранее сохранённым.
 
 ```sh
 url=https://sierra-tau-bench-public.s3.us-west-2.amazonaws.com/submissions
-mkdir -p .venv/operator .venv/operator_glm
+mkdir -p .venv/operator .venv/operator_glm .venv/operator_sonnet
 curl -fLsS --retry 2 "$url/gpt-5-2-none_sierra_2026-02-26/trajectories/gpt-5.2_none_telecom_gpt-5.2_4trials.json" \
   -o .venv/operator/results.json
 curl -fLsS --retry 2 "$url/glm-5-think_sierra_2026-03-02/trajectories/glm-5_enabled_telecom_gpt-5.2_4trials.json" \
   -o .venv/operator_glm/results.json
-for name in operator operator_glm
+curl -fLsS --retry 2 "$url/claude-sonnet-4-5_sierra_2026-02-26/trajectories/claude-sonnet-4-5_enabled_telecom_gpt-5.2_4trials.json" \
+  -o .venv/operator_sonnet/results.json
+for name in operator operator_glm operator_sonnet
 do
   phone=.venv/$name
   uv run --frozen python -m examples.transfer.telecom "$phone/results.json" \
@@ -97,6 +99,7 @@ do
   cmp "$phone/summary.json" "measurements/transfer/$name/summary.json"
 done
 cmp .venv/operator/full.json .venv/operator_glm/full.json
+cmp .venv/operator/full.json .venv/operator_sonnet/full.json
 ```
 
-Для нового прогона с моделью выберите `phone=.venv/operator` или `phone=.venv/operator_glm`. Используйте команды из раздела «Новый запрос к модели» с профилями `profiles/support.json`, `profiles/telecom.json` и `"$phone/full.json"`. Входом служит `"$phone/traces.jsonl"`. Во всех командах пропустите флаг `--failed-check`. Для сверки положите прогнозы и журнал решений в подкаталоги `support`, `telecom` и `full` одного каталога. Укажите его в `--score` и передайте `--full "$phone/full.json"`.
+Для нового прогона с моделью задайте каталог с данными, например `phone=.venv/operator`. Используйте команды из раздела «Новый запрос к модели» с профилями `profiles/support.json`, `profiles/telecom.json` и `"$phone/full.json"`. Входом служит `"$phone/traces.jsonl"`. Во всех командах пропустите флаг `--failed-check`. Для сверки положите прогнозы и журнал решений в подкаталоги `support`, `telecom` и `full` одного каталога. Укажите его в `--score` и передайте `--full "$phone/full.json"`.
