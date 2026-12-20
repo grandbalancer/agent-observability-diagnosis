@@ -2,8 +2,9 @@
 
 import argparse
 import json
-from collections import Counter
+from collections import Counter, defaultdict
 from pathlib import Path
+from statistics import mean
 
 from diagnose.common import jsonl
 from diagnose.model import fingerprint
@@ -11,7 +12,16 @@ from diagnose.project import digest, model_data, normalize
 from diagnose.service import Project
 from examples.retail.dataset import sources
 from examples.retail.dataset import trace as dialogue
-from examples.transfer.export import ENVIRONMENTS, TEAMS, inputs, read_file, select
+from examples.transfer.export import (
+    CUSTOMERS,
+    ENVIRONMENTS,
+    TEAMS,
+    customers,
+    inputs,
+    read_file,
+    select,
+)
+from examples.transfer.export import key as trace_key
 
 
 def cases(folder, domain):
@@ -24,6 +34,8 @@ def cases(folder, domain):
         entries = {entry[2].stem: entry for entry in inputs(folder, domain)}
         data = {r["trace_id"]: read_file(entries[r["trace_id"]]) for r in rows}
         profile = "team" if domain in TEAMS else "interaction"
+        if domain in CUSTOMERS:
+            profile = "incident"
     project = Project.load(Path(f"profiles/{profile}.json"))
     traces = {}
     gold = {}
@@ -104,6 +116,17 @@ def votes(runs, gold, threshold):
     return counts(answers, gold)
 
 
+def by_customer(domain, a, b, gold):
+    groups = defaultdict(list)
+    for group, _, name in customers(domain):
+        groups[group].append(trace_key(name))
+
+    def average(answers):
+        return mean(mean(answers[k] == gold[k] for k in keys) for keys in groups.values())
+
+    return {"accounts": len(groups), "before": average(a), "after": average(b)}
+
+
 def compare(folder, domain, before, after, repeats=None):
     profile, traces, gold = cases(folder, domain)
     a = predictions(before, profile, traces, False)
@@ -112,6 +135,8 @@ def compare(folder, domain, before, after, repeats=None):
               "before": counts(a, gold), "after": counts(b, gold),
               "gained": sum(a[k] != v and b[k] == v for k, v in gold.items()),
               "lost": sum(a[k] == v and b[k] != v for k, v in gold.items())}
+    if domain in CUSTOMERS:
+        result["by_customer"] = by_customer(domain, a, b, gold)
     if repeats:
         if len({p.resolve() for p in [after, *repeats]}) != 3:
             raise ValueError("Нужны три разных прогона")
@@ -125,7 +150,7 @@ def compare(folder, domain, before, after, repeats=None):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("folder", type=Path)
-    parser.add_argument("domain", choices=["airline", "retail", *ENVIRONMENTS, *TEAMS])
+    parser.add_argument("domain", choices=["airline", "retail", *ENVIRONMENTS, *TEAMS, *CUSTOMERS])
     parser.add_argument("before", type=Path)
     parser.add_argument("after", type=Path)
     parser.add_argument("--repeats", type=Path, nargs=2, help="Два повтора второго режима")

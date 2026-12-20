@@ -1,4 +1,4 @@
-"""Подготовка входов AgentErrorBench и Who&When из закреплённых выгрузок."""
+"""Подготовка входов из закреплённых выгрузок TrajDebug."""
 
 import argparse
 import json
@@ -10,17 +10,31 @@ from urllib.request import urlopen
 
 from diagnose.common import write_text
 from examples.retail.dataset import REVISION
+from examples.retail.dataset import trace as dialogue
 
 BASE = f"https://raw.githubusercontent.com/THU-KEG/TrajDebug/{REVISION}/"
 ENVIRONMENTS = {"alfworld": 59, "webshop": 20}
 TEAMS = {"algorithm_generated": 94, "handcrafted": 40}
+CUSTOMERS = {"airline_new": 31, "retail_new": 29}
 
 
 def key(path):
     return sha256(path.encode()).hexdigest()
 
 
+def customers(domain):
+    prefix = domain.removesuffix("_new") + "_failed_"
+    for line in Path(__file__).with_name("customers.txt").read_text().splitlines():
+        group, checksum, name = line.split()
+        if Path(name).name.startswith(prefix):
+            yield group, checksum, name
+
+
 def inputs(folder, domain):
+    if domain in CUSTOMERS:
+        for _, checksum, name in customers(domain):
+            yield name, checksum, folder / domain / "source" / f"{key(name)}.json"
+        return
     filename = "teams.txt" if domain in TEAMS else "sources.txt"
     paths = Path(__file__).with_name(filename).read_text().splitlines()
     pairs = (line.split(maxsplit=1) for line in paths)
@@ -46,6 +60,8 @@ def read_file(entry):
 def trace(entry):
     raw = read_file(entry)
     messages = raw["messages"]
+    if entry[0].startswith("data/trajerrbench/"):
+        return dialogue(key(entry[0]), messages)
     team = entry[0].startswith("data/whoandwhen/")
     steps = [{"name": m["role"], "input": {"author": m["name"]} if team else None,
               "output": m["content"]} for m in messages]
@@ -62,8 +78,8 @@ def select(folder, domain):
     # Одна и та же задача встречается в запусках нескольких моделей.
     with ThreadPoolExecutor(4) as pool:
         rows = sorted(pool.map(trace, inputs(folder, domain)), key=lambda row: row["trace_id"])
-    if domain in TEAMS:
-        if len(rows) != TEAMS[domain]:
+    if domain not in ENVIRONMENTS:
+        if len(rows) != (TEAMS | CUSTOMERS)[domain]:
             raise ValueError(f"Изменился список вопросов {domain}")
         return rows
     tasks = {}
@@ -82,9 +98,12 @@ def select(folder, domain):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("folder", type=Path)
-    parser.add_argument("--teams", action="store_true", help="Вместо AgentErrorBench взять Who&When")
+    group = parser.add_mutually_exclusive_group()
+    group.add_argument("--teams", action="store_const", dest="domains", const=TEAMS, help="Взять Who&When")
+    group.add_argument("--customers", action="store_const", dest="domains", const=CUSTOMERS,
+                       help="Взять диалоги других моделей с новыми клиентами")
     args = parser.parse_args()
-    for domain in TEAMS if args.teams else ENVIRONMENTS:
+    for domain in args.domains or ENVIRONMENTS:
         rows = select(args.folder, domain)
         out = args.folder / domain / "selected.jsonl"
         write_text(out, "".join(json.dumps(row, ensure_ascii=False) + "\n" for row in rows))
