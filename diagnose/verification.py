@@ -32,6 +32,15 @@ def pair_problem(before, after, trace, index, outcome):
     return None
 
 
+def count_failures(totals, before, after):
+    if before.keys() != totals.keys() or after.keys() != totals.keys():
+        return "Изменился набор проверок между запусками"
+    for name, counts in totals.items():
+        counts["before"] += not before[name]
+        counts["after"] += not after[name]
+    return None
+
+
 def verify(runner, repo, trace, link, profile, timeout):
     index = int(tokens(link.target)[1])
     actions = calls(trace)
@@ -45,6 +54,7 @@ def verify(runner, repo, trace, link, profile, timeout):
     limits = profile.confirmation
     before_failed = after_failed = reproduced = 0
     pairs = []
+    failures = {}
     for i in range(limits.runs):
         before = run(runner, repo, trace, actions, timeout)
         matched = matches(before, trace)
@@ -52,6 +62,10 @@ def verify(runner, repo, trace, link, profile, timeout):
             return {"problem": "Исходный запуск отличается от трейса. Проверку остановили"}
         after = run(runner, repo, trace, edited, timeout)
         if problem := pair_problem(before, after, trace, index, link.outcome):
+            return {"problem": problem}
+        if i == 0:
+            failures = {k: {"before": 0, "after": 0} for k in before.get("checks", {})}
+        if problem := count_failures(failures, before.get("checks", {}), after.get("checks", {})):
             return {"problem": problem}
         if pairs and limits.high == limits.runs and limits.low == 0 and digest(after) != pairs[0]["after"]:
             return {"problem": "После одной и той же замены повторные запуски дали разные результаты"}
@@ -61,9 +75,14 @@ def verify(runner, repo, trace, link, profile, timeout):
         before_failed += digest(old) != digest(expected)
         after_failed += digest(new) != digest(expected)
         pairs.append({"before": digest(before), "after": digest(after), "matched": matched})
-    return {
+    result = {
         "runs": limits.runs, "before_failed": before_failed, "after_failed": after_failed, "reproduced": reproduced,
         "confirmed": reproduced >= limits.high and after_failed <= limits.low,
         "high": limits.high, "low": limits.low, "outcome": link.outcome, "expected": expected,
         "before": old, "after": new, "pairs": pairs,
     }
+    if failures:
+        result["check_failures"] = failures
+        if any(item["after"] for item in failures.values()):
+            result["confirmed"] = False
+    return result

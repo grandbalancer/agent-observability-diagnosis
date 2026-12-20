@@ -35,11 +35,13 @@ def summary(report) -> dict[str, object]:
         row["steps"] = [{"number": n, "name": names[n], "verdict": "suspect"} for n in sorted(names)]
     if report.get("replay"):
         trial = report["replay"]
-        row["replay"] = fields(trial, "baseline edit step final_changed errors_before errors_after problem")
+        row["replay"] = fields(trial, "baseline edit step final_changed errors_before errors_after problem "
+                                      "checks_before checks_after review_final")
         if "before_state" in trial and "after_state" in trial:
             row["replay"]["state_changed"] = trial["before_state"] != trial["after_state"]
     if verification := report.get("verification"):
-        check = fields(verification, "before_failed after_failed reproduced runs problem outcome high low confirmed")
+        check = fields(verification, "before_failed after_failed reproduced runs problem outcome high low confirmed "
+                                     "check_failures")
         for name in ("expected", "before", "after"):
             if isinstance(verification.get(name), (str, int, float)):
                 check[name] = verification[name]

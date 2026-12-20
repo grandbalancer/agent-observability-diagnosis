@@ -52,8 +52,20 @@ def replay_lines(trial):
         if "before_state" in trial:
             yield f"До {show(trial['before_state'])}\n\nПосле {show(trial['after_state'])}"
         change = "изменился" if trial["final_changed"] else "остался прежним"
+        note = "" if "checks_after" in trial else " Достижение цели требует отдельной проверки."
         yield (f"Ошибок до изменения {trial['errors_before']}, после {trial['errors_after']}. "
-               f"Финальный ответ {change}. Достижение цели требует отдельной проверки.")
+               f"Финальный ответ {change}.{note}")
+    if "checks_before" in trial:
+        lines = ["| Проверка | До | После |", "| --- | --- | --- |"]
+        labels = {True: "Пройдена", False: "Не пройдена", None: "Нет повтора"}
+        for name, passed in trial["checks_before"].items():
+            after = trial.get("checks_after", {}).get(name)
+            lines.append(f"| {plain(name)} | {labels[passed]} | {labels[after]} |")
+        yield "\n".join(lines)
+        if all(trial["checks_before"].values()):
+            yield "Исходный запуск прошёл все перечисленные проверки. Они не воспроизвели проблему."
+        if trial.get("review_final"):
+            yield "**Состояние изменилось, а ответ остался прежним.** Проверьте, соответствует ли он новым данным."
     if trial.get("problem"):
         yield plain(trial["problem"])
 
@@ -68,6 +80,8 @@ def verification_lines(trial):
     yield (f"До замены аргумента условие нарушено в {trial['before_failed']} из {trial['runs']} повторов, "
            f"после замены в {trial['after_failed']} из {trial['runs']}.")
     yield f"В последней паре запусков получили {show(trial['before'])} до замены и {show(trial['after'])} после."
+    for name, errors in trial.get("check_failures", {}).items():
+        yield f"{plain(name)}. Провалов до замены {errors['before']}, после {errors['after']}."
     if not trial["confirmed"]:
         yield "Этих результатов недостаточно, чтобы подтвердить влияние шага."
 
@@ -106,6 +120,10 @@ def markdown(report, profile):
         lines.append(plain(report["observation"]))
     if report["next"]:
         lines.append(plain(report["next"]))
+    checks = list(dict.fromkeys(plain(f["next"]) for f in report["findings"] if f["next"] and f["next"] not in extra))
+    if checks and (report.get("replay") or {}).get("edit"):
+        lines += ["## Предложение для проверки", *checks]
+        checks = []
     if trial := report.get("replay"):
         lines.extend(["## Локальный повтор", *replay_lines(trial)])
     if trial := report.get("verification"):
@@ -115,7 +133,6 @@ def markdown(report, profile):
     missing = [plain(note) for note in report["missing"] if note not in extra]
     if missing:
         lines += ["## Чего не хватило", *missing]
-    checks = list(dict.fromkeys(plain(f["next"]) for f in report["findings"] if f["next"] and f["next"] not in extra))
     if checks:
         lines += ["## Что проверить", *checks]
     return "\n\n".join(lines) + "\n"

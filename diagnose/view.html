@@ -167,7 +167,7 @@ function stepDetail(r,step){
       content.append(el('div',null,el('small',null,f.code.file+'#'+f.code.line),el('pre',null,f.code.text.trim())))
       if(f.code.sha256)meta.append(el('code',null,f.code.file+' SHA-256 '+f.code.sha256))
     }
-    if(f.next)content.append(el('div','part',el('small',null,'Что проверить'),f.next))
+    if(f.next)content.append(el('div','part',el('small',null,r.replay?.edit?'Предложение для проверки':'Что проверить'),f.next))
   }
   const v=r.verification
   if(v?.runs && 'high' in v && 'low' in v){
@@ -193,6 +193,15 @@ function outcome(r,panel){
       info.append(el('p',null,edits[t.edit]+' '+t.step+'.'+change+' Финальный ответ '+(t.final_changed?'изменился.':'остался прежним.')))
       info.append(el('p','muted','Ошибок вызова до изменения '+t.errors_before+', после '+t.errors_after+'.'))
     }
+    if(t?.checks_before){
+      const label=v=>v?'пройдена':'не пройдена'
+      for(const [name,passed] of Object.entries(t.checks_before)){
+        const result=t.checks_after?'До изменения '+label(passed)+', после '+label(t.checks_after[name]):'Исходная проверка '+label(passed)
+        info.append(el('p',null,el('strong',null,name+'. '),result+'.'))
+      }
+      if(Object.values(t.checks_before).every(Boolean))info.append(el('p',null,'Исходный запуск прошёл все перечисленные проверки. Они не воспроизвели проблему.'))
+      if(t.review_final)info.append(el('p','error','Состояние изменилось, а ответ остался прежним. Проверьте, соответствует ли он новым данным.'))
+    }
     if(v?.runs && !v.problem){
       const target=r.findings.find(f=>f.target)?.target
       const change=el('p')
@@ -208,7 +217,10 @@ function outcome(r,panel){
       if('before' in v && 'after' in v){
         info.append(el('p','muted','В последней паре запусков до замены получили '+valueText(v.before)+', после '+valueText(v.after)+'.'))
       }
-      if(v.confirmed===false)info.append('Порог подтверждения не достигнут.')
+      for(const [name,errors] of Object.entries(v.check_failures||{})){
+        info.append(el('p',null,el('strong',null,name+'. '),'Провалов до замены '+errors.before+', после '+errors.after+'.'))
+      }
+      if(v.confirmed===false)info.append('Влияние шага осталось под вопросом.')
     }
     for(const warning of [t?.problem,v?.problem])if(warning)info.append(el('p','error',warning))
     panel.append(info)

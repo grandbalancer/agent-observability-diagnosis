@@ -61,6 +61,14 @@ def local_command(runner, repo):
     return command
 
 
+def validate_checks(checks):
+    if not isinstance(checks, dict) or not checks:
+        raise ValueError("В checks нужны именованные проверки")
+    for name, passed in checks.items():
+        if not name.strip() or type(passed) is not bool:
+            raise ValueError("Для каждой проверки нужны название и логический результат")
+
+
 def run(runner, repo, trace, actions, timeout=30):
     data = {"trace_id": trace["id"], "git_sha": trace["sha"], "steps": actions}
     process = subprocess.run(
@@ -70,6 +78,8 @@ def run(runner, repo, trace, actions, timeout=30):
     result = json.loads(process.stdout)
     if not isinstance(result, dict) or not isinstance(result.get("steps"), list) or "final" not in result:
         raise ValueError("Неверный ответ программы повтора")
+    if "checks" in result:
+        validate_checks(result["checks"])
     for action, step in zip(actions, result["steps"]):
         if not isinstance(step, dict) or "output" not in step or type(step.get("error")) is not bool:
             raise ValueError("В результате вызова нет выхода или признака ошибки")
@@ -89,32 +99,45 @@ def matches(original, trace):
                for key in ("steps", "final", "state") if key in trace)
 
 
+def change_result(original, after, edited, proposal):
+    if len(after["steps"]) < len(edited):
+        return {"problem": "Повтор оборвался до конца списка вызовов. Эффект не оценивали"}
+    i = proposal.step - 1 + int(proposal.edit == "repeat")
+    if digest(original["steps"][:i]) != digest(after["steps"][:i]):
+        return {"problem": "До проверяемого шага результаты уже различались. Эффект не оценивали"}
+    if original.get("checks", {}).keys() != after.get("checks", {}).keys():
+        return {"problem": "До и после изменения программа вернула разные наборы проверок"}
+    result = {
+        "edit": proposal.edit, "step": proposal.step,
+        "call": None if proposal.edit == "drop" else edited[i],
+        "observed": None if proposal.edit == "drop" else after["steps"][i],
+        "errors_before": sum(s["error"] for s in original["steps"]),
+        "errors_after": sum(s["error"] for s in after["steps"]),
+        "final_changed": digest(after["final"]) != digest(original["final"]), "after_sha256": digest(after),
+    }
+    if "state" in original and "state" in after:
+        result.update(before_state=original["state"], after_state=after["state"])
+    if "checks" in after:
+        result["checks_after"] = after["checks"]
+        if not result["final_changed"] and "state" in original and "state" in after:
+            result["review_final"] = digest(original["state"]) != digest(after["state"])
+    return result
+
+
 def replay(runner, repo, trace, proposal, tools, timeout=30):
     actions = calls(trace)
-    baseline = "error"
+    trial = {"baseline": "error", "edit": None}
     try:
         original = run(runner, repo, trace, actions, timeout)
         if not matches(original, trace):
             return {"baseline": "mismatch", "edit": None}
-        baseline = "matched"
+        trial["baseline"] = "matched"
+        if "checks" in original:
+            trial["checks_before"] = original["checks"]
         edited = change(actions, proposal, tools) if proposal else None
-        if edited is None:
-            return {"baseline": baseline, "edit": None}
-        after = run(runner, repo, trace, edited, timeout)
-        if len(after["steps"]) < len(edited):
-            return {"baseline": baseline, "edit": None,
-                    "problem": "Повтор оборвался до конца списка вызовов. Эффект не оценивали"}
-        i = proposal.step - 1 + int(proposal.edit == "repeat")
-        trial = {
-            "baseline": baseline, "edit": proposal.edit, "step": proposal.step,
-            "call": None if proposal.edit == "drop" else edited[i],
-            "observed": None if proposal.edit == "drop" else after["steps"][i],
-            "errors_before": sum(s["error"] for s in original["steps"]),
-            "errors_after": sum(s["error"] for s in after["steps"]),
-            "final_changed": digest(after["final"]) != digest(original["final"]), "after_sha256": digest(after),
-        }
-        if "state" in original and "state" in after:
-            trial.update(before_state=original["state"], after_state=after["state"])
+        if edited is not None:
+            after = run(runner, repo, trace, edited, timeout)
+            trial.update(change_result(original, after, edited, proposal))
     except (OSError, subprocess.SubprocessError, ValueError, AttributeError, TypeError, KeyError):
-        return {"baseline": baseline, "edit": None, "problem": "Не удалось выполнить проверку в локальной среде"}
+        trial["problem"] = "Не удалось выполнить проверку в локальной среде"
     return trial
