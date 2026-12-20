@@ -41,8 +41,6 @@ def verify(runner, repo, trace, link, profile, timeout):
     actual = field(trace, link.outcome)
     if actual is None:
         return {"problem": f"В исходном трейсе нет значения {link.outcome} для сравнения"}
-    if digest(actual) == digest(expected):
-        return {"problem": "В исходном запуске условие уже выполнено", "refuted": True}
     edited = replace(actions, link.target, expected)
     limits = profile.confirmation
     before_failed = after_failed = reproduced = 0

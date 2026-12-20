@@ -147,10 +147,6 @@ class Analyzer:
         report["verification"] = result
         if result.get("confirmed"):
             report["status"] = rules[0]["status"] = "confirmed"
-        elif result.get("refuted"):
-            for item in report["findings"]:
-                item["status"] = "observed"
-            report.update(status="unresolved", root_step=None, failure_type=None)
 
     def run(self, row, complaint="", inspection=None):
         profile = self.profile
@@ -170,6 +166,9 @@ class Analyzer:
             proposal, result, model_finding = model_check(trace, profile, complaint, files, self.records, self.model,
                                                          missing, indices)
             if model_finding:
+                if any(f["status"] == "observed" and f["step"] == proposal.step
+                       and f["category"] == proposal.category for f in findings):
+                    model_finding["status"] = "observed"
                 findings.append(model_finding)
         elif inspection is None and not (profile.links or profile.terminal_error or profile.violations):
             missing.append("Для этого профиля нужны правила, модель или сохранённые ответы")

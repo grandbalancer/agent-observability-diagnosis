@@ -16,7 +16,7 @@ def proof(row, pointer):
 
 def finding(step, category, reason, evidence, next_check, basis="rule"):
     return {"step": step, "category": category, "status": "probable", "basis": basis,
-                "reason": reason, "evidence": evidence, "next": next_check}
+            "reason": reason, "evidence": evidence, "next": next_check}
 
 
 def positions(steps, path):
@@ -61,6 +61,23 @@ def resolve(trace, link, missing):
         yield target, link.model_copy(update={"source": source, "target": at(link.target, target)})
 
 
+def observation(item, explanation, evidence):
+    item["status"] = "observed"
+    item["reason"] = item["reason"].rstrip(".") + ". " + explanation
+    item["evidence"]["related"] = [evidence]
+
+
+def link_evidence(row, source, target):
+    evidence = proof(row, target)
+    evidence["source"] = proof(row, source)
+    left, right = field(row, source), field(row, target)
+    if type(left) is not type(right):
+        # Строка "75" и число 75 должны различаться и в цитатах.
+        evidence["source"]["quote"] = json_bytes(left).decode()
+        evidence["quote"] = json_bytes(right).decode()
+    return evidence
+
+
 def check_links(row, trace, profile, indices, missing, checked):
     findings, edits = [], []
     if trace.get("order_ambiguous"):
@@ -73,20 +90,23 @@ def check_links(row, trace, profile, indices, missing, checked):
                 missing.append(f"Для сравнения нужны оба поля {link.source} и {link.target}")
                 continue
             checked.add(index + 1)
+            target = original_path(profile, link.target, indices)
             if json_bytes(left) == json_bytes(right):
-                if link.match and not link.outcome and previous.get(link.source) and not trace["steps"][index]["error"]:
+                if previous.get(link.source) and not trace["steps"][index]["error"]:
+                    note = f"На шаге {index + 1} значение уже совпало. Влияние на итог неизвестно."
                     for item in previous.pop(link.source):
-                        item["status"] = "observed"
-                        item["reason"] += f". На шаге {index + 1} значение уже совпало. Влияние на итог неизвестно."
-                        item["evidence"]["related"] = [proof(row, original_path(profile, link.target, indices))]
+                        observation(item, note, proof(row, target))
                 continue
-            evidence = proof(row, original_path(profile, link.target, indices))
-            evidence["source"] = proof(row, original_path(profile, link.source, indices))
+            evidence = link_evidence(row, original_path(profile, link.source, indices), target)
             next_check = rule.next_check or f"Проверить, как формируется поле {evidence['path']}."
             findings.append(finding(index + 1, rule.category, profile.taxonomy[rule.category], evidence, next_check))
-            previous.setdefault(link.source, []).append(findings[-1])
-            if link.outcome:
+            if link.outcome and digest(field(trace, link.outcome)) == digest(left):
+                result = proof(row, original_path(profile, link.outcome, indices))
+                observation(findings[-1], "Итог уже совпал с ожидаемым значением.", result)
+            elif link.outcome:
                 edits.append(link)
+            elif link.match:
+                previous.setdefault(link.source, []).append(findings[-1])
     return findings, edits
 
 

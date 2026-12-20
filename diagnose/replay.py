@@ -3,6 +3,7 @@
 import json
 import os
 import re
+import shutil
 import subprocess
 import sys
 from pathlib import Path
@@ -45,16 +46,26 @@ def change(actions, proposal, tools):
             edited.insert(i, call)
         else:
             edited[i] = call
-    return edited if edited != actions else None
+    return edited if digest(edited) != digest(actions) else None
+
+
+def local_command(runner, repo):
+    if isinstance(runner, list):
+        program, *args = runner
+        command = [shutil.which(program) or program, *args]
+    else:
+        path = Path(runner).resolve()
+        command = [sys.executable, "-I", str(path)] if path.suffix == ".py" else [str(path)]
+    if repo:
+        command.extend(["--repo", str(Path(repo).resolve())])
+    return command
 
 
 def run(runner, repo, trace, actions, timeout=30):
     data = {"trace_id": trace["id"], "git_sha": trace["sha"], "steps": actions}
-    command = list(runner) if isinstance(runner, list) else [sys.executable, "-I", str(Path(runner).resolve())]
-    if repo:
-        command.extend(["--repo", str(Path(repo).resolve())])
     process = subprocess.run(
-        command, input=json.dumps(data, allow_nan=False), text=True, capture_output=True, timeout=timeout, check=True,
+        local_command(runner, repo), input=json.dumps(data, allow_nan=False), text=True, capture_output=True,
+        timeout=timeout, check=True,
         env={"PATH": os.defpath, "PYTHONUTF8": "1"})
     result = json.loads(process.stdout)
     if not isinstance(result, dict) or not isinstance(result.get("steps"), list) or "final" not in result:
@@ -86,22 +97,24 @@ def replay(runner, repo, trace, proposal, tools, timeout=30):
         if not matches(original, trace):
             return {"baseline": "mismatch", "edit": None}
         baseline = "matched"
-        trial = {"baseline": baseline, "edit": None}
         edited = change(actions, proposal, tools) if proposal else None
-        if edited:
-            after = run(runner, repo, trace, edited, timeout)
-            i = proposal.step - 1 + int(proposal.edit == "repeat")
-            if len(after["steps"]) < len(edited):
-                trial["problem"] = "Повтор оборвался до конца списка вызовов. Эффект не оценивали"
-                return trial
-            if "state" in original and "state" in after:
-                trial.update(before_state=original["state"], after_state=after["state"])
-            trial.update(edit=proposal.edit, step=proposal.step,
-                         call=None if proposal.edit == "drop" else edited[i],
-                         observed=None if proposal.edit == "drop" else after["steps"][i],
-                         errors_before=sum(s["error"] for s in original["steps"]),
-                         errors_after=sum(s["error"] for s in after["steps"]),
-                         final_changed=after["final"] != original["final"], after_sha256=digest(after))
+        if edited is None:
+            return {"baseline": baseline, "edit": None}
+        after = run(runner, repo, trace, edited, timeout)
+        if len(after["steps"]) < len(edited):
+            return {"baseline": baseline, "edit": None,
+                    "problem": "Повтор оборвался до конца списка вызовов. Эффект не оценивали"}
+        i = proposal.step - 1 + int(proposal.edit == "repeat")
+        trial = {
+            "baseline": baseline, "edit": proposal.edit, "step": proposal.step,
+            "call": None if proposal.edit == "drop" else edited[i],
+            "observed": None if proposal.edit == "drop" else after["steps"][i],
+            "errors_before": sum(s["error"] for s in original["steps"]),
+            "errors_after": sum(s["error"] for s in after["steps"]),
+            "final_changed": digest(after["final"]) != digest(original["final"]), "after_sha256": digest(after),
+        }
+        if "state" in original and "state" in after:
+            trial.update(before_state=original["state"], after_state=after["state"])
     except (OSError, subprocess.SubprocessError, ValueError, AttributeError, TypeError, KeyError):
         return {"baseline": baseline, "edit": None, "problem": "Не удалось выполнить проверку в локальной среде"}
     return trial

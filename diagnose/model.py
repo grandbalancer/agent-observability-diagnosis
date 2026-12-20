@@ -73,12 +73,11 @@ class ChatModel(BaseModel, extra="forbid", allow_inf_nan=False, str_strip_whites
     def request(self, data):
         request = {"model": self.model_version, "stream": False}
         prompt = PROMPT
-        if self.response_format == "json_schema":
-            request["response_format"] = response_format(Proposal)
-        else:
+        if self.response_format != "json_schema":
             prompt += "\nВерни только JSON по схеме " + json_bytes(Proposal.model_json_schema()).decode()
-            if self.response_format:
-                request["response_format"] = {"type": self.response_format}
+        if self.response_format:
+            request["response_format"] = (response_format(Proposal) if self.response_format == "json_schema"
+                                          else {"type": self.response_format})
         request["messages"] = [{"role": "system", "content": prompt},
                                {"role": "user", "content": json_bytes(data).decode()}]
         if self.max_output_tokens:
@@ -137,7 +136,7 @@ class ChatModel(BaseModel, extra="forbid", allow_inf_nan=False, str_strip_whites
         except (AttributeError, IndexError, KeyError, TypeError, ValueError):
             raise ToolError("invalid_response") from None
         return proposal, {"response_model": answer["model"], "request_sha256": sha256(body),
-                              "input_tokens": counts[0], "output_tokens": counts[1]}
+                          "input_tokens": counts[0], "output_tokens": counts[1]}
 
 
 def client(path=None):

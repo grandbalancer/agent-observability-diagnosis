@@ -166,7 +166,7 @@ def original_path(profile, path, indices=None):
             return f"{base}/{position}"
         attr = profile.call.get(parts[3], "/" + parts[3])
         return f"{base}/{position}{attr}" + "".join("/" + k for k in parts[4:])
-    return (FIELDS | profile.fields)[parts[1]] + "".join("/" + k for k in parts[2:])
+    return (FIELDS | {"state": "/state"} | profile.fields)[parts[1]] + "".join("/" + k for k in parts[2:])
 
 
 def snapshot(repo, revision, paths):
