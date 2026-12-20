@@ -13,7 +13,7 @@ from pydantic import BaseModel
 
 from kt3.common import json_bytes, jsonl, sha256
 from kt3.model import append_row, response_format
-from kt4.north_star import ANSWER_COLUMNS, PARTICIPANTS
+from kt4.north_star import ANSWER_COLUMNS, CARD_FORMAT, PARTICIPANTS
 
 MODEL = "gpt-6.2-sol"
 URL = "http://127.0.0.1:8317/v1/chat/completions"
@@ -36,13 +36,14 @@ def cards(folder):
     return dict(zip(parts[1::2], parts[2::2], strict=True))
 
 
-def request(folder, number, text):
+def request(folder, number, text, explain_format=False):
     taxonomy = (folder / "taxonomy.md").read_text(encoding="utf-8")
     report = folder / "reports" / f"card-{number}.md"
     content = taxonomy + "\nКарточка\n" + text
     if report.exists():
         content += "\nПредварительный отчёт\n" + report.read_text(encoding="utf-8")
-    messages = [{"role": "system", "content": TASK}, {"role": "user", "content": content}]
+    task = TASK + "\n" + CARD_FORMAT if explain_format else TASK
+    messages = [{"role": "system", "content": task}, {"role": "user", "content": content}]
     return json_bytes({"model": MODEL, "messages": messages, "reasoning_effort": "medium",
                        "max_tokens": 2048, "stream": False, "response_format": response_format(Decision)})
 
@@ -71,9 +72,11 @@ def run(args, client):
         order = PARTICIPANTS if i % 2 == 0 else reversed(PARTICIPANTS)
         for person in order:
             folder = args.cards / person
-            body = request(folder, number, inputs[person][number])
+            body = request(folder, number, inputs[person][number], args.explain_format)
             mode = "service" if (folder / "reports" / f"card-{number}.md").exists() else "H0"
             key = {"slot": person, "card": number, "mode": mode, "request_sha256": sha256(body)}
+            if args.explain_format:
+                key["explain_format"] = True
             if index < len(saved):
                 row = saved[index]
                 if any(row[k] != v for k, v in key.items()):
@@ -98,6 +101,7 @@ def main():
     parser.add_argument("--cards", type=Path, required=True)
     parser.add_argument("--out", type=Path, required=True)
     parser.add_argument("--live", action="store_true")
+    parser.add_argument("--explain-format", action="store_true", help="Объяснить замену текста хешами в карточках")
     args = parser.parse_args()
     headers = {"Content-Type": "application/json"}
     if args.live:

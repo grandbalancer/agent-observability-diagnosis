@@ -75,7 +75,7 @@ def read_inputs(folder: Path, journal: Path) -> list[Row]:
     for record, (person, number) in zip(jsonl(journal), order, strict=True):
         item = key.pop((person, number))
         report = folder / person / "reports" / f"card-{number}.md"
-        body = simulate.request(folder / person, number, inputs[person][number])
+        body = simulate.request(folder / person, number, inputs[person][number], record.get("explain_format", False))
         mode = "service" if report.exists() else "H0"
         actual = (record["slot"], record["card"], record["mode"], record["model"], record["request_sha256"])
         if (actual != (person, number, mode, simulate.MODEL, sha256(body)) or item["mode"] != mode

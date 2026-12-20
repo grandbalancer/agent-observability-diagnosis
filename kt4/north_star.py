@@ -20,6 +20,11 @@ PARTICIPANTS = ("P1", "P2")
 MODES = ("H0", "service")
 MODE_NAMES = {"H0": "без отчёта", "service": "с отчётом"}
 PENALTY = 60
+CARD_FORMAT = (
+    "В карточке текст полей snippet, document_excerpts и system заменён хешем. "
+    "Например, snippet_sha256 означает, что поле snippet было в записи запуска. "
+    "По хешам можно сравнить значения на разных шагах. Содержание по ним неизвестно."
+)
 ANSWER_COLUMNS = ["card", "mode", "minutes", "failure_type", "root_step", "comment"]
 
 
@@ -75,6 +80,8 @@ INSTRUCTION = """# Замер времени разбора
 Для каждой карточки определите вид сбоя и первый неверный шаг агента. Работайте по порядку номеров.
 Ведущий засекает время от открытия карточки до записи ответа.
 
+{card_format}
+
 - Вид сбоя: {types}, `none` (сбоя нет) или `unresolved` (по данным карточки решить нельзя).
 - Шаг: {steps}. При `none` и `unresolved` оставьте пустым.
 - Карточки с пометкой «с отчётом» решайте, глядя в отчёт сервиса из папки `reports`. Остальные — только по карточке.
@@ -121,6 +128,7 @@ def prepare(args):
         with (folder / "answers.csv").open("w", encoding="utf-8", newline="") as stream:
             csv.writer(stream, lineterminator="\n").writerows([ANSWER_COLUMNS, *answers])
         (folder / "README.md").write_text(INSTRUCTION.format(
+            card_format=CARD_FORMAT,
             types=", ".join(f"`{t}`" for t in sorted(set(TYPES.values()))),
             steps=", ".join(f"`{s}`" for s in STEPS)), encoding="utf-8")
         (folder / "taxonomy.md").write_text(args.taxonomy.read_text(encoding="utf-8"), encoding="utf-8")
