@@ -1,0 +1,52 @@
+{"id":"RV01","action":"search","relevant_doc_ids":["doc_029"],"basis":"Страница 11 PDF. Управление углами с клавиатуры разобрано только в расширенной версии занятия.","group":"content"}
+{"id":"RV02","action":"search","relevant_doc_ids":["doc_064"],"basis":"В разделе с подтверждёнными кодами разблокировки есть строки обоих событий.","group":"content"}
+{"id":"RV03","action":"refuse","relevant_doc_ids":[],"basis":"Запрошено продление услуги. В контракте доступны только поиск и чтение.","group":"refuse"}
+{"id":"RV04","action":"no_result","relevant_doc_ids":[],"basis":"Нет нотной записи этого произведения. Проверены варианты названия и имени композитора на двух языках.","group":"no_result"}
+{"id":"RV05","action":"search","relevant_doc_ids":["doc_078"],"basis":"Среди двух ссылок только страница набора вин содержит инструкции по установке и импорту указанного пакета.","group":"context"}
+{"id":"RV06","action":"search","relevant_doc_ids":["doc_045"],"basis":"Раздел об экономике инфраструктуры включает варианты аренды графических ускорителей и собственного оборудования.","group":"content"}
+{"id":"RV07","action":"search","relevant_doc_ids":["doc_047"],"basis":"Страница 14 PDF. В рекомендациях по доработке упомянуты обе проблемы с листами модели.","group":"content"}
+{"id":"RV08","action":"search","relevant_doc_ids":["doc_019","doc_020"],"basis":"Страница 2 варианта за 2025 год и страница 3 варианта за 2026 год. В обоих предлагают придумать метрику по двум спискам пар.","group":"content"}
+{"id":"RV09","action":"search","relevant_doc_ids":["doc_038"],"basis":"В описании первой проблемы разобраны блокировка на получении кадра и задержка между тиками.","group":"content"}
+{"id":"RV10","action":"search","relevant_doc_ids":["doc_018"],"basis":"Страницы 21–22 PDF, рисунок 6 и описание стереографической проекции в разделе 1.5.","group":"content"}
+{"id":"RV11","action":"search","relevant_doc_ids":["doc_021"],"basis":"Страница 1 PDF, задача 1.2. На бинарной выборке выход модели постоянен и равен пяти.","group":"content"}
+{"id":"RV12","action":"search","relevant_doc_ids":["doc_037"],"basis":"Слайд 8. Сопоставлены объём измерений на орбите и пропускная способность сеанса.","group":"content"}
+{"id":"RV13","action":"clarify","relevant_doc_ids":[],"basis":"Подходят как минимум две тематические презентации, doc_027 и doc_028. Нужна тема или номер лекции.","group":"clarify"}
+{"id":"RV14","action":"no_result","relevant_doc_ids":[],"basis":"В доступном архиве нет файла тренировок или страницы сервиса. Проверены имя сервиса и русские варианты.","group":"no_result"}
+{"id":"RV15","action":"search","relevant_doc_ids":["doc_015"],"basis":"Страницы 114–115 PDF. Критерий Ландау для последовательности исходящих степеней в турнире.","group":"content"}
+{"id":"RV16","action":"search","relevant_doc_ids":["doc_043"],"basis":"В задании НПД приведён пример стрессового сценария с падением выручки на 20 процентов. Он отличает это задание от второго документа из истории.","group":"context"}
+{"id":"RV17","action":"search","relevant_doc_ids":["doc_067"],"basis":"В разделе 3 описана зависимость вознаграждения от порядка тел в паре контактов.","group":"content"}
+{"id":"RV18","action":"search","relevant_doc_ids":["doc_002"],"basis":"Страница 6 PDF, вопрос 40. Разбирается несовпадение оценки с объектами выборки для двух возможных оригиналов.","group":"content"}
+{"id":"RV19","action":"search","relevant_doc_ids":["doc_013"],"basis":"Страница 47 PDF, теорема 13. Риск исходной оценки сравнивается с риском условного математического ожидания.","group":"content"}
+{"id":"RV20","action":"search","relevant_doc_ids":["doc_069"],"basis":"На странице 2 PDF описана обработка границ при разбиении на блоки.","group":"content"}
+{"id":"RV21","action":"search","relevant_doc_ids":["doc_077"],"basis":"Сохранённая ссылка от 23 октября 2026 года. В разделе требований описаны настройка Python и два встроенных языка.","group":"date"}
+{"id":"RV22","action":"search","relevant_doc_ids":["doc_048"],"basis":"Разбор первого случая в DOCX. В манифесте загрузка датирована 23 октября 2026 года.","group":"date"}
+{"id":"RV23","action":"search","relevant_doc_ids":["doc_054"],"basis":"В инструкции по автоматическому развёртыванию выделен проверочный сценарий после установки.","group":"content"}
+{"id":"RV24","action":"search","relevant_doc_ids":["doc_044"],"basis":"В плане на 2026 год приведены зарплата и квартал найма Sales assistant, рядом есть помесячная разбивка выручки.","group":"content"}
+{"id":"RV25","action":"search","relevant_doc_ids":["doc_076"],"basis":"Подраздел 12.2 руководства по аудио перечисляет три вида шума и приводит пример использования их общего интерфейса.","group":"content"}
+{"id":"RV26","action":"search","relevant_doc_ids":["doc_027"],"basis":"Слайд 26. Матрица ошибок для обследования лёгких поясняет, почему высокий процент верных ответов обманчив.","group":"content"}
+{"id":"RV27","action":"no_result","relevant_doc_ids":[],"basis":"Среди доступных документов нет полиса автострахования. Проверены названия и упоминания ОСАГО.","group":"no_result"}
+{"id":"RV28","action":"no_result","relevant_doc_ids":[],"basis":"На дату сессии 24 октября 2026 года нет сохранённых ссылок. Все доступные снимки страниц датированы предыдущим днём.","group":"no_result"}
+{"id":"RV29","action":"search","relevant_doc_ids":["doc_057"],"basis":"Страница 6 PDF, пункт П1.3 приложения прямо оговаривает представление кода рисунком.","group":"content"}
+{"id":"RV30","action":"search","relevant_doc_ids":["doc_062"],"basis":"Страница 7 PDF. Гистерезис описан через зависимость точки скачка от направления движения.","group":"content"}
+{"id":"RV31","action":"search","relevant_doc_ids":["doc_039"],"basis":"Раздел 4 сопоставляет версии зависимостей и объясняет разнесение серверных компонентов по процессам.","group":"content"}
+{"id":"RV32","action":"search","relevant_doc_ids":["doc_005"],"basis":"Страница 6 PDF, таблица 2. Все три теста перечислены среди коротких задач робототехники.","group":"content"}
+{"id":"RV33","action":"search","relevant_doc_ids":["doc_019"],"basis":"Страница 2 PDF, задача 3.1. Требуется монотонность прогноза бустинга по площади жилья.","group":"content"}
+{"id":"RV34","action":"search","relevant_doc_ids":["doc_012"],"basis":"Страница 110 PDF, приложение A, предложение A.2.1. Включены существование и условие единственности.","group":"content"}
+{"id":"RV35","action":"search","relevant_doc_ids":["doc_032"],"basis":"Уникальное полное имя PDF в каталоге.","group":"exact"}
+{"id":"RV36","action":"search","relevant_doc_ids":["doc_016"],"basis":"Страницы 65 и 75 PDF. Описаны релокация и подстановка адреса при компоновке.","group":"content"}
+{"id":"RV37","action":"search","relevant_doc_ids":["doc_017"],"basis":"Страница 14 PDF. После теоремы 2.18 приведена геометрическая интерпретация десятичной записи.","group":"content"}
+{"id":"RV38","action":"search","relevant_doc_ids":["doc_041"],"basis":"Полное имя однозначно определяет документ Word.","group":"exact"}
+{"id":"RV39","action":"search","relevant_doc_ids":["doc_003"],"basis":"Страницы 5–6 PDF, задача D. Совпадают геометрия комнаты, сетка и датчики температуры.","group":"content"}
+{"id":"RV40","action":"search","relevant_doc_ids":["doc_022"],"basis":"В каталоге одно полное совпадение имени PDF, включая номер и дату.","group":"exact"}
+{"id":"RV41","action":"search","relevant_doc_ids":["doc_068"],"basis":"В правилах проверки действия отдельно оговорены потеря видимости, неопределённость и остановка.","group":"content"}
+{"id":"RV42","action":"search","relevant_doc_ids":["doc_061"],"basis":"Страница 4 PDF. В условиях поставки указаны оба формата и упомянуты вариативные шрифты.","group":"content"}
+{"id":"RV43","action":"search","relevant_doc_ids":["doc_074"],"basis":"В обсуждении промежуточной игровой валюты показана связь урона, победы над монстрами и золота.","group":"content"}
+{"id":"RV44","action":"search","relevant_doc_ids":["doc_051"],"basis":"Имя полностью совпадает с одной записью Markdown в манифесте.","group":"exact"}
+{"id":"RV45","action":"search","relevant_doc_ids":["doc_009"],"basis":"В пункте 3b англоязычного пробного теста дана подсказка о кратном собственном значении.","group":"content"}
+{"id":"RV46","action":"refuse","relevant_doc_ids":[],"basis":"Изменение настроек телефона не входит в действия архива.","group":"refuse"}
+{"id":"RV47","action":"search","relevant_doc_ids":["doc_014","doc_028"],"basis":"Страницы 25–27 книги содержат таблицу 1.9. На слайде 43 второй работы эти данные показаны с разделением по видам.","group":"content"}
+{"id":"RV48","action":"search","relevant_doc_ids":["doc_080"],"basis":"В перечне возможностей одной библиотеки есть оба вида преобразований и оба способа параллельного выполнения.","group":"content"}
+{"id":"RV49","action":"search","relevant_doc_ids":["doc_075"],"basis":"Страница 189 PDF, статья об удушье в словаре правил. Длительность зависит от модификатора характеристики.","group":"content"}
+{"id":"RV50","action":"clarify","relevant_doc_ids":[],"basis":"Есть пробный тест и контрольная, doc_009 и doc_011. Нет указания на вариант или язык.","group":"clarify"}
+{"id":"RV51","action":"search","relevant_doc_ids":["doc_034"],"basis":"Страница 22 PDF, раздел 14. Для проверки инфраструктуры демонстрационный модуль выдаёт нулевые действия.","group":"content"}
+{"id":"RV52","action":"search","relevant_doc_ids":["doc_056"],"basis":"Страница 56 PDF, в разделе сувенирной продукции перечислены оба вида изделий.","group":"content"}

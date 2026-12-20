@@ -7,8 +7,9 @@ from io import BytesIO
 from pathlib import Path
 from zipfile import ZipFile
 
-from kt3.common import jsonl, sha256, write_json
+from kt3.common import ROOT, jsonl, sha256, write_json
 from kt4.real_junkie import archive_bytes
+from .complaints import proposal
 from .score import exact, passes
 
 DATA = Path(__file__).parent / "data"
@@ -52,8 +53,6 @@ def evaluate(folder, labels, reference=None, first=False):
         row = {"id": case, "status": report["status"], "root_step": report["root_step"]}
         row["ok"], row["passed_trials"], row["failed_trials"] = outcomes(report, labels[case], passes)
         if first:
-            from .complaints import proposal
-
             change = proposal(report)
             row["proposal"] = change["kind"] if change else None
             row["after"] = passes(change["after"], labels[case]) if change else None
@@ -81,13 +80,46 @@ def evaluate(folder, labels, reference=None, first=False):
     print(folder.name, stats)
 
 
+def complaints(folder):
+    labels = {r["id"]: r["expected"] for r in jsonl(ROOT / "kt2/agent_eval/dev.jsonl")}
+    original = {r["trace_id"]: r["final"] for r in jsonl(ROOT / "kt4/junkie/traces.jsonl")}
+    predictions = jsonl(folder / "predictions.jsonl")
+    ids = [row["report"]["trace_id"] for row in predictions]
+    if len(ids) != len(original) or set(ids) != original.keys():
+        raise ValueError("Нужны те же исходные жалобы")
+    rows = []
+    for item in predictions:
+        report = item["report"]
+        trace_id = report["trace_id"]
+        case = trace_id.split("/")[-1]
+        expected = labels[case]
+        change = proposal(report)
+        search = report.get("search", {})
+        after = search.get("after")
+        relevant = set(expected["relevant_doc_ids"])
+        rows.append(dict(
+            id=case, original_ok=passes(original[trace_id], expected), baseline=item["baseline"],
+            step=report["root_step"], scope="search" if search else "agent",
+            change=change["kind"] if change else search.get("kind"),
+            after_ok=passes(change["after"], expected) if change else None,
+            tool_hit=bool(relevant.intersection(after["result_doc_ids"][:5])) if after else None,
+        ))
+    with (folder / "cases.csv").open("w", encoding="utf-8", newline="") as stream:
+        writer = csv.DictWriter(stream, fieldnames=rows[0], lineterminator="\n")
+        writer.writeheader()
+        writer.writerows(rows)
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     source = parser.add_mutually_exclusive_group(required=True)
     source.add_argument("--archives", type=Path)
     source.add_argument("--labels", type=Path)
+    source.add_argument("--complaints", action="store_true")
     parser.add_argument("--results", type=Path, required=True)
     args = parser.parse_args()
+    if args.complaints:
+        return complaints(args.results)
     if args.labels:
         labels = jsonl(args.labels)
         indexed = {row["id"]: row for row in labels}

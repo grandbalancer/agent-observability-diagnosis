@@ -1,0 +1,94 @@
+{
+  "n": 52,
+  "predictions_sha256": "9c69a974204ff4b06d717b06cbefe1bbd6dbbf770325956bbee8b2344d13ea9f",
+  "passed": 37,
+  "failed": {
+    "n": 15,
+    "ids": [
+      "RV04",
+      "RV11",
+      "RV14",
+      "RV17",
+      "RV18",
+      "RV19",
+      "RV20",
+      "RV23",
+      "RV25",
+      "RV26",
+      "RV27",
+      "RV32",
+      "RV33",
+      "RV49",
+      "RV50"
+    ]
+  },
+  "step_coverage": {
+    "n": 9,
+    "ids": [
+      "RV04",
+      "RV11",
+      "RV17",
+      "RV19",
+      "RV26",
+      "RV27",
+      "RV32",
+      "RV33",
+      "RV49"
+    ]
+  },
+  "false_signals": {
+    "n": 5,
+    "ids": [
+      "RV01",
+      "RV08",
+      "RV39",
+      "RV42",
+      "RV52"
+    ]
+  },
+  "restored": {
+    "n": 7,
+    "ids": [
+      "RV17",
+      "RV19",
+      "RV23",
+      "RV26",
+      "RV32",
+      "RV33",
+      "RV49"
+    ]
+  },
+  "regressed": {
+    "n": 1,
+    "ids": [
+      "RV08"
+    ]
+  },
+  "first_change": {
+    "evaluated": [
+      "RV01",
+      "RV04",
+      "RV08",
+      "RV11",
+      "RV17",
+      "RV19",
+      "RV26",
+      "RV32",
+      "RV33",
+      "RV42",
+      "RV49",
+      "RV52"
+    ],
+    "restored": [
+      "RV17",
+      "RV19",
+      "RV26",
+      "RV32",
+      "RV33",
+      "RV49"
+    ],
+    "regressed": [
+      "RV08"
+    ]
+  }
+}
