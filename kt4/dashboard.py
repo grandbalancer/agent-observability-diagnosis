@@ -210,7 +210,7 @@ def self_check(rows, expected, observations, link, examples=EXAMPLES) -> list[st
              "Отдельно сравниваем шаг и вид сбоя из отчёта с разметкой набора.", "",
              "| Кейс | Наблюдение | Прогноз | Отчёт | Проверка по разметке |",
              "|---|---|---|---|---|"]
-    matches = checked = correct_count = 0
+    matches = checked = correct_count = crashes = 0
     for case_id in examples:
         if case_id not in cases:
             continue
@@ -224,7 +224,7 @@ def self_check(rows, expected, observations, link, examples=EXAMPLES) -> list[st
             lines.append(f"| {case_id} | Разбор прервался ошибкой диагноста{where} | — | отказ сервиса, unresolved | "
                          f"расхождение ({gold['root_step']}, {gold['failure_type']}) |")
             checked += 1
-            matches += 1
+            crashes += 1
             continue
         if rules is None:
             raise ValueError(f"{case_id}. В трейсе нет выхода шага rules")
@@ -242,7 +242,11 @@ def self_check(rows, expected, observations, link, examples=EXAMPLES) -> list[st
                      f"{'верно' if correct else 'расхождение'} ({gold['root_step']}, {gold['failure_type']}) |")
     if not checked:
         return ["Проверка по шагам недоступна, в прогоне нет выбранных разборов сервиса."]
-    lines.extend(["", f"Совпадений с отчётом {matches}/{checked}, с разметкой {correct_count}/{checked}. "
+    predictions = checked - crashes
+    outcome = f"Совпадений с отчётом {matches}/{predictions}" if predictions else "Прогнозов нет"
+    if crashes:
+        outcome += f". Отказов до прогноза {crashes}"
+    lines.extend(["", f"{outcome}. С разметкой совпало {correct_count}/{checked}. "
                   f"Проверено {checked} из {len(examples)} выбранных трейсов."])
     return lines
 

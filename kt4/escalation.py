@@ -73,11 +73,15 @@ def evaluate(run: Path, cases: Path) -> dict:
     }
 
 
-def render(results: dict) -> str:
-    lines = ["# Оценка решения об эскалации", "",
+def render(results: dict, fixed=False) -> str:
+    title = "Оценка решения об эскалации"
+    if fixed:
+        title += " после исправлений H15 и H24"
+    command = "python -m kt4.escalation" + (" --fixed" if fixed else "")
+    lines = ["# " + title, "",
              "Сервис закрывает разбор сам только при `confirmed`. `probable` и `unresolved` уходят инженеру. "
              "Берём консенсус трёх запусков сервиса с GPT 6.2 Sol и сверяем с разметкой. "
-             "Скрипт: `python -m kt4.escalation`.", "",
+             f"Скрипт: `{command}`.", "",
              "| Показатель | Dev | Holdout |", "|---|---:|---:|"]
     d, h = results["dev"], results["holdout"]
     rows = [
@@ -105,9 +109,13 @@ def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--out", type=Path, help="Записать Markdown в файл")
     parser.add_argument("--json", type=Path, help="Записать результат в JSON")
+    parser.add_argument("--fixed", action="store_true", help="Взять повторный прогон holdout после исправлений")
     args = parser.parse_args()
-    results = {name: evaluate(*paths) for name, paths in RUNS.items()}
-    text = render(results)
+    runs = RUNS.copy()
+    if args.fixed:
+        runs["holdout"] = ROOT / "kt3/results/kt4-holdout-sol-fixed", RUNS["holdout"][1]
+    results = {name: evaluate(*paths) for name, paths in runs.items()}
+    text = render(results, args.fixed)
     if args.json:
         args.json.write_text(json.dumps(results, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     if args.out:

@@ -31,6 +31,7 @@ SUITES = {
         "runs": {
             "sol": ("GPT 6.2 Sol", ROOT / "kt3/results/kt4-holdout-sol", "holdout-sol"),
             "rules": ("Без модели", ROOT / "kt3/results/kt4-holdout-rules", "holdout-rules"),
+            "fixed": ("Sol после правок", ROOT / "kt3/results/kt4-holdout-sol-fixed", "holdout-sol-fixed"),
         },
         "examples": ("H01", "H14", "H18", "H20", "H24"),
         "out": HERE / "holdout.html",
@@ -50,7 +51,7 @@ def blind_check(record, expected):
     gold = [expected["root_step"], expected["failure_type"]]
     rules = next((s["output"] for s in spans if s["name"] == "rules"), None)
     if rules is None and record["metadata"]["termination"] == "service_error":
-        return {"prediction": [None, None, "unresolved"], "evidence": "Разбор прервался ошибкой диагноста",
+        return {"prediction": None, "evidence": "Разбор прервался ошибкой диагноста",
                 "gold": gold}
     if rules is None:
         raise ValueError(f"{record['metadata']['case_id']}. В трейсе нет выхода шага rules")

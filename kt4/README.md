@@ -35,6 +35,9 @@ uv run python -m kt4.upload kt4/logs/rules.jsonl.gz
 uv run python -m kt4.upload kt4/logs/replay.jsonl.gz
 uv run python -m kt4.upload kt4/logs/junkie.jsonl.gz
 uv run python -m kt4.upload kt4/logs/h24-crash.jsonl.gz
+uv run python -m kt4.upload kt4/logs/holdout-rules.jsonl.gz
+uv run python -m kt4.upload kt4/logs/holdout-sol.jsonl.gz
+uv run python -m kt4.upload kt4/logs/holdout-sol-fixed.jsonl.gz
 uv run python -m kt4.dashboard sol --summary kt3/results/kt4-sol/summary.json
 ```
 
@@ -71,7 +74,7 @@ uv run python -m kt4.dashboard local-sol --summary "$out/summary.json"
 
 ## Holdout
 
-Файл `holdout.jsonl` не хранится в Git, его хеш записан в [манифесте](../kt2/service_eval/holdout/manifest.json) версии 1.2.
+После открытия holdout исходный файл и версия 1.4 лежат в `kt2/service_eval/holdout/`. Хеш исходника записан в [манифесте](../kt2/service_eval/holdout/manifest.json).
 
 **Откуда файл.** На КТ-4 нашёлся только архив КТ-2 от 28.10 с версией 1.1. Её хеш совпадает с манифестом 1.1 из того же архива. Версия 1.2 закоммичена в тот же вечер и отличается от 1.1 одним изменением: `agent_reference` выровнен по эталону Junkie, как в dev 1.2. Команда с `--from-1.1` повторяет это выравнивание и принимает результат, только если SHA-256 совпал с манифестом 1.2. Хеш совпал, изменился один кейс из 26.
 
@@ -91,6 +94,15 @@ uv run python -m kt4.dashboard holdout-sol --summary kt3/results/kt4-holdout-sol
 ```
 
 `kt4.clean_runs` отмечает кейсы, где чистый `junkie-ref` не проходит эталон Junkie. Для них [стенд holdout](../kt3/holdout_agent.py) строит эталонный чистый запуск. Новые поломки живут в том же модуле, агент dev не меняется. Результаты, механизмы и найденные провалы — в [holdout-run.md](holdout-run.md). Набор кейсов и условия доказательств записываются в сводку прогона. Реплей, `kt3.claims`, `kt4.check_replay` и дашборд берут их оттуда. Путь проверен на семи dev-кейсах с новыми ID. Решения совпали с исходными кейсами, реплей и дашборд по журналу сработали. Отбор 20 кейсов и комплекты для замера времени описаны в [north-star.md](north-star.md), разметка P3 и P4 — в [annotation.md](annotation.md).
+
+## Повтор с Sol после исправлений
+
+[Сравнение H15 и H24](failures.md#повтор-с-gpt-62-sol) относится к версии `4f30742`. Прогон сохранён в `kt3/results/kt4-holdout-sol-fixed`. В [конфигурации замера](../kt3/model_runs/kt4-holdout-sol-fixed/config.json) указан временный порт локального прокси. Для нового запуска через CLIProxyAPI берите `kt3/model_runs/gpt-6.2-sol/config.json` и новую папку вывода. Для проверки готовых отчётов доступ к модели не нужен.
+
+```sh
+uv run python -m kt4.escalation --fixed
+uv run python -m dashboard --from-logs --suite holdout
+```
 
 ## Проверки
 

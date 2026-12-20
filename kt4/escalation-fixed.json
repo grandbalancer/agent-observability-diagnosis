@@ -1,0 +1,84 @@
+{
+  "dev": {
+    "cases": 52,
+    "confirmed": 35,
+    "confirmed_wrong": 0,
+    "confirmed_wrong_single_runs": 0,
+    "single_runs_confirmed": 105,
+    "escalated": 17,
+    "errors": 4,
+    "errors_escalated": 4,
+    "escalated_correct": 13,
+    "reasons": {
+      "wrong": [],
+      "model_reference": [
+        "S02",
+        "S03",
+        "S13",
+        "S27",
+        "S43",
+        "S47"
+      ],
+      "none_by_contract": [
+        "S33",
+        "S34",
+        "S35",
+        "S53"
+      ],
+      "not_reproduced": [
+        "S24",
+        "S26",
+        "S28"
+      ],
+      "insufficient_data": [
+        "S36",
+        "S37",
+        "S38",
+        "S54"
+      ],
+      "no_rule": [],
+      "service_error": []
+    }
+  },
+  "holdout": {
+    "cases": 26,
+    "confirmed": 11,
+    "confirmed_wrong": 0,
+    "confirmed_wrong_single_runs": 0,
+    "single_runs_confirmed": 33,
+    "escalated": 15,
+    "errors": 9,
+    "errors_escalated": 9,
+    "escalated_correct": 6,
+    "reasons": {
+      "wrong": [
+        "H04",
+        "H08",
+        "H14",
+        "H18",
+        "H23"
+      ],
+      "model_reference": [
+        "H02",
+        "H11",
+        "H21"
+      ],
+      "none_by_contract": [
+        "H17",
+        "H25"
+      ],
+      "not_reproduced": [
+        "H06"
+      ],
+      "insufficient_data": [
+        "H19",
+        "H26"
+      ],
+      "no_rule": [
+        "H09",
+        "H16"
+      ],
+      "service_error": []
+    }
+  }
+}

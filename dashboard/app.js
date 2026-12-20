@@ -217,7 +217,7 @@ function compare() {
   })
   const metrics = Object.keys(sets[0].metrics).map(label =>
     line(label.replaceAll('\x60',''),sets.map(s => formatCell(s.metrics[label]))))
-  const ttft = source==='sol'?'Модель возвращает ответ целиком, без потока токенов.':'Модель отключена.'
+  const ttft = source==='sol'||source==='fixed'?'Модель возвращает ответ целиком, без потока токенов.':'Модель отключена.'
   $('#compare').innerHTML = `<div class="panel scroll"><table class="matrix">
       <thead>${line('Совпали шаг и вид сбоя (M1)',names)}</thead>
       <tbody>${quality.join('')}${line('Разброс между повторами',spread)}${line('Кейсы с ошибкой M1 хотя бы в одном повторе',misses)}</tbody>
@@ -233,9 +233,16 @@ function compare() {
 
 function check() {
   const checks = runs.filter(r => r.check)
-  let matches=0, correct=0
+  let matches=0, correct=0, failures=0
   const rows = checks.map(r => {
-    const {prediction:[step,kind,status],gold,evidence} = r.check
+    const {prediction,gold,evidence} = r.check
+    if (!prediction) {
+      failures++
+      return `<tr data-id="${r.analysis_id}"><td><button>${r.case_id}</button></td>
+        <td>${esc(evidence)}</td><td>Нет прогноза</td><td>Отказ сервиса</td>
+        <td class="bad">${diagnosis(...gold)}</td></tr>`
+    }
+    const [step,kind,status] = prediction
     const match = r.step===step && r.kind===kind && r.status===status
     const ok = r.step===gold[0] && r.kind===gold[1]
     matches += Number(match)
@@ -247,7 +254,8 @@ function check() {
   })
   $('#check').innerHTML = `<div class="notes">
     <p>Для первого повтора сервиса восстанавливаем диагноз по выходам <code>rules</code>, принятого эталона итога и <code>replay</code>. С отчётом сверяем шаг, вид сбоя и статус. С разметкой ${suite} сравниваем шаг и вид сбоя из отчёта.</p>
-    <h2>Совпало с отчётом ${matches}/${checks.length}, с разметкой ${correct}/${checks.length}</h2></div>
+    <h2>Совпало с отчётом ${matches}/${checks.length-failures}, с разметкой ${correct}/${checks.length}</h2>
+    ${failures ? `<p>Отказов до прогноза ${failures}. Учитываем их только при сравнении с разметкой.</p>` : ''}</div>
     <div class="panel scroll"><table class="checks"><thead><tr><th>Кейс</th><th>Наблюдение</th>
     <th>Прогноз</th><th>Отчёт</th><th>Разметка ${suite}</th></tr></thead><tbody>${rows.join('')}</tbody></table></div>`
 }

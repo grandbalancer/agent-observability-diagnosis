@@ -52,7 +52,8 @@ def check(source, replay):
         if row["analysis_id"] != new[key]["analysis_id"] or changed:
             raise ValueError(f"Расхождение в {key}, поля {changed}")
     n = sum(case != "scenario" for case, _, _ in old)
-    print(f"Совпали {n} разборов dev и {len(old) - n} разборов в сценариях.")
+    split = after.get("service_eval_split", "dev")
+    print(f"Совпали все разборы набора {split} ({n}) и сценариев ({len(old) - n}).")
 
 
 if __name__ == "__main__":

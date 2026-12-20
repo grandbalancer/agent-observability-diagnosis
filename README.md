@@ -21,10 +21,12 @@
 | КТ-4, holdout | [Открытие и прогон](kt4/holdout-run.md), [разборы провалов](kt4/failures.md), [дашборд](kt4/dashboard-holdout-sol.md) |
 | Итоговые числа | [dev, §8.3](design_doc.md#83-замер-на-dev), [holdout, §8.5](design_doc.md#85-прогон-на-holdout) |
 
+[Повтор с Sol после исправлений H15 и H24](kt4/failures.md#повтор-с-gpt-62-sol) и [решение об эскалации](kt4/escalation-fixed.md).
+
 ## Структура
 
 ```
-design_doc.md                  design doc (версия 1.1)
+design_doc.md                  design doc (версия 1.2)
 adr/                           архитектурные решения
 kt2/                           методика оценивания (КТ-2)
 ├── agent_eval/                копия eval-сета Junkie на закреплённом коммите

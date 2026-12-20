@@ -20,7 +20,7 @@ uv run --frozen python -m dashboard --from-logs
 uv run --frozen python -m dashboard --from-logs --suite holdout
 ```
 
-Файл `dashboard/holdout.html` строится по журналам `kt4/logs/holdout-sol.jsonl.gz` и `kt4/logs/holdout-rules.jsonl.gz`. Реплея для holdout нет. В проверке по шагам — H01, H14, H18, H20 и H24, как в [дашборде holdout](../kt4/dashboard-holdout-sol.md).
+Файл `dashboard/holdout.html` строится по журналам `kt4/logs/holdout-sol.jsonl.gz` и `kt4/logs/holdout-rules.jsonl.gz`. В списке прогонов можно выбрать «Sol после правок». Это повтор по всем 26 кейсам после исправлений H15 и H24. Для основного сравнения используем исходный Sol. В проверке по шагам — H01, H14, H18, H20 и H24, как в [дашборде holdout](../kt4/dashboard-holdout-sol.md).
 
 ## Пересчёт из Langfuse
 
