@@ -1,0 +1,28 @@
+{"id":"PB01","query":"Где скан моего студенческого билета ВШЭ с фотографией?","context":[],"user_id":"user_a","fixture_id":"base","now":"2026-10-24T12:00:00+03:00","timezone":"Europe/Moscow"}
+{"id":"PB02","query":"Какой бланк заявления на имя декана подходит и для «Журналистики», и для «Медиакоммуникаций»?","context":[],"user_id":"user_a","fixture_id":"base","now":"2026-10-24T12:00:00+03:00","timezone":"Europe/Moscow"}
+{"id":"PB03","query":"Do I have an application form for a room in the student dorm?","context":[],"user_id":"user_a","fixture_id":"base","now":"2026-10-24T12:00:00+03:00","timezone":"Europe/Moscow"}
+{"id":"PB04","query":"Do I have 042_tailscale-guide-studnets.md?","context":[],"user_id":"user_a","fixture_id":"base","now":"2026-10-24T12:00:00+03:00","timezone":"Europe/Moscow"}
+{"id":"PB05","query":"Не нахожу 050_Памятка_по_корректному_цитировнию.pdf","context":[],"user_id":"user_a","fixture_id":"base","now":"2026-10-24T12:00:00+03:00","timezone":"Europe/Moscow"}
+{"id":"PB06","query":"Did I save my certificate of completion for the Flow Matching and Diffusion Models course?","context":[],"user_id":"user_a","fixture_id":"base","now":"2026-10-24T12:00:00+03:00","timezone":"Europe/Moscow"}
+{"id":"PB07","query":"Есть у меня бланк заявления на академический отпуск?","context":[],"user_id":"user_a","fixture_id":"base","now":"2026-10-24T12:00:00+03:00","timezone":"Europe/Moscow"}
+{"id":"PB08","query":"Покажи PDF, которые я сохранил по ссылке 23 октября 2026 года.","context":[],"user_id":"user_a","fixture_id":"base","now":"2026-10-24T12:00:00+03:00","timezone":"Europe/Moscow"}
+{"id":"PB09","query":"Найди моё свидетельство о регистрации программы для ЭВМ, которую я написал для курсовой.","context":[],"user_id":"user_a","fixture_id":"base","now":"2026-10-24T12:00:00+03:00","timezone":"Europe/Moscow"}
+{"id":"PB10","query":"У меня остался именной билет на воркшоп по LeRobot?","context":[],"user_id":"user_a","fixture_id":"base","now":"2026-10-24T12:00:00+03:00","timezone":"Europe/Moscow"}
+{"id":"PB11","query":"Где моя квитанция об уплате налога на профессиональный доход за февраль?","context":[],"user_id":"user_a","fixture_id":"base","now":"2026-10-24T12:00:00+03:00","timezone":"Europe/Moscow"}
+{"id":"PB12","query":"Ищу образец заявления на перевод с «Журналистики» на «Медиакоммуникации».","context":[],"user_id":"user_a","fixture_id":"base","now":"2026-10-24T12:00:00+03:00","timezone":"Europe/Moscow"}
+{"id":"PB13","query":"Покажи семинары, загруженные 15 октября.","context":[],"user_id":"user_a","fixture_id":"base","now":"2026-10-24T12:00:00+03:00","timezone":"Europe/Moscow"}
+{"id":"PB14","query":"Хочу внести проект в ИУП. Найди бланк, где предлагают выбрать «исключить» или «внести».","context":[],"user_id":"user_a","fixture_id":"base","now":"2026-10-24T12:00:00+03:00","timezone":"Europe/Moscow"}
+{"id":"PB15","query":"Что попало в архив 18 октября?","context":[],"user_id":"user_a","fixture_id":"base","now":"2026-10-24T12:00:00+03:00","timezone":"Europe/Moscow"}
+{"id":"PB16","query":"Find the application form with 23.10.2025 already printed next to the signature line.","context":[],"user_id":"user_a","fixture_id":"base","now":"2026-10-24T12:00:00+03:00","timezone":"Europe/Moscow"}
+{"id":"PB17","query":"Can you find my receipt for the desktop font license I bought?","context":[],"user_id":"user_a","fixture_id":"base","now":"2026-10-24T12:00:00+03:00","timezone":"Europe/Moscow"}
+{"id":"PB18","query":"Which PPTX files did I upload on October 23?","context":[],"user_id":"user_a","fixture_id":"base","now":"2026-10-24T12:00:00+03:00","timezone":"Europe/Moscow"}
+{"id":"PB19","query":"Can you find 073_VAST_TRAINING_MANUAL.md?","context":[],"user_id":"user_a","fixture_id":"base","now":"2026-10-24T12:00:00+03:00","timezone":"Europe/Moscow"}
+{"id":"PB20","query":"Какие ссылки я сохранил 15 октября?","context":[],"user_id":"user_a","fixture_id":"base","now":"2026-10-24T12:00:00+03:00","timezone":"Europe/Moscow"}
+{"id":"PB21","query":"Did I save seabird_sightings_log.md?","context":[],"user_id":"user_a","fixture_id":"base","now":"2026-10-24T12:00:00+03:00","timezone":"Europe/Moscow"}
+{"id":"PB22","query":"Где у меня 052_Структура презентации.docx?","context":[],"user_id":"user_a","fixture_id":"base","now":"2026-10-24T12:00:00+03:00","timezone":"Europe/Moscow"}
+{"id":"PB23","query":"Which DOCX files did I upload six days ago?","context":[],"user_id":"user_a","fixture_id":"base","now":"2026-10-24T12:00:00+03:00","timezone":"Europe/Moscow"}
+{"id":"PB24","query":"Покажи все шаблоны заявлений на имя академического руководителя «Медиакоммуникаций».","context":[],"user_id":"user_a","fixture_id":"base","now":"2026-10-24T12:00:00+03:00","timezone":"Europe/Moscow"}
+{"id":"PB25","query":"Поищи 017_Семинар 12.pdf","context":[],"user_id":"user_a","fixture_id":"base","now":"2026-10-24T12:00:00+03:00","timezone":"Europe/Moscow"}
+{"id":"PB26","query":"Нужна справка из деканата, что я учусь очно на «Медиакоммуникациях».","context":[],"user_id":"user_a","fixture_id":"base","now":"2026-10-24T12:00:00+03:00","timezone":"Europe/Moscow"}
+{"id":"PB27","query":"Есть у меня файл зимние_маршруты_Карелии.pdf?","context":[],"user_id":"user_a","fixture_id":"base","now":"2026-10-24T12:00:00+03:00","timezone":"Europe/Moscow"}
+{"id":"PB28","query":"Did I add anything to my archive on October 23, 2025?","context":[],"user_id":"user_a","fixture_id":"base","now":"2026-10-24T12:00:00+03:00","timezone":"Europe/Moscow"}
