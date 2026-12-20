@@ -1,0 +1,10 @@
+[
+  {
+    "check": [
+      "build_parse_prompt.output.query",
+      "ne_ref",
+      "session.query"
+    ],
+    "passed": true
+  }
+]

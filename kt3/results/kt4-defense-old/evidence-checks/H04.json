@@ -1,0 +1,18 @@
+[
+  {
+    "check": [
+      "source:doc_040.format",
+      "eq",
+      "md"
+    ],
+    "passed": true
+  },
+  {
+    "check": [
+      "search_documents.rank.output.doc_ids",
+      "excludes",
+      "doc_040"
+    ],
+    "passed": true
+  }
+]
