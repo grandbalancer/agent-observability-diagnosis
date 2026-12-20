@@ -120,7 +120,8 @@ def main() -> None:
     out = args.out or suite["out"]
 
     def build(client):
-        return {run: dataset(results, log, suite["examples"], client)
+        # У повтора те же analysis_id, что у исходного запуска, даже после изменения кода.
+        return {run: dataset(results, log, suite["examples"], None if run == "replay" else client)
                 for run, (_, results, log) in suite["runs"].items()}
 
     env = dotenv_values(ROOT / ".env")

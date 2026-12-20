@@ -37,6 +37,7 @@ def snapshots(folder, expected_hash):
 def check(source, replay):
     before, after = [json.loads((p / "summary.json").read_bytes()) for p in (source, replay)]
     for key in ("model_responses_sha256", "prompts", "limits", "taxonomy_sha256", "service_dev_sha256",
+                "evidence_checks_sha256", "diagnostic_injection_sha256",
                 "agent_dev_sha256", "agent_code_fingerprint", "corpus_sha256", "model_parameters"):
         if before[key] != after[key]:
             raise ValueError(f"Отличается {key}")
@@ -47,6 +48,15 @@ def check(source, replay):
     old, new = load(source), load(replay)
     if old.keys() != new.keys():
         raise ValueError("Наборы разборов не совпадают")
+    for mode, metrics in before["dev"].items():
+        repeated = after["dev"][mode]
+        original = [metrics["consensus"], *metrics["repeats"]]
+        current = [repeated["consensus"], *repeated["repeats"]]
+        for a, b in zip(original, current, strict=True):
+            for metric in a.keys() | b.keys():
+                # Длительность локального повтора отличается от времени вызова модели.
+                if metric != "M10" and a.get(metric) != b.get(metric):
+                    raise ValueError(f"Отличается {metric} в режиме {mode}")
     for key, row in old.items():
         changed = differences(row, new[key])
         if row["analysis_id"] != new[key]["analysis_id"] or changed:

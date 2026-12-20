@@ -191,8 +191,8 @@ function showRun(id) {
       <div class="timeline">${steps.join('')}</div>
       <div class="ids"><div>analysis_id <code>${esc(r.analysis_id)}</code></div>
         <div>trace_id <code>${esc(r.trace_id)}</code></div></div>
-      <div class="links">${link(data.project+'/traces/'+r.analysis_id,'Трейс разбора')}
-        ${link(data.agent+'/traces/'+r.agent,'Трейс агента')}</div>
+      ${source==='replay' ? '' : `<div class="links">${link(data.project+'/traces/'+r.analysis_id,'Трейс разбора')}
+        ${link(data.agent+'/traces/'+r.agent,'Трейс агента')}</div>`}
     </div>`
   if (!dialog.open) dialog.showModal()
   else dialog.querySelector('[aria-pressed=true]').focus()
@@ -269,6 +269,7 @@ function render() {
   maxTime = Math.max(...runs.map(r => r.duration_ms))
   document.title = $(`[data-tab="${tab}"]`).textContent
   $('#notice').hidden = source!=='replay'
+  $('#origin').textContent = `Выборка ${suite}. ` + (data.source==='Langfuse' && source!=='replay' ? 'Метрики из Langfuse, шаги из журналов.' : 'Метрики и шаги из журналов.')
   $('.modes').hidden = tab!=='overview'
   all('[data-mode]').forEach(b => b.setAttribute('aria-pressed',b.dataset.mode===mode))
   all('[data-tab]').forEach(b => b.setAttribute('aria-pressed',b.dataset.tab===tab))
@@ -310,7 +311,6 @@ function openView() {
   render()
 }
 window.addEventListener('hashchange', openView)
-$('#origin').textContent = `Выборка ${suite}. ` + (data.source==='Langfuse' ? 'Метрики из Langfuse, шаги из журналов.' : 'Метрики и шаги из журналов.')
 $('#external').href = data.project+'/traces'
 $('#source').onchange = e => { source=e.target.value; reset(); render() }
 $('#measure').onchange = drawChart
