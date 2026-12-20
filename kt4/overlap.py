@@ -1,5 +1,6 @@
 """Сверка входных данных перед защитой без чтения прогнозов диагноста."""
 
+import argparse
 import re
 from collections import Counter
 
@@ -34,10 +35,13 @@ def search_target(row):
             expected["order_by"], expected["has_more"])
 
 
-def compare(queries, cases) -> None:
+def compare(queries, cases, *, pairs=False) -> None:
     original = jsonl(AGENT_EVAL / "dev.jsonl")
     dev = jsonl(SERVICE_EVAL / "dev.jsonl") + jsonl(SERVICE_EVAL / "dev15/dev.jsonl")
     holdout = jsonl(SERVICE_EVAL / "holdout/holdout-1.4.jsonl")
+    if pairs:
+        dev += jsonl(DEFENSE / "cases.jsonl")
+        original += jsonl(DEFENSE / "agent.jsonl")
     old_groups = {case["agent_case"]["junkie_group_id"] for case in dev + holdout}
     groups = Counter(row["group_id"] for row in queries)
     faults = mechanisms(cases)
@@ -45,7 +49,7 @@ def compare(queries, cases) -> None:
     searches = [row for row in queries if row["expected"]["action"] == "search"]
     same = [row["id"] for row in searches if search_target(row) in targets]
     print("Разных запросов", len({normalize(row["query"]) for row in queries}), "из", len(queries))
-    print("Совпадений с запросами и репликами Junkie", len(messages(queries) & messages(original)))
+    print("Совпадений с прежними запросами и репликами", len(messages(queries) & messages(original)))
     print("Групп", len(groups), "крупнейшая", groups.most_common(1)[0])
     print("Запросов из прежних групп", sum(groups[g] for g in old_groups))
     print("Знакомых механизмов", len(faults & mechanisms(dev + holdout)), "из", len(faults))
@@ -75,14 +79,18 @@ def denominators(cases) -> None:
 
 
 def main() -> None:
-    manifest = DEFENSE / "SHA256SUMS"
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--pairs", action="store_true")
+    args = parser.parse_args()
+    folder = SERVICE_EVAL / "pairs" if args.pairs else DEFENSE
+    manifest = folder / "SHA256SUMS"
     print("SHA-256 манифеста", sha256(manifest.read_bytes()))
     for line in manifest.read_text(encoding="utf-8").splitlines():
         digest, name = line.split()
-        if sha256((DEFENSE / name).read_bytes()) != digest:
+        if sha256((folder / name).read_bytes()) != digest:
             raise SystemExit(f"Изменился файл {name}")
-    cases = jsonl(DEFENSE / "cases.jsonl")
-    compare(jsonl(DEFENSE / "agent.jsonl"), cases)
+    cases = jsonl(folder / "cases.jsonl")
+    compare(jsonl(folder / "agent.jsonl"), cases, pairs=args.pairs)
     denominators(cases)
 
 
