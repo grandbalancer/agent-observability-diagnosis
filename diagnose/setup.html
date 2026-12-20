@@ -29,7 +29,7 @@ fieldset p{margin-bottom:10px}
 input,textarea,select,button{font:inherit;color:inherit;background:white;border:1px solid #cbcdc9;border-radius:5px;min-width:0;padding:8px 10px}
 input,textarea,select{width:100%;font-weight:400}
 textarea{resize:vertical}
-code,.paths input,#traces,.rule input{font:13px/1.5 "SFMono-Regular",Menlo,Consolas,monospace}
+code,.paths input,#traces,#redact,.rule input{font:13px/1.5 "SFMono-Regular",Menlo,Consolas,monospace}
 button,summary{cursor:pointer}
 button{font-weight:500;padding:8px 14px}
 button:disabled{opacity:.46;cursor:default}
@@ -52,7 +52,7 @@ input::file-selector-button{font:inherit;background:#f5f5f2;padding:7px 11px;bor
   h1{font-size:24px}
   section{grid-template-columns:minmax(0,1fr);gap:14px;padding:18px 0}
   .pair,.paths{grid-template-columns:minmax(0,1fr)}
-  input,select,textarea,.paths input,#traces,.rule input{font-size:16px}
+  input,select,textarea,.paths input,#traces,#redact,.rule input{font-size:16px}
   button{min-height:44px}
 }
 </style>
@@ -104,6 +104,17 @@ input::file-selector-button{font:inherit;background:#f5f5f2;padding:7px 11px;bor
     <label>Где искать значения из объяснения
       <input id="references" placeholder="Имена операций через запятую">
     </label>
+    <details id="redaction">
+      <summary>Какие поля скрыть от модели</summary>
+      <p>Выберите поле из первого трейса или укажите путь вручную. Звёздочка означает все шаги или элементы списка.</p>
+      <div class="stack">
+        <select id="hide-choice" aria-label="Добавить поле для скрытия"></select>
+        <label>По одному пути в строке
+          <textarea id="redact" rows="3" spellcheck="false" placeholder="/steps/*/input/email&#10;/complaint"></textarea>
+        </label>
+        <small>Модель получит пустые значения. Локальные проверки и отчёт используют исходные данные.</small>
+      </div>
+    </details>
     <label class="toggle"><input id="live" type="checkbox"> Подключить модель при запуске сервиса</label>
     <fieldset id="model-options" disabled hidden>
       <p>При разборе модель получит данные трейса. Для проверки профиля она не нужна. Ключ хранится в переменной <code>DIAGNOSIS_API_KEY</code>.</p>
@@ -226,6 +237,19 @@ function suggestions(){
     }
   }
   fill('steps-list',options)
+  // В списках по умолчанию закрываем поле у каждого элемента.
+  const hidden=['/complaint','/source','/final',...paths(at(row,'fields','final'),'/final'),...options]
+    .map(path=>path.replace(/\/0(?=\/|$)/g,'/*'))
+  byId('hide-choice').replaceChildren(new Option('Добавить поле',''),
+    ...[...new Set(hidden)].slice(0,500).map(path=>new Option(path,path)))
+}
+byId('redaction').ontoggle=()=>{if(byId('redaction').open)suggestions()}
+byId('hide-choice').onchange=event=>{
+  const paths=new Set(value('redact').split(/\r?\n/).filter(Boolean))
+  paths.add(event.target.value)
+  byId('redact').value=[...paths].join('\n')
+  event.target.value=''
+  invalidate()
 }
 byId('traces').onchange=suggestions
 byId('mapping').onchange=suggestions
@@ -252,6 +276,8 @@ form.onreset=()=>{
   rules.replaceChildren()
   byId('mapping').open=false
   byId('policy-section').open=false
+  byId('redaction').open=false
+  byId('hide-choice').replaceChildren()
   byId('open').disabled=example.disabled=false
   byId('terminal').replaceChildren(new Option('Пропустить',''))
   byId('model-options').disabled=byId('model-options').hidden=true
@@ -285,6 +311,7 @@ function categories(){
 function refreshCategories(){
   const codes=categories().map(([code])=>code)
   for(const select of form.querySelectorAll('select')){
+    if(select.id==='hide-choice')continue
     const previous=select.value
     select.replaceChildren(new Option(select.id==='terminal'?'Пропустить':'Выберите код',''))
     for(const code of codes)select.add(new Option(code,code))
@@ -355,6 +382,7 @@ function readProfile(){
     if(value(key))data[key]=value(key)
   }
   if(list('references').length)data.reference_steps=list('references')
+  if(value('redact'))data.redact=value('redact').split(/\r?\n/).map(s=>s.trim()).filter(Boolean)
   if(list('order').length)data.order_by=list('order')
   if(value('terminal'))data.terminal_error=value('terminal')
   for(const group of ['fields','call']){
@@ -420,6 +448,8 @@ function loadProfile(config){
   for(const key of ['guidance','success_criteria','policy'])byId(key).value=data[key]??''
   byId('policy-section').open=Boolean(data.policy)
   byId('references').value=(data.reference_steps??[]).join(', ')
+  byId('redact').value=(data.redact??[]).join('\n')
+  byId('redaction').open=Boolean(data.redact?.length)
   byId('order').value=[].concat(data.order_by??[]).join(', ')
   byId('mapping').open=Boolean(data.fields||data.call||data.order_by)
   for(const group of ['fields','call']){
@@ -498,6 +528,10 @@ function show(data){
   for(const item of data.issues)line('Трейс '+item.row+'. '+item.message,true)
   if(data.missing_fields.length)line('В примерах не нашлись поля трейса '+data.missing_fields.join(', ')+'.',true)
   if(data.missing_calls.length)line('В шагах не нашлись поля '+data.missing_calls.join(', ')+'.',true)
+  for(const [path,count] of Object.entries(data.redaction_coverage??{})){
+    line('Поле для скрытия '+path+' встретилось в '+count+' из '+data.valid+' трейсов.'+
+      (count?'':' Если ожидали его в примерах, проверьте путь.'),!count)
+  }
   if(data.empty_steps.length)line('У всех шагов пустые входы и выходы. Проверьте пути в примерах '+data.empty_steps.join(', ')+'.',true)
   for(const rule of data.rules){
     const label=rule.category+' ('+rule.rule+'). '

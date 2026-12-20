@@ -4,7 +4,7 @@ import argparse
 import json
 from pathlib import Path
 
-from .project import FIELDS, field, prepare_trace
+from .project import FIELDS, field, prepare_trace, redaction_targets
 from .rules import ABSENT, check_calls, check_links
 from .service import read_project, read_rows
 
@@ -50,6 +50,7 @@ def check_profile(profile, rows):
     operations = set()
     missing_fields = set(profile.fields.values())
     missing_calls = set(profile.call.values())
+    redactions = {path: 0 for path in profile.redact if path not in {"/complaint", "/source"}}
     empty = []
     coverage = {"query": 0, "final": 0, "input": 0, "output": 0}
     for number, row in enumerate(rows, 1):
@@ -62,6 +63,9 @@ def check_profile(profile, rows):
         missing_fields = missing_paths(missing_fields, [row])
         items = field(row, profile.fields.get("steps", FIELDS["steps"]))
         missing_calls = missing_paths(missing_calls, items)
+        for path in redactions:
+            if next(redaction_targets(trace, path), None):
+                redactions[path] += 1
         for key in ("query", "final"):
             coverage[key] += trace[key] is not None
         for key in ("input", "output"):
@@ -70,12 +74,15 @@ def check_profile(profile, rows):
             empty.append(number)
         for (_, _, rule), stats in zip(rules, counts):
             measure(rule, row, trace, indices, stats, number)
-    return {
+    result = {
         "total": len(rows), "valid": len(rows) - len(issues), "issues": issues, "rules": counts, "coverage": coverage,
         "operations": sorted(operations), "reference_steps": sorted(operations.intersection(profile.reference_steps)),
         "missing_fields": sorted(missing_fields), "missing_calls": sorted(missing_calls), "empty_steps": empty,
         "model_only": sorted(profile.taxonomy.keys() - {code for code, _, _ in rules}),
     }
+    if redactions:
+        result["redaction_coverage"] = redactions
+    return result
 
 
 def main():

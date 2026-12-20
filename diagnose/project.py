@@ -2,10 +2,11 @@
 
 import re
 import subprocess
+from copy import deepcopy
 from datetime import datetime
 from pathlib import Path
 
-from pydantic import BaseModel, Field, JsonValue, model_validator
+from pydantic import BaseModel, Field, JsonValue, field_validator, model_serializer, model_validator
 
 from .common import json_bytes, sha256
 
@@ -62,7 +63,7 @@ class Violation(BaseModel, extra="forbid"):
 
 
 class Confirmation(BaseModel, extra="forbid", strict=True):
-    runs: int = 7
+    runs: int = Field(default=7, ge=1, le=15)
     high: int = 6
     low: int = 1
 
@@ -86,10 +87,30 @@ class Profile(BaseModel, extra="forbid"):
     source: dict[str, tuple[int, int]] = {}
     reference_steps: list[str] = []
     tools: list[str] = []
+    redact: list[str] = []
     links: list[Link] = []
     violations: list[Violation] = []
     terminal_error: str | None = None
     confirmation: Confirmation = Confirmation()
+
+    @model_serializer(mode="wrap")
+    def serialize(self, handler):
+        # Для старых профилей сохраняем прежний хеш, в том числе при повторе по записям.
+        data = handler(self)
+        if not self.redact:
+            data.pop("redact", None)
+        return data
+
+    @field_validator("redact")
+    @classmethod
+    def check_redaction(cls, paths: list[str]) -> list[str]:
+        for path in paths:
+            parts = tokens(path)
+            if parts[0] in {"query", "final"} or path in {"/complaint", "/source"}:
+                continue
+            if len(parts) < 3 or parts[0] != "steps" or not parts[1] or parts[2] not in {"input", "output"}:
+                raise ValueError("Для redact укажите /query, /final, /complaint, /source или путь к входу или выходу шага")
+        return paths
 
     @model_validator(mode="after")
     def validate_rules(self):
@@ -199,6 +220,68 @@ def snapshot(repo, revision, paths):
     return files, None
 
 
+def redaction_targets(data, pointer: str):
+    """Ищем поля после приведения трейса к схеме проекта."""
+    def walk(value, path):
+        if not isinstance(value, (dict, list)):
+            return
+        items = value.items() if isinstance(value, dict) else enumerate(value)
+        for key, child in items:
+            named = value is data["steps"] and path[0] == child["name"]
+            if path[0] not in ("*", str(key)) and not named:
+                continue
+            if len(path) == 1:
+                if child is not None:
+                    yield value, key
+            else:
+                yield from walk(child, path[1:])
+
+    yield from walk(data, tokens(pointer))
+
+
+def private_values(value):
+    if isinstance(value, dict):
+        value = list(value.values())
+    if isinstance(value, list):
+        for item in value:
+            yield from private_values(item)
+    elif type(value) in (str, int, float) and value != "":
+        yield str(value)
+
+
+def redact_fields(data, paths: list[str]):
+    """Правила и повторы работают с оригиналом. Очищаем только копию для модели."""
+    data = deepcopy(data)
+    secrets = set()
+
+    for path in paths:
+        for parent, key in redaction_targets(data, path):
+            secrets.update(private_values(parent[key]))
+            parent[key] = None
+
+    # Одно и то же значение встречается в разных шагах и в тексте жалобы.
+    literals = sorted(secrets, key=len, reverse=True)
+
+    def clean(value):
+        if isinstance(value, dict):
+            return {key: clean(child) for key, child in value.items() if key not in secrets}
+        if isinstance(value, list):
+            return [clean(child) for child in value]
+        if type(value) in (str, int, float) and str(value) in secrets:
+            return None
+        if isinstance(value, str):
+            for literal in literals:
+                value = value.replace(literal, "…")
+        return value
+
+    for key in ("query", "final", "complaint", "source"):
+        data[key] = clean(data[key])
+    for step in data["steps"]:
+        for key in ("input", "output", "name"):
+            step[key] = clean(step[key])
+    return data
+
+
 def model_data(trace, profile, complaint, files, *, failed_check=False):
     code = {name: "\n".join(f"{i} {s}" for i, s in enumerate(src["lines"], src["start"]))
             for name, src in files.items()}
@@ -213,7 +296,7 @@ def model_data(trace, profile, complaint, files, *, failed_check=False):
             "source": code}
     if failed_check:
         data["failed_check"] = True
-    return data
+    return redact_fields(data, profile.redact) if profile.redact else data
 
 
 def digest(value):
