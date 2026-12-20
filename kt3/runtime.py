@@ -111,6 +111,10 @@ class Runtime:
                 event["cost_kind"] = "reserved_upper_bound"
                 self.cost += reserve
             raise
+        except Exception:
+            # Непредвиденное падение внутри вызова: помечаем вызов ошибкой, исключение уходит выше.
+            event.update(status="error", error="service_error")
+            raise
         finally:
             event["duration_ms"] = (perf_counter() - started) * 1000
             self.events.append(event)

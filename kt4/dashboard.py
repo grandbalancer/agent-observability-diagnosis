@@ -127,6 +127,7 @@ def indicators(rows) -> dict[str, str | int]:
         "Эскалации инженеру (`probable`)": share(statuses["probable"], len(rows)),
         "Подтверждено (`confirmed`)": share(statuses["confirmed"], len(rows)),
         "Остановки по бюджету": share(stopped, len(rows)),
+        "Отказы диагноста (`service_error`)": share(sum(r["termination"] == "service_error" for r in rows), len(rows)),
         "Ошибки вызовов инструментов": share(errors, sum(steps)),
         "Шагов на разбор, среднее / P95 / максимум":
             f"{mean(steps):.2f} / {percentile(steps, .95)} / {max(steps)}",
@@ -178,10 +179,33 @@ def predict(rules, runs, rule) -> tuple[str | None, str, str]:
     return root, "confirmed" if confirmed else "probable", evidence
 
 
+def forecast(spans, rule) -> tuple[str | None, str | None, str, str]:
+    """Прогноз по выходам спанов: шаг, вид, статус и наблюдение.
+
+    Если правила нарушений не нашли, смотрим принятый эталон итога: от модели (`check_reference`)
+    или из правил (`rules_reference`). Нет расхождений с ним — «сбоя нет» со статусом не выше probable.
+    """
+    out = {s["name"]: s["output"] for s in spans if s["output"] is not None}
+    rules = out["rules"]
+    runs = [s["output"] for s in spans if s["name"] == "replay" and s["output"] and "correct" in s["output"]]
+    reference = next((out[name] for name in ("check_reference", "rules_reference")
+                      if out.get(name, {}).get("basis")), None)
+    if not rules["findings"] and reference:
+        checked = out.get("rules_with_reference", rules)
+        basis = {"model": "модели", "rules": "из правил"}.get(reference["basis"], reference["basis"])
+        if not checked["findings"]:
+            return None, "none", "probable", f"Нарушений нет, итог совпал с эталоном {basis}"
+        root, status, evidence = predict(checked, runs, rule)
+        status = "probable" if reference["basis"] == "model" else status
+        return root, TYPES.get(root), status, f"{evidence}. Эталон {basis}"
+    root, status, evidence = predict(rules, runs, rule)
+    return root, TYPES.get(root), status, evidence
+
+
 def self_check(rows, expected, observations, link, examples=EXAMPLES) -> list[str]:
     cases = {r["case_id"]: r for r in rows if r["mode"] == "service" and r["repeat"] == 1}
     lines = ["## Проверка по шагам", "",
-             "Берём первый запуск сервиса. Для прогноза доступны только выходы `rules` и `replay` "
+             "Берём первый запуск сервиса. Для прогноза доступны только выходы `rules`, принятого эталона итога, `replay` "
              "и пороги подтверждения. Шаг, вид сбоя и статус сверяем с отчётом после прогноза. "
              "Отдельно сравниваем шаг и вид сбоя из отчёта с разметкой набора.", "",
              "| Кейс | Наблюдение | Прогноз | Отчёт | Проверка по разметке |",
@@ -195,25 +219,26 @@ def self_check(rows, expected, observations, link, examples=EXAMPLES) -> list[st
         rules = next((s["output"] for s in spans if s["name"] == "rules"), None)
         if rules is None and row["termination"] == "service_error":
             gold = expected[case_id]
-            lines.append(f"| {case_id} | Разбор прервался ошибкой диагноста | — | отказ сервиса, unresolved | "
+            crash = next((s["output"] for s in spans if s["name"] == "diagnosis_error"), None)
+            where = f" ({crash['exception']} в `{crash['where']}`)" if crash else ""
+            lines.append(f"| {case_id} | Разбор прервался ошибкой диагноста{where} | — | отказ сервиса, unresolved | "
                          f"расхождение ({gold['root_step']}, {gold['failure_type']}) |")
             checked += 1
             matches += 1
             continue
         if rules is None:
             raise ValueError(f"{case_id}. В трейсе нет выхода шага rules")
-        runs = [s["output"] for s in spans if s["name"] == "replay" and s["output"] and "correct" in s["output"]]
-        root, status, evidence = predict(rules, runs, row["rule"])
+        root, kind, status, evidence = forecast(spans, row["rule"])
         gold = expected[case_id]
-        matches += (root, TYPES.get(root), status) == (actual["root_step"], actual["failure_type"], actual["status"])
+        matches += (root, kind, status) == (actual["root_step"], actual["failure_type"], actual["status"])
         checked += 1
         url = link(row)
-        forecast = f"{root or 'нет шага'}, {TYPES.get(root, 'нет вида')}, {status}"
+        predicted = f"{root or 'нет шага'}, {kind or 'нет вида'}, {status}"
         report = f"{actual['root_step'] or 'нет шага'}, {actual['failure_type'] or 'нет вида'}, {actual['status']}"
         correct = (actual["root_step"], actual["failure_type"]) == (gold["root_step"], gold["failure_type"])
         correct_count += correct
         name = f"[{case_id}]({url})" if url else case_id
-        lines.append(f"| {name} | {evidence} | {forecast} | {report} | "
+        lines.append(f"| {name} | {evidence} | {predicted} | {report} | "
                      f"{'верно' if correct else 'расхождение'} ({gold['root_step']}, {gold['failure_type']}) |")
     if not checked:
         return ["Проверка по шагам недоступна, в прогоне нет выбранных разборов сервиса."]

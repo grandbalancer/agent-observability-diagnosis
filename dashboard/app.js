@@ -246,7 +246,7 @@ function check() {
       <td class="${ok?'':'bad'}">${ok?'Верно':diagnosis(...gold)}</td></tr>`
   })
   $('#check').innerHTML = `<div class="notes">
-    <p>Для первого повтора сервиса восстанавливаем диагноз по выходам <code>rules</code> и <code>replay</code>. С отчётом сверяем шаг, вид сбоя и статус. С разметкой ${suite} сравниваем шаг и вид сбоя из отчёта.</p>
+    <p>Для первого повтора сервиса восстанавливаем диагноз по выходам <code>rules</code>, принятого эталона итога и <code>replay</code>. С отчётом сверяем шаг, вид сбоя и статус. С разметкой ${suite} сравниваем шаг и вид сбоя из отчёта.</p>
     <h2>Совпало с отчётом ${matches}/${checks.length}, с разметкой ${correct}/${checks.length}</h2></div>
     <div class="panel scroll"><table class="checks"><thead><tr><th>Кейс</th><th>Наблюдение</th>
     <th>Прогноз</th><th>Отчёт</th><th>Разметка ${suite}</th></tr></thead><tbody>${rows.join('')}</tbody></table></div>`

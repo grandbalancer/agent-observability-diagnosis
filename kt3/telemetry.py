@@ -11,7 +11,7 @@ from .runtime import Runtime, capture
 file_lock = Lock()
 MODEL_PROMPT = {"select_hypotheses": "diagnose", "propose_reference": "reference"}
 ERRORS = {"timeout", "unavailable", "invalid_arguments", "not_found", "budget_exhausted",
-          "invalid_response", "input_too_large", "replay_failed", "replay_budget_insufficient"}
+          "invalid_response", "input_too_large", "replay_failed", "replay_budget_insufficient", "service_error"}
 
 
 def digest(value):
@@ -165,6 +165,13 @@ class Observation:
         inputs = {"findings": findings(report["findings"]), "missing": report["missing"],
                   "citations": [{"pointer": c["pointer"], "sha256": c["value_sha256"]} for c in report["citations"]]}
         end = self.started + report["duration_ms"] / 1000
+        if report["termination"] == "service_error":
+            # Падение диагноста: отдельный спан с уровнем ERROR, чтобы отказ был виден в трейсе разбора.
+            problem = next(p for p in report["problems"] if p.get("error") == "service_error")
+            after = self.spans[-1]["name"] if self.spans else None
+            self.add("diagnosis_error", end, {"after": after},
+                     {"exception": problem["exception"], "where": problem.get("where")},
+                     [], [], duration=0.0, error="service_error")
         start = getattr(self, "report_start", end)
         self.add("report", start, inputs, output, ["findings", "reference", "replay_runs"],
                  ["report"], duration=(end - start) * 1000)

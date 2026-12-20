@@ -10,7 +10,7 @@ from dotenv import dotenv_values
 
 from kt3.adapters.junkie_schema import TYPES
 from kt3.common import ROOT
-from kt4.dashboard import EXAMPLES, indicators, predict, read_traces, validate
+from kt4.dashboard import EXAMPLES, forecast, indicators, read_traces, validate
 from kt4.restore_path import records
 from kt4.upload import uid
 
@@ -54,9 +54,8 @@ def blind_check(record, expected):
                 "gold": gold}
     if rules is None:
         raise ValueError(f"{record['metadata']['case_id']}. В трейсе нет выхода шага rules")
-    runs = [s["output"] for s in spans if s["name"] == "replay" and "correct" in (s["output"] or {})]
-    step, status, evidence = predict(rules, runs, record["metadata"]["rule"])
-    return {"prediction": [step, TYPES.get(step), status], "evidence": evidence, "gold": gold}
+    step, kind, status, evidence = forecast(spans, record["metadata"]["rule"])
+    return {"prediction": [step, kind, status], "evidence": evidence, "gold": gold}
 
 
 def detail(row, record, expected, examples):
