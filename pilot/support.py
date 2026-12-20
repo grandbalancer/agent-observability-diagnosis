@@ -78,9 +78,10 @@ def compare_pages(trace, engine, report):
     if "doc_type" in filters:
         # Тип присваивает индексатор. Ограничения по владельцу, формату и дате сохраняем.
         change = {"filters": {k: v for k, v in filters.items() if k != "doc_type"}}
-        trial = dict(kind="without_type", change=change, after=engine.run(trace, change))
-        trials.append(trial)
-        options.append(trial)
+        if not any(t.get("change") == change for t in trials):
+            trial = dict(kind="without_type", change=change, after=engine.run(trace, change))
+            trials.append(trial)
+            options.append(trial)
     # Для предложения по тексту требуется конкретный фрагмент в изменённой выдаче.
     report["recommendation"] = None
     for trial in options:

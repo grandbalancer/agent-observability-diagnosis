@@ -13,7 +13,7 @@ TF11,probable,search_documents.rank,False,mixed,,mixed,True,doc_015,True
 TF12,unresolved,,True,mixed,,,,,
 TF13,probable,search_documents.rank,True,mixed,,mixed,True,,
 TF14,unresolved,,True,,,,,,
-TF15,unresolved,,True,unsupported_filter mixed filter_mixed mixed without_type,,,,,
+TF15,unresolved,,True,unsupported_filter mixed,,,,,
 TF16,unresolved,,True,mixed,,,,,
 TF17,unresolved,,True,mixed,,,,,
 TF18,unresolved,,False,mixed,without_type,,,,

@@ -57,8 +57,9 @@ def explain(evidence):
         return "После извлечения появились слова " + inline(evidence["recovered_terms"]) + "."
     if "matches" in evidence:
         if evidence.get("outside_history"):
-            return ("В прошлом ответе совпал " + inline(evidence["matches"]) + ". "
-                    "Среди новых кандидатов это же слово есть в " + inline(evidence["outside_history"]) + ".")
+            return ("И в прошлом, и в текущем ответе поиска был " + inline(", ".join(evidence["matches"])) + ". "
+                    "В текущей выдаче слово есть ещё в " + inline(", ".join(evidence["outside_history"])) +
+                    ". В прошлом ответе этого файла не было.")
         return "Совпадения " + inline(evidence["matches"]) + "."
     return ""
 
@@ -129,6 +130,14 @@ def markdown(trace, report):
         lines += ["Решение `/spans/choose/output` " + inline(trace["spans"]["choose"].get("output")), ""]
     if not report["findings"]:
         lines += [report["observation"], ""]
+    filters = report.get("filter_checks")
+    if filters:
+        lines += ["Повторили только поиск. Каждый раз убирали одно условие из исходного запроса.", "",
+                  "| Убрали | Прошли фильтры | Первая страница |", "| --- | ---: | --- |"]
+        for row in filters:
+            page = inline(", ".join(row["page"]) or "пусто")
+            lines.append(f"| {inline(row['removed'])} | {row['remaining']} | {page} |")
+        lines += ["", "Появление файлов ещё не говорит об их соответствии запросу.", ""]
     lines += ["## Что проверить дальше", ""]
     if step in FILES:
         source = FILES[step]
@@ -142,7 +151,14 @@ def markdown(trace, report):
     for item in findings:
         if not step or item["status"] == "probable":
             lines += [escape(item["next"]), ""]
-    if not report["findings"] and not report["missing"]:
+    if filters:
+        returned = [r["removed"] for r in filters if r["page"]]
+        if len(returned) == 1:
+            lines += [f"Проверить условие {inline(returned[0])} в плане и в индексе. "
+                      "Только без него поиск вернул файлы.", ""]
+        else:
+            lines += ["Сверить сочетание условий с запросом и полями индекса.", ""]
+    elif not report["findings"] and not report["missing"]:
         lines += ["Уточнить ожидаемое действие или ID файла, который искал пользователь.", ""]
     for missing in report["missing"]:
         lines += [escape(missing) + ".", ""]

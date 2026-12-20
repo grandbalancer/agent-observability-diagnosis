@@ -6,6 +6,26 @@ from . import rank
 from .content import WINDOW
 
 
+def filter_checks(trace, engine, before):
+    """При пустой выдаче проверяем условия по одному, не меняя владельца архива."""
+    attempts = before["attempts"]
+    if len(attempts) != 1 or attempts[0]["after_filters"] or attempts[0]["ids"]:
+        return []
+    call = next(c for c in trace["calls"] if c["name"] == "search_documents")
+    args = call["arguments"]
+    filters = args["filters"]
+    if len(filters) < 2:
+        return []
+    archive = engine.archive.clone()
+    rows = []
+    for key in filters:
+        rest = {k: v for k, v in filters.items() if k != key}
+        found = archive.search(args["query"], rest, args["order_by"], args["limit"], trace["metadata"]["user_id"])
+        count = sum(engine.matches(archive.documents[i], rest) for i in found["read_doc_ids"])
+        rows.append(dict(removed=key, remaining=count, page=[r["doc_id"] for r in found["results"]]))
+    return rows
+
+
 def variants(trace, engine, plan):
     parsed = trace["spans"].get("parse_query", {}).get("output", {})
     query = parsed.get("query", "")

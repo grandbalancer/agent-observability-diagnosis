@@ -81,6 +81,7 @@ def analyze(trace, engine, args):
         return report, markdown(trace, report)
 
     from .investigate import investigate
+    from .search import filter_checks
 
     plans = cached(args.cache_dir / "plans.jsonl") if args.cache_dir else cached()
     scores = rank.recorded(args.cache_dir / "ranks.jsonl") if args.cache_dir else rank.recorded()
@@ -98,6 +99,8 @@ def analyze(trace, engine, args):
                          review_changes=True)
     if report["before"]:
         report["date_test"] = date_test(engine, report)
+        if not report["findings"]:
+            report["filter_checks"] = filter_checks(trace, engine, report["before"])
     if plan.get("fallback"):
         report["missing"].append("Sol недоступна, использовали сохранённые ответы при наличии")
     if len(plan["calls"]) < len(list(jobs(trace, args.complaint))):

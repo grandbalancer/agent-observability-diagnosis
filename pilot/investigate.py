@@ -50,7 +50,7 @@ def constraint(trace, engine, before, target, policy, plan):
         # Отдельно проверяем язык при исходном фильтре и после его снятия.
         args = trace["spans"]["parse_query"]["output"]
         options = variants(trace, engine, plan)
-        if options and not args.get("open_first"):
+        if options and not args.get("open_first") and probe["evidence"]["after_count"]:
             query = options[1]["query"]
             for label, fields in (("mixed", {}), ("filter_mixed", change)):
                 patch = dict(fields, query=query)
