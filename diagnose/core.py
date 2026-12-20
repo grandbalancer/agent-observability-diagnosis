@@ -15,6 +15,7 @@ from .project import (
     prepare_trace,
     snapshot,
 )
+from .references import references
 from .replay import check_version, replay
 from .rules import check_adapter, check_calls, check_links, finding, shared_target
 from .verification import verify
@@ -60,6 +61,8 @@ def from_model(trace, proposal, profile, files, missing, indices):
         missing.append("Цитата модели не найдена на указанном шаге")
         return None, "invalid_quote"
     evidence["path"] = original_path(profile, evidence["path"], indices)
+    if related := references(trace, profile, indices, proposal):
+        evidence["related"] = related
     if proposal.file or proposal.line:
         src = files.get(proposal.file)
         if src and 0 <= proposal.line - src["start"] < len(src["lines"]):

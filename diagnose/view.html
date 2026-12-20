@@ -142,26 +142,39 @@ function list(){
   main.append(el('h1',null,'Разборы ('+reports.length+')'),el('div','tools',search,select),results)
 }
 
-function stepDetail(r,step){
+function showFact(content,meta,fact,label){
+  const quote=typeof fact.quote==='string' ? fact.quote : JSON.stringify(fact.quote)
+  label.append(el('code',null,fact.path))
+  if(fact.pointer)label.append(' внутри JSON по пути ',el('code',null,fact.pointer))
+  content.append(el('div',null,label,el('pre',null,quote)))
+  if(fact.field==='name')content.append(el('small',null,'Цитата подтверждает только название вызова.'))
+  if(fact.sha256)meta.append(el('code',null,fact.path+' SHA-256 '+fact.sha256))
+}
+
+function stepDetail(r,step,rIndex){
   const content=el('section','content',el('h2',null,'Шаг '+step.number+' / ',el('code',null,step.name)))
   const findings=r.findings.filter(f=>f.step===step.number)
   if(step.error)content.append(el('p','error','Вызов отмечен ошибкой в трейсе.'))
-  if(!findings.length)content.append(el('p','muted',verdicts[step.verdict]))
   const meta=el('div','content')
   if(step.path)meta.append(el('code',null,step.path))
   const id=step.observation_id || findings[0]?.observation_id
   if(id)meta.append(el('code',null,'ID наблюдения '+id))
+  const related=r.findings.flatMap(f=>f.facts.filter(fact=>fact.step===step.number).map(fact=>[f.step,fact]))
+  if(!findings.length && !related.length)content.append(el('p','muted',verdicts[step.verdict]))
+  for(const [number,fact] of related){
+    const label=el('small',null,'Значение из объяснения к ',link(rIndex+'/'+number,null,'шагу '+number),'. ')
+    showFact(content,meta,fact,label)
+  }
   for(const f of findings){
     const category=Object.hasOwn(taxonomy,f.category) ? taxonomy[f.category] : f.category
     const label=f.basis==='model' ? 'Объяснение модели' : 'Результат проверки'
     const reason=f.reason && f.reason!==category ? f.reason : category
     if(reason!==title(r))content.append(el('div',null,el('small',null,label),reason))
     for(const fact of f.facts){
-      const quote=typeof fact.quote==='string' ? fact.quote : JSON.stringify(fact.quote)
       const field=f.target ? (fact.path===f.target?'На шаге '+step.number+' ':'Источник ') : ''
-      content.append(el('div',null,el('small',null,field,el('code',null,fact.path)),el('pre',null,quote)))
-      if(fact.field==='name')content.append(el('small',null,'Цитата подтверждает только название вызова.'))
-      if(fact.sha256)meta.append(el('code',null,fact.path+' SHA-256 '+fact.sha256))
+      const label=el('small',null,field)
+      if(fact.step)label.append(link(rIndex+'/'+fact.step,null,'Шаг '+fact.step),'. Значение из объяснения в ')
+      showFact(content,meta,fact,label)
     }
     if(f.code){
       content.append(el('div',null,el('small',null,f.code.file+'#'+f.code.line),el('pre',null,f.code.text.trim())))
@@ -257,7 +270,7 @@ function report(n,selected){
       if(s===chosen)row.setAttribute('aria-current','step')
       steps.append(row)
     }
-    const [detail,meta]=stepDetail(r,chosen)
+    const [detail,meta]=stepDetail(r,chosen,n)
     panel.append(el('div','split',steps,detail))
     if(meta.childElementCount)technical=el('details',null,el('summary',null,'Технические данные'),meta)
   }else{

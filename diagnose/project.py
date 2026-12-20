@@ -82,6 +82,7 @@ class Profile(BaseModel, extra="forbid"):
     order_by: str | list[str] | None = None
     error_values: list[JsonValue] = [True, "ERROR"]
     source: dict[str, tuple[int, int]] = {}
+    reference_steps: list[str] = []
     tools: list[str] = []
     links: list[Link] = []
     violations: list[Violation] = []

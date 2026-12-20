@@ -32,7 +32,12 @@ def evidence_lines(item):
         yield f"ID наблюдения {inline(item['observation_id'])}."
     facts = [evidence["source"], evidence] if "source" in evidence else [evidence]
     for fact in facts + evidence.get("related", []):
-        yield inline(fact["path"]) + "\n\n" + block(fact["quote"])
+        path = inline(fact["path"])
+        if "step" in fact:
+            path = f"Шаг {fact['step']}. Значение из объяснения в {path}"
+            if fact.get("pointer"):
+                path += " внутри JSON по пути " + inline(fact["pointer"])
+        yield path + "\n\n" + block(fact["quote"])
     if evidence.get("field") == "name":
         yield "Цитата подтверждает только выбор инструмента."
     if code := evidence.get("code"):
