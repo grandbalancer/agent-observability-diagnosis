@@ -1,7 +1,7 @@
 # Диагностика сбоя агента
 
 - Разбор `818b34a2b9de417286efdf41b9edae08`
-- Трейс `a27264b7bbbc4613ba5c375080d34412`
+- Трейс `89f7b1837bc6465b9def56523c34badc`
 - Статус подтверждено (`confirmed`)
 - Вид сбоя `retrieval`
 - Корневой шаг `search_documents.rank`
@@ -57,12 +57,12 @@
 
 | Запуск | Вид / шаг / статус | Задержка, мс | Стоимость, USD |
 |---|---|---:|---:|
-| 1 | retrieval / search_documents.rank / confirmed | 6.59 | 0.000594 |
-| 2 | retrieval / search_documents.rank / confirmed | 6.54 | 0.000594 |
-| 3 | retrieval / search_documents.rank / confirmed | 6.58 | 0.000594 |
-| Консенсус | retrieval / search_documents.rank / confirmed | 19.70 | 0.001782 |
+| 1 | retrieval / search_documents.rank / confirmed | 6.61 | 0.000594 |
+| 2 | retrieval / search_documents.rank / confirmed | 7.12 | 0.000594 |
+| 3 | retrieval / search_documents.rank / confirmed | 7.42 | 0.000594 |
+| Консенсус | retrieval / search_documents.rank / confirmed | 21.15 | 0.001782 |
 
-Один запуск, мс: среднее 6.566805, min–max 6.537458–6.587166, σ 0.021265.
+Один запуск, мс: среднее 7.050069, min–max 6.614625–7.417000, σ 0.331131.
 
 Один запуск, USD: среднее 0.000594, min–max 0.000594–0.000594, σ 0.000000.
 

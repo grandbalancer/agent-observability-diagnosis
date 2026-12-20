@@ -1,7 +1,7 @@
 # Диагностика сбоя агента
 
 - Разбор `87953d2a27b5455eab83f84b877fd598`
-- Трейс `06e13dc209bb4387b4e74a42c56c8e35`
+- Трейс `49ed1636e3ac480f886e67043fee0315`
 - Статус подтверждено (`confirmed`)
 - Вид сбоя `prompt`
 - Корневой шаг `build_answer_prompt`
@@ -48,12 +48,12 @@
 
 | Запуск | Вид / шаг / статус | Задержка, мс | Стоимость, USD |
 |---|---|---:|---:|
-| 1 | prompt / build_answer_prompt / confirmed | 6.94 | 0.000602 |
-| 2 | prompt / build_answer_prompt / confirmed | 6.94 | 0.000602 |
-| 3 | prompt / build_answer_prompt / confirmed | 7.00 | 0.000602 |
-| Консенсус | prompt / build_answer_prompt / confirmed | 20.88 | 0.001806 |
+| 1 | prompt / build_answer_prompt / confirmed | 7.01 | 0.000602 |
+| 2 | prompt / build_answer_prompt / confirmed | 6.92 | 0.000602 |
+| 3 | prompt / build_answer_prompt / confirmed | 7.11 | 0.000602 |
+| Консенсус | prompt / build_answer_prompt / confirmed | 21.04 | 0.001806 |
 
-Один запуск, мс: среднее 6.960806, min–max 6.936834–7.001667, σ 0.029038.
+Один запуск, мс: среднее 7.014792, min–max 6.921666–7.111417, σ 0.077505.
 
 Один запуск, USD: среднее 0.000602, min–max 0.000602–0.000602, σ 0.000000.
 

@@ -34,6 +34,7 @@ uv run python -m kt4.upload kt4/logs/sol.jsonl.gz
 uv run python -m kt4.upload kt4/logs/rules.jsonl.gz
 uv run python -m kt4.upload kt4/logs/replay.jsonl.gz
 uv run python -m kt4.upload kt4/logs/junkie.jsonl.gz
+uv run python -m kt4.upload kt4/logs/h24-crash.jsonl.gz
 uv run python -m kt4.dashboard sol --summary kt3/results/kt4-sol/summary.json
 ```
 
@@ -99,6 +100,10 @@ uv run python -m unittest kt4.test_privacy kt4.test_real_junkie kt4.test_holdout
 uv run python kt2/service_eval/scripts/validate.py
 uv run python -m kt4.check_replay
 uv run python -m kt4.real_junkie
+uv run python -m kt4.escalation --out kt4/escalation.md --json kt4/escalation.json
+uv run python -m kt4.huge_trace --junkie "$JUNKIE_ZIP" --cache .venv/corpus.json --out kt4/huge-trace.json
+uv run python -m kt4.crash_demo --junkie "$JUNKIE_ZIP" --cache .venv/corpus.json --out .venv/h24-crash
+uv run python -m kt4.pack .venv/h24-crash kt4/logs/h24-crash.jsonl.gz
 for run in kt3/results/kt4-* kt4/replay-check
 do
   for mode in baseline hypotheses service
@@ -108,4 +113,4 @@ do
 done
 ```
 
-[Результаты проверки](verification.md), [сравнение перед заморозкой](freeze.md) и [разбор публичных трейсов](real-junkie.md).
+[Оценка эскалации](escalation.md), [огромный трейс](huge-trace.json), [результаты проверки](verification.md), [сравнение перед заморозкой](freeze.md) и [разбор публичных трейсов](real-junkie.md).

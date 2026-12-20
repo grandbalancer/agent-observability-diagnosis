@@ -1,7 +1,7 @@
 # Диагностика сбоя агента
 
 - Разбор `235f307ab03b4862912ce984e891ce6c`
-- Трейс `10222bcc033b4b928c776fbabb49b179`
+- Трейс `90ab73c5fb1c455da467984733475fbd`
 - Статус вероятно (`probable`)
 - Вид сбоя `prompt`
 - Корневой шаг `build_parse_prompt`
@@ -44,10 +44,10 @@ B0 выдаёт диагноз по чек-листу. Повторы и под�
 |---|---|---:|---:|
 | 1 | prompt / build_parse_prompt / probable | 0.78 | 0.000000 |
 | 2 | prompt / build_parse_prompt / probable | 0.74 | 0.000000 |
-| 3 | prompt / build_parse_prompt / probable | 0.74 | 0.000000 |
-| Консенсус | prompt / build_parse_prompt / probable | 2.26 | 0.000000 |
+| 3 | prompt / build_parse_prompt / probable | 0.78 | 0.000000 |
+| Консенсус | prompt / build_parse_prompt / probable | 2.31 | 0.000000 |
 
-Один запуск, мс: среднее 0.754570, min–max 0.741834–0.779042, σ 0.017309.
+Один запуск, мс: среднее 0.769180, min–max 0.743916–0.782333, σ 0.017869.
 
 Один запуск, USD: среднее 0.000000, min–max 0.000000–0.000000, σ 0.000000.
 
