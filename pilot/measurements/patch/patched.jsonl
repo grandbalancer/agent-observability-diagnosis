@@ -1,0 +1,28 @@
+{"id": "PB01", "calls": 2, "action": "no_result", "result_doc_ids": []}
+{"id": "PB02", "calls": 1, "action": "search", "result_doc_ids": ["doc_006", "doc_008", "doc_007"]}
+{"id": "PB03", "calls": 1, "action": "search", "result_doc_ids": ["doc_008", "doc_007", "doc_006"]}
+{"id": "PB04", "calls": 1, "action": "search", "result_doc_ids": ["doc_050"]}
+{"id": "PB05", "calls": 1, "action": "search", "result_doc_ids": ["doc_058"]}
+{"id": "PB06", "calls": 2, "action": "no_result", "result_doc_ids": []}
+{"id": "PB07", "calls": 1, "action": "search", "result_doc_ids": ["doc_008", "doc_007"]}
+{"id": "PB08", "calls": 1, "action": "search", "result_doc_ids": ["doc_075"]}
+{"id": "PB09", "calls": 2, "action": "no_result", "result_doc_ids": []}
+{"id": "PB10", "calls": 2, "action": "no_result", "result_doc_ids": []}
+{"id": "PB11", "calls": 2, "action": "no_result", "result_doc_ids": []}
+{"id": "PB12", "calls": 1, "action": "search", "result_doc_ids": ["doc_006", "doc_008", "doc_007"]}
+{"id": "PB13", "calls": 1, "action": "search", "result_doc_ids": ["doc_004"]}
+{"id": "PB14", "calls": 1, "action": "search", "result_doc_ids": ["doc_008", "doc_007"]}
+{"id": "PB15", "calls": 1, "action": "search", "result_doc_ids": ["doc_005", "doc_006", "doc_007", "doc_008"]}
+{"id": "PB16", "calls": 1, "action": "search", "result_doc_ids": ["doc_007", "doc_008", "doc_006"]}
+{"id": "PB17", "calls": 2, "action": "no_result", "result_doc_ids": []}
+{"id": "PB18", "calls": 1, "action": "search", "result_doc_ids": ["doc_027", "doc_028", "doc_036", "doc_037", "doc_046"]}
+{"id": "PB19", "calls": 1, "action": "search", "result_doc_ids": ["doc_073"]}
+{"id": "PB20", "calls": 1, "action": "no_result", "result_doc_ids": []}
+{"id": "PB21", "calls": 1, "action": "no_result", "result_doc_ids": []}
+{"id": "PB22", "calls": 1, "action": "search", "result_doc_ids": ["doc_060"]}
+{"id": "PB23", "calls": 1, "action": "search", "result_doc_ids": ["doc_006", "doc_007", "doc_008"]}
+{"id": "PB24", "calls": 1, "action": "search", "result_doc_ids": ["doc_008", "doc_007", "doc_006"]}
+{"id": "PB25", "calls": 1, "action": "search", "result_doc_ids": ["doc_025"]}
+{"id": "PB26", "calls": 2, "action": "no_result", "result_doc_ids": []}
+{"id": "PB27", "calls": 1, "action": "no_result", "result_doc_ids": []}
+{"id": "PB28", "calls": 1, "action": "no_result", "result_doc_ids": []}
