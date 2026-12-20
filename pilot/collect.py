@@ -17,6 +17,7 @@ REQUESTS_SHA = "63fbf89a18abb984d036d80b9b1cb08bc0ff67c9d7a2cd4d61a5d92d0bcd6618
 CONTROL_SHA = "319fe6ba5a76ffdef7557fb249df76af457393e5460699a4a390fe84da305e6d"
 CHALLENGE_SHA = "47c8890d7d532f36a9ecc567e6128ae5299086409fe9306f58875179b6ca8fb0"
 RESERVE_SHA = "e13061f527e09c8b940f197f9b9d166379b5a2ca67e1dc073acd09e35ff83474"
+TRANSFER_SHA = "977603a400900c1b60060b0466a8e5d8da7944cd1cb2460f5565cdea6c94fb79"
 
 
 def public_choice(data):
@@ -104,7 +105,7 @@ def main():
     args = parser.parse_args()
     sessions = jsonl(args.requests)
     digest = sha256(json_bytes(sessions))
-    if digest not in {REQUESTS_SHA, CONTROL_SHA, CHALLENGE_SHA, RESERVE_SHA}:
+    if digest not in {REQUESTS_SHA, CONTROL_SHA, CHALLENGE_SHA, RESERVE_SHA, TRANSFER_SHA}:
         parser.error("Сетевой запуск разрешён только для зафиксированных учебных запросов")
 
     run_id = "new-" + digest[:12]
