@@ -12,7 +12,7 @@ from pathlib import Path
 from time import perf_counter, sleep
 from urllib.parse import urlsplit
 
-from .adapters.junkie_reference import run_prompts
+from .adapters.junkie_reference import CURRENT_ENGINE, run_prompts
 from .adapters.junkie_schema import AGENT_MODEL, SCHEMA
 from .common import (
     AGENT_EVAL,
@@ -252,9 +252,11 @@ def main():
     timestamp = datetime.now(timezone.utc).isoformat()
     corpus = Corpus(args.junkie, args.cache)
     agent = make_agent(corpus, args.suite)
+    engine = recording.get("diagnosis_engine", CURRENT_ENGINE if args.verify_source else "local-contract-checks-v5")
     version = {"holdout": "holdout-1.4", "dev15": "1.5"}.get(args.suite, "1.4.1")
-    if args.agent_cases or recording.get("service_dev_version") == "defense-1.0":
-        version = "defense-1.0"
+    if args.agent_cases:
+        version = "pairs-1.0" if service_path.parent.name == "pairs" else "defense-1.0"
+    version = recording.get("service_dev_version", version)
     modes = {"both": ("baseline", "service"), "ablation": ("baseline", "hypotheses", "service")}.get(args.mode, (args.mode,))
     code_version = source_version()
     summary = {"schema_version": 8, "workers": args.workers, "started_at": timestamp, "python": platform.python_version(),
@@ -281,11 +283,11 @@ def main():
                "model_responses_sha256": None,
                "model_receives_complaint": bool(model and model.config.get("include_complaint")),
                "model_receives_source_catalog": bool(model and model.config.get("include_source_catalog")),
-               "diagnosis_engine": "local-contract-checks-v6" if args.verify_source else "local-contract-checks-v5",
+               "diagnosis_engine": engine,
                "agent_parameters": {"temperature": 0, "seed": SEED},
                "model_parameters": None, "model_usage": {},
                "usd_per_million": {"input": model.input_price, "output": model.output_price} if model else None,
-               "prompts": run_prompts(args.verify_source), "limits": asdict(Limits()), "suite": args.suite,
+               "prompts": run_prompts(args.verify_source, engine), "limits": asdict(Limits()), "suite": args.suite,
                "modes": list(modes), "repeats": args.repeats, "case_filter": args.case}
     summary["tool_timeouts_seconds"] = Runtime.TIMEOUTS
     summary["tool_call_limits"] = {**Runtime.CALL_LIMITS, "replay": summary["limits"]["replays"]}

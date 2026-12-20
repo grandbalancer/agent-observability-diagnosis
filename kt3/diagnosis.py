@@ -83,7 +83,8 @@ def analyze(trace_id, complaint, sandbox: AgentAdapter, *, mode="service", limit
             findings = sandbox.observe(trace, source, index, complaint, advanced=mode != "baseline", code_available=code_available)
             if source is not None:
                 reference = sandbox.rules_reference(trace, source, complaint)
-            if mode != "baseline" and model and sandbox.description.reference and not findings and not missing and source is not None:
+            if (mode != "baseline" and model and sandbox.description.reference and not findings and not missing
+                    and source is not None and not (reference or {}).get("complete")):
                 # Правила не нашли нарушений: модель предлагает эталон итога, код проверяет его по источнику.
                 context = sandbox.model_context(trace, source)
                 try:

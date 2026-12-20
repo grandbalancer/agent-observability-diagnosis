@@ -117,6 +117,35 @@ def shown_result(row, existing):
             "snippet": existing.get("snippet", ""), "uploaded_at": row["uploaded_at"]}
 
 
+def selected_document(trace, source):
+    """Одна явная позиция из последнего списка документов в диалоге."""
+    query = trace["session"]["query"].casefold()
+    positions = {"первый": 0, "первую": 0, "второй": 1, "вторую": 1, "третий": 2, "третью": 2,
+                 "четвертый": 3, "четвертую": 3, "пятый": 4, "пятую": 4}
+    query = query.replace("ё", "е")
+    positions |= {str(i): i - 1 for i in range(1, 6)}
+    choices = re.findall(r"\b(?:" + "|".join(positions) + r")\b", query)
+    if len(choices) != 1:
+        return None
+    choice = choices[0]
+    noun = r"(?:документ|файл|бланк|ссылку)"
+    if not re.search(rf"(?:\b{choice}\s+(?:{noun}|из них|из списка)\b|"
+                     rf"(?:\b{noun}\s*№?|\bпокажи|\bоткрой|№)\s*{choice}\s*[.?!]*$|^{choice}[.?!]*$)", query):
+        return None
+    position = positions[choice]
+    for turn in reversed(trace["session"]["context"]):
+        if "result_doc_ids" not in turn:
+            continue
+        ids = turn["result_doc_ids"]
+        if not isinstance(ids, list) or len(ids) <= position or not isinstance(ids[position], str):
+            return None
+        doc = source.get(ids[position])
+        if doc and doc["owner_id"] == trace["metadata"]["user_id"] and doc["searchable"]:
+            return ids[position]
+        break
+    return None
+
+
 def required_results(trace, source, complaint):
     query = trace["session"]["query"]
     tool = trace["spans"].get("search_documents", {}).get("input", {})
@@ -138,13 +167,15 @@ def required_results(trace, source, complaint):
     return set()
 
 
-def final_is_valid(trace, source, required, expected_action=None):
+def final_is_valid(trace, source, required, expected_action=None, *, exact=False):
     spans = trace["spans"]
     final = trace["final"]
     results = final["results"]
     if not valid_doc_ids(results):
         return False
     doc_ids = [row["doc_id"] for row in results]
+    if exact and (doc_ids != list(required) or final["has_more"] is not False):
+        return False
     parsed = spans.get("parse_query", {}).get("output", {})
     if final.get("error") or final.get("text") or not required.issubset(doc_ids):
         return False
@@ -194,6 +225,8 @@ def replacement(step, trace, source, required, reference=None):
         value = literal_search(span["input"], original, source)
         value = value | {"filters": value["filters"] | requested,
                          "order_by": explicit_order(query) or original["order_by"]}
+        if reference.get("from_history"):
+            return value | {"action": "search", "selected_ids": reference["doc_ids"], "search_text": ""}
         expected = parse_action(reference.get("action"))
         if expected and expected != original.get("action"):
             value["action"] = expected
@@ -207,7 +240,10 @@ def replacement(step, trace, source, required, reference=None):
         existing = {row["doc_id"]: row for row in rows} if valid_doc_ids(rows) else {}
         candidates = [doc_id for doc_id in ranked.get("doc_ids", []) if isinstance(doc_id, str) and doc_id in eligible]
         required_eligible = sorted(required & eligible.keys())
-        if not arguments.get("query") and not arguments.get("selected_ids"):
+        if reference.get("from_history"):
+            candidates = required_eligible
+            count = len(candidates)
+        elif not arguments.get("query") and not arguments.get("selected_ids"):
             order = arguments.get("order_by")
             if order not in {"relevance", "uploaded_at_desc", "uploaded_at_asc", "newest", "oldest"}:
                 return None
@@ -421,5 +457,11 @@ REFERENCE = ReferenceContract(PROMPTS["reference"]["text"], reference_payload, p
 ARCHIVE_PROMPTS = PROMPTS | {"reference": prompt("archive_reference")}
 
 
-def run_prompts(verify_source):
+CURRENT_ENGINE = "local-contract-checks-v7"
+SELECTION_PROMPTS = PROMPTS | {"reference": prompt("archive_selection")}
+
+
+def run_prompts(verify_source, engine=None):
+    if verify_source and engine == CURRENT_ENGINE:
+        return SELECTION_PROMPTS
     return ARCHIVE_PROMPTS if verify_source else PROMPTS

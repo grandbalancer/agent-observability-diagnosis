@@ -23,6 +23,8 @@ OBSERVATIONS = {
     "template_revision": "Версия или текст шаблона расходится с закреплённым шаблоном",
     "changed_schema": "Промпт содержит другую схему фильтров",
     "explicit_filter_missing": "Фильтр разбора расходится с явно указанным в запросе",
+    "wrong_history_selection": "Разбор запроса не сохранил выбор документа из предыдущей выдачи",
+    "wrong_history_rank": "Ранжирование изменило выбор документа из предыдущей выдачи",
     "explicit_order_missing": "Порядок сортировки расходится с явно указанным в запросе",
     "rank_error": "Шаг ранжирования сообщил об ошибке",
     "tool_error": "Инструмент вернул ошибку",
@@ -254,6 +256,15 @@ def document_facts(doc, fact):
     return details
 
 
+def remaining_failures(report):
+    if report["status"] != "confirmed" or not report.get("replay"):
+        return []
+    steps = report["replay"][-1].get("steps")
+    return sorted({step for run in report.get("replay_runs", [])
+                   if run.get("phase", "confirmation") == "confirmation" and run.get("substitutions") == steps
+                   for step in run.get("failed_steps", [])})
+
+
 def render(report, artifact_link=None):
     status = {"confirmed": "подтверждено", "probable": "вероятно", "unresolved": "не определено"}
     verdicts = {"ok": "ok", "fail": "fail", "absent": "не выполнялся", "unverified": "не проверено"}
@@ -268,6 +279,12 @@ def render(report, artifact_link=None):
         "",
     ]
     reference = report.get("reference")
+    remaining = remaining_failures(report)
+    if remaining:
+        names = ", ".join(f"`{name}`" for name in remaining)
+        lines += [f"Ответ после замены прошёл проверку. В журнале остались ошибки вызовов {names}.", ""]
+        if any("foreign_document_read" in item["reasons"] for item in report.get("findings", [])):
+            lines += ["Проверьте доступ к файлам. Чужой документ мог исчезнуть из ответа после чтения.", ""]
     if report["failure_type"] == "none":
         lines += ["Сбой не найден. Итог совпал с эталоном. Нужна проверка инженера.", ""]
     elif report["termination"] == "service_error":
@@ -278,6 +295,8 @@ def render(report, artifact_link=None):
         lines += ["По шагам нарушений не видно. Для проверки итога нужен эталон.", ""]
     if reference:
         parts = [REFERENCE_KINDS.get(reference.get("kind"), reference.get("kind"))]
+        if reference.get("from_history"):
+            parts = ["позиция документа в предыдущей выдаче и выбор агента"]
         if reference.get("action"):
             parts.append(f"действие `{reference['action']}`")
         if reference.get("doc_ids"):

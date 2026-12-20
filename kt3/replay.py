@@ -24,7 +24,7 @@ def recorded_model(folder):
     summary = json.loads((folder / "summary.json").read_bytes())
     if not summary["diagnosis_model"]:
         return None
-    for name, prompt in run_prompts(summary.get("verify_source")).items():
+    for name, prompt in run_prompts(summary.get("verify_source"), summary.get("diagnosis_engine")).items():
         if summary["prompts"][name]["sha256"] != prompt["sha256"]:
             raise ValueError(f"Изменился промпт {name}")
     model_dir = KT3 / "model_runs" / folder.name

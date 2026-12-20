@@ -1,4 +1,5 @@
 from dataclasses import replace
+from functools import partial
 
 from ..adapter import AgentDescription, ConfirmationRule, ReplayEstimate
 from ..agent import compose
@@ -18,6 +19,7 @@ from .junkie_documents import (
     valid_doc_ids,
 )
 from .junkie_reference import (
+    CURRENT_ENGINE,
     REFERENCE,
     eligible_documents,
     explicit_order,
@@ -30,6 +32,7 @@ from .junkie_reference import (
     required_results,
     rules_reference,
     run_prompts,
+    selected_document,
     stated_filters,
     verify_reference,
 )
@@ -37,7 +40,7 @@ from .junkie_schema import AGENT_MODEL, GENERATIONS, SCHEMA, STEPS, TOOL_STEPS, 
 
 
 # Коды наблюдений и ссылки формируются по фактическим полям, поломки оценщика закрыты.
-def observe(trace, source, index, complaint, *, advanced, code_available=True, reference=None):
+def observe(trace, source, index, complaint, *, advanced, code_available=True, reference=None, check_request=False):
     spans = trace["spans"]
     tool = spans.get("search_documents", {})
     rank = spans.get("search_documents.rank", {})
@@ -83,6 +86,12 @@ def observe(trace, source, index, complaint, *, advanced, code_available=True, r
                     "build_parse_prompt.output", "git:prompts/parse.md")
             if code_available and output.get("schema") != SCHEMA:
                 add("build_parse_prompt", "changed_schema", "build_parse_prompt.output", "git:schema")
+
+    choice = selected_document(trace, source) if check_request and source else None
+    if (advanced and choice and parsed and "build_parse_prompt" not in findings
+            and (parsed.get("action") != "search" or parsed.get("selected_ids") != [choice])):
+        add("parse_query", "wrong_history_selection", "session.query", "session.context",
+            "parse_query.output", f"source:{choice}")
 
     if (advanced and parsed and parsed.get("action") == "search"
             and parse_step.get("input") and "build_parse_prompt" not in findings):
@@ -176,7 +185,12 @@ def observe(trace, source, index, complaint, *, advanced, code_available=True, r
                 refs = ["search_documents.input", "search_documents.db.query.input",
                         "search_documents.output.results"]
                 if "uploaded_at" in filters and filters["uploaded_at"].get("gte"):
-                    refs.append("index:uploaded_at=" + filters["uploaded_at"]["gte"])
+                    start = filters["uploaded_at"]["gte"]
+                    if not check_request or any(row.get("uploaded_at") == start for row in (index or {}).values()):
+                        refs.append("index:uploaded_at=" + start)
+                    elif index is not None:
+                        # В первый день периода файлов могло не быть.
+                        refs.append("index:uploaded_at")
                 add("search_documents", "changed_tool_arguments", *refs)
 
         # Когда исходный запрос искажён, пустую выдачу нельзя приписывать ранжированию.
@@ -187,8 +201,13 @@ def observe(trace, source, index, complaint, *, advanced, code_available=True, r
         if can_rank and source is not None:
             eligible = eligible_documents(trace, source, filters)
             current = rank_out.get("doc_ids", [])
-            required = named_document(trace["session"]["query"], complaint, eligible)
-            if advanced:
+            required = choice or named_document(trace["session"]["query"], complaint, eligible)
+            if advanced and choice:
+                if {"parse_query", "build_parse_prompt"}.isdisjoint(findings) and (
+                        current != [choice] or rank_out.get("count") != 1):
+                    add("search_documents.rank", "wrong_history_rank", "session.query", "session.context",
+                        "search_documents.rank.output", f"source:{choice}")
+            elif advanced:
                 missing_from_index = [
                     doc_id for doc_id, doc in eligible.items()
                     if index is not None and (doc_id not in index or any(
@@ -326,13 +345,16 @@ class Sandbox:
     """Изолированный адаптер оценщика. Поломки и эталоны КТ-2 закрыты от диагноста."""
 
     def __init__(self, agent, request, faults, variant=None, *, replay_timeouts=0, fault_schedule=None,
-                 timeout_attempts=(), verify_source=False):
+                 timeout_attempts=(), verify_source=False, engine=None):
         self._agent = agent
         self._request = request
         self._faults = faults
         self._verify_source = verify_source
+        self._check_request = verify_source and engine == CURRENT_ENGINE
+        if self._check_request:
+            self.observe = partial(observe, check_request=True)
         if verify_source:
-            contract = replace(REFERENCE, prompt=run_prompts(True)["reference"]["text"])
+            contract = replace(REFERENCE, prompt=run_prompts(True, engine)["reference"]["text"])
             self.description = replace(DESCRIPTION, reference=contract)
         self._variant = variant or {}
         self._replay_timeouts = replay_timeouts
@@ -387,7 +409,15 @@ class Sandbox:
     description = DESCRIPTION
     observe = staticmethod(observe)
     missing_io = staticmethod(missing_io)
-    rules_reference = staticmethod(rules_reference)
+
+    def rules_reference(self, trace, source, complaint):
+        if self._check_request:
+            selected = selected_document(trace, source)
+            if selected:
+                return {"basis": "rules", "kind": "named_document", "action": "search", "from_history": True,
+                        "complete": True,
+                        "doc_ids": [selected], "filters": stated_filters(trace["session"]["query"]), "order_by": None}
+        return rules_reference(trace, source, complaint)
 
     def is_deterministic(self, trace):
         generations = [s for s in trace["spans"].values() if "model" in s]
@@ -438,10 +468,13 @@ class Sandbox:
         return reference and reference["kind"] in {"named_document", "model_reference"}
 
     def target(self, trace, source, complaint, reference):
+        if reference and reference.get("from_history"):
+            return set(reference["doc_ids"])
         return required_results(trace, source, complaint) | set((reference or {}).get("doc_ids", []))
 
     def correct(self, trace, source, target, reference):
-        if not final_is_valid(trace, source, target, (reference or {}).get("action")):
+        if not final_is_valid(trace, source, target, (reference or {}).get("action"),
+                              exact=(reference or {}).get("from_history", False)):
             return False
         if self._verify_source:
             for row in trace["final"]["results"]:
@@ -478,6 +511,8 @@ class Sandbox:
             evidence.append("parse_query.output")
         if failure_type == "none" and source is not None:
             evidence.append(f"source:owner={trace['metadata']['user_id']}")
+            if self._check_request and selected_document(trace, source):
+                evidence.extend(["session.query", "session.context", "parse_query.output"])
         for step in STEPS:
             if verdicts[step] in {"ok", "fail"} and "output" in trace["spans"].get(step, {}):
                 evidence.append(f"{step}.output")

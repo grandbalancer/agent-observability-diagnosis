@@ -8,7 +8,7 @@ from pathlib import Path
 from kt3.common import json_bytes, jsonl, sha256
 from kt3.corpus import Corpus
 from kt3.preflight import check_agent, complaint_visible
-from kt3.score import consensus
+from kt3.score import consensus, remaining_failures
 from kt3.suite import agent_file, agent_request, case_file, make_agent, make_sandbox
 from kt4.check_source import rows
 
@@ -20,7 +20,7 @@ def check_effect(agent, case, query, report, summary):
     clean, _ = agent.run(request)
     change = report["replay"][-1]
     result = sandbox.replay(change["overrides"])
-    saved = [run for run in report["replay_runs"] if run["phase"] == "confirmation"
+    saved = [run for run in report["replay_runs"] if run.get("phase", "confirmation") == "confirmation"
              and run["substitutions"] == change["steps"]]
     digest = sha256(json_bytes(result["final"]))
     if not saved or any(run["final_sha256"] != digest for run in saved):
@@ -29,6 +29,7 @@ def check_effect(agent, case, query, report, summary):
         raise ValueError(f"{case['id']}. Исправный агент не прошёл проверку")
     return {
         "id": case["id"],
+        "remaining_failures": remaining_failures(report),
         "same_final": clean["final"] == result["final"],
         "symptom_remains": complaint_visible(case["symptom_group"], clean, result, query, docs),
         "agent_issues": check_agent(result, query, docs),

@@ -16,6 +16,7 @@ from .junkie_reference import (
     literal_search,
     named_document,
     required_results,
+    selected_document,
     stated_filters,
 )
 
@@ -43,6 +44,10 @@ PROOFS = {
     "changed_schema": ("build_parse_prompt", "build_parse_prompt.output.schema", "git:schema"),
     "explicit_filter_missing": ("parse_query", "parse_query.input", "parse_query.output.filters"),
     "explicit_order_missing": ("parse_query", "parse_query.input.query", "parse_query.output.order_by"),
+    "wrong_history_selection": ("parse_query", "parse_query.output", "session.query", "session.context",
+                                "trace.metadata.user_id", "source:{doc}"),
+    "wrong_history_rank": ("search_documents.rank", "search_documents.rank.output", "session.query",
+                           "session.context", "trace.metadata.user_id", "source:{doc}"),
     "rank_error": ("search_documents.rank", "search_documents.rank.level"),
     "tool_error": ("search_documents", "search_documents.level"),
     "invalid_tool_results": ("search_documents", "search_documents.output.results"),
@@ -145,6 +150,13 @@ def holds(claim, values, artifact):
         return any(k in a["schema"] and rest[0].get(k) != v for k, v in stated_filters(a["query"], a.get("now")).items())
     if reason == "explicit_order_missing":
         return bool(explicit_order(a)) and rest[0] != explicit_order(a)
+    if reason in {"wrong_history_selection", "wrong_history_rank"}:
+        choice = selected_document(artifact["trace"], artifact["source_manifest"])
+        if not choice or choice != claim["document"]:
+            return False
+        if reason == "wrong_history_selection":
+            return a.get("action") != "search" or a.get("selected_ids") != [choice]
+        return a.get("doc_ids") != [choice] or a.get("count") != 1
     if reason == "expected_action_mismatch":
         return a != claim["expected"]
     if reason == "expected_filter_missing":

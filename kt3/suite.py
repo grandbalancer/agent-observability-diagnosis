@@ -55,7 +55,9 @@ def make_sandbox(agent, request, case, summary):
     from .adapters.junkie_ref import Sandbox
     from .preflight import injection_ids
 
-    options = {"verify_source": True} if summary.get("verify_source") else {}
+    options = {}
+    if summary.get("verify_source"):
+        options = {"verify_source": True, "engine": summary["diagnosis_engine"]}
     return Sandbox(agent, request, injection_ids(case), variant=case["trace_variant"], **options)
 
 

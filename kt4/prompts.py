@@ -10,7 +10,7 @@ from dotenv import dotenv_values
 from kt3.common import ROOT, prompt, write_json
 
 VERSIONS = Path(__file__).with_name("prompt-versions.json")
-PROJECTS = {"LANGFUSE_": ("diagnose", "reference", "archive_reference"), "LANGFUSE_AGENT_": ("parse", "answer")}
+PROJECTS = {"LANGFUSE_": ("diagnose", "reference", "archive_reference", "archive_selection"), "LANGFUSE_AGENT_": ("parse", "answer")}
 
 
 def latest(client, name):
