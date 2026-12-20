@@ -38,6 +38,8 @@ uv run python -m kt4.upload kt4/logs/h24-crash.jsonl.gz
 uv run python -m kt4.upload kt4/logs/holdout-rules.jsonl.gz
 uv run python -m kt4.upload kt4/logs/holdout-sol.jsonl.gz
 uv run python -m kt4.upload kt4/logs/holdout-sol-fixed.jsonl.gz
+uv run python -m kt4.upload kt4/logs/dev15-sol-before.jsonl.gz
+uv run python -m kt4.upload kt4/logs/dev15-sol-after.jsonl.gz
 uv run python -m kt4.dashboard sol --summary kt3/results/kt4-sol/summary.json
 ```
 
@@ -72,13 +74,27 @@ uv run python -m kt4.upload "$out/events.jsonl.gz"
 uv run python -m kt4.dashboard local-sol --summary "$out/summary.json"
 ```
 
+## Дополнительные кейсы dev 1.5
+
+[На 22 кейсах](../kt2/service_eval/README.md#дополнительные-кейсы-dev-15) проверили четыре новых механизма и десять исправных запусков. Чтобы повторить замер после правок на записанных ответах Sol, из корня выполните
+
+```sh
+src=kt3/results/kt4-dev15-sol-after
+out=.venv/replay-dev15
+uv run python -m kt3.run --junkie "$JUNKIE_ZIP" --cache .venv/corpus.json --suite dev15 --mode ablation --repeats 3 --recorded-from "$src" --out "$out"
+uv run python -m kt4.check_replay --source "$src" --replay "$out"
+uv run python -m dashboard --from-logs --suite dev15
+```
+
+Замер до правок относится к `af77246`. Готовые отчёты и журнал есть в текущей ветке. Открытый holdout для подбора и оценки новых правил не использовали.
+
 ## Holdout
 
 После открытия holdout исходный файл и версия 1.4 лежат в `kt2/service_eval/holdout/`. Хеш исходника записан в [манифесте](../kt2/service_eval/holdout/manifest.json).
 
 **Откуда файл.** На КТ-4 нашёлся только архив КТ-2 от 28.10 с версией 1.1. Её хеш совпадает с манифестом 1.1 из того же архива. Версия 1.2 закоммичена в тот же вечер и отличается от 1.1 одним изменением: `agent_reference` выровнен по эталону Junkie, как в dev 1.2. Команда с `--from-1.1` повторяет это выравнивание и принимает результат, только если SHA-256 совпал с манифестом 1.2. Хеш совпал, изменился один кейс из 26.
 
-**Что можно менять.** Вторая команда переводит схему 1.2 в схему dev 1.4: статус уходит в `historical`. Жалобы, поломки и эталон остаются замороженными. После открытия заполняются только `must_cite` (в 1.2 он пуст у всех кейсов) и `holdout/evidence_checks.jsonl`. `validate.py` с `--holdout-original` сверяет хеш по исходному файлу и отклоняет любые другие изменения. Механизмы поломок добавляются только в агент `junkie-ref`. Логика диагноста после тега `kt4-logic-freeze` не меняется.
+**Что можно менять.** Вторая команда переводит схему 1.2 в схему dev 1.4: статус уходит в `historical`. Жалобы, поломки и эталон остаются замороженными. После открытия заполняются только `must_cite` (в 1.2 он пуст у всех кейсов) и `holdout/evidence_checks.jsonl`. `validate.py` с `--holdout-original` сверяет хеш по исходному файлу и отклоняет любые другие изменения. Механизмы поломок добавляются только в агент `junkie-ref`. Для исходного замера использовали версию с тегом `kt4-logic-freeze`. Команды ниже относятся к открытию holdout. В текущей ветке уже есть новые правила dev 1.5.
 
 ```sh
 uv run python -m kt4.holdout kt2/service_eval/holdout/holdout.jsonl --from-1.1 /путь/к/kt2/service_eval/holdout/holdout.jsonl  # только если файла 1.2 нет
@@ -86,9 +102,9 @@ uv run python -m kt4.holdout kt2/service_eval/holdout/holdout.jsonl
 uv run python -m kt4.clean_runs --junkie "$JUNKIE_ZIP" --cache .venv/corpus.json
 python3 kt2/service_eval/scripts/validate.py --holdout kt2/service_eval/holdout/holdout-1.4.jsonl --holdout-original kt2/service_eval/holdout/holdout.jsonl
 git diff kt4-logic-freeze -- kt3/diagnosis.py kt3/adapter.py kt3/model.py kt3/score.py kt3/reference.py kt3/adapters kt3/prompts
-holdout="--suite holdout --cases-file kt2/service_eval/holdout/holdout-1.4.jsonl --evidence-checks kt2/service_eval/holdout/evidence_checks.jsonl"
-uv run python -m kt3.run --junkie "$JUNKIE_ZIP" --cache .venv/corpus.json --mode ablation --repeats 3 --workers 3 $holdout --telemetry holdout-rules --out kt3/results/kt4-holdout-rules
-uv run --env-file .env python -m kt3.run --junkie "$JUNKIE_ZIP" --cache .venv/corpus.json --mode ablation --repeats 3 --workers 3 $holdout --model-config kt3/model_runs/gpt-6.2-sol/config.json --telemetry holdout-sol --out kt3/results/kt4-holdout-sol
+holdout=(--suite holdout --cases-file kt2/service_eval/holdout/holdout-1.4.jsonl --evidence-checks kt2/service_eval/holdout/evidence_checks.jsonl)
+uv run python -m kt3.run --junkie "$JUNKIE_ZIP" --cache .venv/corpus.json --mode ablation --repeats 3 --workers 3 "${holdout[@]}" --telemetry holdout-rules --out kt3/results/kt4-holdout-rules
+uv run --env-file .env python -m kt3.run --junkie "$JUNKIE_ZIP" --cache .venv/corpus.json --mode ablation --repeats 3 --workers 3 "${holdout[@]}" --model-config kt3/model_runs/gpt-6.2-sol/config.json --telemetry holdout-sol --out kt3/results/kt4-holdout-sol
 uv run python -m kt4.pack kt3/results/kt4-holdout-sol kt4/logs/holdout-sol.jsonl.gz
 uv run python -m kt4.dashboard holdout-sol --summary kt3/results/kt4-holdout-sol/summary.json --log kt4/logs/holdout-sol.jsonl.gz --examples H01 H14 H18 H20 H24
 ```

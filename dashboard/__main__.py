@@ -8,7 +8,6 @@ from urllib.parse import urlsplit
 import httpx
 from dotenv import dotenv_values
 
-from kt3.adapters.junkie_schema import TYPES
 from kt3.common import ROOT
 from kt4.dashboard import EXAMPLES, forecast, indicators, read_traces, validate
 from kt4.restore_path import records
