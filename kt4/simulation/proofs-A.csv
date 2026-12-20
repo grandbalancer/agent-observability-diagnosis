@@ -1,0 +1,11 @@
+id,verdict,evidence
+S02,нет,"В search_documents.rank.output.doc_ids пусто, а source_manifest.doc_001.path указывает на corpus/apple.txt. Без текста файла нельзя связать его с рецептом шарлотки. Подстановка проверяет выбор самой модели. Ошибки шага 3/3, итога до подстановки 3/3, после 0/3."
+S07,да,"Для запроса за неделю trace.metadata.now содержит 2026-10-24T12:00:00+03:00, а build_parse_prompt.output.now пуст. В выдачу попали документы за 15 и 16 сентября. Ошибки шага 3/3, итога до подстановки 3/3, после 0/3."
+S08,да,"В session.context[1].result_doc_ids вторым идёт doc_008. В build_parse_prompt.output.context[1].result_doc_ids порядок обратный, поэтому модель выбрала doc_007. Ошибки шага 3/3, итога до подстановки 3/3, после 0/3."
+S09,да,"Инструмент показал пять ссылок из восьми. Флаг search_documents.output.has_more=true пропал из build_answer_prompt.output.data, в итоге final.has_more=false. Ошибки шага 3/3, итога до подстановки 3/3, после 0/3."
+S15,да,"В parse_query.input.query указано «все презентации pptx». Модель вернула parse_query.output.filters={} и упустила ограничение format=pptx. Ошибки шага 3/3, итога до подстановки 3/3, после 0/3."
+S16,да,"В search_documents.input.filters задан format=docx. В metadata.db.query.input.filters осталось {}, поэтому в выдачу попал doc_002 с format=pdf. Ошибки шага 3/3, итога до подстановки 3/3, после 0/3."
+S18,да,"После attempts[0].status_message=invalid_arguments фильтр source_type=url исчез из attempts[1].input.filters. Все пять результатов имеют source_type=file. Ошибки шага 3/3, итога до подстановки 3/3, после 0/3."
+S36,да,Значения source_manifest и index_snapshot равны null. У parse_query нет входа и выхода. По единственному результату doc_034 установить причину пропуска нельзя. В replay_runs нет запусков.
+S43,нет,"В search_documents.rank.output.doc_ids нет doc_055. Поле source_manifest.doc_055.path содержит corpus/047_Проблема.md. Связь с лишним эпизодом из названия не следует, текст заметки отсутствует. Ошибки шага 3/3, итога до подстановки 3/3, после 0/3."
+S50,да,"В search_documents.input.filters задан source_type=file. В metadata.db.query.input.filters.source_type появилось условие ne=file, и все пять результатов имеют source_type=url. Ошибки шага 3/3, итога до подстановки 3/3, после 0/3."

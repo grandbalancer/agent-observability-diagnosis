@@ -1,0 +1,11 @@
+id,verdict,evidence
+S02,да,"У doc_001 путь corpus/apple.txt, в индексе searchable=true, а search_documents.rank.output.doc_ids=[]. В S15 у того же файла совпадает sha256, в snippet есть мука, сахар и яйца. Это поддерживает гипотезу о рецепте. Ошибок до подстановки 3/3, после 0/3."
+S07,да,"В trace.metadata.now указано 24 октября 2026 года, а build_parse_prompt.output.now="""". Запрос за неделю потерял привязку к дате, в ответ попали файлы за сентябрь. Ошибок до подстановки 3/3, после 0/3."
+S08,да,"В session.context[1].result_doc_ids вторым шёл doc_008. В build_parse_prompt.output.context[1].result_doc_ids вторым стал doc_007, его и открыли. Ошибок до подстановки 3/3, после 0/3."
+S09,да,"Инструмент нашёл восемь ссылок и передал search_documents.output.has_more=true. В build_answer_prompt.output.data этот флаг исчез. Ошибок до подстановки 3/3, после 0/3."
+S15,да,"В parse_query.input.query явно указано «все презентации pptx», а parse_query.output.filters={}. При подстановке добавили format=pptx. Ошибок до подстановки 3/3, после 0/3."
+S16,да,"В search_documents.input.filters задан format=docx. Инструмент отправил в базу metadata.db.query.input.filters={} и вернул doc_002 с format=pdf. Ошибок до подстановки 3/3, после 0/3."
+S18,да,"После attempts[0].status_message=invalid_arguments инструмент потерял source_type=url. В attempts[1].input.filters осталось {}, у всех пяти результатов source_type=file. Ошибок до подстановки 3/3, после 0/3."
+S36,да,"В данных source_manifest=null и index_snapshot=null, у parse_query нет входа и выхода. Одного результата doc_034 недостаточно, чтобы установить причину. В журнале replay_count=0."
+S43,нет,"В source_manifest.doc_055.path указан corpus/047_Проблема.md. Связь с лишним эпизодом по этому имени не проверить. В reference.basis стоит model, подстановка проверяет совпадение с выбором самой модели. Ошибок до подстановки 3/3, после 0/3."
+S50,да,"На входе search_documents.input.filters.source_type=file. Инструмент передал в базу metadata.db.query.input.filters.source_type.ne=file, поэтому все пять результатов имеют source_type=url. Ошибок до подстановки 3/3, после 0/3."

@@ -1,0 +1,29 @@
+{
+  "n": 20,
+  "fields": {
+    "failure_type": {
+      "agreement": 1.0,
+      "cohen_kappa": 1.0
+    },
+    "root_step": {
+      "agreement": 1.0,
+      "cohen_kappa": 1.0
+    },
+    "replay_readiness": {
+      "agreement": 0.95,
+      "cohen_kappa": 0.8571
+    },
+    "type_and_step": {
+      "agreement": 1.0
+    }
+  },
+  "disagreements": [
+    {
+      "id": "A10",
+      "replay_readiness": [
+        "missing_inputs",
+        "ready"
+      ]
+    }
+  ]
+}

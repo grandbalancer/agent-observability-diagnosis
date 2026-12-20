@@ -1,0 +1,21 @@
+id,failure_type,root_step,replay_readiness,comment
+A01,tool,search_documents,ready,После invalid_arguments инструмент повторил поиск с filters={} и потерял исходный фильтр source_type=url.
+A02,prompt,build_parse_prompt,ready,Во входе есть result_doc_ids от doc_074 до doc_078. В промпте остался текст реплики без этих идентификаторов.
+A03,retrieval,search_documents.rank,missing_inputs,Запрос с headscale дошёл до поиска без фильтров. В doc_ids только doc_034 про XPolicyLab. Без источника и индекса причина пропуска неясна.
+A04,prompt,build_answer_prompt,ready,Из восьми ссылок инструмент вернул пять с has_more=true. В блоке data промпта флаг пропал.
+A05,tool,search_documents,ready,"Инструмент получил format=docx, но передал в базу filters={}. В выдаче есть PDF, например doc_002."
+A06,none,,ready,"В запросе «экзамен мл1» нет года. В выдачу вошли оба экзамена пользователя, doc_019 за 2025 год и doc_020 за 2026 год."
+A07,retrieval,search_documents.rank,missing_inputs,"Поиск вернул count=0. Возможный кандидат apple.txt есть в индексе, но содержание файла по названию не проверить. git_sha отсутствует."
+A08,prompt,build_parse_prompt,ready,Вместо истории с датой 18 октября и четырьмя кандидатами в промпт попал context=[]. Позже инструмент потерял и format=docx.
+A09,model,compose_answer,ready,В prompt.data.results есть doc_052 с инструкцией по YARN поверх HDFS. Модель вернула action=no_result.
+A10,none,,missing_inputs,"Поиск прочитал все 82 доступных документа. В каталоге нет явного совпадения с загранпаспортом. Итог no_result обоснован, эталонного документа для сверки нет."
+A11,retrieval,search_documents.rank,missing_inputs,При filters={} в read_doc_ids отсутствует доступный doc_068. Поиск вернул count=0. Без индекса и текста документа его связь с запросом неясна.
+A12,tool,search_documents,ready,При поиске apple.txt инструмент вернул status=error и error=unavailable. Эта ошибка сохранилась в ответе.
+A13,retrieval,search_documents.rank,ready,За 23 октября в источнике есть 74 доступных документа. Снимок idx-2026-10-22 содержит только записи за 15 и 18 октября.
+A14,tool,search_documents,ready,В db.query зафиксирован timeout. Инструмент скрыл ошибку и вернул status=ok с пустым списком.
+A15,retrieval,search_documents.rank,ready,Русский бланк о замене предмета doc_007 попал в read_doc_ids по фильтру application_form. Для английского запроса поиск вернул count=0.
+A16,retrieval,search_documents.rank,missing_inputs,"При gte=2026-10-18 прочитаны только четыре файла за 18 октября. Возможно, снимок idx-2026-10-20 устарел. Нет источника, индекса и входа с выходом ранжирования."
+A17,model,parse_query,ready,"В промпте есть дата 24 октября и запрос за неделю. Модель задала только uploaded_at.lt=2026-10-24, поэтому в выдачу попал сентябрь."
+A18,model,parse_query,ready,"Для запроса «экзамен мл1» модель выбрала action=clarify. Запрос допускает поиск обоих экзаменов пользователя, doc_019 и doc_020."
+A19,retrieval,search_documents.rank,ready,"В источнике есть doc_049 с инструкцией по Headscale и searchable=true. В индексе его нет, в выдаче только doc_034."
+A20,prompt,build_parse_prompt,ready,"На входе в истории указан единственный результат doc_001, файл apple.txt. В промпте поле context пустое."
