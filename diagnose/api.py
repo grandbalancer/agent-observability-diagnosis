@@ -13,11 +13,18 @@ import uvicorn
 from fastapi import FastAPI, HTTPException
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import FileResponse, JSONResponse
-from pydantic import BaseModel, StrictBool, model_validator
+from pydantic import BaseModel, Field, StrictBool, model_validator
 
+from .check import check_profile
+from .project import Profile
 from .service import Project, save_report
 
 logger = logging.getLogger(__name__)
+
+
+class ProfileRequest(BaseModel, extra="forbid"):
+    profile: Profile
+    traces: list[dict] = Field(min_length=1)
 
 
 class AnalysisRequest(BaseModel, extra="forbid"):
@@ -60,6 +67,13 @@ def create_app(projects: dict[str, Project], out: Path, workers: int = 2) -> Fas
     @app.exception_handler(RequestValidationError)
     async def invalid_request(request, error):
         # Стандартный ответ валидации может содержать весь присланный трейс.
+        if request.url.path == "/profiles/check":
+            problem = error.errors()[0]
+            field = ".".join(map(str, problem["loc"][1:]))
+            message = f"Проверьте поле {field}" if field else "Нужны профиль и примеры трейсов"
+            if problem["type"] == "value_error" and field.startswith("profile"):
+                message = str(problem["ctx"]["error"])
+            return JSONResponse({"detail": message}, status_code=422)
         message = "Нужны project и один из trace_id или trace. Допустимы complaint и логическое поле failed_check."
         return JSONResponse({"detail": message}, status_code=422)
 
@@ -85,6 +99,15 @@ def create_app(projects: dict[str, Project], out: Path, workers: int = 2) -> Fas
             raise HTTPException(404, "Разбор не найден")
         # После перезапуска сервера незавершённые отчёты выдавать нельзя.
         return "completed" if (folder / "completed").is_file() else "failed"
+
+    @app.get("/setup", response_class=FileResponse)
+    def setup():
+        return FileResponse(Path(__file__).with_name("setup.html"), media_type="text/html")
+
+    @app.post("/profiles/check")
+    def check(body: ProfileRequest) -> dict:
+        """Проверить профиль без модели, доступа к коду и сохранения примеров."""
+        return check_profile(body.profile, body.traces)
 
     @app.get("/projects")
     def list_projects() -> dict[str, str]:
@@ -129,7 +152,7 @@ def create_app(projects: dict[str, Project], out: Path, workers: int = 2) -> Fas
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--project", action="append", required=True, metavar="NAME=FILE")
+    parser.add_argument("--project", action="append", default=[], metavar="NAME=FILE")
     parser.add_argument("--out", type=Path, required=True)
     parser.add_argument("--host", default="127.0.0.1")
     parser.add_argument("--port", type=int, default=8000)

@@ -16,6 +16,8 @@ uv run --frozen --no-dev diagnose --project examples/dispatch/project.json --out
 
 ## Запуск сервиса
 
+Для своего агента откройте [настройку проекта](http://127.0.0.1:8000/setup) после запуска. По примерам трейсов можно выбрать поля, задать виды сбоев и проверить правила. [Как подключить готовый профиль](profiles/README.md#свой-проект).
+
 ```sh
 uv run --frozen --no-dev --extra api python -m diagnose.api \
   --project travel=examples/booking/project.json \

@@ -1,0 +1,541 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; connect-src 'self'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>Профиль проекта</title>
+<style>
+*{box-sizing:border-box}
+:root{--ink:#20211f;--muted:#62645e;--line:#dfdfdc;--accent:#205748}
+body{margin:0;color:var(--ink);background:white;font:15px/1.48 "Helvetica Neue",Arial,sans-serif;overflow-wrap:anywhere}
+main{width:min(960px,92%);margin:32px auto 56px}
+header,.actions{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+header{justify-content:space-between;padding-bottom:20px}
+h1,h2,p{margin:0}
+h1{font-size:28px;letter-spacing:-.7px;font-weight:600}
+h2{font-size:18px;letter-spacing:-.25px;font-weight:600}
+section{display:grid;grid-template-columns:23% minmax(0,1fr);gap:24px;padding:22px 0;border-top:1px solid var(--line)}
+p,small{color:var(--muted);font-size:14px}
+section>div>p{margin-top:5px}
+.stack,.pair,.paths,label{display:grid;align-content:start;gap:12px;min-width:0}
+.pair{grid-template-columns:repeat(2,minmax(0,1fr))}
+.paths{margin-top:12px;grid-template-columns:repeat(3,minmax(0,1fr))}
+label{gap:4px;font-weight:500}
+.toggle{display:flex;align-items:center;gap:8px}
+.toggle input{width:auto;margin:0;accent-color:var(--accent)}
+fieldset{margin:0;min-width:0;border:0;padding:0}
+fieldset p{margin-bottom:10px}
+input,textarea,select,button{font:inherit;color:inherit;background:white;border:1px solid #cbcdc9;border-radius:5px;min-width:0;padding:8px 10px}
+input,textarea,select{width:100%;font-weight:400}
+textarea{resize:vertical}
+code,.paths input,#traces,.rule input{font:13px/1.5 "SFMono-Regular",Menlo,Consolas,monospace}
+button,summary{cursor:pointer}
+button{font-weight:500;padding:8px 14px}
+button:disabled{opacity:.46;cursor:default}
+button:hover:not(:disabled){background:#f5f5f2}
+.primary,.primary:hover:not(:disabled){background:var(--accent);color:white;border-color:var(--accent)}
+summary{color:var(--accent);font-weight:500}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+input[type=file]{padding:0;border:0;font-size:14px}
+input::file-selector-button{font:inherit;background:#f5f5f2;padding:7px 11px;border:0;border-radius:4px;cursor:pointer;margin-right:12px}
+.rule{border-top:1px solid var(--line);padding:14px 0}
+.rule .actions{justify-content:space-between}
+.rule button{border:0;text-decoration:underline;padding:3px;color:var(--muted)}
+#rules:empty,#result:empty{display:none}
+#result{display:grid;gap:9px}
+#result p{color:var(--ink)}
+#result strong{font-weight:600}
+#result .warning{border-left:3px solid var(--ink);padding-left:10px}
+@media(max-width:740px){
+  main{margin-top:18px}
+  h1{font-size:24px}
+  section{grid-template-columns:minmax(0,1fr);gap:14px;padding:18px 0}
+  .pair,.paths{grid-template-columns:minmax(0,1fr)}
+  input,select,textarea,.paths input,#traces,.rule input{font-size:16px}
+  button{min-height:44px}
+}
+</style>
+</head>
+<body>
+<main>
+<form id="setup" autocomplete="off">
+<header>
+  <h1>Профиль проекта</h1>
+  <div class="actions">
+    <input type="file" id="saved" hidden accept=".json,application/json">
+    <button type="button" id="open">Открыть профиль</button>
+    <button type="button" id="example">Заполнить пример</button>
+    <button type="reset">Очистить</button>
+  </div>
+</header>
+<section>
+  <div><h2>Примеры запусков</h2><p>Возьмите успешный запуск и один с ошибкой. Примеры нужны только для проверки.</p></div>
+  <div class="stack">
+    <input type="file" id="file" accept=".json,.jsonl,application/json" aria-label="Загрузить трейсы">
+    <label>Трейсы в JSON или JSONL
+      <textarea id="traces" rows="5" spellcheck="false" required placeholder="Один объект, массив или по одному объекту в строке"></textarea>
+    </label>
+    <details id="mapping">
+      <summary>Пути к полям трейса и шага</summary>
+      <p>Варианты берём из первого примера. Если подходит путь по умолчанию, оставьте поле пустым.</p>
+      <div class="paths" id="fields"></div>
+      <div class="paths" id="call"></div>
+      <label>Порядок шагов, если записи идут не по времени
+        <input id="order" list="call-list" placeholder="/startTime, /metadata/sequence">
+      </label>
+      <small>Укажите пути к номеру или времени с часовым поясом. При совпадении сравним следующее поле.</small>
+    </details>
+  </div>
+</section>
+<section>
+  <div><h2>Таксономия</h2><p>В каждой строке укажите код сбоя и его описание через пробел.</p></div>
+  <div class="stack">
+    <label>Название проекта<input id="name" required></label>
+    <label>Виды сбоев<textarea id="taxonomy" rows="3" required placeholder="wrong_value Изменилось значение между вызовами&#10;tool Инструмент вернул ошибку"></textarea></label>
+    <label>Что должен сделать агент<textarea id="guidance" rows="2" placeholder="Цель и условия, которые нужно соблюдать"></textarea></label>
+    <label>Где искать значения из объяснения
+      <input id="references" placeholder="Имена операций через запятую">
+    </label>
+    <label class="toggle"><input id="live" type="checkbox"> Подключить модель при запуске сервиса</label>
+    <fieldset id="model-options" disabled hidden>
+      <p>При разборе модель получит данные трейса. Для проверки профиля она не нужна. Ключ хранится в переменной <code>DIAGNOSIS_API_KEY</code>.</p>
+      <div class="pair">
+        <label>Адрес сервера<input id="endpoint" type="url" required placeholder="http://127.0.0.1:8317/v1"></label>
+        <label>Имя модели<input id="model" required></label>
+      </div>
+    </fieldset>
+  </div>
+</section>
+<section>
+  <div><h2>Правила</h2><p>Можно проверить связь между шагами или значение поля. Виды сбоев без правил остаются для модели.</p></div>
+  <div class="stack">
+    <div id="rules"></div>
+    <div class="actions">
+      <button type="button" id="link">Сравнить два поля</button>
+      <button type="button" id="condition">Проверить значение</button>
+    </div>
+    <label>Категория при ошибке последнего вызова<select id="terminal"><option value="">Пропустить</option></select></label>
+  </div>
+</section>
+<section>
+  <div><h2>Проверка</h2><p>Сервис прочитает примеры без обращения к модели. В файл попадут только настройки.</p></div>
+  <div class="stack">
+    <div class="actions">
+      <button id="check" class="primary">Проверить профиль</button>
+      <button id="download" type="button" disabled>Скачать профиль</button>
+    </div>
+    <div id="result" role="status"></div>
+  </div>
+</section>
+</form>
+<datalist id="fields-list"></datalist>
+<datalist id="call-list"></datalist>
+<datalist id="steps-list"></datalist>
+<datalist id="operations"></datalist>
+<noscript>Для настройки профиля включите JavaScript.</noscript>
+</main>
+<template id="new-rule">
+  <div class="stack rule">
+    <div class="actions"><strong></strong><button type="button">Удалить</button></div>
+    <label>Вид сбоя<select required></select></label>
+    <div class="stack"></div>
+    <label>Что проверить дальше<input name="next"></label>
+  </div>
+</template>
+<template id="link-fields">
+  <small>В связях используйте /query или /steps/имя операции/input и /steps/имя операции/output независимо от исходного формата.</small>
+  <div class="pair">
+    <label>Источник<input name="source" list="steps-list" placeholder="/steps/select/output/flight" required></label>
+    <label>С чем сравнить<input name="target" list="steps-list" placeholder="/steps/reserve/input/flight" required></label>
+  </div>
+  <details>
+    <summary>Как связать повторяющиеся вызовы</summary>
+    <p>Если в трейсе несколько заказов, укажите, где искать номер заказа в каждом из двух шагов.</p>
+    <div class="pair">
+      <label>В первом шаге<input name="left" placeholder="/output/order_id"></label>
+      <label>Во втором шаге<input name="right" placeholder="/input/order_id"></label>
+    </div>
+  </details>
+</template>
+<template id="condition-fields">
+  <small>Путь задаётся от исходной записи шага. Числа и true или false указывайте без кавычек. Для строки из цифр нужны двойные кавычки.</small>
+  <div class="pair">
+    <label>Операция<input name="operation" list="operations" placeholder="Любая"></label>
+    <label>Путь к полю<input name="path" list="call-list" required placeholder="/error"></label>
+    <label>Значение при сбое<input name="failed" required placeholder="true"></label>
+    <label>При успешном повторе<input name="recovered" placeholder="Не учитывать повторы"></label>
+  </div>
+</template>
+<script>
+const byId=id=>document.getElementById(id)
+const form=byId('setup'), rules=byId('rules'), result=byId('result')
+const download=byId('download'), check=byId('check'), example=byId('example')
+const value=id=>byId(id).value.trim()
+const defaults={
+  fields:{id:['ID трейса','/trace_id'],steps:['Шаги','/steps'],query:['Запрос','/query'],
+          final:['Ответ','/final'],sha:['Версия кода','/metadata/git_sha'],state:['Состояние','/state']},
+  call:{name:['Операция','/name'],input:['Вход','/input'],output:['Выход','/output'],
+        error:['Ошибка','/error'],id:['ID шага','/id']}
+}
+for(const [group,fields] of Object.entries(defaults)){
+  for(const [key,[name,path]] of Object.entries(fields)){
+    const label=document.createElement('label'), input=document.createElement('input')
+    input.id=group+'-'+key
+    input.setAttribute('list',group+'-list')
+    input.placeholder=path
+    label.append(name,input)
+    byId(group).append(label)
+  }
+}
+
+let profile=null, version=0
+function suggestions(){
+  const part=s=>s.replaceAll('~','~0').replaceAll('/','~1')
+  const at=(obj,group,key)=>{
+    const path=value(group+'-'+key)||defaults[group][key][1]
+    return path.split('/').slice(1).reduce((x,k)=>x?.[k.replaceAll('~1','/').replaceAll('~0','~')],obj)
+  }
+  function paths(obj,prefix='',depth=0){
+    if(!obj || typeof obj!=='object' || depth===4)return []
+    const keys=Array.isArray(obj)?['0']:Object.keys(obj)
+    return keys.flatMap(k=>[prefix+'/'+part(k),...paths(obj[k],prefix+'/'+part(k),depth+1)])
+  }
+  const fill=(id,items)=>byId(id).replaceChildren(...[...new Set(items)].slice(0,500).map(x=>new Option(x,x)))
+  let row
+  try{row=JSON.parse(traceArray())[0]}catch{row={}}
+  const raw=at(row,'fields','steps'), steps=Array.isArray(raw)?raw:[]
+  const op=step=>at(step,'call','name')
+  const calls=steps.filter(s=>typeof op(s)==='string')
+  fill('fields-list',paths(row))
+  fill('call-list',steps.flatMap(step=>paths(step)))
+  fill('operations',calls.map(op))
+  const options=['/query',...paths(at(row,'fields','query'),'/query')]
+  for(const step of calls){
+    for(const key of ['input','output']){
+      const base='/steps/'+part(op(step))+'/'+key
+      const data=at(step,'call',key)
+      if(data!==undefined)options.push(base,...paths(data,base).slice(0,500))
+    }
+  }
+  fill('steps-list',options)
+}
+byId('traces').onchange=suggestions
+byId('mapping').onchange=suggestions
+function invalidate(){
+  version++
+  profile=null
+  download.disabled=true
+  check.disabled=false
+  result.replaceChildren()
+}
+function toggleModel(){
+  const options=byId('model-options')
+  options.disabled=options.hidden=!byId('live').checked
+}
+byId('live').onchange=toggleModel
+form.oninput=event=>{
+  if(event.target.id==='saved')return
+  if(event.target.id==='traces')byId('file').value=''
+  byId('open').disabled=example.disabled=true
+  invalidate()
+}
+form.onreset=()=>{
+  rules.replaceChildren()
+  byId('mapping').open=false
+  byId('open').disabled=example.disabled=false
+  byId('terminal').replaceChildren(new Option('Пропустить',''))
+  byId('model-options').disabled=byId('model-options').hidden=true
+  for(const list of document.querySelectorAll('datalist'))list.replaceChildren()
+  invalidate()
+}
+byId('file').onchange=async event=>{
+  const file=event.target.files[0]
+  if(!file)return
+  invalidate()
+  const id=version
+  check.disabled=true
+  try{
+    const text=await file.text()
+    if(id===version){
+      byId('traces').value=text
+      suggestions()
+    }
+  }catch{
+    if(id===version)result.textContent='Не удалось прочитать файл.'
+  }finally{
+    if(id===version)check.disabled=false
+  }
+}
+
+function categories(){
+  return value('taxonomy').split(/\r?\n/).map(line=>line.trim().split(/\s+/)).filter(parts=>parts[0])
+}
+function refreshCategories(){
+  for(const select of form.querySelectorAll('select')){
+    const previous=select.value
+    select.replaceChildren(new Option(select.id==='terminal'?'Пропустить':'Выберите код',''))
+    for(const [code] of categories())select.add(new Option(code,code))
+    select.value=previous
+  }
+}
+byId('taxonomy').oninput=refreshCategories
+
+function addRule(kind){
+  const row=byId('new-rule').content.firstElementChild.cloneNode(true)
+  row.dataset.kind=kind
+  row.querySelector('strong').textContent=kind==='link'?'Связь полей':'Значение поля'
+  row.querySelector('.stack').append(byId(kind+'-fields').content.cloneNode(true))
+  row.querySelector('button').onclick=()=>{row.remove();invalidate()}
+  rules.append(row)
+  refreshCategories()
+  invalidate()
+  byId('open').disabled=example.disabled=true
+  return row
+}
+for(const kind of ['link','condition'])byId(kind).onclick=()=>addRule(kind).querySelector('select').focus()
+
+example.onclick=()=>{
+  byId('name').value='Бронирование'
+  byId('taxonomy').value='flight_mismatch При бронировании изменился номер рейса'
+  byId('guidance').value='Забронировать выбранный рейс.'
+  byId('traces').value=['AB402','AB420'].map((flight,i)=>JSON.stringify({
+    id:'booking-0'+(i+1),input:'Забронируй первый рейс',output:'Бронь оформлена',
+    observations:[{name:'select',output:{flight:'AB402'}},{name:'reserve',input:{flight}}]
+  })).join('\n')
+  byId('fields-id').value='/id'
+  byId('fields-steps').value='/observations'
+  byId('fields-query').value='/input'
+  byId('fields-final').value='/output'
+  byId('mapping').open=true
+  const row=addRule('link')
+  row.querySelector('select').value='flight_mismatch'
+  row.querySelector('[name=source]').value='/steps/select/output/flight'
+  row.querySelector('[name=target]').value='/steps/reserve/input/flight'
+  suggestions()
+}
+
+function parseConfig(text){
+  return JSON.parse(text,(_,x)=>{
+    if(typeof x==='number' && Number.isInteger(x) && !Number.isSafeInteger(x))
+      throw Error('Для такого большого числа укажите строку в кавычках или проверьте исходный файл в командной строке.')
+    return x
+  })
+}
+function literal(text){
+  try{return parseConfig(text)}catch(error){
+    if(error instanceof SyntaxError)return text
+    throw error
+  }
+}
+const list=id=>value(id).split(',').map(s=>s.trim()).filter(Boolean)
+function readProfile(){
+  const taxonomy=Object.create(null)
+  for(const [code,...words] of categories()){
+    if(!words.length)throw Error('Добавьте описание для '+code+'.')
+    if(code in taxonomy)throw Error('Код '+code+' повторяется.')
+    taxonomy[code]=words.join(' ')
+  }
+  const data={name:value('name'),taxonomy}
+  if(!data.name)throw Error('Укажите название проекта.')
+  if(value('guidance'))data.guidance=value('guidance')
+  if(list('references').length)data.reference_steps=list('references')
+  if(list('order').length)data.order_by=list('order')
+  if(value('terminal'))data.terminal_error=value('terminal')
+  for(const group of ['fields','call']){
+    for(const key of Object.keys(defaults[group])){
+      const path=value(group+'-'+key)
+      if(path)(data[group]??={})[key]=path
+    }
+  }
+  for(const row of rules.children){
+    const get=name=>row.querySelector('[name='+name+']').value.trim()
+    const rule={category:row.querySelector('select').value,next_check:get('next')}
+    if(row.dataset.kind==='link'){
+      rule.source=get('source')
+      rule.target=get('target')
+      if(get('left')||get('right')){
+        if(!get('left')||!get('right'))throw Error('Укажите пути к ключу в обоих шагах.')
+        rule.match=[get('left'),get('right')]
+      }
+      data.links??=[]
+      data.links.push(rule)
+    }else{
+      if(get('operation'))rule.step=get('operation')
+      rule.when={[get('path')]:literal(get('failed'))}
+      if(get('recovered'))rule.recovered_when={[get('path')]:literal(get('recovered'))}
+      data.violations??=[]
+      data.violations.push(rule)
+    }
+  }
+  return data
+}
+// Отправляем исходные числа. JSON.stringify округлил бы большие ID до проверки.
+function traceArray(){
+  const text=value('traces')
+  try{
+    return Array.isArray(JSON.parse(text))?text:'['+text+']'
+  }catch{
+    const rows=[]
+    for(const [i,line] of text.split(/\r?\n/).entries()){
+      if(!line.trim())continue
+      try{JSON.parse(line)}catch{throw Error('Проверьте JSON в строке '+(i+1)+'.')}
+      rows.push(line)
+    }
+    return '['+rows.join(',')+']'
+  }
+}
+
+function connection(draft){
+  if(!byId('live').checked)return draft
+  const endpoint=value('endpoint'), model_version=value('model')
+  const url=new URL(endpoint)
+  const local=url.protocol==='http:' && ['127.0.0.1','localhost','[::1]'].includes(url.hostname)
+  if((url.protocol!=='https:' && !local) || url.username || url.password || url.search || url.hash)
+    throw Error('Укажите HTTPS или локальный HTTP без пароля и параметров.')
+  if(!model_version)throw Error('Укажите имя модели.')
+  return {profile:draft,model:{endpoint,model_version},live:true}
+}
+
+function loadProfile(config){
+  const data=config.profile??config
+  if(!data.name||!data.taxonomy)throw Error('Выберите профиль с названием и таксономией.')
+  byId('name').value=data.name
+  byId('taxonomy').value=Object.entries(data.taxonomy).map(([code,text])=>code+' '+text).join('\n')
+  byId('guidance').value=data.guidance??''
+  byId('references').value=(data.reference_steps??[]).join(', ')
+  byId('order').value=[].concat(data.order_by??[]).join(', ')
+  byId('mapping').open=Boolean(data.fields||data.call||data.order_by)
+  for(const group of ['fields','call']){
+    for(const key of Object.keys(defaults[group]))byId(group+'-'+key).value=data[group]?.[key]??''
+  }
+  refreshCategories()
+  byId('terminal').value=data.terminal_error??''
+  for(const rule of [...(data.links??[]),...(data.violations??[])]){
+    const row=addRule(rule.when?'condition':'link')
+    row.querySelector('select').value=rule.category
+    const put=(key,v)=>row.querySelector('[name='+key+']').value=v??''
+    put('next',rule.next_check)
+    if(rule.when){
+      const [path,val]=Object.entries(rule.when)[0]
+      put('operation',rule.step)
+      put('path',path)
+      put('failed',JSON.stringify(val))
+      if(rule.recovered_when)put('recovered',JSON.stringify(rule.recovered_when[path]))
+    }else{
+      put('source',rule.source)
+      put('target',rule.target)
+      if(rule.match){
+        row.querySelector('details').open=true
+        put('left',rule.match[0])
+        put('right',rule.match[1])
+      }
+    }
+  }
+  if(config.live){
+    byId('live').checked=true
+    toggleModel()
+    byId('endpoint').value=config.model.endpoint
+    byId('model').value=config.model.model_version
+  }
+  // Не даём сохранить неполную копию проекта с настройками за пределами формы.
+  const canonical=x=>JSON.stringify(x,(_,v)=>v && typeof v==='object' && !Array.isArray(v)
+    ?Object.fromEntries(Object.entries(v).sort(([a],[b])=>a.localeCompare(b))):v)
+  if(canonical(config)!==canonical(connection(readProfile())))
+    throw Error('В файле есть настройки, которые форма не редактирует. Используйте python -m diagnose.check для проверки исходного файла.')
+}
+byId('open').onclick=()=>byId('saved').click()
+byId('saved').onchange=async event=>{
+  const file=event.target.files[0]
+  if(!file)return
+  const id=version
+  try{
+    const text=await file.text()
+    if(id!==version)return
+    loadProfile(parseConfig(text))
+    byId('open').disabled=example.disabled=true
+    byId('traces').focus()
+  }catch(error){
+    form.reset()
+    result.textContent=error instanceof TypeError||error instanceof SyntaxError?'Проверьте формат профиля.':error.message
+    result.scrollIntoView()
+  }
+}
+
+function show(data){
+  const line=(text,warning=false)=>{
+    const p=document.createElement('p')
+    p.textContent=text
+    if(warning)p.className='warning'
+    result.append(p)
+  }
+  result.replaceChildren()
+  line('Прочитано трейсов '+data.valid+' из '+data.total+'.')
+  if(data.operations.length)line('В примерах встретились операции '+data.operations.join(', ')+'.')
+  for(const item of data.issues)line('Трейс '+item.row+'. '+item.message,true)
+  if(data.missing_fields.length)line('В примерах не нашлись поля трейса '+data.missing_fields.join(', ')+'.',true)
+  if(data.missing_calls.length)line('В шагах не нашлись поля '+data.missing_calls.join(', ')+'.',true)
+  if(data.empty_steps.length)line('У всех шагов пустые входы и выходы. Проверьте пути в примерах '+data.empty_steps.join(', ')+'.',true)
+  for(const rule of data.rules){
+    const label=rule.category+' ('+rule.rule+'). '
+    if(!rule.available)line(label+'Нет данных для проверки. Сверьте имена операций и пути к полям.',true)
+    else line(label+'Можно проверить в '+rule.available+' из '+data.valid+'. Срабатываний '+rule.triggered+', осталось наблюдением '+rule.recovered+'.')
+    if(rule.matches.length){
+      const details=document.createElement('details'), title=document.createElement('summary')
+      title.textContent='Показать номера трейсов и шагов'
+      details.append(title)
+      for(const item of rule.matches){
+        const row=document.createElement('p')
+        const status=item.status==='triggered'?'сбой по правилу':'наблюдение'
+        row.textContent='Трейс '+item.row+', '+status+'. Шаги '+item.steps.join(', ')+'.'
+        details.append(row)
+      }
+      result.append(details)
+    }
+  }
+  if(data.model_only.length)line('Без модели не проверяются категории '+data.model_only.join(', ')+'.',!byId('live').checked)
+  if(data.reference_steps.length)line('Для поиска значений совпали имена операций '+data.reference_steps.join(', ')+'.')
+  const missing=list('references').filter(name=>!data.reference_steps.includes(name))
+  if(missing.length)line('В примерах не встретились операции '+missing.join(', ')+'.',true)
+}
+form.onsubmit=async event=>{
+  event.preventDefault()
+  invalidate()
+  const id=version
+  check.disabled=true
+  result.textContent='Проверяем профиль'
+  try{
+    const draft=readProfile(), settings=connection(draft), traces=traceArray()
+    if(!JSON.parse(traces).length)throw Error('Добавьте хотя бы один трейс.')
+    const response=await fetch('/profiles/check',{method:'POST',headers:{'Content-Type':'application/json'},
+      body:'{"profile":'+JSON.stringify(draft)+',"traces":'+traces+'}'})
+    const data=await response.json()
+    if(id!==version)return
+    if(!response.ok){
+      const detail=data.detail
+      if(Array.isArray(detail))throw Error(detail.map(e=>e.loc.slice(1).join('/')+' '+e.msg).join(' '))
+      throw Error(detail||'Не удалось проверить профиль.')
+    }
+    show(data)
+    if(data.valid===data.total){
+      profile=settings
+      download.disabled=false
+    }
+  }catch(error){
+    if(id===version)result.textContent=error instanceof TypeError?'Не удалось связаться с сервисом.':error.message
+  }finally{
+    if(id===version)check.disabled=false
+  }
+}
+download.onclick=()=>{
+  if(!profile)return
+  const blob=new Blob([JSON.stringify(profile,null,2)+'\n'],{type:'application/json'})
+  const a=document.createElement('a')
+  a.href=URL.createObjectURL(blob)
+  a.download='profile.json'
+  a.click()
+  setTimeout(()=>URL.revokeObjectURL(a.href),1000)
+}
+</script>
+</body>
+</html>

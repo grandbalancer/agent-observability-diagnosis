@@ -31,4 +31,4 @@ build-backend = "setuptools.build_meta"
 packages = ["diagnose"]
 
 [tool.setuptools.package-data]
-diagnose = ["view.html"]
+diagnose = ["view.html", "setup.html"]

@@ -13,21 +13,21 @@ from .common import jsonl, write_json, write_text
 from .core import Analyzer
 from .hooks import Adapter
 from .langfuse import fetch
-from .model import cache, client
+from .model import ChatModel, cache, client
 from .project import FIELDS, Profile, field
 from .report import markdown
 from .view import html
 
 
 class Settings(BaseModel, extra="forbid"):
-    profile: Path
+    profile: Profile
     traces: Path | None = None
     langfuse: Path | None = None
     repo: Path | None = None
     runner: Path | list[str] | None = None
     timeout: float = Field(default=30, gt=0, allow_inf_nan=False)
     recorded: Path | None = None
-    model: Path | None = None
+    model: Path | ChatModel | None = None
     live: StrictBool = False
     adapter: str | None = None
     options: dict[str, JsonValue] = {}
@@ -46,13 +46,21 @@ def expand(value):
     return value
 
 
-def settings(path):
+def read_project(path):
     data = json.loads(path.read_bytes())
     if not isinstance(data, dict):
         raise TypeError("Настройки проекта должны быть объектом")
     if "profile" not in data:
-        return Settings(profile=path.resolve())
-    config = Settings.model_validate(expand(data))
+        return Profile.model_validate(data), {}
+    profile = data.pop("profile")
+    if isinstance(profile, str):
+        profile = json.loads((path.resolve().parent / expand(profile)).read_bytes())
+    return Profile.model_validate(profile), data
+
+
+def settings(path):
+    profile, data = read_project(path)
+    config = Settings(profile=profile, **expand(data))
     base = path.resolve().parent
     for name, value in config:
         if isinstance(value, Path):
@@ -96,7 +104,6 @@ class Project(Analyzer):
     @classmethod
     def load(cls, path: Path, *, repo=None, runner=None, recorded=None, model_config=None, live=False):
         config = settings(Path(path))
-        profile = Profile.model_validate_json(config.profile.read_bytes())
         if live and recorded:
             raise ValueError("Выберите записанные ответы или запрос к модели")
         if recorded:
@@ -112,7 +119,7 @@ class Project(Analyzer):
         adapter = None
         if config.adapter:
             adapter = load_adapter(config.adapter, config.options, Path(path).resolve().parent)
-        return cls(profile, repo=repo or config.repo, runner=runner or config.runner, timeout=config.timeout,
+        return cls(config.profile, repo=repo or config.repo, runner=runner or config.runner, timeout=config.timeout,
                    records=cache(records) if records else None, model=model, adapter=adapter,
                    traces=config.traces, langfuse=config.langfuse)
 

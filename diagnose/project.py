@@ -120,9 +120,12 @@ def order_value(value):
     if type(value) in (float, int):
         return value
     if isinstance(value, str):
-        moment = datetime.fromisoformat(value.replace("Z", "+00:00"))
-        if moment.tzinfo:
-            return moment.timestamp()
+        try:
+            moment = datetime.fromisoformat(value.replace("Z", "+00:00"))
+            if moment.tzinfo:
+                return moment.timestamp()
+        except (ValueError, OverflowError, OSError):
+            pass
     raise ValueError("В order_by нужен номер или время с часовым поясом")
 
 

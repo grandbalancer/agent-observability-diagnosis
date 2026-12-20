@@ -156,7 +156,10 @@ def client(path=None):
     if not path:
         raise ValueError("Для --live укажите --model-config")
     try:
-        config = ChatModel.model_validate_json(Path(path).read_bytes())
+        if isinstance(path, ChatModel):
+            config = path.model_copy()
+        else:
+            config = ChatModel.model_validate_json(Path(path).read_bytes())
         url = httpx.URL(config.endpoint)
     except (ValueError, httpx.InvalidURL):
         raise ValueError("Проверьте настройки модели и адрес сервера") from None
