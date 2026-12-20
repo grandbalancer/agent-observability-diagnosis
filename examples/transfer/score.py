@@ -2,6 +2,7 @@
 
 import argparse
 import json
+from collections import Counter
 from pathlib import Path
 
 from diagnose.common import jsonl
@@ -52,7 +53,8 @@ def validate_step(row, decision, size):
     if row["status"] == "probable":
         if type(step) is not int or not 1 <= step <= size:
             raise ValueError(f"Некорректный номер шага {row['trace_id']}")
-        if decision["result"] != "accepted" or decision["proposed_step"] != step:
+        if (decision["result"] != "accepted" or type(decision["proposed_step"]) is not int
+                or decision["proposed_step"] != step):
             raise ValueError(f"Прогноз и журнал расходятся {row['trace_id']}")
     elif row["status"] != "unresolved" or step is not None or decision["result"] == "accepted":
         raise ValueError(f"Неожиданный статус разбора {row['trace_id']}")
@@ -74,17 +76,50 @@ def predictions(path, profile, traces, failed_check):
 def counts(answers, gold):
     covered = sum(i is not None for i in answers.values())
     exact = sum(i == gold[k] for k, i in answers.items())
+    early = sum(i is not None and i < gold[k] for k, i in answers.items())
     return {"exact": exact, "wrong": covered - exact, "unresolved": len(gold) - covered,
+            "early": early, "late": covered - exact - early,
             "precision": exact / covered if covered else None, "accuracy": exact / len(gold)}
 
 
-def compare(folder, domain, before, after):
+def baselines(traces, gold):
+    first = last = 0
+    random = 0.0
+    for key, trace in traces.items():
+        steps = trace["steps"]
+        user = next((i for i, s in enumerate(steps, 1) if s["name"] == "user"), 0)
+        moves = [i for i, s in enumerate(steps, 1) if s["name"] == "assistant"]
+        first += next((i for i in moves if i > user), None) == gold[key]
+        last += moves[-1] == gold[key]
+        if gold[key] in moves:
+            random += 1 / len(moves)
+    return {"first_response": first, "last_action": last, "expected_random": round(random, 4)}
+
+
+def votes(runs, gold, threshold):
+    answers = {}
+    for key in gold:
+        step, n = Counter(r[key] for r in runs).most_common(1)[0]
+        answers[key] = step if n >= threshold else None
+    return counts(answers, gold)
+
+
+def compare(folder, domain, before, after, repeats=None):
     profile, traces, gold = cases(folder, domain)
     a = predictions(before, profile, traces, False)
     b = predictions(after, profile, traces, True)
-    return {"total": len(gold), "before": counts(a, gold), "after": counts(b, gold),
-            "gained": sum(a[k] != v and b[k] == v for k, v in gold.items()),
-            "lost": sum(a[k] == v and b[k] != v for k, v in gold.items())}
+    result = {"total": len(gold), "baseline": baselines(traces, gold),
+              "before": counts(a, gold), "after": counts(b, gold),
+              "gained": sum(a[k] != v and b[k] == v for k, v in gold.items()),
+              "lost": sum(a[k] == v and b[k] != v for k, v in gold.items())}
+    if repeats:
+        if len({p.resolve() for p in [after, *repeats]}) != 3:
+            raise ValueError("Нужны три разных прогона")
+        runs = [b] + [predictions(path, profile, traces, True) for path in repeats]
+        result["repeats"] = [counts(run, gold) for run in runs[1:]]
+        result["majority"] = votes(runs, gold, 2)
+        result["unanimous"] = votes(runs, gold, 3)
+    return result
 
 
 def main():
@@ -93,6 +128,7 @@ def main():
     parser.add_argument("domain", choices=["airline", "retail", *ENVIRONMENTS, *TEAMS])
     parser.add_argument("before", type=Path)
     parser.add_argument("after", type=Path)
+    parser.add_argument("--repeats", type=Path, nargs=2, help="Два повтора второго режима")
     print(json.dumps(compare(**vars(parser.parse_args())), indent=2))
 
 

@@ -1,0 +1,28 @@
+{
+  "total": 76,
+  "baseline": {
+    "first_response": 7,
+    "last_action": 5,
+    "expected_random": 6.8341
+  },
+  "before": {
+    "exact": 5,
+    "wrong": 15,
+    "unresolved": 56,
+    "early": 3,
+    "late": 12,
+    "precision": 0.25,
+    "accuracy": 0.06578947368421052
+  },
+  "after": {
+    "exact": 26,
+    "wrong": 45,
+    "unresolved": 5,
+    "early": 17,
+    "late": 28,
+    "precision": 0.36619718309859156,
+    "accuracy": 0.34210526315789475
+  },
+  "gained": 21,
+  "lost": 0
+}

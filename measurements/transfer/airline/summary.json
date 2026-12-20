@@ -1,0 +1,66 @@
+{
+  "total": 70,
+  "baseline": {
+    "first_response": 10,
+    "last_action": 1,
+    "expected_random": 6.9512
+  },
+  "before": {
+    "exact": 14,
+    "wrong": 21,
+    "unresolved": 35,
+    "early": 5,
+    "late": 16,
+    "precision": 0.4,
+    "accuracy": 0.2
+  },
+  "after": {
+    "exact": 34,
+    "wrong": 35,
+    "unresolved": 1,
+    "early": 10,
+    "late": 25,
+    "precision": 0.4927536231884058,
+    "accuracy": 0.4857142857142857
+  },
+  "gained": 22,
+  "lost": 2,
+  "repeats": [
+    {
+      "exact": 34,
+      "wrong": 36,
+      "unresolved": 0,
+      "early": 13,
+      "late": 23,
+      "precision": 0.4857142857142857,
+      "accuracy": 0.4857142857142857
+    },
+    {
+      "exact": 36,
+      "wrong": 34,
+      "unresolved": 0,
+      "early": 12,
+      "late": 22,
+      "precision": 0.5142857142857142,
+      "accuracy": 0.5142857142857142
+    }
+  ],
+  "majority": {
+    "exact": 36,
+    "wrong": 33,
+    "unresolved": 1,
+    "early": 10,
+    "late": 23,
+    "precision": 0.5217391304347826,
+    "accuracy": 0.5142857142857142
+  },
+  "unanimous": {
+    "exact": 28,
+    "wrong": 24,
+    "unresolved": 18,
+    "early": 5,
+    "late": 19,
+    "precision": 0.5384615384615384,
+    "accuracy": 0.4
+  }
+}
