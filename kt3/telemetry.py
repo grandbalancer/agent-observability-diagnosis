@@ -99,6 +99,22 @@ class Observation:
                  dict(reference_fields(accepted), rejected=rejected), ["proposal", "source"], ["reference"])
         return accepted, rejected
 
+    def complete_reference(self, reference):
+        start = perf_counter()
+        complete = self.adapter.complete_reference(reference)
+        self.add("complete_reference", start, reference_fields(reference), {"complete": complete},
+                 ["reference"], ["reference_complete"])
+        return complete
+
+    def correct(self, trace, source, target, reference):
+        start = perf_counter()
+        correct = self.adapter.correct(trace, source, target, reference)
+        # Результаты повторов уже записаны в спанах replay.
+        if len(self.agents) == 1:
+            self.add("check_result", start, {"trace_id": trace["trace_id"]}, {"correct": correct},
+                     ["trace", "source", "reference"], ["result_correct"])
+        return correct
+
     def evidence(self, *args, **kwargs):
         self.report_start = perf_counter()
         return self.adapter.evidence(*args, **kwargs)
