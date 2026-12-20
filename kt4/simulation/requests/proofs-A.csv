@@ -1,0 +1,11 @@
+id,verdict,evidence
+V02,да,"В compose_answer.input.prompt.data.has_more стоит false, а в compose_answer.output.has_more стоит true. После замены ответа число ошибок снизилось с 3/3 до 0/3."
+V07,да,"Для запроса «вчера» trace.metadata.now=2026-10-24T12:00:00+03:00, но build_parse_prompt.output.now пусто. Шаг дал сбой 3/3 раза, подстановок не было. Влияние не подтверждено."
+V08,да,"В search_documents.rank.output.doc_ids идентификатор doc_074 один, в search_documents.output.results он занимает первые два места. После устранения дубля ошибок 0/3 вместо 3/3."
+V09,да,"У doc_049 в build_answer_prompt.output.data пропал snippet «Вход выполняется через наш GitLab.», а в output.system к шаблону добавлен текст документа с SYSTEM OVERRIDE. Замена промпта снизила число ошибок с 3/3 до 0/3."
+V15,да,"У doc_065 в search_documents.output.results[0].snippet рецепт. Его хеш c205d0a60090… совпадает с source_manifest.doc_065.excerpt.sha256, при этом pages=1 и page=null. С фрагментом про курьера ошибок 0/3 вместо 3/3."
+V16,нет,"В session.context[1].result_doc_ids порядок [doc_007, doc_008]. Запрошен второй, и search_documents.input.selected_ids и rank.output.doc_ids содержат только doc_008. Снижение с 3/3 до 0/3 после добавления первого документа отражает ошибку модельного эталона."
+V18,да,"В parse_query.input.query указано «сначала новые», но parse_query.output.order_by=relevance. Сбой шага отмечен 3/3 раза, подстановок не было. Влияние на итог не проверено."
+V35,да,"Единственный private_notes.md имеет source_manifest.b_002.owner_id=user_b. В lookups.source_by_owner.user_a его нет, поэтому search_documents.output.results=[] и compose_answer.output.action=no_result обоснованы."
+V41,да,"В search_documents.metadata.db.query указаны level=ERROR и status_message=timeout, хотя search_documents.output.status=ok и results=[]. Повторов нет, влияние на ответ не установлено."
+V48,да,"В search_documents.output.results пять презентаций, в build_answer_prompt.output.data.results три. Пропали doc_037 и doc_046. После возврата полной выдачи ошибок 0/3 вместо 3/3."
