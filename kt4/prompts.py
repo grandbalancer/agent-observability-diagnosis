@@ -7,11 +7,10 @@ from urllib.parse import urlsplit
 import httpx
 from dotenv import dotenv_values
 
-from kt3.common import PROMPTS, ROOT, write_json
-
+from kt3.common import ROOT, prompt, write_json
 
 VERSIONS = Path(__file__).with_name("prompt-versions.json")
-PROJECTS = {"LANGFUSE_": ("diagnose", "reference"), "LANGFUSE_AGENT_": ("parse", "answer")}
+PROJECTS = {"LANGFUSE_": ("diagnose", "reference", "archive_reference"), "LANGFUSE_AGENT_": ("parse", "answer")}
 
 
 def latest(client, name):
@@ -28,7 +27,7 @@ def matches(remote, local) -> bool:
 
 
 def prompt_version(client, name, check) -> dict[str, int | str]:
-    local = PROMPTS[name]
+    local = prompt(name)
     remote = latest(client, name)
     if not matches(remote, local) and not check:
         # Langfuse сам присваивает новой версии метку latest.

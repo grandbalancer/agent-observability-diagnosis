@@ -8,8 +8,9 @@ import httpx
 from dotenv import dotenv_values
 
 from kt3.common import ROOT, sha256
-from .restore_path import records
+
 from .prompts import sync
+from .restore_path import records
 
 
 def uid(*parts):
@@ -60,9 +61,10 @@ def events(row, trace_id, name, session, versions, *, agent=False, links=None):
             if span.get("cost_kind") != "reserved_upper_bound":
                 usage["totalCost"] = span["cost_usd"]
             body.update(model=span["model"], usage=usage)
-            prompt = span.get("prompt")
-            if prompt and versions[prompt]["sha256"] == span["prompt_sha256"]:
-                body.update(promptName=prompt, promptVersion=versions[prompt]["version"])
+            for prompt, version in versions.items():
+                if version["sha256"] == span.get("prompt_sha256"):
+                    body.update(promptName=prompt, promptVersion=version["version"])
+                    break
         yield event(kind, body, time)
 
 

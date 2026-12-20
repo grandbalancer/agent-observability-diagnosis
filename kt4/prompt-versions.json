@@ -7,6 +7,10 @@
     "sha256": "b92102fd2011eb2323318865a183c9009f81ce22fa9b2fa1bb686f4d54e0b9b9",
     "version": 1
   },
+  "archive_reference": {
+    "sha256": "a043643699d935c0f6559c579e6f5be8334f4c9cee3fe0afa08774f4ab2f10d4",
+    "version": 1
+  },
   "parse": {
     "sha256": "a554dfe057f15031e77b92d9b1a6abcd957d0b660d4bcc6e24f747d75726421c",
     "version": 1
