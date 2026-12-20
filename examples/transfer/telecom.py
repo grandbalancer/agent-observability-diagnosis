@@ -38,6 +38,28 @@ def full_profile(runs):
     return profile
 
 
+def transfer_step(run):
+    for number, message in enumerate(run["messages"], 1):
+        if any(call["name"] == "transfer_to_human_agents" for call in message.get("tool_calls") or []):
+            return number
+    return None
+
+
+def check_transfers(runs, failed, passed, steps):
+    transfers = {r["id"]: transfer_step(r) for r in runs}
+    called = {key for key, step in transfers.items() if step}
+    compared = {key for key in called & failed if steps[key]}
+    return {
+        "transfer": signals(failed, passed, called),
+        "failed_with_transfer": {
+            "before": sum(steps[k] < transfers[k] for k in compared),
+            "same": sum(steps[k] == transfers[k] for k in compared),
+            "after": sum(steps[k] > transfers[k] for k in compared),
+            "unresolved": len((called & failed) - compared),
+        },
+    }
+
+
 def compare(runs, folder, full=None):
     failed = {r["id"] for r in runs if r["reward_info"]["reward"] == 0}
     passed = {r["id"] for r in runs if r["reward_info"]["reward"] == 1}
@@ -57,13 +79,12 @@ def compare(runs, folder, full=None):
         steps = predictions(folder / name / "predictions.jsonl", profile, traces, failed_check=False)
         alerts[name] = {key for key, step in steps.items() if step is not None}
         result[name] = signals(failed, passed, alerts[name])
+        if name == "full":
+            result.update(check_transfers(runs, failed, passed, steps))
     for name, other in (("support", "telecom"), ("telecom", "support")):
         only = alerts[name] - alerts[other]
         result[f"only_{name}"] = {"failed": len(only & failed), "passed": len(only & passed)}
     if full:
-        transfers = {r["id"] for r in runs for msg in r["messages"]
-                     if any(c["name"] == "transfer_to_human_agents" for c in msg.get("tool_calls") or [])}
-        result["transfer"] = signals(failed, passed, transfers)
         for name in ("support", "telecom"):
             added = alerts["full"] - alerts[name]
             removed = alerts[name] - alerts["full"]
