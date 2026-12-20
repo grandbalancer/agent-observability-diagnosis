@@ -1,0 +1,64 @@
+# Диагностика сбоя агента
+
+- Разбор `c278ac3054604997b7c47da112985519`
+- Трейс `cd07287ff5574691b26dd69fd5a7435b`
+- Статус вероятно (`probable`)
+- Вид сбоя `tool`
+- Корневой шаг `search_documents`
+- Остановка `completed`
+
+Для сверки использованы явные ограничения запроса, фильтры `{'source_type': 'url'}`.
+
+В этом режиме подстановки не выполняются.
+
+| Шаг | Вердикт | Наблюдение и доказательство |
+| --- | --- | --- |
+| `build_parse_prompt` | ok | `build_parse_prompt.output` |
+| `parse_query` | ok | `parse_query.output` |
+| `search_documents.rank` | ok | `search_documents.rank.output` |
+| `search_documents` | fail | Выдача нарушает фильтр или область доступа. Инструмент повторил вызов после ошибки аргументов. База получила другие аргументы, чем поисковый инструмент. `doc_001` в источнике есть, в индексе есть, в выдаче ранжирования есть. Фрагмент `c205d0a60090`, страница 1. `doc_002` в источнике есть, в индексе есть, в выдаче ранжирования есть. Фрагмент `40a05d7826ac`, страница 1. `doc_003` в источнике есть, в индексе есть, в выдаче ранжирования есть. Фрагмент `67f297f81c92`, страница 1. `doc_004` в источнике есть, в индексе есть, в выдаче ранжирования есть. Фрагмент `a1cce3ad9817`, страница 1. `doc_005` в источнике есть, в индексе есть, в выдаче ранжирования есть. Фрагмент `f9f2d6ff38b0`, страница 1. `search_documents.input`, `search_documents.output.results`, `source:doc_001`, `search_documents.input.filters`, `trace.metadata.user_id`, `source:doc_002`, `source:doc_003`, `source:doc_004`, `source:doc_005`, `search_documents[1].status_message`, `search_documents[2].input`, `search_documents.db.query.input` |
+| `build_answer_prompt` | ok | `build_answer_prompt.output` |
+| `compose_answer` | ok | `compose_answer.output` |
+
+## Повторы
+
+Запусков агента 0.
+
+
+## Ссылки на доказательства
+
+[Сохранённые значения](../../../traces/S18.json)
+
+- `search_documents.input` из `/trace/spans/search_documents/input` (SHA-256 `c01f56fe9abdc669850413383afdaf6c44b64bead7cdb9de58a8b5cd5c57a471`)
+- `search_documents.output.results` из `/trace/spans/search_documents/output/results` (SHA-256 `5ef750ea9a97de1d7ddf552a493f0ea46c97974c30c798363f0ea964b91efe2f`)
+- `source:doc_001` из `/source_manifest/doc_001` (SHA-256 `7d3347b84ffec7495a6683fcdf4e8a6466137c4449aa7d978ed136cf063afddf`)
+- `search_documents.input.filters` из `/trace/spans/search_documents/input/filters` (SHA-256 `1238fe60a57d3e2f0f319b33cdf3b1476895901e1fdfcb20ebdeceb5610206e5`)
+- `trace.metadata.user_id` из `/trace/metadata/user_id` (SHA-256 `35df18194b4dcaba0e058b8f435ce1018879b548e1b224b9a46a61cca29f594e`)
+- `source:doc_002` из `/source_manifest/doc_002` (SHA-256 `5949427608f6e9f64698c0b0d135ef28a05e9829fa10528080da91cc08b1f99a`)
+- `source:doc_003` из `/source_manifest/doc_003` (SHA-256 `8a7869cb932f93d6af12ee61be1f8156f600e38e20648c0c374c0bed1ea8bdd1`)
+- `source:doc_004` из `/source_manifest/doc_004` (SHA-256 `44e367528e482a72b8ad62ad6ea08911d1b61aaf6f3e269f03c2416264856b95`)
+- `source:doc_005` из `/source_manifest/doc_005` (SHA-256 `f05692d08edd1b1c3476fef49542e4e0a5268c0a8d8e9f11cacadf44800468bb`)
+- `search_documents[1].status_message` из `/trace/spans/search_documents/metadata/attempts/0/status_message` (SHA-256 `307072eb16f012e29a2410ca53c983235c1b84920fa09e294e2fff161c977eec`)
+- `search_documents[2].input` из `/trace/spans/search_documents/metadata/attempts/1/input` (SHA-256 `365308040bba307695832a5d7173cd49f16eb577ae5e14b553f768031fa1de7d`)
+- `search_documents.db.query.input` из `/trace/spans/search_documents/metadata/db/query/input` (SHA-256 `365308040bba307695832a5d7173cd49f16eb577ae5e14b553f768031fa1de7d`)
+- `build_parse_prompt.output` из `/trace/spans/build_parse_prompt/output` (SHA-256 `fc6850874ba463d08cbe76bd922c24dc55b39f89ee9061c978bab7527640ae23`)
+- `parse_query.output` из `/trace/spans/parse_query/output` (SHA-256 `16385e0faee0c80e7906145b066db004e56ead66f6adac4db30bcc3a07f4dc2b`)
+- `search_documents.rank.output` из `/trace/spans/search_documents.rank/output` (SHA-256 `d615d8d2a57fcee467e0100a66d781cfd6720a3dfeb81e286bbd6afb947d1b24`)
+- `search_documents.output` из `/trace/spans/search_documents/output` (SHA-256 `c81d7e8c453b7bfa725ee591a9a2543c6a46cc1d66d951d1369f79fa1df3989d`)
+- `build_answer_prompt.output` из `/trace/spans/build_answer_prompt/output` (SHA-256 `51068067782ce91d6dac8f8ca503bf0ffb55b71375af5bd08e7f8328a1560ebf`)
+- `compose_answer.output` из `/trace/spans/compose_answer/output` (SHA-256 `3ca26657c192d58625c043105a200546c6882f6c1e6950e05013e48918cc13c5`)
+
+## Один запуск и консенсус
+
+| Запуск | Вид / шаг / статус | Задержка, мс | Стоимость, USD |
+|---|---|---:|---:|
+| 1 | tool / search_documents / probable | 1946.78 | 0.000868 |
+| 2 | tool / search_documents / probable | 1893.44 | 0.001008 |
+| 3 | tool / search_documents / probable | 1535.27 | 0.000808 |
+| Консенсус | tool / search_documents / probable | 5375.48 | 0.002684 |
+
+Один запуск, мс: среднее 1791.828111, min–max 1535.268834–1946.777542, σ 182.717040.
+
+Один запуск, USD: среднее 0.000895, min–max 0.000808–0.001008, σ 0.000084.
+
+[Журнал повторов](../../../predictions.jsonl)
