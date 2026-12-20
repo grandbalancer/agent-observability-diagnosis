@@ -72,3 +72,21 @@ uv run --frozen python examples/shop/score.py --repo "$COURSE_REPO" \
   --predictions .venv/retry/predictions.jsonl --out .venv/retry
 cmp .venv/retry/summary.json measurements/transfer/shop/retries/summary.json
 ```
+
+## Обращения к оператору связи
+
+В [источнике](https://raw.githubusercontent.com/sierra-research/tau2-bench/main/web/leaderboard/public/submissions/gpt-5-2-none_sierra_2026-02-26/submission.json) четыре запуска на задачу. Взяли первые. Команда экспорта проверяет хеш файла и оставляет `id` и `messages`. Шаги читаем из исходного массива сообщений. Для разборов достаточно профиля, указавшего эти поля.
+
+```sh
+phone=.venv/operator
+mkdir -p "$phone"
+url=https://sierra-tau-bench-public.s3.us-west-2.amazonaws.com/submissions/gpt-5-2-none_sierra_2026-02-26/trajectories
+curl -fLsS "$url/gpt-5.2_none_telecom_gpt-5.2_4trials.json" -o "$phone/results.json"
+uv run --frozen python -m examples.transfer.telecom "$phone/results.json" --export "$phone/traces.jsonl"
+uv run --frozen python -m diagnose.check --project profiles/telecom.json --input "$phone/traces.jsonl"
+uv run --frozen python -m examples.transfer.telecom "$phone/results.json" \
+  --score measurements/transfer/operator > "$phone/summary.json"
+cmp "$phone/summary.json" measurements/transfer/operator/summary.json
+```
+
+Для нового прогона с моделью используйте команды выше с `profiles/support.json` и `profiles/telecom.json`. В обоих запусках на вход подайте `"$phone/traces.jsonl"`, флаг `--failed-check` пропустите. Настройки модели лежат в `examples/sol.json`. Для сверки положите прогнозы и журнал решений в подкаталоги `support` и `telecom` одного каталога и укажите его в `--score`.

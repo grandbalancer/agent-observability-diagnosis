@@ -1,0 +1,36 @@
+{
+  "failed": 47,
+  "passed": 67,
+  "tool_error": {
+    "detected": 1,
+    "missed": 46,
+    "false_alerts": 0,
+    "recall": 0.02127659574468085,
+    "false_alert_rate": 0.0,
+    "precision": 1.0
+  },
+  "support": {
+    "detected": 31,
+    "missed": 16,
+    "false_alerts": 9,
+    "recall": 0.6595744680851063,
+    "false_alert_rate": 0.13432835820895522,
+    "precision": 0.775
+  },
+  "telecom": {
+    "detected": 34,
+    "missed": 13,
+    "false_alerts": 16,
+    "recall": 0.723404255319149,
+    "false_alert_rate": 0.23880597014925373,
+    "precision": 0.68
+  },
+  "only_support": {
+    "failed": 5,
+    "passed": 4
+  },
+  "only_telecom": {
+    "failed": 8,
+    "passed": 11
+  }
+}
