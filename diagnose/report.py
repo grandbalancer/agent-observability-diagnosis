@@ -4,6 +4,8 @@ import json
 import re
 from html import escape
 
+REVIEW_FINAL = "**Состояние изменилось, а ответ остался прежним.** Проверьте, соответствует ли он новым данным."
+
 
 def plain(value):
     text = escape(" ".join(str(value).splitlines()), quote=False)
@@ -64,8 +66,8 @@ def replay_lines(trial):
         yield "\n".join(lines)
         if all(trial["checks_before"].values()):
             yield "Исходный запуск прошёл все перечисленные проверки. Они не воспроизвели проблему."
-        if trial.get("review_final"):
-            yield "**Состояние изменилось, а ответ остался прежним.** Проверьте, соответствует ли он новым данным."
+    if trial.get("review_final"):
+        yield REVIEW_FINAL
     if trial.get("problem"):
         yield plain(trial["problem"])
 
@@ -82,6 +84,8 @@ def verification_lines(trial):
     yield f"В последней паре запусков получили {show(trial['before'])} до замены и {show(trial['after'])} после."
     for name, errors in trial.get("check_failures", {}).items():
         yield f"{plain(name)}. Провалов до замены {errors['before']}, после {errors['after']}."
+    if trial.get("review_final"):
+        yield REVIEW_FINAL
     if not trial["confirmed"]:
         yield "Этих результатов недостаточно, чтобы подтвердить влияние шага."
 

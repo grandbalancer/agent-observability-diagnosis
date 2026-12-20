@@ -3,7 +3,8 @@
 from copy import deepcopy
 
 from .project import digest, field, tokens
-from .replay import calls, matches, run
+from .replay import calls, matches, run, unchanged_answer
+from .rules import resolve
 
 
 def replace(actions, path, value):
@@ -41,6 +42,16 @@ def count_failures(totals, before, after):
     return None
 
 
+def linked_fields(trace, profile):
+    fields = {}
+    for rule in profile.links:
+        for _, link in resolve(trace, rule, []):
+            left, right = field(trace, link.source), field(trace, link.target)
+            if left is not None and right is not None:
+                fields[link.source, link.target] = digest(left) == digest(right)
+    return fields
+
+
 def verify(runner, repo, trace, link, profile, timeout):
     index = int(tokens(link.target)[1])
     actions = calls(trace)
@@ -55,6 +66,8 @@ def verify(runner, repo, trace, link, profile, timeout):
     before_failed = after_failed = reproduced = 0
     pairs = []
     failures = {}
+    original = linked_fields(trace, profile)
+    review_final = False
     for i in range(limits.runs):
         before = run(runner, repo, trace, actions, timeout)
         matched = matches(before, trace)
@@ -63,6 +76,11 @@ def verify(runner, repo, trace, link, profile, timeout):
         after = run(runner, repo, trace, edited, timeout)
         if problem := pair_problem(before, after, trace, index, link.outcome):
             return {"problem": problem}
+        current = linked_fields(trace | {"steps": after["steps"]}, profile)
+        for source, target in sorted(original.keys() | current.keys()):
+            if not current.get((source, target)):
+                return {"problem": f"После замены не удалось подтвердить связь {source} и {target}"}
+        review_final |= unchanged_answer(before, after)
         if i == 0:
             failures = {k: {"before": 0, "after": 0} for k in before.get("checks", {})}
         if problem := count_failures(failures, before.get("checks", {}), after.get("checks", {})):
@@ -85,4 +103,6 @@ def verify(runner, repo, trace, link, profile, timeout):
         result["check_failures"] = failures
         if any(item["after"] for item in failures.values()):
             result["confirmed"] = False
+    if review_final:
+        result["review_final"] = True
     return result

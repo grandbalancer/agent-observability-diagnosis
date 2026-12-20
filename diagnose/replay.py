@@ -99,6 +99,12 @@ def matches(original, trace):
                for key in ("steps", "final", "state") if key in trace)
 
 
+def unchanged_answer(before, after):
+    return ("state" in before and "state" in after
+            and digest(before["state"]) != digest(after["state"])
+            and digest(before["final"]) == digest(after["final"]))
+
+
 def change_result(original, after, edited, proposal):
     if len(after["steps"]) < len(edited):
         return {"problem": "Повтор оборвался до конца списка вызовов. Эффект не оценивали"}
@@ -117,10 +123,10 @@ def change_result(original, after, edited, proposal):
     }
     if "state" in original and "state" in after:
         result.update(before_state=original["state"], after_state=after["state"])
+        if not result["final_changed"]:
+            result["review_final"] = unchanged_answer(original, after)
     if "checks" in after:
         result["checks_after"] = after["checks"]
-        if not result["final_changed"] and "state" in original and "state" in after:
-            result["review_final"] = digest(original["state"]) != digest(after["state"])
     return result
 
 

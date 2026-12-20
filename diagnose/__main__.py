@@ -14,7 +14,10 @@ def prediction(report):
     row = {key: report[key] for key in keys}
     if report["replay"]:
         trial = report["replay"]
-        row["replay"] = {k: v for k, v in trial.items() if k not in {"call", "observed", "before_state", "after_state"}}
+        omit = {"call", "observed", "before_state", "after_state"}
+        if "checks_after" not in trial:
+            omit.add("review_final")
+        row["replay"] = {k: v for k, v in trial.items() if k not in omit}
     if report.get("verification"):
         row["verification"] = report["verification"]
     return row

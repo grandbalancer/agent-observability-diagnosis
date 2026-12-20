@@ -41,7 +41,7 @@ def summary(report) -> dict[str, object]:
             row["replay"]["state_changed"] = trial["before_state"] != trial["after_state"]
     if verification := report.get("verification"):
         check = fields(verification, "before_failed after_failed reproduced runs problem outcome high low confirmed "
-                                     "check_failures")
+                                     "check_failures review_final")
         for name in ("expected", "before", "after"):
             if isinstance(verification.get(name), (str, int, float)):
                 check[name] = verification[name]

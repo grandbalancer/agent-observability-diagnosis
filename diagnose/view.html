@@ -200,7 +200,6 @@ function outcome(r,panel){
         info.append(el('p',null,el('strong',null,name+'. '),result+'.'))
       }
       if(Object.values(t.checks_before).every(Boolean))info.append(el('p',null,'Исходный запуск прошёл все перечисленные проверки. Они не воспроизвели проблему.'))
-      if(t.review_final)info.append(el('p','error','Состояние изменилось, а ответ остался прежним. Проверьте, соответствует ли он новым данным.'))
     }
     if(v?.runs && !v.problem){
       const target=r.findings.find(f=>f.target)?.target
@@ -222,6 +221,7 @@ function outcome(r,panel){
       }
       if(v.confirmed===false)info.append('Влияние шага осталось под вопросом.')
     }
+    if(t?.review_final || v?.review_final)info.append(el('p','error','Состояние изменилось, а ответ остался прежним. Проверьте, соответствует ли он новым данным.'))
     for(const warning of [t?.problem,v?.problem])if(warning)info.append(el('p','error',warning))
     panel.append(info)
   }
