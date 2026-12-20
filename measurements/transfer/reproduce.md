@@ -1,0 +1,74 @@
+# Как повторить замер
+
+Команды запускаем из корня репозитория. Для пересчёта по сохранённым прогнозам нужен доступ к GitHub за исходными данными. К модели эти команды не обращаются.
+
+```sh
+uv sync --frozen
+src=.venv/audit
+uv run --frozen python -m examples.retail.dataset export "$src/airline" --airline
+uv run --frozen python -m examples.retail.dataset export "$src/retail"
+uv run --frozen python -m examples.transfer.export "$src"
+uv run --frozen python -m examples.transfer.export "$src" --teams
+uv run --frozen python -m examples.transfer.export "$src" --customers
+```
+
+В каждом каталоге есть исходники с разметкой в `source`. Для модели сформированы только сообщения и поля запроса. Прогнозы и журнал решений зафиксировали перед сверкой в коммитах `0ab47cb`, `9c0e5dd` и `e69b9a8`. В [таблице запусков](runs.csv) указаны числа токенов от провайдера. Последние две колонки содержат SHA256 списков хешей запросов и гипотез, упорядоченных по `trace_id`. Для сериализации использовали `json_bytes` из [common.py](../../diagnose/common.py).
+
+```sh
+for name in retail alfworld webshop algorithm_generated handcrafted airline_new retail_new
+do
+  dir=measurements/transfer/$name
+  uv run --frozen python -m examples.transfer.score "$src" "$name" \
+    "$dir/before/predictions.jsonl" "$dir/after/predictions.jsonl" > "$src/$name/summary.json"
+  cmp "$src/$name/summary.json" "$dir/summary.json"
+done
+
+dir=measurements/transfer/airline
+uv run --frozen python -m examples.transfer.score "$src" airline \
+  "$dir/before/predictions.jsonl" "$dir/after/predictions.jsonl" \
+  --repeats "$dir/run2/predictions.jsonl" "$dir/run3/predictions.jsonl" > "$src/airline/summary.json"
+cmp "$src/airline/summary.json" "$dir/summary.json"
+```
+
+В `summary.json` поле `accuracy` учитывает отказы, `precision` считается только по выданным шагам. В `early` и `late` попадают промахи до и после размеченного шага. Для `expected_random` складываем вероятности попадания при равномерном выборе действия ассистента в каждом запуске. В `majority` нужны два одинаковых шага из трёх, в `unanimous` все три.
+
+## Новый запрос к модели
+
+Следующие команды отправляют данные на сервер из [настроек](../../examples/sol.json). Задайте ключ в переменной `DIAGNOSIS_API_KEY`. Пример для авиакомпании с известным провалом.
+
+```sh
+uv run --frozen python -m diagnose.record --project profiles/incident.json \
+  --input "$src/airline/traces.jsonl" --out "$src/answers.jsonl" \
+  --model-config examples/sol.json --live --failed-check
+
+uv run --frozen diagnose --project profiles/incident.json \
+  --input "$src/airline/traces.jsonl" --recorded "$src/answers.jsonl" \
+  --batch --failed-check --out "$src/result"
+```
+
+Для исходного режима уберите `--failed-check` из обеих команд. Для каждого нового прогона укажите новый файл ответов и каталог результата. Повтор с тем же файлом дополняет пропущенные запросы.
+
+| Наборы | Вход | Профиль в profiles | Настройки в examples |
+| --- | --- | --- | --- |
+| airline, retail | traces.jsonl | incident.json | sol.json |
+| airline_new, retail_new | selected.jsonl | incident.json | sol.json |
+| alfworld, webshop | selected.jsonl | interaction.json | transfer/sol.json |
+| algorithm_generated, handcrafted | selected.jsonl | team.json | transfer/sol.json |
+
+## Проверки в магазине курса
+
+Нужна копия [репозитория курса](https://github.com/xufana/llm-system-engineering) с коммитом `b3448fee`. В первом запуске используем сохранённые гипотезы, во втором только правило повтора.
+
+```sh
+export COURSE_REPO="$(cd ../llm-system-engineering && pwd)"
+export SHOP_TRACES="$PWD/.venv/shop-traces.jsonl"
+uv run --frozen python examples/shop/export.py --repo "$COURSE_REPO" --out "$SHOP_TRACES"
+uv run --frozen diagnose --project examples/shop/checked.json --batch --out .venv/checked
+uv run --frozen python -m examples.transfer.effects .venv/checked/predictions.jsonl > .venv/checked/summary.json
+cmp .venv/checked/summary.json measurements/transfer/shop/summary.json
+
+uv run --frozen diagnose --project examples/shop/retries.json --input "$SHOP_TRACES" --batch --out .venv/retry
+uv run --frozen python examples/shop/score.py --repo "$COURSE_REPO" \
+  --predictions .venv/retry/predictions.jsonl --out .venv/retry
+cmp .venv/retry/summary.json measurements/transfer/shop/retries/summary.json
+```
