@@ -1,0 +1,117 @@
+{
+  "pairs": 10000,
+  "seed": 42,
+  "pilot_minutes": [
+    7,
+    6,
+    5,
+    3,
+    9
+  ],
+  "model": "gpt-6.2-sol",
+  "target": {
+    "max_ratio": 0.5,
+    "max_counted_minutes": 300,
+    "accuracy_not_lower": true
+  },
+  "H0": {
+    "cases": 20,
+    "errors": 7,
+    "api_seconds": 179.3383,
+    "active_minutes": {
+      "p10": 104.8727,
+      "p50": 119.376,
+      "p90": 135.0935
+    },
+    "counted_minutes": {
+      "p10": 486.5909,
+      "p50": 497.5469,
+      "p90": 509.3245
+    }
+  },
+  "service": {
+    "cases": 20,
+    "errors": 4,
+    "api_seconds": 190.411,
+    "selective": {
+      "active_minutes": {
+        "p10": 67.2984,
+        "p50": 75.3901,
+        "p90": 83.8664
+      },
+      "counted_minutes": {
+        "p10": 294.029,
+        "p50": 300.8921,
+        "p90": 308.2298
+      },
+      "active_minutes_saved": {
+        "p10": 36.1742,
+        "p50": 43.9903,
+        "p90": 52.5277
+      },
+      "service_vs_h0": {
+        "p10": 0.5971,
+        "p50": 0.6045,
+        "p90": 0.6126
+      },
+      "accuracy_not_lower": true,
+      "within_half": 0,
+      "within_300": 4372,
+      "met": 0
+    },
+    "extended": {
+      "active_minutes": {
+        "p10": 90.3627,
+        "p50": 101.5022,
+        "p90": 113.1058
+      },
+      "counted_minutes": {
+        "p10": 311.8225,
+        "p50": 320.9771,
+        "p90": 330.9338
+      },
+      "active_minutes_saved": {
+        "p10": 13.1332,
+        "p50": 17.9336,
+        "p90": 23.1631
+      },
+      "service_vs_h0": {
+        "p10": 0.6359,
+        "p50": 0.645,
+        "p90": 0.6546
+      },
+      "accuracy_not_lower": true,
+      "within_half": 0,
+      "within_300": 4,
+      "met": 0
+    },
+    "full": {
+      "active_minutes": {
+        "p10": 125.7144,
+        "p50": 141.5108,
+        "p90": 158.3233
+      },
+      "counted_minutes": {
+        "p10": 340.1496,
+        "p50": 353.4224,
+        "p90": 367.7499
+      },
+      "active_minutes_saved": {
+        "p10": -24.6685,
+        "p50": -22.1168,
+        "p90": -19.5886
+      },
+      "service_vs_h0": {
+        "p10": 0.6949,
+        "p50": 0.7102,
+        "p90": 0.7261
+      },
+      "accuracy_not_lower": true,
+      "within_half": 0,
+      "within_300": 0,
+      "met": 0
+    }
+  },
+  "journal_sha256": "b98ba6649107e9adda1671bf2115fc4210f95473c718842826c8c9446f875d7e",
+  "reports": "kt4-holdout-sol"
+}
