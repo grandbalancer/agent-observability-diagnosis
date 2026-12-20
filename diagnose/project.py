@@ -55,6 +55,7 @@ class Link(BaseModel, extra="forbid"):
 
 class Violation(BaseModel, extra="forbid"):
     when: dict[str, JsonValue] = Field(min_length=1)
+    recovered_when: dict[str, JsonValue] | None = Field(default=None, min_length=1)
     category: str
     next_check: str
     step: str | None = None
@@ -100,7 +101,7 @@ class Profile(BaseModel, extra="forbid"):
         for path in self.order_fields:
             tokens(path)
         for rule in self.violations:
-            for path in rule.when:
+            for path in [*rule.when, *(rule.recovered_when or {})]:
                 tokens(path)
         categories = {rule.category for rule in self.violations + self.links}
         if self.terminal_error is not None:

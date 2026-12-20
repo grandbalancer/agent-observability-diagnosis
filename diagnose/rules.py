@@ -61,10 +61,10 @@ def resolve(trace, link, missing):
         yield target, link.model_copy(update={"source": source, "target": at(link.target, target)})
 
 
-def observation(item, explanation, evidence):
+def observation(item, explanation, *evidence):
     item["status"] = "observed"
     item["reason"] = item["reason"].rstrip(".") + ". " + explanation
-    item["evidence"]["related"] = [evidence]
+    item["evidence"].setdefault("related", []).extend(evidence)
 
 
 def link_evidence(row, source, target):
@@ -110,29 +110,55 @@ def check_links(row, trace, profile, indices, missing, checked):
     return findings, edits
 
 
+def conditions(row, base, values):
+    actual = [field(row, base + path, ABSENT) for path in values]
+    if any(value is ABSENT for value in actual):
+        return None
+    return all(json_bytes(x) == json_bytes(y) for x, y in zip(actual, values.values()))
+
+
+def retry_key(number, rule, step, trace):
+    if not rule.recovered_when or trace.get("order_ambiguous") or step["input"] in (None, "", [], {}):
+        return None
+    return number, step["name"], digest(step["input"])
+
+
 def check_calls(row, trace, profile, indices, missing, checked):
+    pending = {}
+    findings = []
     for i, step in enumerate(trace["steps"]):
         base = original_path(profile, f"/steps/{i}", indices)
-        for rule in profile.violations:
+        for number, rule in enumerate(profile.violations):
             if rule.step is not None and rule.step != step["name"]:
                 continue
-            values = [field(row, base + path, ABSENT) for path in rule.when]
-            if any(x is ABSENT for x in values):
+            violated = conditions(row, base, rule.when)
+            key = retry_key(number, rule, step, trace)
+            if key and not violated and not step["error"] and conditions(row, base, rule.recovered_when):
+                checked.add(i + 1)
+                for item in pending.pop(key, []):
+                    facts = [proof(row, base + path) for path in rule.recovered_when]
+                    observation(item, f"На шаге {i + 1} повтор с теми же аргументами прошёл проверку.", *facts)
+                continue
+            if violated is None:
                 if rule.step:
                     missing.append(f"На шаге {i + 1} не хватает полей для проверки {rule.category}")
                 continue
             checked.add(i + 1)
-            if all(json_bytes(x) == json_bytes(y) for x, y in zip(values, rule.when.values())):
+            if violated:
                 facts = [proof(row, base + path) for path in rule.when]
-                yield finding(i + 1, rule.category, profile.taxonomy[rule.category],
-                              dict(facts[0], related=facts[1:]), rule.next_check)
+                item = finding(i + 1, rule.category, profile.taxonomy[rule.category],
+                               dict(facts[0], related=facts[1:]), rule.next_check)
+                findings.append(item)
+                if key is not None:
+                    pending.setdefault(key, []).append(item)
     last = len(trace["steps"])
     pointer = original_path(profile, f"/steps/{last - 1}/error", indices)
     if profile.terminal_error and not trace.get("order_ambiguous") and field(row, pointer, ABSENT) is not ABSENT:
         checked.add(last)
         if trace["steps"][-1]["error"]:
-            yield finding(last, profile.terminal_error, "Последний вызов вернул ошибку.", proof(row, pointer),
-                          "Проверить ответ инструмента и условия повторного вызова.")
+            findings.append(finding(last, profile.terminal_error, "Последний вызов вернул ошибку.", proof(row, pointer),
+                                    "Проверить ответ инструмента и условия повторного вызова."))
+    return findings
 
 
 def check_adapter(inspection, profile, indices, missing):

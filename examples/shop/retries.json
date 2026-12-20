@@ -1,0 +1,11 @@
+{
+  "name": "Повтор вызова",
+  "taxonomy": {"tool": "Инструмент вернул ошибку"},
+  "call": {"name": "/tool", "input": "/arg", "output": "/obs"},
+  "violations": [{
+    "when": {"/error": true},
+    "recovered_when": {"/error": false},
+    "category": "tool",
+    "next_check": "Проверить, как ответ инструмента повлиял на результат."
+  }]
+}
