@@ -1,0 +1,9 @@
+{
+  "endpoint": "http://127.0.0.1:8317/v1/chat/completions",
+  "model_version": "gpt-6.2-sol",
+  "reasoning_effort": "medium",
+  "max_input_tokens": 160000,
+  "encoding": "o200k_base",
+  "max_output_tokens": 1536,
+  "timeout": 180
+}
