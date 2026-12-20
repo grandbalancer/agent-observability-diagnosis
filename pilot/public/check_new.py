@@ -44,7 +44,8 @@ def score(data, folder):
     labels = read(data / "labels.jsonl")
     results = {"runs": len(labels), "before": 0, "after": 0, "restored": [], "regressed": [], "changed": []}
     groups = Counter()
-    if len(set(r["id"] for r in labels)) != len(read(data / "requests.jsonl")):
+    ids = [r["id"] for r in read(data / "requests.jsonl")]
+    if len(set(ids)) != len(ids) or ids != [r["id"] for r in labels]:
         raise ValueError("Неполная разметка")
     for a, b, label in zip(before, after, labels, strict=True):
         case = label["id"]

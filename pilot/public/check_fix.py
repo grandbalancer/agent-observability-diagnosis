@@ -25,7 +25,7 @@ def apply_patch(root, work):
         (work / name).parent.mkdir(parents=True, exist_ok=True)
         copy2(root / name, work / name)
     patch = Path(__file__).resolve().with_name("junkie.patch")
-    subprocess.run(["git", "apply", patch], cwd=work, check=True)
+    subprocess.run(["git", "apply", patch], cwd=work, check=True, timeout=30)
 
 
 def replay(root, records, work):

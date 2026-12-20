@@ -17,7 +17,7 @@ def verify(trace, engine):
     except Divergence as diff:
         saved = resolve(trace, diff.path)
         if saved != diff.saved:
-            raise ValueError(f"Не удалось проверить ссылку {diff.path}")
+            raise ValueError(f"Не удалось проверить ссылку {diff.path}") from diff
         return {"status": "different", "step": diff.step, "path": diff.path,
                 "recorded": sha256(json_bytes(saved)), "replayed": sha256(json_bytes(diff.repeated))}
     except ValueError as exc:
