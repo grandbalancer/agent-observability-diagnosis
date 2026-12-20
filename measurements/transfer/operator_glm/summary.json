@@ -1,0 +1,64 @@
+{
+  "failed": 2,
+  "passed": 112,
+  "tool_error": {
+    "detected": 0,
+    "missed": 2,
+    "false_alerts": 3,
+    "recall": 0.0,
+    "false_alert_rate": 0.026785714285714284,
+    "precision": 0.0
+  },
+  "support": {
+    "detected": 1,
+    "missed": 1,
+    "false_alerts": 12,
+    "recall": 0.5,
+    "false_alert_rate": 0.10714285714285714,
+    "precision": 0.07692307692307693
+  },
+  "telecom": {
+    "detected": 1,
+    "missed": 1,
+    "false_alerts": 9,
+    "recall": 0.5,
+    "false_alert_rate": 0.08035714285714286,
+    "precision": 0.1
+  },
+  "full": {
+    "detected": 1,
+    "missed": 1,
+    "false_alerts": 1,
+    "recall": 0.5,
+    "false_alert_rate": 0.008928571428571428,
+    "precision": 0.5
+  },
+  "only_support": {
+    "failed": 0,
+    "passed": 7
+  },
+  "only_telecom": {
+    "failed": 0,
+    "passed": 4
+  },
+  "transfer": {
+    "detected": 1,
+    "missed": 1,
+    "false_alerts": 19,
+    "recall": 0.5,
+    "false_alert_rate": 0.16964285714285715,
+    "precision": 0.05
+  },
+  "full_vs_support": {
+    "added_failures": 0,
+    "removed_failures": 0,
+    "added_false_alerts": 1,
+    "removed_false_alerts": 12
+  },
+  "full_vs_telecom": {
+    "added_failures": 0,
+    "removed_failures": 0,
+    "added_false_alerts": 1,
+    "removed_false_alerts": 9
+  }
+}
