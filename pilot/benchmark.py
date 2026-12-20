@@ -22,7 +22,7 @@ def datasets(archives):
         yield name, [read(p) for p in sorted((DATA / name / "traces").glob("*.json"))]
 
 
-def predict(traces, engine, plans, scores, folder, judge):
+def predict(traces, engine, plans, scores, folder, judge, check_passages):
     from .investigate import investigate
     from .summary import markdown
 
@@ -31,7 +31,7 @@ def predict(traces, engine, plans, scores, folder, judge):
     for trace in traces:
         case = trace["trace_id"].rsplit("/", 1)[-1]
         plan = get_plan(trace, plans)
-        report = investigate(trace, engine, plan, scores, judge=judge)
+        report = investigate(trace, engine, plan, scores, judge=judge, check_passages=check_passages)
         if not report["before"] or report["missing"]:
             raise ValueError(f"Неполный повтор {case}, {report['missing']}")
         for pointer, digest in report["references"].items():
@@ -58,6 +58,7 @@ def main():
     parser.add_argument("--python", default=sys.executable)
     parser.add_argument("--ranks", type=Path, default=rank.RANKS)
     parser.add_argument("--judgements", type=Path, default=turion.RANKS)
+    parser.add_argument("--passages", action="store_true", help="Проверить совпадения в тексте документов")
     args = parser.parse_args()
     engine = Engine(args.code, args.corpus)
     if args.batch:
@@ -83,7 +84,7 @@ def main():
         return
     scores = rank.recorded(args.ranks)
     for name, traces in batches:
-        predict(traces, engine, plans, scores, args.out / name, turion.recorded(args.judgements))
+        predict(traces, engine, plans, scores, args.out / name, turion.recorded(args.judgements), args.passages)
 
 
 if __name__ == "__main__":

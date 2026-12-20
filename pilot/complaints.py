@@ -44,6 +44,8 @@ def proposal(report):
     if not report.get("root_step"):
         return
     for trial in report["trials"]:
+        if "recommendation" in report and trial["kind"] != report["recommendation"]:
+            continue
         if (trial["kind"] != "selection" and trial["effect"] in {"changed", "returned"}
                 and trial.get("after") and trial.get("scope") != "candidates"):
             return trial
@@ -72,7 +74,8 @@ def run(archives, code, corpus, out, year_policy):
             report = tool_report(trace, search, year_policy)
             text = summary.search_markdown(trace, report)
         else:
-            report = investigate(trace, engine, get_plan(trace, plans), scores, judge=judge, year_policy=year_policy)
+            report = investigate(trace, engine, get_plan(trace, plans), scores, judge=judge,
+                                 year_policy=year_policy, check_passages=True)
             if not report["before"] or report["missing"]:
                 raise ValueError(f"Не удалось повторить {trace['trace_id']}")
             report["date_test"] = date_test(engine, report)

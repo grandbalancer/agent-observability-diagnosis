@@ -5,6 +5,7 @@ from html import escape
 from .report import LOCATION, inline
 
 LABELS = {
+    "without_type": "Без фильтра по типу документа",
     "mixed": "Два языка", "translation": "Перевод", "pdf_repair": "Склейка букв",
     "pdf_repair_translation": "Склейка и перевод", "selection": "Подстановка выбора",
     "year": "Год обращения", "duplicate": "Без дублирования",
@@ -26,7 +27,13 @@ FILES = {
 
 
 def explain(evidence):
+    if "offset" in evidence and "terms" in evidence:
+        return (f"В файле {inline(evidence['candidate'])} рядом встретились основы "
+                f"{inline(evidence['terms'])}. Позиция первого совпадения в индексе {evidence['offset']}.")
     if "replayed" in evidence:
+        if evidence["path"].endswith("/output_sha256"):
+            return ("Сразу после вызова модель вернула JSON с хешем " + inline(evidence["replayed"]) +
+                    ". У записанного результата шага " + inline(evidence["recorded"]) + ".")
         return f"В записи {inline(evidence['recorded'])}. На тех же входах код вернул {inline(evidence['replayed'])}."
     if "before_count" in evidence:
         return (f"Число файлов после фильтрации в исходном запуске {evidence['before_count']}, "
@@ -94,6 +101,8 @@ def markdown(trace, report):
         lines.append("")
     if report["before"]:
         lines += ["Локальный повтор совпал с исходным запуском.", ""]
+    if report.get("recommendation"):
+        lines += ["Первым стоит проверить вариант «" + LABELS[report["recommendation"]] + "».", ""]
     if test := report.get("date_test"):
         def result(key):
             return "пропускает" if test[key] else "исключает"
@@ -121,6 +130,8 @@ def markdown(trace, report):
     lines += ["## Что проверить дальше", ""]
     if step in FILES:
         source = FILES[step]
+        if report.get("divergence", "").endswith("/output_sha256"):
+            source = "junkie/service.py, Service._model"
         if step == "metadata" and any(t["kind"] == "pdf_repair" for t in report["trials"]):
             source = "eval/ingestion/source_text.py, junkie/archive.py"
         elif step == "metadata":

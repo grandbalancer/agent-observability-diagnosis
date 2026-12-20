@@ -91,7 +91,8 @@ def analyze(trace, engine, args):
     judge = (partial(turion.local, model_path=args.turion, python=args.turion_python)
              if args.turion else turion.recorded())
     report = investigate(trace, engine, plan, rank.recorded(), complaint=args.complaint,
-                         expected_doc=args.expected_doc, year_policy=args.year_policy, scorer=scorer, judge=judge)
+                         expected_doc=args.expected_doc, year_policy=args.year_policy, scorer=scorer, judge=judge,
+                         check_passages=True)
     if report["before"]:
         report["date_test"] = date_test(engine, report)
     if plan.get("fallback"):

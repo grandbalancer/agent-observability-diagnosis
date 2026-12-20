@@ -153,7 +153,7 @@ def inspect_replay(trace, engine, plan, scores, report, policy, scorer, judge):
 
 
 def investigate(trace, engine=None, plan=None, scores=None, *, complaint="", expected_doc=None,
-                year_policy="current", scorer=None, judge=None):
+                year_policy="current", scorer=None, judge=None, check_passages=False):
     plan = plan or {}
     report = dict(trace_id=trace["trace_id"], complaint=complaint, expected_doc=expected_doc,
                   status="unresolved", root_step=None, before=None, target=None, location=None,
@@ -161,14 +161,21 @@ def investigate(trace, engine=None, plan=None, scores=None, *, complaint="", exp
     if engine and trace["complete"]:
         try:
             inspect_replay(trace, engine, plan, scores or {}, report, year_policy, scorer, judge)
+            if check_passages:
+                from .support import compare_pages
+
+                compare_pages(trace, engine, report)
         except Divergence as exc:
             if report["before"]:
                 report["missing"].append("Для изменения нужен новый вызов модели")
             else:
+                boundary = exc.path.endswith("/output_sha256")
                 report["findings"].append(dict(
-                    step=exc.step, status="probable", reason=str(exc) + ".",
+                    step=exc.step, status="probable",
+                    reason=("После обработки ответа модели изменился JSON." if boundary else str(exc) + "."),
                     evidence=dict(path=exc.path, recorded=exc.saved, replayed=exc.repeated),
-                    next="Сверить поле с логом шага и версию данных с моментом обращения."))
+                    next=("Проверить преобразование ответа в план. Изменение может быть штатным."
+                          if boundary else "Сверить поле с логом шага и версию данных с моментом обращения.")))
                 report["divergence"] = exc.path
         except ValueError as exc:
             report["missing"].append(str(exc))
@@ -178,6 +185,9 @@ def investigate(trace, engine=None, plan=None, scores=None, *, complaint="", exp
     verdicts, checks = inspect_steps(trace, before)
     if "divergence" in report:
         checks.append(("Совпадение с исполнением кода", False, report["divergence"]))
+        if report["divergence"].endswith("/output_sha256"):
+            source = report["divergence"].replace("/output_sha256", "/response_sha256")
+            checks.append(("Совпадение с ответом модели", False, source))
     failed = next((k for k, v in verdicts.items() if v == "fail"), None)
     if failed:
         report["findings"].insert(0, dict(
