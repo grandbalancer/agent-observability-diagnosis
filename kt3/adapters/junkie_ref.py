@@ -285,10 +285,12 @@ def missing_io(trace):
 class Sandbox:
     """Изолированный адаптер оценщика. Поломки и эталоны КТ-2 закрыты от диагноста."""
 
-    def __init__(self, agent, request, faults, variant=None, *, replay_timeouts=0, fault_schedule=None, timeout_attempts=()):
+    def __init__(self, agent, request, faults, variant=None, *, replay_timeouts=0, fault_schedule=None,
+                 timeout_attempts=(), verify_source=False):
         self._agent = agent
         self._request = request
         self._faults = faults
+        self._verify_source = verify_source
         self._variant = variant or {}
         self._replay_timeouts = replay_timeouts
         self._timeout_attempts = timeout_attempts

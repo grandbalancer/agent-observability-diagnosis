@@ -4,13 +4,17 @@
 """
 from pathlib import Path
 
-from .common import ROOT, load_agent_inputs
+from .common import AGENT_EVAL, ROOT, load_agent_inputs
 
 
 def case_file(summary):
     """В сводках до holdout путь не записан, это dev."""
     path = Path(summary.get("service_eval_file", "kt2/service_eval/dev.jsonl"))
     return path if path.is_absolute() else ROOT / path
+
+
+def agent_file(summary):
+    return ROOT / summary.get("agent_eval_file", AGENT_EVAL / "dev.jsonl")
 
 
 def portable_path(path):
@@ -45,6 +49,14 @@ def make_agent(corpus, suite):
     if suite == "dev15":
         return DevAgent(corpus)
     return JunkieRef(corpus)
+
+
+def make_sandbox(agent, request, case, summary):
+    from .adapters.junkie_ref import Sandbox
+    from .preflight import injection_ids
+
+    options = {"verify_source": True} if summary.get("verify_source") else {}
+    return Sandbox(agent, request, injection_ids(case), variant=case["trace_variant"], **options)
 
 
 def failure_site(exc):

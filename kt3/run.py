@@ -15,15 +15,14 @@ from urllib.parse import urlsplit
 from .adapters.junkie_schema import AGENT_MODEL, SCHEMA
 from .common import (AGENT_EVAL, JUNKIE_COMMIT, PROMPTS, SEED, SERVICE_EVAL,
                      jsonl, sha256, source_version, write_json)
-from .suite import agent_request, make_agent, portable_path
+from .suite import agent_file, agent_request, make_agent, make_sandbox, portable_path
 from .corpus import Corpus
 from .telemetry import record_analysis
 from .evidence import evidence_artifact
 from .evidence_eval import check as check_evidence
 from .model import HypothesisModel, RecordedModel
 from .replay import recorded_model, scenario_reports
-from .preflight import check_agent, gold_check, injection_ids
-from .adapters.junkie_ref import Sandbox
+from .preflight import check_agent, gold_check
 from .runtime import Limits, Runtime, ToolError
 from .repeat_metrics import case_table, comparison, dev_report
 from .scenarios import scenarios
@@ -74,7 +73,7 @@ def run_dev(args, cases, gold, agent, modes, model, summary):
                 continue
             agent_row = gold[case["agent_case"]["junkie_id"]]
             request = agent_request(case, agent_row)
-            adapter = Sandbox(agent, request, injection_ids(case), variant=case["trace_variant"])
+            adapter = make_sandbox(agent, request, case, summary)
             trace = adapter.trace
             source = safe_read(adapter.read_source)
             index = safe_read(adapter.read_index, trace["metadata"]["index_version"])
@@ -149,6 +148,8 @@ def main():
     parser.add_argument("--suite", choices=("all", "dev", "dev15", "scenarios", "holdout"), default="all",
                         help="all (dev и сценарии), dev15 (дополнительный срез), holdout (из --cases-file)")
     parser.add_argument("--cases-file", type=Path, help="Набор кейсов, по умолчанию dev.jsonl")
+    parser.add_argument("--agent-cases", type=Path, help="Запросы агента для holdout, по умолчанию kt2/agent_eval/dev.jsonl")
+    parser.add_argument("--verify-source", action="store_true", help="Сверять выдачу с исходными документами")
     parser.add_argument("--evidence-checks", type=Path,
                         help="Условия проверки доказательств, по умолчанию evidence_checks.jsonl для dev")
     parser.add_argument("--mode", choices=("both", "ablation", "baseline", "service", "hypotheses", "known"), default="both")
@@ -171,12 +172,20 @@ def main():
         parser.error("--model-config применим к системе")
     if args.suite == "holdout" and not (args.cases_file and args.evidence_checks):
         parser.error("Для holdout укажите --cases-file и --evidence-checks")
-    if args.suite != "holdout" and (args.cases_file or args.evidence_checks):
-        parser.error("--cases-file и --evidence-checks применяются к holdout")
+    if args.suite != "holdout" and (args.cases_file or args.evidence_checks or args.agent_cases):
+        parser.error("--cases-file, --agent-cases и --evidence-checks применяются к holdout")
+    if args.recorded_from and args.model_config:
+        parser.error("Выберите живой запуск или воспроизведение")
+    recording = json.loads((args.recorded_from / "summary.json").read_bytes()) if args.recorded_from else {}
+    if args.recorded_from and recording.get("verify_source", False) != args.verify_source:
+        parser.error("При повторе нужен тот же режим --verify-source, что и в исходном запуске")
     folder = SERVICE_EVAL / "dev15" if args.suite == "dev15" else SERVICE_EVAL
     service_path = args.cases_file or folder / "dev.jsonl"
     args.evidence_checks = args.evidence_checks or folder / "evidence_checks.jsonl"
-    agent_path = AGENT_EVAL / "dev.jsonl"
+    agent_path = args.agent_cases or agent_file(recording)
+    agent_hash = sha256(agent_path.read_bytes())
+    if args.recorded_from and recording["agent_dev_sha256"] != agent_hash:
+        parser.error("Запросы агента отличаются от исходного запуска")
     cases = jsonl(service_path)
     split = "holdout" if args.suite == "holdout" else "dev"
     if any(case["split"] != split for case in cases):
@@ -190,8 +199,9 @@ def main():
             parser.error("Неизвестные ID набора: " + ", ".join(sorted(invalid)))
         cases = [case for case in cases if case["id"] in args.case]
     gold = {row["id"]: row for row in jsonl(agent_path)}
-    if args.recorded_from and args.model_config:
-        parser.error("Выберите живой запуск или воспроизведение")
+    missing = {case["agent_case"]["junkie_id"] for case in cases} - gold.keys()
+    if missing:
+        parser.error("Нет запросов агента для " + ", ".join(sorted(missing)))
     model = recorded_model(args.recorded_from) if args.recorded_from else None
     if args.model_config:
         config = json.loads(args.model_config.read_text(encoding="utf-8"))
@@ -203,6 +213,8 @@ def main():
     corpus = Corpus(args.junkie, args.cache)
     agent = make_agent(corpus, args.suite)
     version = {"holdout": "holdout-1.4", "dev15": "1.5"}.get(args.suite, "1.4.1")
+    if args.agent_cases or recording.get("service_dev_version") == "defense-1.0":
+        version = "defense-1.0"
     modes = {"both": ("baseline", "service"), "ablation": ("baseline", "hypotheses", "service")}.get(args.mode, (args.mode,))
     code_version = source_version()
     summary = {"schema_version": 8, "workers": args.workers, "started_at": timestamp, "python": platform.python_version(),
@@ -215,7 +227,8 @@ def main():
                "evidence_checks_sha256": sha256(args.evidence_checks.read_bytes()),
                "evidence_checks_file": portable_path(args.evidence_checks),
                "diagnostic_injection_sha256": sha256((SERVICE_EVAL / "diagnostic_injection.json").read_bytes()),
-               "agent_dev_sha256": sha256(agent_path.read_bytes()),
+               "agent_eval_file": portable_path(agent_path), "agent_dev_sha256": agent_hash,
+               "verify_source": args.verify_source,
                "tool_contract_sha256": sha256((AGENT_EVAL / "fixtures" / "tool_contract.json").read_bytes()),
                "environment_sha256": sha256((AGENT_EVAL / "fixtures" / "environment.json").read_bytes()),
                "taxonomy_version": "1.0", "taxonomy_sha256": sha256((SERVICE_EVAL / "taxonomy.md").read_bytes()),
@@ -249,8 +262,7 @@ def main():
                                      if k not in summary["model_parameters"] or summary["model_parameters"][k] is None],
                                 "cost_basis": "estimate_from_usage_and_configured_rates"}
     if args.recorded_from:
-        original_summary = json.loads((args.recorded_from / "summary.json").read_bytes())
-        summary["model_parameters"] = original_summary["model_parameters"]
+        summary["model_parameters"] = recording["model_parameters"]
         summary["recorded_from"] = args.recorded_from.name
     summary["setup_duration_ms"] = (perf_counter() - started) * 1000
     args.out.mkdir(parents=True, exist_ok=True)

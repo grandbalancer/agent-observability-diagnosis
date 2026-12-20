@@ -4,13 +4,11 @@ import json
 import os
 from pathlib import Path
 
-from .adapters.junkie_ref import Sandbox
-from .common import AGENT_EVAL, JUNKIE_COMMIT, KT3, PROMPTS, jsonl, sha256
-from .suite import agent_request, case_file, make_agent
+from .common import JUNKIE_COMMIT, KT3, PROMPTS, jsonl, sha256
+from .suite import agent_file, agent_request, case_file, make_agent, make_sandbox
 from .corpus import Corpus
 from .diagnosis import analyze
 from .model import RecordedModel
-from .preflight import injection_ids
 from .runtime import Limits
 from .scenarios import scenarios
 from .score import render
@@ -62,7 +60,7 @@ def replay_dev(folder, original, agent, gold, model):
         raise ValueError(f"Набор кейсов {cases} отличается от сводки")
     case = next(c for c in jsonl(cases) if c["id"] == case_id)
     request = agent_request(case, gold[case["agent_case"]["junkie_id"]])
-    adapter = Sandbox(agent, request, injection_ids(case), variant=case["trace_variant"])
+    adapter = make_sandbox(agent, request, case, summary)
     data = (folder / "traces" / f"{case_id}.json").read_bytes()
     manifest = json.loads((folder / "trace-hashes.json").read_bytes())
     if sha256(data) != manifest[case_id]:
@@ -106,8 +104,11 @@ def main():
     try:
         model = recorded_model(folder)
         summary = json.loads((folder / "summary.json").read_bytes())
+        agent_path = agent_file(summary)
+        if sha256(agent_path.read_bytes()) != summary["agent_dev_sha256"]:
+            raise ValueError(f"Запросы агента {agent_path} отличаются от сводки")
         agent = make_agent(Corpus(args.junkie, args.cache), summary.get("suite", "dev"))
-        gold = {row["id"]: row for row in jsonl(AGENT_EVAL / "dev.jsonl")}
+        gold = {row["id"]: row for row in jsonl(agent_path)}
         if "id" in old:
             new = replay_dev(folder, old, agent, gold, model)
         else:
