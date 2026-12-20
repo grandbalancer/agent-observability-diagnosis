@@ -1,7 +1,6 @@
 """Собрать дашборд из Langfuse или журналов разбора."""
 import argparse
 import json
-from datetime import datetime
 from pathlib import Path
 from urllib.parse import urlsplit
 
@@ -9,51 +8,44 @@ import httpx
 from dotenv import dotenv_values
 
 from kt3.common import ROOT
-from kt4.dashboard import EXAMPLES, check_all, forecast, indicators, read_traces, validate
-from kt4.restore_path import records
+from kt4.dashboard import EXAMPLES, check_all, forecast, indicators, read_log, read_traces, validate
 from kt4.upload import uid
 
 
 HERE = Path(__file__).parent
-# Прогон: (подпись, каталог результатов, журнал в kt4/logs). Имя трейсов — «kt4-» + имя журнала.
+HOLDOUT = ("H01", "H14", "H18", "H20", "H24")
+DEV15 = ("S55", "S58", "S61", "S64", "S74")
+DEFENSE = ("V01", "V11", "V17", "V22", "V38", "V50")
+
+# Ключи прогонов остаются в ссылках. В скобках подпись, имя журнала и примеры для проверки по шагам.
 SUITES = {
     "dev": {
-        "runs": {
-            "sol": ("GPT 6.2 Sol", ROOT / "kt3/results/kt4-sol", "sol"),
-            "rules": ("Без модели", ROOT / "kt3/results/kt4-rules", "rules"),
-            "replay": ("Реплей", ROOT / "kt4/replay-check", "replay"),
-        },
-        "examples": EXAMPLES,
-        "out": HERE / "index.html",
+        "sol": ("GPT 6.2 Sol", "sol", EXAMPLES),
+        "rules": ("Без модели", "rules", EXAMPLES),
+        "replay": ("Реплей", "replay", EXAMPLES),
+        "defense-dev": ("Перед защитой", "defense-dev", ("S01", "S02", "S30", "S36", "S39", "S43")),
     },
     "holdout": {
-        "runs": {
-            "sol": ("GPT 6.2 Sol", ROOT / "kt3/results/kt4-holdout-sol", "holdout-sol"),
-            "rules": ("Без модели", ROOT / "kt3/results/kt4-holdout-rules", "holdout-rules"),
-            "fixed": ("Sol после правок", ROOT / "kt3/results/kt4-holdout-sol-fixed", "holdout-sol-fixed"),
-        },
-        "examples": ("H01", "H14", "H18", "H20", "H24"),
-        "out": HERE / "holdout.html",
+        "sol": ("GPT 6.2 Sol", "holdout-sol", HOLDOUT),
+        "rules": ("Без модели", "holdout-rules", HOLDOUT),
+        "fixed": ("Sol после правок", "holdout-sol-fixed", HOLDOUT),
+        "defense-old": ("Перед защитой", "defense-old", ("H02", "H11", "H14", "H17", "H24", "H26")),
     },
     "dev15": {
-        "runs": {
-            "fixed": ("Sol после правок", ROOT / "kt3/results/kt4-dev15-sol-after", "dev15-sol-after"),
-            "sol": ("Sol до правок", ROOT / "kt3/results/kt4-dev15-sol-before", "dev15-sol-before"),
-        },
-        "examples": ("S55", "S58", "S61", "S64", "S74"),
-        "out": HERE / "dev15.html",
+        "fixed": ("Sol после правок", "dev15-sol-after", DEV15),
+        "sol": ("Sol до правок", "dev15-sol-before", DEV15),
+        "defense-dev15": ("Перед защитой", "defense-dev15", ("S55", "S58", "S61", "S68", "S71", "S73")),
+    },
+    "defense": {
+        "defense-new384": ("Лимит", "defense-new384", DEFENSE),
+        "defense-new1024": ("Лимит", "defense-new1024", DEFENSE),
     },
 }
 FIELDS = ("case_id", "repeat", "analysis_id", "trace_id", "status", "duration_ms", "intake_ms",
           "cost_usd", "steps", "tool_errors", "replay_count", "termination", "model_calls")
 
 
-def from_log(record):
-    timestamp = datetime.fromisoformat(record["timestamp"].replace("Z", "+00:00"))
-    return dict(record["metadata"], diagnosis=record["output"], start_ms=int(timestamp.timestamp() * 1000))
-
-
-def blind_check(record, expected):
+def blind_check(record: dict, expected: dict) -> dict:
     spans = record["spans"]
     gold = [expected["root_step"], expected["failure_type"]]
     rules = next((s["output"] for s in spans if s["name"] == "rules"), None)
@@ -66,7 +58,7 @@ def blind_check(record, expected):
     return {"prediction": [step, kind, status], "evidence": evidence, "gold": gold}
 
 
-def detail(row, record, expected, examples):
+def detail(row: dict, record: dict, expected: dict, examples: tuple[str, ...]) -> dict:
     if row["diagnosis"] != record["output"] or row["trace_id"] != record["trace_id"]:
         raise ValueError(f"Журнал расходится с трейсом {row['analysis_id']}")
     result = {key: row[key] for key in FIELDS}
@@ -84,23 +76,21 @@ def detail(row, record, expected, examples):
     return result
 
 
-def dataset(results: Path, log: str, examples, client: httpx.Client | None):
-    name = "kt4-" + log
-    path = ROOT / "kt4/logs" / f"{log}.jsonl.gz"
-    logs = {r["analysis_id"]: r for r in records(path) if r["name"] == name}
-    rows = read_traces(client, name) if client else [from_log(r) for r in logs.values()]
-    if {r["analysis_id"] for r in rows} != logs.keys():
-        raise ValueError(f"Набор трейсов {name} расходится с журналом")
-    summary = json.loads((results / "summary.json").read_text(encoding="utf-8"))
+def dataset(summary: dict, path: Path, name: str, examples: tuple[str, ...], client: httpx.Client | None) -> dict:
+    rows, logs = read_log(path, name)
+    if client:
+        rows = read_traces(client, name)
+        if {r["analysis_id"] for r in rows} != logs.keys():
+            raise ValueError(f"Набор трейсов {name} расходится с журналом")
     groups, expected = validate(rows, summary)
     gold = {case: [g["root_step"], g["failure_type"]] for case, g in expected.items()
             if g["score_type_step"] and g["failure_type"] != "none"}
 
-    def observations(row):
+    def observations(row: dict):
         record = logs[row["analysis_id"]]
         return record["spans"], record["output"]
 
-    result = {"gold": gold, "all_checks": check_all(rows, observations)}
+    result = {"gold": gold, "all_checks": check_all(rows, observations), "model": bool(summary["diagnosis_model"])}
     for mode in sorted(groups):
         group = groups[mode]
         group.sort(key=lambda r: (r["case_id"], r["repeat"]))
@@ -114,19 +104,31 @@ def dataset(results: Path, log: str, examples, client: httpx.Client | None):
     return result
 
 
+def build(suite: str, client: httpx.Client | None = None) -> dict:
+    data = {"runs": []}
+    for run, (label, log, examples) in SUITES[suite].items():
+        name = "kt4-" + log
+        path = ROOT / "kt4/logs" / f"{log}.jsonl.gz"
+        results = ROOT / "kt4/replay-check" if run == "replay" else ROOT / "kt3/results" / name
+        summary_path = results / "summary.json"
+        if log.startswith("defense-") and not (path.is_file() and summary_path.is_file()):
+            continue
+        summary = json.loads(summary_path.read_text(encoding="utf-8"))
+        if suite == "defense":
+            label += f' {summary["model_parameters"]["max_tokens"]} токена'
+        # У реплея те же analysis_id, что и у исходного запуска.
+        data[run] = dataset(summary, path, name, examples, None if run == "replay" else client)
+        data["runs"].append([run, label])
+    return data
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--from-logs", action="store_true", help="Собрать без подключения к Langfuse")
     parser.add_argument("--suite", choices=sorted(SUITES), default="dev", help="Набор кейсов")
     parser.add_argument("--out", type=Path, help="Путь к HTML, по умолчанию в dashboard")
     args = parser.parse_args()
-    suite = SUITES[args.suite]
-    out = args.out or suite["out"]
-
-    def build(client):
-        # У повтора те же analysis_id, что у исходного запуска, даже после изменения кода.
-        return {run: dataset(results, log, suite["examples"], None if run == "replay" else client)
-                for run, (_, results, log) in suite["runs"].items()}
+    out = args.out or HERE / ("index.html" if args.suite == "dev" else f"{args.suite}.html")
 
     env = dotenv_values(ROOT / ".env")
     host = env.get("LANGFUSE_HOST", "http://127.0.0.1:3000")
@@ -137,17 +139,18 @@ def main() -> None:
         parser.error("Укажите адрес Langfuse без авторизации и параметров")
     host = host.rstrip("/")
     if args.from_logs:
-        data = build(None)
+        data = build(args.suite)
     else:
         if not env.get("LANGFUSE_PUBLIC_KEY") or not env.get("LANGFUSE_SECRET_KEY"):
             parser.error("Настройте Langfuse в .env или укажите --from-logs")
         auth = (env["LANGFUSE_PUBLIC_KEY"], env["LANGFUSE_SECRET_KEY"])
         with httpx.Client(base_url=host, auth=auth, timeout=30, trust_env=False) as client:
-            data = build(client)
+            data = build(args.suite, client)
 
+    if not data["runs"]:
+        parser.error("Для нового набора нужны журнал в kt4/logs и сводка прогона в kt3/results")
     data["source"] = "Журналы" if args.from_logs else "Langfuse"
     data["suite"] = args.suite
-    data["runs"] = [[run, label] for run, (label, _, _) in suite["runs"].items()]
     data["project"] = f"{host}/project/" + env.get("LANGFUSE_PROJECT_ID", "kt4-diagnosis")
     data["agent"] = f"{host}/project/" + env.get("LANGFUSE_AGENT_PROJECT_ID", "kt4-agent")
     page = (HERE / "page.html").read_text(encoding="utf-8")

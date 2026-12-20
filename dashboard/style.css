@@ -185,6 +185,11 @@ body:has(dialog[open]) {overflow:hidden}
 }
 @media(max-width:880px) {
   nav {gap:16px}
+  .matrix,.matrix thead,.matrix tbody {display:block}
+  .matrix tr {display:grid;grid-template-columns:repeat(3,1fr)}
+  .matrix th:first-child {grid-column:1/-1;padding:10px 12px 4px;white-space:normal}
+  .matrix td:not(:first-child) {width:auto;padding:3px 4px 10px;white-space:normal;text-align:center;border:0;font-size:12px}
+  .matrix small {margin-left:4px}
   .journal .row {align-items:flex-start;flex-direction:column}
   .plots {display:block}
   .plot {border-right:0;border-bottom:1px solid var(--line)}

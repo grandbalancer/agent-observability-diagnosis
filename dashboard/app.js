@@ -8,7 +8,7 @@ const kinds = {retrieval:'Поиск', tool:'Инструмент', prompt:'Пр
 const labels = ['P50','P95','Максимум']
 const pageSize = 12
 let tab = 'overview', mode = 'service', source = data.runs[0][0]
-const suite = data.suite==='dev15' ? 'dev 1.5' : data.suite || 'dev'
+const suite = {dev15:'dev 1.5', defense:'«Новые запросы»'}[data.suite] || data.suite
 let runs, groups, filtered, page, threshold, maxTime
 let sortKey = 'duration_ms', descending = true
 
@@ -178,7 +178,7 @@ function showRun(id) {
   })
   const gold = data[source].gold[r.case_id]
   const expected = !gold ? 'Кейс вне M1' : miss(r)
-    ? `<span class="bad">В ${suite} ожидается ${diagnosis(...gold)}</span>` : `Шаг и вид сбоя совпали с разметкой ${suite}`
+    ? `<span class="bad">В наборе ${suite} ожидается ${diagnosis(...gold)}</span>` : `Шаг и вид сбоя совпали с разметкой ${suite}`
   const buttons = group.map(row =>
     `<button data-id="${row.analysis_id}" aria-pressed="${row===r}">Повтор ${row.repeat}<b>${time(row.duration_ms)}</b></button>`)
   dialog.innerHTML = `<div class="dialog-head row">
@@ -223,7 +223,8 @@ function compare() {
   })
   const metrics = Object.keys(sets[0].metrics).map(label =>
     line(label.replaceAll('\x60',''),sets.map(s => formatCell(s.metrics[label]))))
-  const ttft = source==='sol'||source==='fixed'?'Модель возвращает ответ целиком, без потока токенов.':'Модель отключена.'
+  const ttft = source==='replay' ? 'Ответы модели читаем из журнала.' :
+    data[source].model ? 'Модель возвращает ответ целиком, без потока токенов.' : 'Модель отключена.'
   $('#compare').innerHTML = `<div class="panel scroll"><table class="matrix">
       <thead>${line('Совпали шаг и вид сбоя (M1)',names)}</thead>
       <tbody>${quality.join('')}${line('Разброс между повторами',spread)}${line('Кейсы с ошибкой M1 хотя бы в одном повторе',misses)}</tbody>
@@ -275,7 +276,7 @@ function render() {
   groups = cases.map(id => runs.filter(r => r.case_id===id))
   threshold = quantile(runs.map(r => r.duration_ms),0.95)
   maxTime = Math.max(...runs.map(r => r.duration_ms))
-  document.title = $(`[data-tab="${tab}"]`).textContent
+  document.title = $(`[data-tab="${tab}"]`).textContent+' ('+suite+')'
   $('#notice').hidden = source!=='replay'
   $('#origin').textContent = `Выборка ${suite}. ` + (data.source==='Langfuse' && source!=='replay' ? 'Метрики из Langfuse, шаги из журналов.' : 'Метрики и шаги из журналов.')
   $('.modes').hidden = tab!=='overview'
