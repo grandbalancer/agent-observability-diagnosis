@@ -20,6 +20,15 @@ def strings(data):
             yield path, value
 
 
+def output_data(value):
+    if not isinstance(value, str):
+        return value
+    try:
+        return json.loads(value)
+    except (ValueError, RecursionError):
+        return None
+
+
 def references(trace, profile, indices, proposal):
     if not profile.reference_steps:
         return []
@@ -31,21 +40,17 @@ def references(trace, profile, indices, proposal):
         if step["name"] not in profile.reference_steps or step["error"]:
             continue
         raw = step["output"]
-        data = raw
-        if isinstance(raw, str):
-            try:
-                data = json.loads(raw)
-            except (ValueError, RecursionError):
-                continue
         base = original_path(profile, f"/steps/{i}/output", indices)
-        for path, value in strings(data):
+        for path, value in strings(output_data(raw)):
             if value not in terms:
                 continue
             if value in found:
                 found[value] = None
                 continue
-            fact = {"step": i + 1, "path": base + path, "quote": value, "sha256": digest(value)}
+            fact = {"step": i + 1, "quote": value}
             if isinstance(raw, str):
                 fact.update(path=base, pointer=path, sha256=digest(raw))
+            else:
+                fact.update(path=base + path, sha256=digest(value))
             found[value] = fact
     return [fact for fact in found.values() if fact]

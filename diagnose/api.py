@@ -10,7 +10,7 @@ from typing import Literal
 from uuid import UUID, uuid4
 
 import uvicorn
-from fastapi import FastAPI, HTTPException
+from fastapi import FastAPI, HTTPException, Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import FileResponse, JSONResponse
 from pydantic import BaseModel, Field, StrictBool, model_validator
@@ -52,6 +52,18 @@ class AnalysisStatus(BaseModel):
     error: str | None = None
 
 
+async def invalid_request(request: Request, error: RequestValidationError):
+    # Стандартный ответ валидации может содержать весь присланный трейс.
+    message = "Нужны project и один из trace_id или trace. Допустимы complaint и логическое поле failed_check."
+    if request.url.path == "/profiles/check":
+        problem = error.errors()[0]
+        field = ".".join(map(str, problem["loc"][1:]))
+        message = f"Проверьте поле {field}" if field else "Нужны профиль и примеры трейсов"
+        if problem["type"] == "value_error" and field.startswith("profile"):
+            message = str(problem["ctx"]["error"])
+    return JSONResponse({"detail": message}, status_code=422)
+
+
 def create_app(projects: dict[str, Project], out: Path, workers: int = 2) -> FastAPI:
     out.mkdir(parents=True, exist_ok=True)
     pool = ThreadPoolExecutor(max_workers=workers)
@@ -62,20 +74,7 @@ def create_app(projects: dict[str, Project], out: Path, workers: int = 2) -> Fas
         with pool:
             yield
 
-    app = FastAPI(lifespan=lifespan)
-
-    @app.exception_handler(RequestValidationError)
-    async def invalid_request(request, error):
-        # Стандартный ответ валидации может содержать весь присланный трейс.
-        if request.url.path == "/profiles/check":
-            problem = error.errors()[0]
-            field = ".".join(map(str, problem["loc"][1:]))
-            message = f"Проверьте поле {field}" if field else "Нужны профиль и примеры трейсов"
-            if problem["type"] == "value_error" and field.startswith("profile"):
-                message = str(problem["ctx"]["error"])
-            return JSONResponse({"detail": message}, status_code=422)
-        message = "Нужны project и один из trace_id или trace. Допустимы complaint и логическое поле failed_check."
-        return JSONResponse({"detail": message}, status_code=422)
+    app = FastAPI(lifespan=lifespan, exception_handlers={RequestValidationError: invalid_request})
 
     def execute(analysis_id, project, body):
         folder = out / str(analysis_id)

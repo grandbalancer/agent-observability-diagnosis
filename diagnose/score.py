@@ -7,7 +7,7 @@ from pathlib import Path
 from .common import jsonl
 
 
-def indexed(rows):
+def index_by_trace(rows):
     result = {}
     for row in rows:
         key = row["trace_id"]
@@ -30,36 +30,40 @@ def signals(failed, passed, alerts):
     }
 
 
+def validate_pair(label, row):
+    if type(label["failed"]) is not bool:
+        raise ValueError("В failed укажите true или false")
+    for step in [label.get("root_step"), row["root_step"]]:
+        if step is not None and (type(step) is not int or step < 1):
+            raise ValueError("Номера шагов начинаются с единицы")
+    if row["status"] not in {"probable", "confirmed", "unresolved"}:
+        raise ValueError("Неизвестный статус диагноза")
+    if (row["root_step"] is None) != (row["status"] == "unresolved"):
+        raise ValueError("Статус диагноза не соответствует выбранному шагу")
+    category = label.get("failure_type")
+    if category is not None and (not isinstance(category, str) or not category.strip()):
+        raise ValueError("В failure_type укажите код сбоя")
+    if not label["failed"] and (label.get("root_step") or category):
+        raise ValueError("Успешному запуску приписали причину сбоя")
+
+
 def score(labels, predictions):
-    expected, actual = indexed(labels), indexed(predictions)
+    expected, actual = index_by_trace(labels), index_by_trace(predictions)
     if not expected or expected.keys() != actual.keys():
         raise ValueError("Нужна разметка и прогноз для одних и тех же запусков")
     failed, alerts = set(), set()
     steps, categories = [], []
     for key, label in expected.items():
         row = actual[key]
-        if type(label["failed"]) is not bool:
-            raise ValueError("В failed укажите true или false")
+        validate_pair(label, row)
         if label["failed"]:
             failed.add(key)
-        for item in [label, row]:
-            step = item.get("root_step")
-            if step is not None and (type(step) is not int or step < 1):
-                raise ValueError("Номера шагов начинаются с единицы")
-        if row["status"] not in {"probable", "confirmed", "unresolved"}:
-            raise ValueError("Неизвестный статус диагноза")
-        if (row["root_step"] is None) != (row["status"] == "unresolved"):
-            raise ValueError("Статус диагноза не соответствует выбранному шагу")
         if row["root_step"] is not None:
             alerts.add(key)
         if label.get("root_step") is not None:
             steps.append(row["root_step"] == label["root_step"])
         if label.get("failure_type") is not None:
-            if not isinstance(label["failure_type"], str) or not label["failure_type"].strip():
-                raise ValueError("В failure_type укажите код сбоя")
             categories.append(row["failure_type"] == label["failure_type"])
-        if not label["failed"] and (label.get("root_step") or label.get("failure_type")):
-            raise ValueError("Успешному запуску приписали причину сбоя")
     passed = expected.keys() - failed
     result = {"failed": len(failed), "passed": len(passed), **signals(failed, passed, alerts)}
     for name, matches in [("step", steps), ("category", categories)]:
