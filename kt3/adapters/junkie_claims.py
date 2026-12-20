@@ -2,9 +2,22 @@
 from ..common import bounded_history
 from ..corpus import matches
 from ..evidence import lookup, verify_citation
-from .junkie_reference import (eligible_documents, explicit_order, literal_search, named_document,
-                               required_results, stated_filters)
-
+from .junkie_documents import (
+    content_candidate,
+    excluded_copy,
+    lost_terms,
+    result_ids,
+    unmatched_excerpt,
+    valid_doc_ids,
+)
+from .junkie_reference import (
+    eligible_documents,
+    explicit_order,
+    literal_search,
+    named_document,
+    required_results,
+    stated_filters,
+)
 
 # Поля, которые должны быть доступны для независимой проверки причины.
 SEARCH_PROOF = ("parse_query", "parse_query.input", "parse_query.output", "search_documents.input",
@@ -12,10 +25,16 @@ SEARCH_PROOF = ("parse_query", "parse_query.input", "parse_query.output", "searc
 TARGET_PROOF = (*SEARCH_PROOF, "request.complaint", "source:{doc}", "trace.metadata.user_id",
                 "session.query", "trace.metadata.now")
 PROOFS = {
+    "foreign_excerpt": ("search_documents", "search_documents.output.results", "source:{doc}", "trace.metadata.user_id"),
+    "unexpected_duplicate": ("search_documents.rank", "source:{doc}", "index:{doc}",
+                             "search_documents.rank.output.doc_ids", "trace.metadata.user_id", "session.query"),
+    "content_not_found": ("search_documents.rank", "source:{doc}", "search_documents.input.filters",
+                          "search_documents.rank.output.doc_ids", "session.query", "trace.metadata.user_id"),
     "changed_prompt_query": ("build_parse_prompt", "session.query", "build_parse_prompt.output.query"),
     "changed_source": ("search_documents", "search_documents.output.results", "source:{doc}", "trace.metadata.user_id"),
     "unrequested_filter": SEARCH_PROOF,
     "extra_search_words": SEARCH_PROOF,
+    "lost_search_terms": (*SEARCH_PROOF, "source:{doc}", "trace.metadata.user_id"),
     "target_filtered_out": TARGET_PROOF,
     "target_missing_after_rewrite": TARGET_PROOF,
     "lost_time_or_history": ("build_parse_prompt", "build_parse_prompt.output", "trace.metadata.now", "session.context"),
@@ -66,6 +85,17 @@ def make_claims(step, reason, evidence, expected=None):
 def holds(claim, values, artifact):
     reason = claim["predicate"]
     a, *rest = values
+    if reason == "foreign_excerpt":
+        document, owner = rest
+        return document["owner_id"] == owner and any(
+            row["doc_id"] == claim["document"] and unmatched_excerpt(document, row) for row in a)
+    if reason == "unexpected_duplicate":
+        indexed, ranked, owner, _ = rest
+        return a["owner_id"] == owner and claim["document"] not in ranked and excluded_copy(a, indexed)
+    if reason == "content_not_found":
+        filters, ranked, _, owner = rest
+        docs = eligible_documents(artifact["trace"], artifact["source_manifest"], filters)
+        return not ranked and a["owner_id"] == owner and content_candidate(artifact["trace"], docs) == claim["document"]
     if reason == "changed_prompt_query":
         return a != rest[0]
     if reason == "changed_source":
@@ -73,14 +103,19 @@ def holds(claim, values, artifact):
         return document["owner_id"] == owner and any(
             row["doc_id"] == claim["document"] and row["source"] and row["source"] != document["path"]
             for row in a)
-    if reason in {"unrequested_filter", "target_filtered_out", "extra_search_words", "target_missing_after_rewrite"}:
+    if reason in {"unrequested_filter", "target_filtered_out", "extra_search_words", "target_missing_after_rewrite",
+                  "lost_search_terms"}:
         parsed, arguments, output = rest[:3]
         if (output["status"] != "ok" or not isinstance(output["results"], list)
                 or arguments["filters"] != parsed["filters"]
                 or arguments["query"] != parsed["search_text"]):
             return False
         results = output["results"]
-        candidate = literal_search(a, parsed)
+        if reason == "lost_search_terms":
+            document, owner = rest[3:]
+            return (document["owner_id"] == owner
+                    and lost_terms(a, parsed, results, artifact["source_manifest"]) == claim["document"])
+        candidate = literal_search(a, parsed, artifact["source_manifest"])
         if reason == "extra_search_words":
             return not results and candidate["search_text"] != parsed["search_text"]
         changed_filter = candidate["filters"] != parsed["filters"]
@@ -122,7 +157,7 @@ def holds(claim, values, artifact):
     if reason in {"rank_error", "tool_error"}:
         return a == "ERROR"
     if reason == "invalid_tool_results":
-        return not isinstance(a, list) or len(a) > 5 or any(not row.get("source") for row in a)
+        return not valid_doc_ids(a) or len(a) > 5 or any(not row.get("source") for row in a)
     if reason == "duplicate_tool_results":
         return len({row["doc_id"] for row in a}) < len(a)
     if reason == "overflow_mismatch":
@@ -165,8 +200,8 @@ def holds(claim, values, artifact):
     data = (a.get("prompt") or {}).get("data", {})
     answer = rest[0]
     if reason == "unexpected_ids_or_overflow":
-        supplied_ids = {row["doc_id"] for row in data.get("results", [])}
-        return any(row["doc_id"] not in supplied_ids for row in answer["results"]) or bool(
+        supplied_ids = set(result_ids(data.get("results")))
+        return any(doc_id not in supplied_ids for doc_id in result_ids(answer["results"])) or bool(
             data.get("has_more") and not answer["has_more"])
     if reason == "answer_inconsistent_with_prompt":
         return a["action"] == "search" and (
@@ -179,8 +214,15 @@ def document_evidence(artifact, doc):
     source = artifact["source_manifest"] or {}
     snapshot = artifact["index_snapshot"]
     rank = artifact["trace"]["spans"].get("search_documents.rank", {}).get("output")
-    return {"source": doc in source, "index": doc in snapshot if snapshot is not None else None,
-            "rank": doc in rank["doc_ids"] if rank and "doc_ids" in rank else None}
+    evidence = {"source": doc in source, "index": doc in snapshot if snapshot is not None else None,
+                "rank": doc in rank["doc_ids"] if rank and "doc_ids" in rank else None}
+    record = source.get(doc, {})
+    if record.get("excerpt") or record.get("query_hits"):
+        evidence.update({key: record[key] for key in ("sha256", "excerpt", "query_hits", "similar") if key in record})
+        indexed = (snapshot or {}).get(doc, {})
+        if indexed.get("duplicate_of"):
+            evidence["duplicate_of"] = indexed["duplicate_of"]
+    return evidence
 
 
 def supported(report, artifact):

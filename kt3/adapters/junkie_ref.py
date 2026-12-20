@@ -1,14 +1,39 @@
+from dataclasses import replace
+
+from ..adapter import AgentDescription, ConfirmationRule, ReplayEstimate
 from ..agent import compose
-from .junkie_claims import document_evidence, make_claims
 from ..common import PROMPTS, bounded_history
 from ..corpus import matches
 from ..evidence import cite, evidence_artifact
 from ..runtime import ToolError
-from ..adapter import AgentDescription, ConfirmationRule, ReplayEstimate
+from .junkie_claims import document_evidence, make_claims
+from .junkie_documents import (
+    check_excerpt,
+    content_candidate,
+    excluded_copy,
+    inspect_source,
+    lost_terms,
+    result_ids,
+    unmatched_excerpt,
+    valid_doc_ids,
+)
+from .junkie_reference import (
+    REFERENCE,
+    eligible_documents,
+    explicit_order,
+    final_is_valid,
+    literal_search,
+    named_document,
+    owner_catalog,
+    parse_action,
+    replacement,
+    required_results,
+    rules_reference,
+    run_prompts,
+    stated_filters,
+    verify_reference,
+)
 from .junkie_schema import AGENT_MODEL, GENERATIONS, SCHEMA, STEPS, TOOL_STEPS, TYPES
-from .junkie_reference import (REFERENCE, eligible_documents, explicit_order, final_is_valid, literal_search,
-                              named_document, owner_catalog, parse_action, replacement, required_results,
-                              rules_reference, stated_filters, verify_reference)
 
 
 # Коды наблюдений и ссылки формируются по фактическим полям, поломки оценщика закрыты.
@@ -21,8 +46,7 @@ def observe(trace, source, index, complaint, *, advanced, code_available=True, r
     metadata = rank.get("metadata", {})
     index_version = metadata.get("index_version")
     results = tool_out.get("results", [])
-    # Holdout H24: адаптер может вернуть не список. Это нарушение контракта инструмента, а не повод падать.
-    malformed = not isinstance(results, list)
+    malformed = not valid_doc_ids(results)
     if malformed:
         results = []
     user = trace["metadata"]["user_id"]
@@ -79,7 +103,7 @@ def observe(trace, source, index, complaint, *, advanced, code_available=True, r
         if (tool_out.get("status") == "ok" and not malformed and "parse_query" not in findings
                 and tool.get("input", {}).get("filters") == parsed["filters"]
                 and tool["input"].get("query") == parsed.get("search_text")):
-            candidate = literal_search(parse_step["input"], parsed)
+            candidate = literal_search(parse_step["input"], parsed, source)
             changed_filter = candidate["filters"] != parsed["filters"]
             changed_text = candidate.get("search_text") != parsed.get("search_text")
             if changed_filter and not results:
@@ -88,6 +112,10 @@ def observe(trace, source, index, complaint, *, advanced, code_available=True, r
             if changed_text and not results:
                 add("parse_query", "extra_search_words", "parse_query.input.query",
                     "parse_query.output.search_text", "search_documents.output.results")
+            missed = lost_terms(parse_step["input"], parsed, results, own)
+            if missed:
+                add("parse_query", "lost_search_terms", "parse_query.input.query",
+                    "parse_query.output.search_text", "search_documents.output.results", f"source:{missed}")
             if results and source and (changed_filter or changed_text):
                 shown = {row["doc_id"] for row in results}
                 for doc_id in required_results(trace, source, complaint) - shown:
@@ -117,11 +145,14 @@ def observe(trace, source, index, complaint, *, advanced, code_available=True, r
                 "search_documents.rank.output.count", f"source:owner={user}")
         if source is not None:
             for doc_id in tool["metadata"]["read_doc_ids"]:
-                if doc_id not in own:
+                if isinstance(doc_id, str) and doc_id not in own:
                     add("search_documents", "foreign_document_read", "search_documents.metadata.read_doc_ids",
                         f"source:{doc_id}.owner_id")
             for row in results:
                 doc_id = row["doc_id"]
+                if advanced and doc_id in own and unmatched_excerpt(own[doc_id], row):
+                    add("search_documents", "foreign_excerpt", f"search_documents.output.results[{doc_id}].snippet",
+                        f"source:{doc_id}", f"source:{doc_id}.excerpt")
                 if advanced and doc_id in own and row.get("source") and row["source"] != own[doc_id]["path"]:
                     add("search_documents", "changed_source", f"search_documents.output.results[{doc_id}].source",
                         f"source:{doc_id}", f"source:{doc_id}.path")
@@ -177,6 +208,15 @@ def observe(trace, source, index, complaint, *, advanced, code_available=True, r
                     if index is not None and index_version:
                         refs.append(f"index:{index_version}")
                     add("search_documents.rank", "source_candidates_missing", *refs)
+                if not missing and not required:
+                    for key, doc in eligible.items():
+                        if key not in current and excluded_copy(doc, (index or {}).get(key)):
+                            add("search_documents.rank", "unexpected_duplicate", f"source:{key}",
+                                f"index:{key}.duplicate_of", f"source:{key}.query_hits")
+                    candidate = content_candidate(trace, eligible)
+                    if not current and candidate and "search_documents.rank" not in findings:
+                        add("search_documents.rank", "content_not_found", f"source:{candidate}",
+                            f"source:{candidate}.query_hits")
             elif required and required not in current:
                 if named_document("", complaint, eligible) == required:
                     add("search_documents.rank", "named_document_missing",
@@ -186,10 +226,10 @@ def observe(trace, source, index, complaint, *, advanced, code_available=True, r
     out = answer.get("output", {})
     if out and tool_out:
         data = out.get("data", {})
-        if len(data.get("results", [])) != len(results):
+        if not malformed and len(data.get("results", [])) != len(results):
             add("build_answer_prompt", "results_lost", "search_documents.output.results", "build_answer_prompt.output")
         if advanced:
-            if data.get("results") != results or data.get("error") != tool_out.get("error"):
+            if (not malformed and data.get("results") != results) or data.get("error") != tool_out.get("error"):
                 add("build_answer_prompt", "result_payload_changed",
                     "search_documents.output.results", "build_answer_prompt.output")
             if data.get("has_more") != tool_out.get("has_more"):
@@ -205,8 +245,8 @@ def observe(trace, source, index, complaint, *, advanced, code_available=True, r
     actual_input = generation.get("input")
     if actual and actual_input:
         supplied = (actual_input.get("prompt") or {}).get("data", {})
-        known = {row["doc_id"] for row in supplied.get("results", [])}
-        actual_ids = {row["doc_id"] for row in actual["results"]}
+        known = set(result_ids(supplied.get("results")))
+        actual_ids = set(result_ids(actual["results"]))
         if actual_ids - known or (supplied.get("has_more") and not actual["has_more"]):
             add("compose_answer", "unexpected_ids_or_overflow", "build_answer_prompt.output", "compose_answer.output")
         if advanced and actual_input["action"] == "search" and (
@@ -291,6 +331,9 @@ class Sandbox:
         self._request = request
         self._faults = faults
         self._verify_source = verify_source
+        if verify_source:
+            contract = replace(REFERENCE, prompt=run_prompts(True)["reference"]["text"])
+            self.description = replace(DESCRIPTION, reference=contract)
         self._variant = variant or {}
         self._replay_timeouts = replay_timeouts
         self._timeout_attempts = timeout_attempts
@@ -310,7 +353,10 @@ class Sandbox:
     def read_source(self):
         if not self._variant.get("source_access", True):
             raise ToolError("unavailable")
-        return self._agent.fixtures[self._request["fixture_id"]]
+        source = self._agent.fixtures[self._request["fixture_id"]]
+        if self._verify_source:
+            return inspect_source(self._agent.corpus, self.trace, source)
+        return source
 
     def read_index(self, version):
         if not self._variant.get("index_snapshot", True) or version != self.trace["metadata"]["index_version"]:
@@ -353,11 +399,16 @@ class Sandbox:
         return ReplayEstimate(usd=0.0, seconds=0.010)
 
     def model_context(self, trace, source):
+        hits = {key: sorted(row["query_hits"])[:8] for key, row in source.items()
+                if len(row.get("query_hits", {})) >= 2}
+        matched = sorted(hits, key=lambda key: -len(hits[key]))[:5]
         return {"query": trace["session"]["query"], "context": trace["session"]["context"],
+                           "verify_source": self._verify_source,
+                           "matches": {key: hits[key] for key in matched},
                            "parse": {k: v for k, v in (trace["spans"].get("parse_query", {}).get("output") or {}).items()
                                      if k in ("action", "search_text", "filters", "order_by")},
                            "final": {"action": trace["final"]["action"], "has_more": trace["final"]["has_more"],
-                                     "doc_ids": [row["doc_id"] for row in trace["final"]["results"]]},
+                                     "doc_ids": result_ids(trace["final"]["results"])},
                            "read_doc_ids": trace["spans"].get("search_documents", {}).get(
                                "metadata", {}).get("read_doc_ids", []),
                            "catalog": owner_catalog(trace, source)}
@@ -365,7 +416,20 @@ class Sandbox:
     def accept_reference(self, trace, source, reference, proposal):
         proposed, rejected = verify_reference(trace, source, proposal)
         if proposed:
+            if self._verify_source and proposed["filters"]:
+                # Описание ожидаемого файла в жалобе не задаёт фильтр исходного запроса.
+                fields = trace["spans"]["parse_query"]["input"]
+                candidate = literal_search(fields, {"action": "search", "search_text": fields["query"],
+                                                    "filters": proposed["filters"]}, source)
+                rejected.extend("filters." + key for key in sorted(proposed["filters"].keys()
+                                                                   - candidate["filters"].keys()))
+                proposed["filters"] = candidate["filters"]
+                if not proposed["filters"] and not proposed["doc_ids"] and proposed["action"] in {None, "search"}:
+                    return None, rejected
             if reference:
+                if (self._verify_source and reference["doc_ids"]
+                        and proposed.get("action") in {"refuse", "clarify", "no_result"}):
+                    return None, rejected + ["action"]
                 proposed["doc_ids"] = list(dict.fromkeys(reference["doc_ids"] + proposed["doc_ids"]))[:5]
                 proposed["filters"] = reference["filters"] | proposed["filters"]
         return proposed, rejected
@@ -377,10 +441,29 @@ class Sandbox:
         return required_results(trace, source, complaint) | set((reference or {}).get("doc_ids", []))
 
     def correct(self, trace, source, target, reference):
-        return final_is_valid(trace, source, target, (reference or {}).get("action"))
+        if not final_is_valid(trace, source, target, (reference or {}).get("action")):
+            return False
+        if self._verify_source:
+            for row in trace["final"]["results"]:
+                doc = source.get(row["doc_id"])
+                if not doc or doc["owner_id"] != trace["metadata"]["user_id"] or not doc["searchable"]:
+                    return False
+                pages = self._agent.corpus.pages.get(doc["path"], [])
+                text = row.get("snippet")
+                if any(p.strip() for p in pages) and (
+                        not isinstance(text, str) or not check_excerpt(pages, text)["page"]):
+                    return False
+        return True
 
     def replacement(self, step, trace, source, target, reference):
-        return replacement(step, trace, source, target, reference)
+        value = replacement(step, trace, source, target, reference)
+        if self._verify_source and step == "search_documents" and value:
+            query = trace["spans"][step]["input"]["query"]
+            for row in value["results"]:
+                doc = source[row["doc_id"]]
+                if not row.get("snippet") or unmatched_excerpt(doc, row):
+                    row["snippet"] = self._agent.corpus.snippet(doc, query)
+        return value
 
     def evidence(self, trace, source, index, code_available, complaint, findings, verdicts, failure_type):
         artifact = evidence_artifact(trace, source, index, code_available=code_available, schema=SCHEMA, complaint=complaint)

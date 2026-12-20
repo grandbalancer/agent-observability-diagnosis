@@ -7,14 +7,17 @@ from .adapters.junkie_schema import STEPS, TYPES
 from .common import json_bytes, sha256
 from .evidence import verify_citation
 
-
 OBSERVATIONS = {
+    "foreign_excerpt": "Фрагмент выдачи не встретился ни на одной странице указанного документа",
+    "content_not_found": "В тексте документа нашлись слова запроса, но ранжирование вернуло пустой список",
+    "unexpected_duplicate": "Индекс пометил подходящий по словам запроса файл как копию другого документа",
     "changed_prompt_query": "В промпт попал другой запрос пользователя",
     "changed_source": "Ссылка из выдачи не совпадает с путём этого документа в источнике",
     "unrequested_filter": "Выдача пуста. В разбор добавлен фильтр, которого нет в тексте запроса",
     "target_filtered_out": "Фильтр разбора исключил запрошенный документ",
     "target_missing_after_rewrite": "Модель расширила поисковую строку. Запрошенного документа в выдаче нет",
     "extra_search_words": "Выдача пуста. Модель добавила в поисковую строку слова, которых нет в запросе",
+    "lost_search_terms": "В поиск ушло одно новое слово. Вне выдачи есть файлы с редкими словами исходного запроса",
     "lost_time_or_history": "В блоке разбора пропущены время запроса или реплики сессии",
     "changed_context": "История в промпте расходится с историей сессии",
     "template_revision": "Версия или текст шаблона расходится с закреплённым шаблоном",
@@ -46,6 +49,7 @@ OBSERVATIONS = {
 
 REFERENCE_KINDS = {
     "named_document": "файл, названный в жалобе или выбранный по позиции из прошлой выдачи",
+    "source_match": "совпадение по названию и тексту одного файла",
     "explicit_constraints": "явные ограничения запроса",
     "model_reference": "предложение модели, принятое после проверки по источнику",
 }
@@ -234,6 +238,22 @@ def _valid_report(report, schema_version):
     return True
 
 
+def document_facts(doc, fact):
+    labels = {True: "есть", False: "нет", None: "не проверено"}
+    details = [f"`{doc}` в источнике {labels[fact['source']]}, в индексе {labels[fact['index']]}, "
+               f"в выдаче ранжирования {labels[fact['rank']]}"]
+    if fact.get("query_hits"):
+        terms = [fact.get("similar", {}).get(key, key) for key in fact["query_hits"]]
+        details.append("Слова после нормализации " + ", ".join(f"`{term}`" for term in terms[:8]))
+    if fact.get("duplicate_of"):
+        details.append(f"В индексе файл отмечен как копия `{fact['duplicate_of']}`")
+    if fact.get("excerpt"):
+        check = fact["excerpt"]
+        where = f"страница {check['page']}" if check["page"] else f"нет совпадений на {check['pages']} стр."
+        details.append(f"Фрагмент `{check['sha256'][:12]}`, {where}")
+    return details
+
+
 def render(report, artifact_link=None):
     status = {"confirmed": "подтверждено", "probable": "вероятно", "unresolved": "не определено"}
     verdicts = {"ok": "ok", "fail": "fail", "absent": "не выполнялся", "unverified": "не проверено"}
@@ -249,16 +269,13 @@ def render(report, artifact_link=None):
     ]
     reference = report.get("reference")
     if report["failure_type"] == "none":
-        lines += ["Сбой не найден: итог совпал с эталоном.", ""]
+        lines += ["Сбой не найден. Итог совпал с эталоном. Нужна проверка инженера.", ""]
     elif report["termination"] == "service_error":
-        lines += ["Разбор прервался ошибкой диагноста, шаги не проверены. Это отказ сервиса, а не вывод о трейсе.", ""]
+        lines += ["Диагност завершился с ошибкой. Шаги агента не проверены.", ""]
     elif report["termination"] == "no_consensus":
-        lines += ["Запуски разошлись, ни один диагноз не набрал большинства. Доказательства отдельных "
-                  "запусков в журнале повторов.", ""]
+        lines += ["В повторах нет большинства. Выводы каждого запуска есть в журнале.", ""]
     elif report["status"] == "unresolved" and not report["findings"] and not report["missing"]:
-        lines += ["Нарушений контракта по шагам не найдено, но полного эталона итога нет: жалоба не называет "
-                  "проверяемый документ, а модель не подключена или её предложение не прошло проверку. "
-                  "Вывод «сбой не найден» без эталона не делается.", ""]
+        lines += ["По шагам нарушений не видно. Для проверки итога нужен эталон.", ""]
     if reference:
         parts = [REFERENCE_KINDS.get(reference.get("kind"), reference.get("kind"))]
         if reference.get("action"):
@@ -267,21 +284,26 @@ def render(report, artifact_link=None):
             parts.append("документы " + ", ".join(f"`{d}`" for d in reference["doc_ids"]))
         if reference.get("filters"):
             parts.append(f"фильтры `{reference['filters']}`")
-        lines += ["Эталон итога — " + "; ".join(parts) + ".", ""]
+        lines += ["Для сверки использованы " + ", ".join(parts) + ".", ""]
         if reference.get("rejected"):
-            lines += ["Отклонено при проверке по источнику — " + ", ".join(f"`{r}`" for r in reference["rejected"]) + ".", ""]
+            lines += ["Источник не подтвердил " + ", ".join(f"`{r}`" for r in reference["rejected"]) + ".", ""]
     if report["secondary"]:
-        lines += ["Вторые причины — " + ", ".join(
+        lines += ["Дополнительные шаги с ошибкой " + ", ".join(
             f"`{item['step']}` ({item.get('necessity', 'unchecked')})" for item in report["secondary"]), ""]
     for problem in report.get("problems", []):
         if problem["error"].startswith("root_"):
             lines += [f"Необходимость подстановки корня не доказана (`{problem['error']}`).", ""]
     if report["missing"]:
-        lines += ["Недостающие данные — " + ", ".join(f"`{field}`" for field in report["missing"]), ""]
-    if report["status"] != "confirmed":
-        lines += [{
-            "baseline": "B0 выдаёт диагноз по чек-листу. Повторы и подстановка эталона доступны в системе."
-        }.get(report["mode"], "Для подтверждения требуются доступные данные и завершённые повторы по порогам К3."), ""]
+        lines += ["Не хватает " + ", ".join(f"`{field}`" for field in report["missing"]), ""]
+    if report["status"] == "probable" and report["root_step"]:
+        if reference and reference.get("basis") == "model":
+            lines += ["Эталон предложила модель. Инженеру нужно сверить его с запросом.", ""]
+        elif report["mode"] != "service":
+            lines += ["В этом режиме подстановки не выполняются.", ""]
+        elif not report["replay"]:
+            lines += ["Влияние на ответ не проверено. Нужен воспроизводимый пример замены.", ""]
+        else:
+            lines += ["Повтор не подтвердил причину по всем условиям.", ""]
     lines += ["| Шаг | Вердикт | Наблюдение и доказательство |", "| --- | --- | --- |"]
     findings = {item["step"]: item for item in report["findings"]}
     for step in report["step_verdicts"]:
@@ -290,59 +312,53 @@ def render(report, artifact_link=None):
         refs = [ref for ref in refs if ref in report["evidence"]]
         reasons = [OBSERVATIONS.get(code, code) for code in finding.get("reasons", [])]
         witnesses = sorted({c["document"] for c in finding.get("claims", []) if c["document"]})
-        labels = {True: "есть", False: "нет", None: "нет данных"}
         for doc in witnesses:
             fact = next(c["document_evidence"] for c in finding["claims"] if c["document"] == doc)
-            reasons.append(f"{doc} (источник: {labels[fact['source']]}, снимок: {labels[fact['index']]}, "
-                           f"выдача ранжирования: {labels[fact['rank']]})")
-        if report["step_verdicts"][step] == "ok":
-            reasons.append("Наблюдаемый выход прошёл применимые проверки контракта этого шага")
+            reasons.extend(document_facts(doc, fact))
         explanation = ". ".join(reasons + [", ".join(f"`{ref}`" for ref in refs) if refs else ""])
         explanation = explanation.strip(". ")
-        lines.append(f"| `{step}` | {verdicts[report['step_verdicts'][step]]} | {explanation or '—'} |")
-    lines += ["", "## Повторы", "",
-        f"Попытки запуска агента — {report['replay_count']}.",
-              ""]
+        lines.append(f"| `{step}` | {verdicts[report['step_verdicts'][step]]} | {explanation or 'Нет данных'} |")
+    lines += ["", "## Повторы", ""]
     if report.get("replay_plan"):
         plan, actual = report["replay_plan"], report["replay_actual"]
-        lines += [f"План — до {plan['attempts']} попыток, {plan['seconds']:.3f} с, {plan['usd']:.5f} USD. "
-                  f"Факт — {actual['attempts']} попыток, {actual['seconds']:.3f} с, {actual['usd']:.5f} USD.", ""]
-        if "retry_reserve" in plan:
-            lines.append(f"Основной план — {plan['nominal_attempts']}, резерв на ретраи — {plan['retry_reserve']}.")
+        lines += [f"Попыток {actual['attempts']} из {plan['attempts']}, {actual['seconds']:.3f} с, "
+                  f"{actual['usd']:.5f} USD.", ""]
         if plan["deferred_candidates"]:
-            lines.append("Отложены по бюджету: " + ", ".join(plan["deferred_candidates"]) + ".")
+            lines.append("Бюджета не хватило на " + ", ".join(plan["deferred_candidates"]) + ".")
+    else:
+        lines += [f"Запусков агента {report['replay_count']}.", ""]
     if report["replay"]:
         lines += ["| Подстановка | Повторов | Неверный корень | Неверный итог до | Неверный итог после |",
                   "| --- | ---: | ---: | ---: | ---: |"]
         for run in report["replay"]:
-            after = f"{run['wrong_after']}/{run['completed']}" if "completed" in run else "—"
+            after = f"{run['wrong_after']}/{run['completed']}" if "completed" in run else "нет данных"
             lines.append(f"| {', '.join(run['steps']) or 'чистый контроль'} | {run['n']} | "
                          f"{run['root_failures']} | {run['wrong_before']} | {after} |")
         for check in report["replay"][-1].get("necessity_checks", []):
             outcome = (f"неверных итогов {check['wrong']}/{check['completed']}"
                        if check["completed"] else "нет завершённых повторов")
             reason = f" ({check['reason']})" if check.get("reason") else ""
-            lines.append(f"- Без `{check['step']}` {outcome}, необходимость подстановки — "
+            lines.append(f"- Без `{check['step']}` {outcome}, статус подстановки "
                          f"`{check['necessity']}`{reason}.")
         applied = [test for test in report["replay"] if test["completed"]]
         if applied:
             last = applied[-1]["overrides"]
             for step, value in last.items():
                 if step == "search_documents.rank":
-                    lines.append(f"\nЭталон ранжирования по источнику и фильтрам: `{value['doc_ids']}` (count={value['count']}).")
+                    lines.append(f"\nВ ранжирование подставили `{value['doc_ids']}` (count={value['count']}).")
                 elif step == "parse_query":
-                    lines.append(f"\nЭталон разбора по явным ограничениям запроса: `{value['filters']}`, порядок `{value['order_by']}`.")
-            lines += ["", f"Точные подстановки — в журнале, analysis_id `{report['analysis_id']}`, поле `replay[].overrides`."]
+                    lines.append(f"\nПодставили фильтры `{value['filters']}`, порядок `{value['order_by']}`.")
+            lines += ["", "Состав подстановок есть в журнале в поле `replay[].overrides`."]
     lines += ["", "## Ссылки на доказательства", ""]
     if artifact_link:
         lines += [f"[Сохранённые значения]({artifact_link})", ""]
     for item in report["citations"]:
         if item["pointer"] is None:
-            lines.append(f"- `{item['ref']}` — ссылка не разрешилась.")
+            lines.append(f"- Значение `{item['ref']}` недоступно.")
         else:
-            lines.append(f"- `{item['ref']}` — `{item['pointer']}` (SHA-256 `{item['value_sha256']}`)")
+            lines.append(f"- `{item['ref']}` из `{item['pointer']}` (SHA-256 `{item['value_sha256']}`)")
     if not report["citations"]:
-        lines.append("—")
+        lines.append("Нет доступных значений.")
     return "\n".join(lines) + "\n"
 
 

@@ -6,9 +6,10 @@ from datetime import date, timedelta
 from pydantic import BaseModel, Field
 
 from ..adapter import ReferenceContract
-from .junkie_schema import SCHEMA
-from ..common import PROMPTS, bounded_history, filename
+from ..common import PROMPTS, bounded_history, filename, prompt
 from ..corpus import matches, words
+from .junkie_documents import title_and_text, valid_doc_ids
+from .junkie_schema import SCHEMA
 
 
 def named_document(query, complaint, eligible):
@@ -77,7 +78,7 @@ def trim_expansion(text, tokens):
     return original if all(w in order for w in re.findall(r"\w+", original.casefold())) else text
 
 
-def literal_search(fields, parsed):
+def literal_search(fields, parsed, source=None):
     """Вариант разбора для повтора по словам пользователя."""
     text = parsed.get("search_text")
     if (parsed.get("action") != "search" or fields.get("context") or parsed.get("selected_ids")
@@ -91,6 +92,11 @@ def literal_search(fields, parsed):
         del filters["format"]
     if parsed["filters"].get("source_type") in ("file", "url") and not re.search(r"\b(ссылк|файл|url|link|file)", query):
         del filters["source_type"]
+    if source and any(doc.get("query_hits") for doc in source.values()):
+        hints = {"seminar": r"\b(семинар|seminar)", "application_form": r"\b(бланк|заявлен|форм|form|application)"}
+        hint = hints.get(filters.get("doc_type"))
+        if hint and not re.search(hint, query):
+            del filters["doc_type"]
     return parsed | {"filters": filters, "search_text": trim_expansion(text, tokens)}
 
 
@@ -117,7 +123,7 @@ def required_results(trace, source, complaint):
     filters = tool.get("filters", {})
     parse = trace["spans"].get("parse_query", {})
     if parse.get("input") and parse.get("output") and filters == parse["output"].get("filters"):
-        filters = literal_search(parse["input"], parse["output"])["filters"]
+        filters = literal_search(parse["input"], parse["output"], source)["filters"]
     eligible = eligible_documents(trace, source, filters | stated_filters(query, trace["metadata"].get("now")))
     named = named_document(query, complaint, eligible)
     if named:
@@ -136,6 +142,8 @@ def final_is_valid(trace, source, required, expected_action=None):
     spans = trace["spans"]
     final = trace["final"]
     results = final["results"]
+    if not valid_doc_ids(results):
+        return False
     doc_ids = [row["doc_id"] for row in results]
     parsed = spans.get("parse_query", {}).get("output", {})
     if final.get("error") or final.get("text") or not required.issubset(doc_ids):
@@ -164,6 +172,10 @@ def final_is_valid(trace, source, required, expected_action=None):
 
 def replacement(step, trace, source, required, reference=None):
     reference = reference or {}
+    if reference.get("kind") == "source_match":
+        # Совпадение слов можно проверить в выдаче. Подставлять сам найденный ID нельзя.
+        required = required.difference(reference["doc_ids"])
+        reference = {}
     spans = trace["spans"]
     span = spans.get(step, {})
     original = span.get("output")
@@ -179,7 +191,7 @@ def replacement(step, trace, source, required, reference=None):
         query = span["input"]["query"]
         requested = {k: v for k, v in stated_filters(query, span["input"].get("now")).items() if k in schema}
         requested |= {k: v for k, v in reference.get("filters", {}).items() if k in schema}
-        value = literal_search(span["input"], original)
+        value = literal_search(span["input"], original, source)
         value = value | {"filters": value["filters"] | requested,
                          "order_by": explicit_order(query) or original["order_by"]}
         expected = parse_action(reference.get("action"))
@@ -192,8 +204,8 @@ def replacement(step, trace, source, required, reference=None):
         arguments = tool.get("input", {})
         eligible = eligible_documents(trace, source, arguments.get("filters", {}))
         rows = tool.get("output", {}).get("results", [])
-        existing = {row["doc_id"]: row for row in rows} if isinstance(rows, list) else {}
-        candidates = [doc_id for doc_id in ranked.get("doc_ids", []) if doc_id in eligible]
+        existing = {row["doc_id"]: row for row in rows} if valid_doc_ids(rows) else {}
+        candidates = [doc_id for doc_id in ranked.get("doc_ids", []) if isinstance(doc_id, str) and doc_id in eligible]
         required_eligible = sorted(required & eligible.keys())
         if not arguments.get("query") and not arguments.get("selected_ids"):
             order = arguments.get("order_by")
@@ -248,6 +260,10 @@ def rules_reference(trace, source, complaint):
     if required:
         return {"basis": "rules", "kind": "named_document", "action": None,
                 "doc_ids": sorted(required), "filters": constraints, "order_by": order}
+    candidate = title_and_text(trace, eligible_documents(trace, source, constraints))
+    if candidate:
+        return {"basis": "rules", "kind": "source_match", "action": None,
+                "doc_ids": [candidate], "filters": constraints, "order_by": order}
     if constraints or order:
         return {"basis": "rules", "kind": "explicit_constraints", "action": None,
                 "doc_ids": [], "filters": constraints, "order_by": order}
@@ -335,9 +351,22 @@ def reference_payload(context, complaint, config):
         payload["query_truncated"] = True
     if config.get("include_complaint", False):
         payload["complaint"] = complaint[:1000]
+    if context.get("verify_source"):
+        # Независимый эталон не должен копировать уже принятые решения агента.
+        del payload["parse"], payload["final"]
+        payload["archive_policy"] = {
+            "refuse": "Просьба о действии или актуальных сведениях за пределами личного архива.",
+            "clarify": "Без уточнения непонятно, какой именно файл открыть.",
+            "no_result": "Ищут файл в архиве и нет подходящего по названию или содержанию.",
+            "search": "Есть подходящий файл. Допустимы опечатки в имени. Укажи только необходимые ID.",
+        }
     if config.get("include_source_catalog", False):
         payload["catalog"] = {"columns": ["doc_id", "filename", "format", "source_type", "uploaded_at"],
                               "rows": context.get("catalog") or []}
+        if context.get("verify_source"):
+            payload["catalog"]["rows"] = rank_catalog(payload["catalog"]["rows"], context, complaint)
+        if context.get("matches"):
+            payload["matched_documents"] = context["matches"]
     return payload
 
 
@@ -367,8 +396,8 @@ class Reference(BaseModel, extra="forbid"):
 
 def rank_catalog(rows, context, complaint):
     query = set(words(context["query"]))
-    shown = set(context["final"]["doc_ids"])
-    seen = set(context.get("read_doc_ids", []))
+    shown = set() if context.get("verify_source") else set(context["final"]["doc_ids"])
+    seen = set() if context.get("verify_source") else set(context.get("read_doc_ids", []))
     titles = {row[0]: {"path": row[1]} for row in rows}
     named = named_document("", complaint, titles)
 
@@ -378,6 +407,8 @@ def rank_catalog(rows, context, complaint):
             return 0, 0
         if doc_id in shown:
             return 1, 0
+        if doc_id in context.get("matches", {}):
+            return 2, -len(context["matches"][doc_id])
         return 2 if doc_id in seen else 3, -len(query.intersection(words(title)))
 
     return sorted(rows, key=priority)
@@ -385,3 +416,10 @@ def rank_catalog(rows, context, complaint):
 
 REFERENCE = ReferenceContract(PROMPTS["reference"]["text"], reference_payload, parse_reference,
                               Reference, rank_catalog)
+
+
+ARCHIVE_PROMPTS = PROMPTS | {"reference": prompt("archive_reference")}
+
+
+def run_prompts(verify_source):
+    return ARCHIVE_PROMPTS if verify_source else PROMPTS
