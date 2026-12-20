@@ -61,8 +61,8 @@ def events(row):
             yield "tool." + step["name"], [step.get(k) for k in keys], result, step["span_id"]
 
 
-def runner(root, records):
-    if digest(root) != DIGEST or any(r["run"]["git_commit"] != CODE for r in records):
+def runner(root, records, *, expected_digest=DIGEST):
+    if digest(root) != expected_digest or any(r["run"]["git_commit"] != CODE for r in records):
         raise ValueError("Нужна закреплённая версия Junkie и корпуса")
     sys.path.insert(0, str(root.resolve()))
     from junkie.service import Service

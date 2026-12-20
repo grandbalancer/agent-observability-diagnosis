@@ -1,0 +1,36 @@
+--- a/junkie/retrieval.py
++++ b/junkie/retrieval.py
+@@ -2,4 +2,5 @@
+ import re
++from datetime import date, timedelta
+
+-from .rules import normalize, tokenize
++from .rules import normalize, parse_query, tokenize
+
+@@ -12,5 +13,18 @@
+
+-def normalize_search(plan, request, context):
++def normalize_search(plan, request, context, *, now=None, timezone=None):
+     """Keep hard filters separate from topical words, including in follow-ups."""
+     filters = plan["filters"]
++    # The query prompt reserves verification for individual documents.
++    if filters.get("filename") or filters.get("doc_type") == "application_form":
++        plan["verify_item"] = False
++
++    # Use the local year only for a single upload day without year or history.
++    old = filters.get("uploaded_at")
++    explicit = re.search(r"\d{4}|год|лет\b|прошл|следующ|предыдущ|вчера|сегодня|завтра|year|ago|last|next", request, re.I)
++    if (old and old.get("gte") and old.get("lt") and now and timezone and not context and not explicit
++            and len(re.findall(r"\d+", request)) == 1
++            and date.fromisoformat(old["lt"]) - date.fromisoformat(old["gte"]) == timedelta(days=1)):
++        day = parse_query(request, now, timezone)["filters"].get("uploaded_at")
++        if day and old.keys() == day.keys() and all(old[k] and old[k][4:] == v[4:] for k, v in day.items()):
++            filters["uploaded_at"] = day
+     if filters.get("filename"):
+--- a/junkie/service.py
++++ b/junkie/service.py
+@@ -222,3 +222,3 @@
+         if self.search_version >= 2 and value["action"] == "search":
+-            normalize_search(value, payload["query"], selected)
++            normalize_search(value, payload["query"], selected, now=now, timezone=timezone)
+         if value["action"] == "get_document":

@@ -1,0 +1,177 @@
+{
+  "totals": {
+    "runs": 420,
+    "before": 389,
+    "after": 398,
+    "restored": 9,
+    "regressed": 0,
+    "original_calls": 483,
+    "original_tools": 695,
+    "original_bad_sources": 0,
+    "patched_calls": 452,
+    "patched_tools": 689,
+    "patched_bad_sources": 0
+  },
+  "changed_questions": 4,
+  "changes": [
+    {
+      "case": "E114",
+      "series": "Junkie-01",
+      "trace_id": "6773acdbf2b1f45875a26614996a7b6c",
+      "rule": "year",
+      "before": "no_result",
+      "after": "search",
+      "passed": [
+        false,
+        true
+      ],
+      "documents": [
+        "doc_002",
+        "doc_003",
+        "doc_004"
+      ]
+    },
+    {
+      "case": "E119",
+      "series": "Junkie-01",
+      "trace_id": "03d1d667a9754a0a928ef36e82a5d34f",
+      "rule": "filename",
+      "before": "no_result",
+      "after": "search",
+      "passed": [
+        false,
+        true
+      ],
+      "documents": [
+        "doc_005"
+      ]
+    },
+    {
+      "case": "E122",
+      "series": "Junkie-01",
+      "trace_id": "a09f276c4823c75d5ed3b704d419e4d1",
+      "rule": "application_form",
+      "before": "no_result",
+      "after": "search",
+      "passed": [
+        false,
+        true
+      ],
+      "documents": [
+        "doc_006",
+        "doc_008",
+        "doc_007"
+      ]
+    },
+    {
+      "case": "E20",
+      "series": "Junkie-02",
+      "trace_id": "5270522253662762eb4220a0c53e1b07",
+      "rule": "application_form",
+      "before": "no_result",
+      "after": "search",
+      "passed": [
+        false,
+        true
+      ],
+      "documents": [
+        "doc_007",
+        "doc_008",
+        "doc_006"
+      ]
+    },
+    {
+      "case": "E114",
+      "series": "Junkie-02",
+      "trace_id": "a73dc25108a98eb7ff60a4b649393e26",
+      "rule": "year",
+      "before": "no_result",
+      "after": "search",
+      "passed": [
+        false,
+        true
+      ],
+      "documents": [
+        "doc_002",
+        "doc_003",
+        "doc_004"
+      ]
+    },
+    {
+      "case": "E119",
+      "series": "Junkie-02",
+      "trace_id": "a310a7d76906ca0e7f3d2fcb629d39c6",
+      "rule": "filename",
+      "before": "no_result",
+      "after": "search",
+      "passed": [
+        false,
+        true
+      ],
+      "documents": [
+        "doc_005"
+      ]
+    },
+    {
+      "case": "E122",
+      "series": "Junkie-02",
+      "trace_id": "ffd03d10b314508c350a2967ca11f11c",
+      "rule": "application_form",
+      "before": "no_result",
+      "after": "search",
+      "passed": [
+        false,
+        true
+      ],
+      "documents": [
+        "doc_006",
+        "doc_008",
+        "doc_007"
+      ]
+    },
+    {
+      "case": "E114",
+      "series": "Junkie-03",
+      "trace_id": "301d467057209f5207f2a4c75c99d2bb",
+      "rule": "year",
+      "before": "no_result",
+      "after": "search",
+      "passed": [
+        false,
+        true
+      ],
+      "documents": [
+        "doc_002",
+        "doc_003",
+        "doc_004"
+      ]
+    },
+    {
+      "case": "E119",
+      "series": "Junkie-03",
+      "trace_id": "04784566e7b445ecdfde2efb78cde342",
+      "rule": "filename",
+      "before": "no_result",
+      "after": "search",
+      "passed": [
+        false,
+        true
+      ],
+      "documents": [
+        "doc_005"
+      ]
+    }
+  ],
+  "other_card_changes": [
+    {
+      "case": "E20",
+      "series": "Junkie-01",
+      "trace_id": "3b5f7eee70df799065c20b2867250a78"
+    },
+    {
+      "case": "E20",
+      "series": "Junkie-03",
+      "trace_id": "fde6a4ca4f3dd30f2e6f32e306c8b92c"
+    }
+  ]
+}
