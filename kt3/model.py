@@ -150,8 +150,15 @@ class HypothesisModel:
         request, estimate = self._request(contract.prompt, payload, contract.schema)
         rows = payload.get("catalog", {}).get("rows", [])
         if estimate > self.max_input_tokens and rows:
-            rows[:] = contract.rank(rows, context, complaint)
+            ranked = contract.rank(rows, context, complaint)
             payload["catalog_truncated"] = True
+            rows[:] = []
+            bare_request, bare = self._request(contract.prompt, payload, contract.schema)
+            rows[:] = ranked
+            if bare > self.max_input_tokens:
+                # Не помещается даже без каталога: построчная обрезка ничего не даст (§6), отказываем сразу.
+                rows[:] = []
+                request, estimate = bare_request, bare
             while rows and estimate > self.max_input_tokens:
                 del rows[-1]
                 request, estimate = self._request(contract.prompt, payload, contract.schema)

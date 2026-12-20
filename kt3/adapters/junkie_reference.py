@@ -273,9 +273,25 @@ def parse_reference(content, known_doc_ids):
     return {"action": action, "doc_ids": list(dict.fromkeys(doc_ids)), "filters": filters}
 
 
+# Пределы текста в запросе эталона. В dev и holdout запрос до 88 символов, реплика до 193:
+# на обычных трейсах запрос к модели не меняется, на огромных эталон всё равно запрашивается.
+QUERY_CHARS, TEXT_CHARS = 1000, 500
+
+
+def clip(text, limit):
+    return text[:limit] if isinstance(text, str) and len(text) > limit else text
+
+
 def reference_payload(context, complaint, config):
-    payload = {"query": context["query"], "context": context.get("context", [])[-4:],
-               "parse": context["parse"], "final": context["final"]}
+    turns = [dict(turn, content=clip(turn["content"], TEXT_CHARS)) if "content" in turn else turn
+             for turn in context.get("context", [])[-4:]]
+    parse = dict(context["parse"])
+    if "search_text" in parse:
+        parse["search_text"] = clip(parse["search_text"], TEXT_CHARS)
+    payload = {"query": clip(context["query"], QUERY_CHARS), "context": turns, "parse": parse,
+               "final": context["final"]}
+    if payload["query"] is not context["query"]:
+        payload["query_truncated"] = True
     if config.get("include_complaint", False):
         payload["complaint"] = complaint[:1000]
     if config.get("include_source_catalog", False):
