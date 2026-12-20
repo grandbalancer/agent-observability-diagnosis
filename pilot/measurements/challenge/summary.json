@@ -1,0 +1,44 @@
+{
+  "n": 36,
+  "predictions_sha256": "4c9e348f63fb7e33f8d9c7c8ee3dae2ce469a8924ab9a37a8d55512330ce0d69",
+  "passed": 32,
+  "failed": {
+    "n": 4,
+    "ids": [
+      "JH04",
+      "JH09",
+      "JH22",
+      "JH33"
+    ]
+  },
+  "step_coverage": {
+    "n": 1,
+    "ids": [
+      "JH04"
+    ]
+  },
+  "false_signals": {
+    "n": 1,
+    "ids": [
+      "JH14"
+    ]
+  },
+  "restored": {
+    "n": 1,
+    "ids": [
+      "JH33"
+    ]
+  },
+  "regressed": {
+    "n": 0,
+    "ids": []
+  },
+  "first_change": {
+    "evaluated": [
+      "JH04",
+      "JH14"
+    ],
+    "restored": [],
+    "regressed": []
+  }
+}

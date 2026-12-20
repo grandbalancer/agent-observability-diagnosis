@@ -1,0 +1,78 @@
+{
+  "status": "passed",
+  "sha256": {
+    "inputs.jsonl": "53eed523425e467688488e7f2398529d47667fa0c990063148350f278cceaee6",
+    "labels.jsonl": "04da952b1ed5f269284a30b2bad38f0f9fcd4896d73516bad3c79cd8e07b4a20",
+    "documents.jsonl": "cc2153ac5a173f29b05c5dda495f06666a755d35844d7ab83ac22cddf0505db7",
+    "query.txt": "cd3e329c46868762a40b6693c888d40985f783739684dc715ba3d02113c34d9d",
+    "corpus.json": "c63eeb7aa33f3795614c93b74baed110442a636c3f4ded6c5fb529c5cbf2d35c",
+    "dev_queries": "3c1d4d6dcc3dde34cdaf3c3a9ea20cce79bdb212a5ae2b1353b420dc5531ba9a",
+    "pilot_control_queries": "c515b9041d712a50efc30b839b6473f64fad2b9743c5cf6ef9cea4ad99bbc972",
+    "pilot_new_queries": "043b43eb597b7c4689aebba922212f6f115a36549166793bc69dda7ee54837eb"
+  },
+  "archive": {
+    "manifest_documents": 88,
+    "searchable_by_owner": 82,
+    "verified_sha256": 82,
+    "nonempty_extracted_texts": 82,
+    "not_searchable": 6
+  },
+  "dataset": {
+    "rows": 36,
+    "unique_ids": 36,
+    "paired_ids": 36,
+    "actions": {
+      "search": 28,
+      "no_result": 3,
+      "clarify": 2,
+      "refuse": 3
+    },
+    "groups": {
+      "description": 7,
+      "source": 2,
+      "filename": 2,
+      "missing": 3,
+      "language": 3,
+      "date": 3,
+      "dialog_laurent": 2,
+      "clarify": 2,
+      "topic": 3,
+      "refuse": 3,
+      "dialog_crabs": 2,
+      "format": 2,
+      "dialog_divergence": 2
+    },
+    "context_pairs": 3,
+    "english_queries": 3,
+    "positive_by_target_count": {
+      "1": 25,
+      "2": 3
+    },
+    "unique_relevant_documents": 28,
+    "relevant_references": 31,
+    "history_references": 6,
+    "inaccessible_references": 0,
+    "mismatched_search_or_empty_checks": 0,
+    "search_or_empty_checks": 31,
+    "contract_only_cases": 5
+  },
+  "duplicate_checks": {
+    "dev": 140,
+    "pilot_control": 20,
+    "pilot_new": 12,
+    "within_challenge": {
+      "pairs": 630,
+      "equal_normalized": 0,
+      "equal_word_sets": 0,
+      "min_relative_edit_distance": 0.6364,
+      "max_trigram_jaccard": 0.1667
+    },
+    "against_reference_queries": {
+      "pairs": 6192,
+      "equal_normalized": 0,
+      "equal_word_sets": 0,
+      "min_relative_edit_distance": 0.6053,
+      "max_trigram_jaccard": 0.2857
+    }
+  }
+}
