@@ -122,13 +122,29 @@ uv run --frozen --no-dev --extra api python -m diagnose.api --project team=profi
 {"trace_id":"booking-02","failed":false}
 ```
 
+Если подключили модель в форме, сначала сохраните ответы. Команда с `--live` отправит запросы на сервер модели. При повторе с тем же файлом она дозапишет пропущенные ответы.
+
+```sh
+uv run --frozen --no-dev python -m diagnose.record --project profile.json \
+  --input new.jsonl --out .venv/answers.jsonl --live
+uv run --frozen --no-dev diagnose --project profile.json --input new.jsonl \
+  --recorded .venv/answers.jsonl --batch --out .venv/result
+```
+
+Для профиля без модели достаточно одного запуска.
+
 ```sh
 uv run --frozen --no-dev diagnose --project profile.json --input new.jsonl --batch --out .venv/result
+```
+
+Разметку передайте только на этапе сверки.
+
+```sh
 uv run --frozen --no-dev python -m diagnose.score \
   --labels labels.jsonl --predictions .venv/result/predictions.jsonl
 ```
 
-Разметка нужна только второй команде. В `recall` видно, для какой доли провалов диагност предложил причину. В `false_alert_rate` считаем долю успешных запусков, где он тоже указал на сбой. В `precision` считаем долю провалов среди всех сигналов. Отказ от диагноза на провале идёт в пропуски.
+В `recall` видно, для какой доли провалов диагност предложил причину. В `false_alert_rate` считаем долю успешных запусков, где он тоже указал на сбой. В `precision` считаем долю провалов среди всех сигналов. Отказ от диагноза на провале идёт в пропуски.
 
 Попадания в шаг и категорию считаем по тем запускам, где команда задала соответствующий эталон. Если на одном профиле сигналов стало больше, проверьте, какие новые случаи он нашёл и сколько из них оказались ложными тревогами.
 
