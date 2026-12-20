@@ -4,14 +4,19 @@ from .common import json_bytes
 from .project import digest, field, original_path, tokens
 
 ABSENT = object()
+QUOTE_CHARS = 512
 
 
-def proof(row, pointer):
+def proof(row, pointer, *, start=0, as_json=False):
     value = field(row, pointer, ABSENT)
     if value is ABSENT:
         raise ValueError(f"Поля {pointer} нет в трейсе")
-    text = value if isinstance(value, str) else json_bytes(value).decode()
-    return {"path": pointer, "sha256": digest(value), "quote": text}
+    text = value if isinstance(value, str) and not as_json else json_bytes(value).decode()
+    start = min(start, max(0, len(text) - QUOTE_CHARS))
+    fact = {"path": pointer, "sha256": digest(value), "quote": text[start:start + QUOTE_CHARS]}
+    if len(text) > QUOTE_CHARS:
+        fact.update(offset=start, full_chars=len(text))
+    return fact
 
 
 def finding(step, category, reason, evidence, next_check, basis="rule"):
@@ -68,13 +73,20 @@ def observation(item, explanation, *evidence):
 
 
 def link_evidence(row, source, target):
-    evidence = proof(row, target)
-    evidence["source"] = proof(row, source)
     left, right = field(row, source), field(row, target)
-    if type(left) is not type(right):
-        # Строка "75" и число 75 должны различаться и в цитатах.
-        evidence["source"]["quote"] = json_bytes(left).decode()
-        evidence["quote"] = json_bytes(right).decode()
+    # Строка "75" и число 75 должны различаться и в цитатах.
+    as_json = type(left) is not type(right)
+    start = 0
+    if not as_json and isinstance(left, (str, list, dict)):
+        if not isinstance(left, str):
+            left, right = json_bytes(left).decode(), json_bytes(right).decode()
+        # Показываем место расхождения, даже когда начало строки совпадает.
+        block = QUOTE_CHARS // 2
+        while start < min(len(left), len(right)) and left[start:start + block] == right[start:start + block]:
+            start += block
+        start = max(0, start - block // 2)
+    evidence = proof(row, target, start=start, as_json=as_json)
+    evidence["source"] = proof(row, source, start=start, as_json=as_json)
     return evidence
 
 

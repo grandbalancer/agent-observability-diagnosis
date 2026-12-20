@@ -18,7 +18,8 @@ def finding(item) -> dict[str, object]:
         facts.append(evidence["source"])
         result["target"] = evidence["path"]
     facts.extend([evidence, *evidence.get("related", [])])
-    result["facts"] = [fields(fact, "quote path sha256 field step pointer") for fact in facts if "quote" in fact]
+    result["facts"] = [fields(fact, "quote path sha256 field step pointer offset full_chars")
+                       for fact in facts if "quote" in fact]
     if evidence.get("code"):
         result["code"] = fields(evidence["code"], "file line text sha256")
     return result

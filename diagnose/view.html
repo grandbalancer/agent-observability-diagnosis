@@ -146,6 +146,7 @@ function showFact(content,meta,fact,label){
   const quote=typeof fact.quote==='string' ? fact.quote : JSON.stringify(fact.quote)
   label.append(el('code',null,fact.path))
   if(fact.pointer)label.append(' внутри JSON по пути ',el('code',null,fact.pointer))
+  if(fact.full_chars)label.append(', символы '+(fact.offset+1)+'…'+(fact.offset+Array.from(quote).length)+' из '+fact.full_chars)
   content.append(el('div',null,label,el('pre',null,quote)))
   if(fact.field==='name')content.append(el('small',null,'Цитата подтверждает только название вызова.'))
   if(fact.sha256)meta.append(el('code',null,fact.path+' SHA-256 '+fact.sha256))

@@ -37,6 +37,9 @@ def evidence_lines(item):
             path = f"Шаг {fact['step']}. Значение из объяснения в {path}"
             if fact.get("pointer"):
                 path += " внутри JSON по пути " + inline(fact["pointer"])
+        if "full_chars" in fact:
+            end = fact["offset"] + len(fact["quote"])
+            path += f", символы {fact['offset'] + 1}…{end} из {fact['full_chars']}"
         yield path + "\n\n" + block(fact["quote"])
     if evidence.get("field") == "name":
         yield "Цитата подтверждает только выбор инструмента."
