@@ -1,0 +1,33 @@
+{
+  "total": 29,
+  "baseline": {
+    "first_response": 1,
+    "last_action": 7,
+    "expected_random": 2.0762
+  },
+  "before": {
+    "exact": 11,
+    "wrong": 8,
+    "unresolved": 10,
+    "early": 3,
+    "late": 5,
+    "precision": 0.5789473684210527,
+    "accuracy": 0.3793103448275862
+  },
+  "after": {
+    "exact": 15,
+    "wrong": 12,
+    "unresolved": 2,
+    "early": 4,
+    "late": 8,
+    "precision": 0.5555555555555556,
+    "accuracy": 0.5172413793103449
+  },
+  "gained": 4,
+  "lost": 0,
+  "by_customer": {
+    "accounts": 10,
+    "before": 0.2966666666666667,
+    "after": 0.37916666666666665
+  }
+}
