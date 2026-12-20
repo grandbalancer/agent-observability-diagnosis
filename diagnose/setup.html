@@ -126,7 +126,7 @@ input::file-selector-button{font:inherit;background:#f5f5f2;padding:7px 11px;bor
   </div>
 </section>
 <section>
-  <div><h2>Проверка</h2><p>Сервис прочитает примеры без обращения к модели. В файл попадут только настройки.</p></div>
+  <div><h2>Проверка</h2><p>Сервис проверит поля и правила. Модель не вызывается. Трейсы в профиль не попадут.</p></div>
   <div class="stack">
     <div class="actions">
       <button id="check" class="primary">Проверить профиль</button>
@@ -283,10 +283,12 @@ function categories(){
   return value('taxonomy').split(/\r?\n/).map(line=>line.trim().split(/\s+/)).filter(parts=>parts[0])
 }
 function refreshCategories(){
+  const codes=categories().map(([code])=>code)
   for(const select of form.querySelectorAll('select')){
     const previous=select.value
     select.replaceChildren(new Option(select.id==='terminal'?'Пропустить':'Выберите код',''))
-    for(const [code] of categories())select.add(new Option(code,code))
+    for(const code of codes)select.add(new Option(code,code))
+    if(previous&&!codes.includes(previous))select.add(new Option(previous+' (нет в таксономии)',previous))
     select.value=previous
   }
 }
@@ -485,6 +487,13 @@ function show(data){
   }
   result.replaceChildren()
   line('Прочитано трейсов '+data.valid+' из '+data.total+'.')
+  if(data.valid){
+    const {query,final,input,output}=data.coverage
+    line('Трейсы с запросом '+query+'/'+data.valid+', с итоговым ответом '+final+'/'+data.valid+
+      ', со входом хотя бы одного шага '+input+'/'+data.valid+', с выходом '+output+'/'+data.valid+'.')
+    if(Object.values(data.coverage).includes(0))
+      line('Часть данных отсутствует во всех примерах. Если агент их записывает, проверьте пути к полям.',true)
+  }
   if(data.operations.length)line('В примерах встретились операции '+data.operations.join(', ')+'.')
   for(const item of data.issues)line('Трейс '+item.row+'. '+item.message,true)
   if(data.missing_fields.length)line('В примерах не нашлись поля трейса '+data.missing_fields.join(', ')+'.',true)
@@ -493,21 +502,22 @@ function show(data){
   for(const rule of data.rules){
     const label=rule.category+' ('+rule.rule+'). '
     if(!rule.available)line(label+'Нет данных для проверки. Сверьте имена операций и пути к полям.',true)
-    else line(label+'Можно проверить в '+rule.available+' из '+data.valid+'. Срабатываний '+rule.triggered+', осталось наблюдением '+rule.recovered+'.')
+    else line(label+'Данных хватило в '+rule.available+' из '+data.valid+' трейсов. Сигнал есть в '+rule.triggered+', наблюдение в '+rule.recovered+'.')
     if(rule.matches.length){
       const details=document.createElement('details'), title=document.createElement('summary')
       title.textContent='Показать номера трейсов и шагов'
       details.append(title)
       for(const item of rule.matches){
         const row=document.createElement('p')
-        const status=item.status==='triggered'?'сбой по правилу':'наблюдение'
+        const status=item.status==='triggered'?'расхождение':'наблюдение'
         row.textContent='Трейс '+item.row+', '+status+'. Шаги '+item.steps.join(', ')+'.'
         details.append(row)
       }
       result.append(details)
     }
   }
-  if(data.model_only.length)line('Без модели не проверяются категории '+data.model_only.join(', ')+'.',!byId('live').checked)
+  if(data.model_only.length)line('Для категорий '+data.model_only.join(', ')+' нужна модель.',!byId('live').checked)
+  if(!data.rules.length&&!byId('live').checked)line('В профиле пока нет правил. Подключите модель в форме или при запуске.',true)
   if(data.reference_steps.length)line('Для поиска значений совпали имена операций '+data.reference_steps.join(', ')+'.')
   const missing=list('references').filter(name=>!data.reference_steps.includes(name))
   if(missing.length)line('В примерах не встретились операции '+missing.join(', ')+'.',true)
