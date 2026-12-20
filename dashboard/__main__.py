@@ -1,4 +1,4 @@
-"""Собрать интерактивный дашборд dev или holdout из Langfuse или журналов разбора."""
+"""Собрать дашборд из Langfuse или журналов разбора."""
 import argparse
 import json
 from datetime import datetime
@@ -35,6 +35,14 @@ SUITES = {
         },
         "examples": ("H01", "H14", "H18", "H20", "H24"),
         "out": HERE / "holdout.html",
+    },
+    "dev15": {
+        "runs": {
+            "fixed": ("Sol после правок", ROOT / "kt3/results/kt4-dev15-sol-after", "dev15-sol-after"),
+            "sol": ("Sol до правок", ROOT / "kt3/results/kt4-dev15-sol-before", "dev15-sol-before"),
+        },
+        "examples": ("S55", "S58", "S61", "S64", "S74"),
+        "out": HERE / "dev15.html",
     },
 }
 FIELDS = ("case_id", "repeat", "analysis_id", "trace_id", "status", "duration_ms", "intake_ms",
@@ -106,7 +114,7 @@ def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--from-logs", action="store_true", help="Собрать без подключения к Langfuse")
     parser.add_argument("--suite", choices=sorted(SUITES), default="dev", help="Набор кейсов")
-    parser.add_argument("--out", type=Path, help="По умолчанию dashboard/index.html для dev и dashboard/holdout.html для holdout")
+    parser.add_argument("--out", type=Path, help="Путь к HTML, по умолчанию в dashboard")
     args = parser.parse_args()
     suite = SUITES[args.suite]
     out = args.out or suite["out"]

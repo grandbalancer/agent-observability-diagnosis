@@ -7,7 +7,7 @@ const kinds = {retrieval:'Поиск', tool:'Инструмент', prompt:'Пр
 const labels = ['P50','P95','Максимум']
 const pageSize = 12
 let tab = 'overview', mode = 'service', source = data.runs[0][0]
-const suite = data.suite || 'dev'
+const suite = data.suite==='dev15' ? 'dev 1.5' : data.suite || 'dev'
 let runs, groups, filtered, page, threshold, maxTime
 let sortKey = 'duration_ms', descending = true
 
@@ -300,6 +300,16 @@ function reset() {
 }
 
 $('#source').innerHTML = data.runs.map(([id,label]) => `<option value="${id}">${esc(label)}</option>`).join('')
+function openView() {
+  const params = new URLSearchParams(location.hash.slice(1))
+  const view = params.get('tab') || location.hash.slice(1)
+  tab = ['overview', 'compare', 'check'].includes(view) ? view : 'overview'
+  source = data.runs.find(([id]) => id === params.get('source'))?.[0] || data.runs[0][0]
+  $('#source').value = source
+  reset()
+  render()
+}
+window.addEventListener('hashchange', openView)
 $('#origin').textContent = `Выборка ${suite}. ` + (data.source==='Langfuse' ? 'Метрики из Langfuse, шаги из журналов.' : 'Метрики и шаги из журналов.')
 $('#external').href = data.project+'/traces'
 $('#source').onchange = e => { source=e.target.value; reset(); render() }
@@ -343,4 +353,4 @@ document.addEventListener('click',event => {
     $('.journal').scrollIntoView({block:'start'})
   }
 })
-render()
+openView()
