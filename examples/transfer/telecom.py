@@ -5,7 +5,7 @@ import json
 from pathlib import Path
 
 from diagnose.common import json_bytes, sha256
-from diagnose.project import normalize
+from diagnose.project import Profile, normalize
 from diagnose.score import signals
 from diagnose.service import Project
 from examples.transfer.score import predictions
@@ -47,7 +47,10 @@ def compare(runs, folder, full=None):
     alerts = {}
     profiles = {key: Project.load(Path("profiles") / f"{key}.json").profile for key in ("support", "telecom")}
     if full:
-        profiles["full"] = Project.load(full).profile
+        data = json.loads(full.read_bytes())
+        if data != full_profile(runs):
+            raise ValueError("Проверьте профиль, регламент и условия успеха")
+        profiles["full"] = Profile.model_validate(data)
     for name, profile in profiles.items():
         traces = {r["id"]: normalize({"id": r["id"], "messages": r["messages"]}, profile) for r in runs}
         steps = predictions(folder / name / "predictions.jsonl", profile, traces, failed_check=False)
