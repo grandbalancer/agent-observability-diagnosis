@@ -8,7 +8,7 @@ const kinds = {retrieval:'Поиск', tool:'Инструмент', prompt:'Пр
 const labels = ['P50','P95','Максимум']
 const pageSize = 12
 let tab = 'overview', mode = 'service', source = data.runs[0][0]
-const suite = {dev15:'dev 1.5', defense:'«Новые запросы»'}[data.suite] || data.suite
+const suite = {dev15:'dev 1.5', defense:'«Новые запросы»', pairs:'«Одинаковые жалобы»'}[data.suite] || data.suite
 let runs, groups, filtered, page, threshold, maxTime
 let sortKey = 'duration_ms', descending = true
 
@@ -209,7 +209,19 @@ function compare() {
   const sets = Object.keys(modes).map(m => data[source][m])
   const line = (label,cells) => `<tr><th>${label}</th>${cells.map(c => `<td>${c}</td>`).join('')}</tr>`
   const names = Object.values(modes)
-  const score = ([n,total]) => `${n}/${total} <small>${pct(n,total)}</small>`
+  const score = ([n,total]) => total ? `${n}/${total} <small>${pct(n,total)}</small>` : 'Нет случаев'
+  const checks = [
+    line('Подтвердили верный диагноз (M3)',sets.map(s => score(s.checks.M3))),
+    line('Ошиблись среди подтверждённых (M4)',sets.map(s => score(s.checks.M4))),
+    line('Распознали исправный ответ (M6)',sets.map(s => score(s.checks.M6)))
+  ]
+  const pairs = data[source].pairs
+  if (pairs) {
+    const results = Object.keys(modes).map(mode => pairs[mode])
+    checks.push(line('Оба ответа в паре верны',results.map(p => score([p.correct,p.n]))))
+    checks.push(line('Ложные тревоги на исправных запусках',results.map(p => p.false_alarms.length)))
+    checks.push(line('Отказы на исправных запусках',results.map(p => p.refusals_on_controls.length)))
+  }
   const quality = sets[0].quality.map((_,i) =>
     line(i===3?'Консенсус':'Повтор '+(i+1),sets.map(s => score(s.quality[i]))))
   const spread = sets.map(s => {
@@ -228,10 +240,13 @@ function compare() {
   $('#compare').innerHTML = `<div class="panel scroll"><table class="matrix">
       <thead>${line('Совпали шаг и вид сбоя (M1)',names)}</thead>
       <tbody>${quality.join('')}${line('Разброс между повторами',spread)}${line('Кейсы с ошибкой M1 хотя бы в одном повторе',misses)}</tbody>
+      <thead>${line('Итог трёх повторов',names)}</thead>
+      <tbody>${checks.join('')}</tbody>
       <thead>${line('Телеметрия',names)}</thead>
       <tbody>${metrics.join('')}</tbody>
     </table></div>
     <div class="notes">
+      ${pairs ? '<p>В паре совпадают запрос и жалоба. В одном запуске нужно указать вид сбоя и шаг, в другом распознать верный ответ. Если сервис воздержался от диагноза, пара не засчитывается.</p>' : ''}
       <p>В M1 входят кейсы с размеченной парой «шаг и вид сбоя». Для консенсуса берём совпавший диагноз хотя бы в двух повторах. Разброс равен разнице между лучшим и худшим результатом.</p>
       <p>Инженеру передаём предварительные выводы и разборы без диагноза, включая ошибки диагноста. По консенсусу считаем одно решение на кейс. Если ни один вывод не набрал большинства, кейс тоже уходит инженеру.</p>
       <p>P50 и P95 до первого токена (TTFT) неприменимы. ${ttft} Полное время (E2E) измеряем от приёма заявки до готовности отчёта. Для трёх повторов считаем время от старта первого до конца последнего.</p>

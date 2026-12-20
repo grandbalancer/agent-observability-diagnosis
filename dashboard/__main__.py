@@ -7,15 +7,17 @@ from urllib.parse import urlsplit
 import httpx
 from dotenv import dotenv_values
 
-from kt3.common import ROOT
+from kt3.common import ROOT, jsonl
+from kt3.suite import case_file
 from kt4.dashboard import EXAMPLES, check_all, forecast, indicators, read_log, read_traces, validate
+from kt4.slices import pair_results
 from kt4.upload import uid
 
 
 HERE = Path(__file__).parent
 HOLDOUT = ("H01", "H14", "H18", "H20", "H24")
 DEV15 = ("S55", "S58", "S61", "S64", "S74")
-DEFENSE = ("V01", "V11", "V17", "V22", "V38", "V50")
+DEFENSE = ("V04", "V11", "V16", "V23", "V27", "V37")
 
 # Ключи прогонов остаются в ссылках. В скобках подпись, имя журнала и примеры для проверки по шагам.
 SUITES = {
@@ -39,6 +41,10 @@ SUITES = {
     "defense": {
         "defense-new384": ("Лимит", "defense-new384", DEFENSE),
         "defense-new1024": ("Лимит", "defense-new1024", DEFENSE),
+        "defense-revision": ("После правок", "defense-revision", DEFENSE),
+    },
+    "pairs": {
+        "defense-pairs": ("24 пары", "defense-pairs", ("Q01", "Q05", "Q15", "Q16", "Q31", "Q39")),
     },
 }
 FIELDS = ("case_id", "repeat", "analysis_id", "trace_id", "status", "duration_ms", "intake_ms",
@@ -100,6 +106,8 @@ def dataset(summary: dict, path: Path, name: str, examples: tuple[str, ...], cli
             "runs": [detail(r, logs[r["analysis_id"]], expected[r["case_id"]], examples) for r in group],
             "metrics": indicators(group),
             "quality": [[m["sum"], m["n"]] for m in scores],
+            "checks": {key: [dev["consensus"][key]["sum"], dev["consensus"][key]["n"]]
+                       for key in ("M3", "M4", "M6")},
         }
     return result
 
@@ -114,10 +122,12 @@ def build(suite: str, client: httpx.Client | None = None) -> dict:
         if log.startswith("defense-") and not (path.is_file() and summary_path.is_file()):
             continue
         summary = json.loads(summary_path.read_text(encoding="utf-8"))
-        if suite == "defense":
+        if label == "Лимит":
             label += f' {summary["model_parameters"]["max_tokens"]} токена'
         # У реплея те же analysis_id, что и у исходного запуска.
         data[run] = dataset(summary, path, name, examples, None if run == "replay" else client)
+        if suite == "pairs":
+            data[run]["pairs"] = pair_results(jsonl(case_file(summary)), jsonl(results / "predictions.jsonl"), summary)
         data["runs"].append([run, label])
     return data
 
