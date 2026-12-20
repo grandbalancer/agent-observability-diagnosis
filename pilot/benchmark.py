@@ -22,12 +22,11 @@ def datasets(archives):
         yield name, [read(p) for p in sorted((DATA / name / "traces").glob("*.json"))]
 
 
-def predict(traces, engine, plans, scores, folder):
+def predict(traces, engine, plans, scores, folder, judge):
     from .investigate import investigate
     from .summary import markdown
 
     folder.mkdir(parents=True, exist_ok=True)
-    judge = turion.recorded()
     rows = []
     for trace in traces:
         case = trace["trace_id"].rsplit("/", 1)[-1]
@@ -48,17 +47,27 @@ def predict(traces, engine, plans, scores, folder):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    for name in ("archives", "code", "corpus", "out"):
+    source = parser.add_mutually_exclusive_group(required=True)
+    source.add_argument("--archives", type=Path)
+    source.add_argument("--batch", type=Path, help="Папка с traces, usage.jsonl и plans.jsonl")
+    for name in ("code", "corpus", "out"):
         parser.add_argument("--" + name, type=Path, required=True)
     model = parser.add_mutually_exclusive_group()
     model.add_argument("--bge", type=Path)
     model.add_argument("--turion", type=Path)
     parser.add_argument("--python", default=sys.executable)
     parser.add_argument("--ranks", type=Path, default=rank.RANKS)
+    parser.add_argument("--judgements", type=Path, default=turion.RANKS)
     args = parser.parse_args()
     engine = Engine(args.code, args.corpus)
-    plans = cached()
-    batches = list(datasets(args.archives))
+    if args.batch:
+        verify_choices(args.batch)
+        plans = cached(args.batch / "plans.jsonl")
+        records = [read(p) for p in sorted((args.batch / "traces").glob("*.json"))]
+        batches = [(args.batch.name, records)]
+    else:
+        plans = cached()
+        batches = list(datasets(args.archives))
     if args.bge or args.turion:
         reranker = turion if args.turion else rank
         pairs = {}
@@ -74,7 +83,7 @@ def main():
         return
     scores = rank.recorded(args.ranks)
     for name, traces in batches:
-        predict(traces, engine, plans, scores, args.out / name)
+        predict(traces, engine, plans, scores, args.out / name, turion.recorded(args.judgements))
 
 
 if __name__ == "__main__":
