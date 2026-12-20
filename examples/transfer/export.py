@@ -54,8 +54,13 @@ def select(folder, domain):
     tasks = {}
     for row in rows:
         query = row["query"]
-        start = query.index("Your task is:")
-        tasks.setdefault(query[start:].split("\n", 1)[0].strip(), row)
+        marker = "Your task is:"
+        task = query.partition(marker)[2].partition("\n")[0].strip()
+        if query.count(marker) != 1 or not task:
+            raise ValueError(f"Не удалось выделить задание {row['trace_id']}")
+        tasks.setdefault(task, row)
+    if len(tasks) != {"alfworld": 59, "webshop": 20}[domain]:
+        raise ValueError(f"Изменился состав заданий {domain}")
     return list(tasks.values())
 
 

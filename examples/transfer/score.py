@@ -5,7 +5,8 @@ import json
 from pathlib import Path
 
 from diagnose.common import jsonl
-from diagnose.project import digest, normalize
+from diagnose.model import fingerprint
+from diagnose.project import digest, model_data, normalize
 from diagnose.service import Project
 from examples.retail.dataset import sources
 from examples.transfer.export import inputs, read_file, select
@@ -24,7 +25,7 @@ def cases(folder, domain):
         data = {r["trace_id"]: read_file(entries[r["trace_id"]]) for r in rows}
         profile = "interaction"
     project = Project.load(Path(f"profiles/{profile}.json"))
-    hashes = {}
+    traces = {}
     gold = {}
     for row in rows:
         key = row["trace_id"]
@@ -35,15 +36,36 @@ def cases(folder, domain):
         if example["messages"][index]["step"] != index:
             raise ValueError(f"Нарушена нумерация {key}")
         gold[key] = index + 1
-        hashes[key] = digest(normalize(row, project.profile))
-    return hashes, gold
+        traces[key] = normalize(row, project.profile)
+    return project.profile, traces, gold
 
 
-def predictions(path, hashes):
+def by_id(path, traces):
     rows = jsonl(path)
-    if len(rows) != len(hashes) or {r["trace_id"]: r["trace_sha256"] for r in rows} != hashes:
-        raise ValueError(f"Не совпали входы в {path}")
-    return {r["trace_id"]: r["root_step"] if r["status"] != "unresolved" else None for r in rows}
+    result = {r["trace_id"]: r for r in rows}
+    if len(rows) != len(traces) or result.keys() != traces.keys():
+        raise ValueError(f"Нужна одна запись для каждого запуска в {path}")
+    return result
+
+
+def predictions(path, profile, traces, failed_check):
+    rows = by_id(path, traces)
+    decisions = by_id(path.with_name("decisions.jsonl"), traces)
+    for key, trace in traces.items():
+        row, decision = rows[key], decisions[key]
+        request = model_data(trace, profile, "", {}, failed_check=failed_check)
+        if (row["trace_sha256"] != digest(trace) or row["model_key"] != fingerprint(request)
+                or decision["failed_check"] is not failed_check):
+            raise ValueError(f"Не совпал трейс или режим запроса {key}")
+        step = row["root_step"]
+        if row["status"] == "probable":
+            if type(step) is not int or not 1 <= step <= len(trace["steps"]):
+                raise ValueError(f"Некорректный номер шага {key}")
+            if decision["result"] != "accepted" or decision["proposed_step"] != step:
+                raise ValueError(f"Прогноз и журнал расходятся {key}")
+        elif row["status"] != "unresolved" or step is not None or decision["result"] == "accepted":
+            raise ValueError(f"Неожиданный статус разбора {key}")
+    return {k: row["root_step"] for k, row in rows.items()}
 
 
 def counts(answers, gold):
@@ -54,9 +76,9 @@ def counts(answers, gold):
 
 
 def compare(folder, domain, before, after):
-    hashes, gold = cases(folder, domain)
-    a = predictions(before, hashes)
-    b = predictions(after, hashes)
+    profile, traces, gold = cases(folder, domain)
+    a = predictions(before, profile, traces, False)
+    b = predictions(after, profile, traces, True)
     return {"total": len(gold), "before": counts(a, gold), "after": counts(b, gold),
             "gained": sum(a[k] != v and b[k] == v for k, v in gold.items()),
             "lost": sum(a[k] == v and b[k] != v for k, v in gold.items())}
