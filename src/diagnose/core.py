@@ -270,7 +270,7 @@ class Analyzer:
         if report["root_step"] is None and any(f["status"] == "probable" for f in findings):
             missing.append("Проверки указывают на разные шаги")
         if profile.fields.get("steps") == "/observations" and not profile.order_fields:
-            report["order_note"] = "Номера показывают порядок записей в Langfuse. Порядок вызовов неизвестен."
+            report["order_note"] = "Номера соответствуют порядку записей в трейсе. Порядок вызовов неизвестен."
         if not findings and not missing and not report["observation"]:
             missing.append("Нет эталона, с которым можно сверить ответ агента.")
         report["steps"] = step_list(row, trace, profile, indices, findings, checked)
