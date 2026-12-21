@@ -22,6 +22,8 @@ section>div>p{margin-top:5px}
 .stack,.pair,.paths,label{display:grid;align-content:start;gap:12px;min-width:0}
 .pair{grid-template-columns:repeat(2,minmax(0,1fr))}
 .paths{margin-top:12px;grid-template-columns:repeat(3,minmax(0,1fr))}
+#mapping>label{margin-top:12px}
+#langfuse-note:not([hidden])+p{display:none}
 label{gap:4px;font-weight:500}
 .toggle{display:flex;align-items:center;gap:8px}
 .toggle input{width:auto;margin:0;accent-color:var(--accent)}
@@ -82,13 +84,14 @@ input::file-selector-button{font:inherit;background:#f5f5f2;padding:7px 11px;bor
     </label>
     <details id="mapping">
       <summary>Пути к полям трейса и шага</summary>
+      <p id="langfuse-note" hidden></p>
       <p>Варианты берём из первого примера. Если подходит путь по умолчанию, оставьте поле пустым.</p>
       <div class="paths" id="fields"></div>
       <div class="paths" id="call"></div>
       <label>Порядок шагов, если записи идут не по времени
         <input id="order" list="call-list" placeholder="/startTime, /metadata/sequence">
       </label>
-      <small>Укажите пути к номеру или времени с часовым поясом. При совпадении сравним следующее поле.</small>
+      <small>Укажите номер шага или время с часовым поясом. Если время совпадает, добавьте через запятую путь к номеру шага.</small>
     </details>
   </div>
 </section>
@@ -157,17 +160,18 @@ input::file-selector-button{font:inherit;background:#f5f5f2;padding:7px 11px;bor
     <details id="code">
       <summary>Код агента</summary>
       <div class="stack">
+        <p>Сервис берёт версию кода из поля <code>metadata.git_sha</code>. Достаточно доступа к репозиторию на чтение.</p>
         <label>Локальная копия репозитория Git<input id="repo" spellcheck="false" placeholder="../agent"></label>
         <label>Какие строки кода показать модели
           <textarea id="source" rows="2" spellcheck="false" placeholder="src/search.py 12 74"></textarea>
         </label>
-        <small>Для каждого файла укажите путь в репозитории, первую и последнюю строки через пробел. До 500 строк на файл. Версию берём из git_sha в трейсе.</small>
+        <small>Для каждого файла укажите путь в репозитории, первую и последнюю строки через пробел. До 500 строк на файл.</small>
       </div>
     </details>
     <details id="replay">
       <summary>Повтор в тестовой среде</summary>
       <div class="stack">
-        <p>Укажите проверенную программу, которая принимает шаги в JSON и возвращает результат. Для повтора нужен репозиторий с версией запуска или хеш программы в трейсе.</p>
+        <p>Локальная программа принимает JSON и возвращает шаги и итог. Для замены выхода нужен репозиторий с коммитом из трейса. При замене входа вместо коммита можно сверить хеш файла программы.</p>
         <label>Путь к программе или команда с каждым аргументом на новой строке
           <textarea id="runner" rows="2" spellcheck="false" placeholder="replay.py"></textarea>
         </label>
@@ -175,11 +179,12 @@ input::file-selector-button{font:inherit;background:#f5f5f2;padding:7px 11px;bor
           <label>Хеш программы в трейсе<input id="runner-hash" list="fields-list" placeholder="/metadata/runner_sha256"></label>
           <label>Лимит одного запуска в секундах<input id="timeout" type="number" min="0" step="any" placeholder="30"></label>
         </div>
-        <label>Какие операции можно менять<input id="tools" placeholder="Имена операций через запятую"></label>
-        <p>Укажите поле итога в правиле сравнения. Для каждой пары запусков сервис сверит исходный результат с трейсом и проверит итог после замены.</p>
+        <label>Шаги, на которых разрешена замена<input id="tools" placeholder="Имена операций через запятую"></label>
+        <small>Можно заменить выходы до трёх шагов с уникальными именами. На один запуск с подстановкой выхода отводится до 10 секунд.</small>
+        <p>По умолчанию в серии 7 запусков. Сервис подтвердит причину, если до замены ошибка возникла хотя бы 6 раз, а после неё не больше одного раза. Для одинаковых результатов можно указать 3, 3 и 0.</p>
         <div class="paths">
-          <label>Сколько пар запусков<input id="runs" type="number" min="1" max="15" placeholder="7"></label>
-          <label>Минимум совпадений до<input id="high" type="number" min="1" max="15" placeholder="6"></label>
+          <label>Запусков в серии<input id="runs" type="number" min="3" max="15" placeholder="7"></label>
+          <label>Минимум ошибок до<input id="high" type="number" min="3" max="15" placeholder="6"></label>
           <label>Максимум ошибок после<input id="low" type="number" min="0" max="14" placeholder="1"></label>
         </div>
       </div>
@@ -228,7 +233,7 @@ input::file-selector-button{font:inherit;background:#f5f5f2;padding:7px 11px;bor
   </details>
   <details class="outcome">
     <summary>Как проверить итог после замены</summary>
-    <p>Вход шага заменим значением из источника. Выберите поле в /final или /state, где должно появиться это значение.</p>
+    <p>Сервис подставит значение из источника во вход или выход шага. Укажите поле в <code>/final</code> или <code>/state</code>, где должно появиться это значение.</p>
     <label>Поле итога<input name="outcome" list="outcomes" placeholder="/final/flight"></label>
   </details>
 </template>
@@ -265,10 +270,37 @@ for(const [group,fields] of Object.entries(defaults)){
 
 let profile=null, version=0
 let project=null, original=null
+let manualPaths=false
 const same=(a,b)=>{
   const canonical=x=>JSON.stringify(x,(_,v)=>v && typeof v==='object' && !Array.isArray(v)
     ?Object.fromEntries(Object.entries(v).sort(([a],[b])=>a.localeCompare(b))):v)
   return canonical(a)===canonical(b)
+}
+function langfusePaths(rows){
+  const mapping=byId('mapping'), note=byId('langfuse-note')
+  if(original||project||manualPaths)return
+  const inputs=[...mapping.querySelectorAll('input')]
+  if(note.hidden&&inputs.some(input=>input.value))return
+  const matches=rows.length&&rows.every(row=>typeof row?.id==='string'&&row.id.trim()&&
+    'input' in row&&'output' in row&&Array.isArray(row.observations)&&row.observations.length&&
+    row.observations.every(step=>typeof step?.name==='string'&&typeof step.level==='string'))
+  const detected=!note.hidden
+  note.hidden=!matches
+  if(!matches){
+    if(detected)for(const input of inputs)input.value=''
+    return
+  }
+  const timed=rows.every(row=>row.observations.every(s=>typeof s.startTime==='string'&&
+    /(Z|[+-]\d\d:\d\d)$/.test(s.startTime)&&Number.isFinite(Date.parse(s.startTime))))
+  const tied=timed&&rows.some(row=>new Set(row.observations.map(s=>s.startTime)).size<row.observations.length)
+  note.textContent='Пути заполнены по трейсу Langfuse. '+(tied?'У нескольких шагов совпало время начала.':'Их можно изменить.')
+  const paths={'fields-id':'/id','fields-steps':'/observations','fields-query':'/input',
+    'fields-final':'/output','call-error':'/level',order:timed?'/startTime':'',
+    'fields-sha':rows.some(row=>row.metadata?.git_sha)?'/metadata/git_sha':''}
+  for(const [id,path] of Object.entries(paths)){
+    if(value(id)!==path)byId(id).value=path
+  }
+  if(!detected)mapping.open=true
 }
 function suggestions(){
   const part=s=>s.replaceAll('~','~0').replaceAll('/','~1')
@@ -282,8 +314,10 @@ function suggestions(){
     return keys.flatMap(k=>[prefix+'/'+part(k),...paths(obj[k],prefix+'/'+part(k),depth+1)])
   }
   const fill=(id,items)=>byId(id).replaceChildren(...[...new Set(items)].slice(0,500).map(x=>new Option(x,x)))
-  let row
-  try{row=JSON.parse(traceArray())[0]}catch{row={}}
+  let rows=[]
+  try{rows=JSON.parse(traceArray())}catch{}
+  langfusePaths(rows)
+  const row=rows[0]??{}
   const raw=at(row,'fields','steps'), steps=Array.isArray(raw)?raw:[]
   const op=step=>at(step,'call','name')
   const calls=steps.filter(s=>typeof op(s)==='string')
@@ -315,6 +349,10 @@ byId('hide-choice').onchange=event=>{
   invalidate()
 }
 byId('traces').onchange=suggestions
+byId('mapping').oninput=()=>{
+  manualPaths=true
+  byId('langfuse-note').hidden=true
+}
 byId('mapping').onchange=suggestions
 function invalidate(){
   version++
@@ -331,13 +369,18 @@ function toggleModel(){
 byId('live').onchange=toggleModel
 form.oninput=event=>{
   if(event.target.id==='saved')return
-  if(event.target.id==='traces')byId('file').value=''
+  if(event.target.id==='traces'){
+    byId('file').value=''
+    if(!event.target.value||/[}\]]\s*$/.test(event.target.value))suggestions()
+  }
   if(event.target.id==='policy')byId('policy-file').value=''
   byId('open').disabled=example.disabled=true
   invalidate()
 }
 form.onreset=()=>{
   project=original=null
+  manualPaths=false
+  byId('langfuse-note').hidden=true
   byId('import-note').textContent=''
   byId('open').textContent='Открыть профиль или проект'
   for(const section of form.querySelectorAll('section'))section.inert=false
@@ -478,7 +521,10 @@ function readProfile(){
   }
   if(data.confirmation){
     const {runs=7,high=6,low=1}=data.confirmation
-    if(!(low<high&&high<=runs))throw Error('Ошибок после замены должно быть меньше, чем совпадений до неё. Совпадений не может быть больше числа пар.')
+    if(!(low<high&&high<=runs))throw Error('Ошибок после замены должно быть меньше, чем до неё. Число ошибок не может превышать число запусков.')
+    if(!same(data.confirmation,original?.confirmation)&&
+        !(runs>=3&&high===runs&&low===0||runs>=5&&high>=runs-1&&low<=1))
+      throw Error('Для одинаковых результатов укажите 3, 3 и 0. Для остальных запусков подойдут 5, 4 и 1 или 7, 6 и 1.')
   }
   if(value('redact'))data.redact=value('redact').split(/\r?\n/).map(s=>s.trim()).filter(Boolean)
   const order=list('order')
