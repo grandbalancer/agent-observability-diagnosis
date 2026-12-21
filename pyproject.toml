@@ -32,4 +32,4 @@ package-dir = {"" = "src"}
 packages = ["diagnose", "diagnose.engine"]
 
 [tool.setuptools.package-data]
-diagnose = ["view.html", "setup.html", "index.html", "app.css"]
+diagnose = ["view.html", "setup.html", "index.html", "app.css", "shell.js", "onest-*.woff2", "Onest-LICENSE.txt"]

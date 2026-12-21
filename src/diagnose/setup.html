@@ -3,49 +3,55 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; connect-src 'self'; style-src 'self' 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
-<title>Профиль проекта</title>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; connect-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data:; script-src 'self' 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>Настройка проекта</title>
+<link rel="icon" href="data:,">
 <link rel="stylesheet" href="/app.css">
 <style>
-main.shell{margin-block:42px 88px}
-#setup{overflow-wrap:anywhere}
-#setup header,.actions,.between{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
-#setup header,.between{justify-content:space-between}
-#setup header{padding-bottom:28px;border-bottom:1px solid var(--line)}
+main.shell{width:100%;container:editor / inline-size;--sticky-top:0px}
+#setup{--gutter:40px;--jump:calc(var(--sticky-top) + 24px);overflow-wrap:anywhere}
+#setup header,.workspace{background:var(--surface);border-radius:20px}
+#setup header,#setup .actions,#setup .between{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+#setup header,#setup .between{justify-content:space-between}
+#setup header{padding:24px var(--gutter);gap:16px}
+#setup h1{font-size:27px;line-height:36px}
+#setup h2{font-size:20px;line-height:27px}
 #setup header button:disabled,#setup header:has(#example:enabled) [type=reset]{display:none}
-.workspace{display:grid;grid-template-columns:clamp(164px,18vw,228px) minmax(0,760px);column-gap:clamp(36px,6vw,80px);align-items:start}
-.sections{position:sticky;top:28px;display:grid;gap:2px;padding-top:32px}
-.sections a{display:block;border-left:2px solid var(--line);color:var(--sub);font-size:15px;line-height:22px;padding:9px 16px;text-decoration:none}
-.sections a:hover,.sections a[aria-current]{color:var(--accent)}
-.sections a[aria-current]{border-color:var(--accent);font-weight:600}
-.editor,.stack,.pair,.paths,#setup label{min-width:0}
-.editor>section{padding:35px 0 34px}
-.editor>section+section{border-top:1px solid var(--line)}
+.workspace{display:grid;grid-template-columns:clamp(168px,17cqw,224px) minmax(0,900px);align-items:start;column-gap:clamp(32px,4cqw,64px);padding-inline:var(--gutter);margin-top:4px}
+.sections{position:sticky;top:var(--sticky-top);display:grid;gap:4px;padding-block:32px}
+.sections a{display:flex;align-items:center;min-height:44px;padding:10px 16px;border-radius:12px;color:var(--ink);font-size:15px;line-height:20px;text-decoration:none;white-space:nowrap}
+.sections .short{display:none}
+.sections a:hover{background:var(--wash);text-decoration:none}
+.sections a[aria-current]{background:var(--active);color:var(--accent);font-weight:500}
+.editor,#setup .stack,.pair,.paths,#setup label{min-width:0}
+.editor>section{padding-block:32px;scroll-margin-top:var(--jump)}
+.editor>section:not([hidden])~section{border-top:1px solid var(--line)}
 .editor>section:focus{outline:none}
+#setup :is(input,textarea,select,button,details,summary,#result){scroll-margin-top:var(--jump)}
 #setup p,#setup small{font-size:14px;line-height:1.5;font-weight:400;color:var(--sub)}
-#setup h2+p,#setup .between+p{margin-top:7px}
-.stack,.pair,.paths,#setup label{display:grid;align-content:start;gap:18px}
+#setup h2+p,#setup .between+p{margin-top:6px}
+#setup .stack,.pair,.paths,#setup label{display:grid;align-content:start;gap:18px}
 .editor section>.stack{margin-top:20px}
 .pair{grid-template-columns:repeat(2,minmax(0,1fr))}
 .paths{grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
 #setup label{gap:7px;font-size:14px;font-weight:500}
 #setup .toggle{display:flex;align-items:center;gap:9px;cursor:pointer}
-.toggle input{margin:0;accent-color:var(--accent);height:17px;width:17px;flex-shrink:0}
+.toggle input{margin:0;accent-color:var(--accent);height:18px;width:18px;flex-shrink:0}
 #setup fieldset{margin:0;min-width:0;border:0;padding:0}
 #setup fieldset p{margin-bottom:12px}
-#setup :is(input:not([type=checkbox]),textarea,select){width:100%;min-width:0;padding:10px 12px}
+#setup :is(input:not([type=checkbox]),textarea,select){width:100%;min-width:0;padding:11px 14px}
 #setup :is(input,textarea,select){font-size:15px;line-height:1.45;font-weight:400}
 #setup textarea{resize:vertical}
 #setup code,#setup .paths input,#setup :is(#traces,#redact,#source,#runner,#order,.rule input:not([name=next])){font:13px/1.55 var(--mono)}
-#setup #traces{background:var(--wash);min-height:114px}
-#setup #traces::placeholder{font:15px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+#setup #traces{min-height:114px}
+#setup #traces::placeholder{font:15px/1.45 var(--body)}
 #setup #traces.drag{border-color:var(--accent);background:var(--active)}
-#setup button:not(.primary){display:inline-flex;align-items:center;justify-content:center;gap:7px;font-size:14px;line-height:20px}
-#setup button:disabled{background:var(--wash);color:var(--sub);border-color:var(--line);opacity:1}
-#setup button.quiet{padding-inline:4px;background:transparent;border-color:transparent;color:var(--sub)}
-#setup button:not(.primary):hover:not(:disabled){border-color:#aebbb4}
-#setup button.quiet:hover{color:var(--accent);background:none;border-color:transparent;text-decoration:underline;text-underline-offset:4px}
-#setup summary{display:flex;align-items:center;gap:10px;list-style:none;cursor:pointer;color:var(--ink);font-weight:500;font-size:15px;min-height:34px}
+#setup button{display:inline-flex;align-items:center;justify-content:center;gap:8px}
+#setup button .ui-icon{width:18px;height:18px}
+#setup button:not(.primary){font-size:14px;line-height:20px}
+#setup button.quiet{padding-inline:4px;background:transparent;color:var(--sub)}
+#setup button.quiet:hover{color:var(--accent);text-decoration:underline;text-underline-offset:4px}
+#setup summary{display:flex;align-items:center;gap:12px;list-style:none;cursor:pointer;color:var(--ink);font-weight:500;font-size:15px;min-height:40px}
 #setup summary::-webkit-details-marker{display:none}
 #setup summary:before{content:"";display:block;flex:none;width:7px;height:7px;border:solid var(--sub);border-width:0 1.5px 1.5px 0;transform:rotate(-45deg);margin:0 4px 0 2px}
 #setup details[open]>summary:before{transform:rotate(45deg) translate(-2px,-1px)}
@@ -55,60 +61,93 @@ main.shell{margin-block:42px 88px}
 .connections>details{padding:8px 0}
 .connections>details+details{border-top:1px solid var(--line)}
 .connections>details[open]{padding-bottom:23px}
-#setup #import-note:not(:empty){color:var(--accent);padding:14px 0}
+#setup #import-note:not(:empty){padding:16px var(--gutter);background:var(--surface);margin-top:4px;border-radius:20px;color:var(--accent)}
 #setup .file-info{display:flex;align-items:baseline;justify-content:space-between;gap:8px;flex-wrap:wrap}
-#setup .file-info strong{font-size:15px;font-weight:570}
+#setup .file-info strong{font-size:15px;font-weight:500}
 #setup #trace-info{gap:5px}
 #setup #trace-info p{line-height:1.55}
 #setup #trace-info .warning{color:var(--amber)}
-#setup #trace-info .error,#setup .error{color:var(--danger)}
+#setup .error,#setup #result .error{color:var(--danger)}
 #setup .rule{padding:20px 0;border-block:1px solid var(--line)}
 #setup .rule+.rule{border-top:0}
 #setup .rule .actions{justify-content:space-between}
-#setup .rule button{border:0;color:var(--sub);padding:5px 0}
-#setup .rule button:hover{color:var(--danger);background:none}
+#setup .rule button{color:var(--sub);background:none;padding:5px 0}
+#setup .rule button:hover{color:var(--danger)}
 #setup #rules:empty,#setup #result:empty{display:none}
-#setup #result{display:grid;gap:8px}
+#setup #review>.stack{gap:14px}
+#setup #result{display:grid;gap:6px;scroll-margin-bottom:24px}
 #setup #result p{color:var(--ink)}
-#setup #result p:first-child{font-weight:600}
-#setup #result .warning{border-left:2px solid var(--sub);padding-left:10px;color:var(--sub)}
-#setup input[type=file]:not([hidden]){border:0;padding:0;font-size:14px}
-#setup input::file-selector-button{font:inherit;color:var(--ink);background:var(--wash);padding:8px 12px;border:1px solid var(--line);border-radius:5px;cursor:pointer;margin-right:10px}
-@media(max-width:920px){
-  .workspace{display:block}
-  .sections{display:none}
+#setup #result p:first-child{font-weight:500}
+#setup #result .warning{color:var(--amber)}
+#launch{display:grid;gap:8px;border-top:1px solid var(--line);padding-top:12px;scroll-margin:var(--jump) 0 24px}
+#launch-option{white-space:nowrap}
+#launch-command{display:block;padding:12px 16px;border-radius:12px;background:var(--wash);user-select:all}
+#launch .plain{min-height:40px}
+#setup input[type=file]:not([hidden]){background:none;border:0;padding:0;font-size:14px}
+#setup input::file-selector-button{font:inherit;color:var(--ink);background:var(--wash);padding:10px 14px;border:0;border-radius:12px;cursor:pointer;margin-right:10px}
+@media(max-width:900px){main.shell{--sticky-top:56px}}
+@container editor (max-width:1030px){#setup{--gutter:28px}}
+@container editor (max-width:850px){
+  #setup{--jump:calc(var(--sticky-top) + 62px)}
+  #setup header{border-radius:20px 20px 0 0;padding-block:20px 16px}
+  #setup #import-note:not(:empty){border-radius:0;padding-block:0 16px;margin:0}
+  #setup #import-note:has(+.workspace[hidden]){border-radius:0 0 20px 20px}
+  .workspace{display:block;padding:0;margin:0;background:none}
+  .sections{z-index:1;display:flex;overflow-x:auto;scrollbar-width:none;background:var(--surface);padding:0 var(--gutter) 10px;border-radius:0 0 20px 20px}
+  .sections a{flex:1;position:relative;justify-content:center;min-height:46px;padding:12px 9px 6px;font-size:14px;line-height:20px;border-radius:8px;color:var(--sub)}
+  .sections a:before{position:absolute;content:"";inset:0 0 auto;height:4px;border-radius:4px;background:var(--line)}
+  .sections a[aria-current]{background:none;color:var(--accent);font-weight:600}
+  .sections a[aria-current]:before{background:var(--accent)}
+  .editor{margin-top:4px;padding-inline:var(--gutter);border-radius:20px;background:var(--surface)}
+  .sections a:focus-visible{outline-offset:-2px}
+  #setup header button{padding-inline:12px}
+  .editor>section{padding-block:24px}
 }
-@media(max-width:700px){
-  main.shell{margin-block:25px 42px}
-  #setup header{gap:15px;padding-bottom:20px}
-  .editor>section{padding:25px 0}
+@container editor (max-width:590px){
+  #setup{--gutter:20px}
+  #setup header{padding-block:18px}
   .pair,.paths{grid-template-columns:minmax(0,1fr)}
   #setup :is(input:not([type=checkbox]),select,textarea,.paths input),#setup :is(#traces,#redact,#source,#runner,#order,.rule input:not([name=next])){font-size:16px}
   #setup button,#setup summary{min-height:44px}
-  #setup button{padding-inline:11px}
-  #setup .actions{gap:8px}
+  #setup button{padding-inline:12px}
+  #setup .actions{width:100%}
   #setup .actions button:not(.quiet){flex:auto}
+  .sections{padding-inline:12px;gap:3px}
+  .sections a{padding-inline:4px;font-size:13px;flex:auto}
+}
+@container editor (max-width:415px){
+  #setup{--gutter:16px}
+  #setup header button{padding-inline:10px}
+  #setup header button :is(svg,[data-icon]){display:none}
+  #setup .actions{gap:6px}
+  .sections a{padding-inline:1px;letter-spacing:-.015em}
+}
+@container editor (max-width:370px){
+  #setup header button:not(.primary){font-size:13px;padding-inline:5px}
+  .sections{padding-inline:8px}
+  .sections .short{display:inline}
+  .sections .long{display:none}
 }
 </style>
 </head>
-<body>
-<nav class="top" aria-label="Разделы"><div class="shell"><a href="/">Разборы</a><a href="/setup" aria-current="page">Настройка проекта</a></div></nav>
+<body data-screen="setup">
+<script src="/shell.js"></script>
 <main class="shell">
 <form id="setup" autocomplete="off">
 <header>
-  <h1>Профиль проекта</h1>
+  <h1>Настройка проекта</h1>
   <div class="actions">
     <input type="file" id="saved" hidden accept=".json,application/json">
-    <button type="button" id="open">Открыть настройки</button>
-    <button type="button" id="example" class="quiet">Заполнить пример</button>
-    <button type="reset" class="quiet">Очистить</button>
+    <button type="button" id="open" class="soft"><span data-icon="folder"></span><span id="open-label">Открыть настройки</span></button>
+    <button type="button" id="example" class="soft"><span data-icon="file"></span>Заполнить пример</button>
+    <button type="reset" class="soft"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round"><path d="M3 4v6h6M3.5 10A9 9 0 1 1 4 17"/></svg>Очистить</button>
   </div>
 </header>
 <p id="import-note" role="status"></p>
 <div class="workspace">
-  <nav class="sections" aria-label="Профиль проекта">
+  <nav class="sections" aria-label="Разделы настройки">
     <a href="#trace" aria-current="location">Трейс</a>
-    <a href="#types">Таксономия</a>
+    <a href="#types"><span class="long">Таксономия</span><span class="short">Сбои</span></a>
     <a href="#criteria">Правила</a>
     <a href="#connections">Подключения</a>
     <a href="#review">Проверка</a>
@@ -123,7 +162,7 @@ main.shell{margin-block:42px 88px}
       Выбрать файл
     </button>
   </div>
-  <p>Загрузите один или несколько запусков агента. Примеры нужны только для проверки.</p>
+  <p>Добавьте один или несколько запусков агента для проверки настроек.</p>
   <div class="stack">
     <div id="trace-info" class="stack" hidden>
       <div id="file-info" class="file-info" hidden>
@@ -150,12 +189,12 @@ main.shell{margin-block:42px 88px}
 </section>
 <section id="types" tabindex="-1" aria-labelledby="types-title">
   <h2 id="types-title">Таксономия</h2>
-  <p>Укажите, какие ошибки агента должна различать система.</p>
+  <p>Какие ошибки агента нужно различать?</p>
   <div class="stack">
     <label>Название проекта<input id="name" required></label>
     <label>Виды сбоев
       <textarea id="taxonomy" rows="3" required placeholder="search Поиск не нашёл нужный документ&#10;tool Инструмент вернул ошибку"></textarea>
-      <small>По одному сбою в строке. Сначала код, затем описание через пробел.</small>
+      <small id="taxonomy-note">По одному сбою в строке. Сначала код, затем описание через пробел.</small>
     </label>
     <details id="context">
       <summary>Задача агента и критерии успеха</summary>
@@ -263,10 +302,19 @@ main.shell{margin-block:42px 88px}
   <p>Сервис проверит поля и правила на ваших примерах. Модель и программа повтора не запускаются.</p>
   <div class="stack">
     <div class="actions">
-      <button id="check" class="primary">Проверить профиль</button>
-      <button id="download" type="button" disabled>Скачать профиль</button>
+      <button id="check" class="primary"><span data-icon="check"></span>Проверить профиль</button>
+      <button id="download" type="button" class="soft" disabled><span data-icon="download"></span><span id="download-label">Скачать профиль</span></button>
     </div>
     <div id="result" role="status"></div>
+    <div id="launch" hidden>
+      <div class="between">
+        <h3>Запуск сервиса</h3>
+        <button type="button" class="plain" id="copy-command"><span data-icon="copy"></span><span id="copy-label" aria-live="polite">Скопировать команду</span></button>
+      </div>
+      <p>Сохраните <code id="launch-file"></code> в корне сервиса на сервере. Перезапустите его из этой папки.<span id="relative-paths"> Пути в настройках отсчитываются от файла проекта.</span></p>
+      <code id="launch-command"></code>
+      <p>Если уже есть другие проекты, добавьте <code id="launch-option"></code> к прежней команде. У каждого проекта должно быть своё имя.</p>
+    </div>
   </div>
 </section>
   </div>
@@ -319,26 +367,35 @@ main.shell{margin-block:42px 88px}
 <script>
 const byId=id=>document.getElementById(id)
 const form=byId('setup'), rules=byId('rules'), result=byId('result')
+const editor=form.querySelector('.workspace')
 const download=byId('download'), check=byId('check'), example=byId('example')
 const traces=byId('traces'), upload=byId('file'), traceInfo=byId('trace-info')
 const value=id=>byId(id).value.trim()
 const links=[...document.querySelectorAll('.sections a')]
 function activeSection(){
+  if(editor.hidden)return
   const nearBottom=window.scrollY+innerHeight>=document.documentElement.scrollHeight-4
+  const offset=parseFloat(getComputedStyle(byId('trace')).scrollMarginTop)+4
   let current=links.find(link=>!link.hidden)
   for(const link of links){
     if(link.hidden)continue
     const target=byId(link.hash.slice(1)), top=target.getBoundingClientRect().top
-    if(nearBottom||top<=60)current=link
-    if(nearBottom&&top>=0&&top<innerHeight&&document.activeElement===target)break
+    if(top<=offset||(nearBottom&&window.scrollY>0))current=link
+    if(nearBottom&&top>=0&&top<innerHeight&&target.contains(document.activeElement)){
+      current=link
+      break
+    }
   }
   if(current.hasAttribute('aria-current'))return
   for(const link of links)link.removeAttribute('aria-current')
   current.setAttribute('aria-current','location')
+  const menu=current.parentElement
+  if(menu.scrollWidth>menu.clientWidth)menu.scrollLeft=current.offsetLeft-(menu.clientWidth-current.offsetWidth)/2
 }
 window.addEventListener('scroll',activeSection,{passive:true})
 window.addEventListener('hashchange',activeSection)
 window.addEventListener('resize',activeSection)
+editor.addEventListener('focusin',activeSection)
 activeSection()
 form.addEventListener('invalid',event=>{
   for(let parent=event.target.closest('details');parent;parent=parent.parentElement.closest('details'))parent.open=true
@@ -477,6 +534,9 @@ function presetMode(enabled){
   }
   for(const link of links)link.hidden=byId(link.hash.slice(1)).hidden
   const title=enabled?'Сохранение':'Проверка'
+  byId('taxonomy-note').textContent=enabled?
+    'Коды сбоев задаёт пресет. Здесь можно изменить описание после кода.':
+    'По одному сбою в строке. Сначала код, затем описание через пробел.'
   links.at(-1).textContent=byId('review-title').textContent=title
   byId('review').querySelector('p').textContent=enabled?
     'Проверку выполняет пресет. После запуска сервиса отправьте трейс на разбор.':
@@ -488,10 +548,18 @@ function presetMode(enabled){
 function invalidate(){
   version++
   profile=null
+  byId('launch').hidden=true
   download.disabled=!project?.preset
-  download.textContent=!download.disabled?'Скачать проект без проверки':project?'Скачать проект':'Скачать профиль'
+  byId('download-label').textContent=!download.disabled?'Скачать проект без проверки':project?'Скачать проект':'Скачать профиль'
   check.disabled=false
   result.replaceChildren()
+}
+function showError(message){
+  const line=document.createElement('p')
+  line.className='error'
+  line.textContent=message
+  result.replaceChildren(line)
+  result.scrollIntoView({block:'nearest'})
 }
 function toggleModel(){
   const options=byId('model-options')
@@ -520,8 +588,8 @@ form.onreset=()=>{
   showJSON(true)
   byId('langfuse-note').hidden=true
   byId('import-note').textContent=''
-  byId('open').textContent='Открыть настройки'
-  for(const section of form.querySelectorAll('section'))section.inert=false
+  byId('open-label').textContent='Открыть настройки'
+  editor.hidden=false
   presetMode(false)
   rules.replaceChildren()
   for(const details of form.querySelectorAll('details'))details.open=false
@@ -578,7 +646,7 @@ async function readFile(file,target){
       }else byId(target).value=text
     }
   }catch{
-    if(id===version)result.textContent='Не удалось прочитать файл.'
+    if(id===version)showError('Не удалось прочитать файл.')
   }finally{
     if(id===version)check.disabled=false
   }
@@ -894,9 +962,9 @@ byId('saved').onchange=async event=>{
       project=config
       if(typeof project.profile==='string'){
         note.textContent='Профиль хранится отдельно. Выберите файл '+project.profile+'.'
-        byId('open').textContent='Выбрать файл профиля'
+        byId('open-label').textContent='Выбрать файл профиля'
         example.disabled=true
-        for(const section of form.querySelectorAll('section'))section.inert=true
+        editor.hidden=true
         event.target.value=''
         return
       }
@@ -907,9 +975,9 @@ byId('saved').onchange=async event=>{
       event.target.value=''
       return
     }
+    editor.hidden=false
     loadProfile(linked?config:config.profile??config)
-    for(const section of form.querySelectorAll('section'))section.inert=false
-    byId('open').textContent='Открыть настройки'
+    byId('open-label').textContent='Открыть настройки'
     note.textContent=linked?'Проект ссылается на '+project.profile+'. Если вы измените профиль, его копия попадёт в новый файл проекта. ':''
     if(project?.preset)note.textContent+='Здесь можно изменить название, описания и источник трейсов. Правила, модель и доступ к данным задаёт пресет на сервере.'
     else if(project?.adapter||project?.recorded||typeof project?.model==='string')
@@ -919,8 +987,7 @@ byId('saved').onchange=async event=>{
     byId(project?.preset?'name':'traces').focus()
   }catch(error){
     form.reset()
-    result.textContent=error instanceof TypeError||error instanceof SyntaxError?'Проверьте формат профиля.':error.message
-    result.scrollIntoView()
+    showError(error instanceof TypeError||error instanceof SyntaxError?'Проверьте формат профиля.':error.message)
   }
 }
 
@@ -930,6 +997,7 @@ function show(data){
     p.textContent=text
     if(warning)p.className='warning'
     result.append(p)
+    return p
   }
   result.replaceChildren()
   const total=count(data.total,'трейс','трейса','трейсов')
@@ -978,14 +1046,51 @@ function show(data){
     }
   }
   if(project?.adapter||project?.preset)line('Проверены только поля и правила профиля. Подключение агента можно проверить при запуске сервера.')
-  else if(data.model_only.length){
+  else if(data.valid&&data.model_only.length){
     const labels=data.model_only.join(', ')
     if(byId('live').checked||project?.recorded)line('Для категорий без правил используем ответы модели ('+labels+').')
+    else if(!data.rules.length){
+      const warning=line('Без правил и модели сервис не проверит ни одного шага. ',true)
+      const link=document.createElement('a')
+      link.href='#criteria'
+      link.textContent='Настроить правила'
+      warning.append(link)
+    }
     else line('Добавьте правила для категорий '+labels+' или подключите модель.',true)
   }
   if(data.reference_steps.length)line('Для поиска значений совпали имена операций '+data.reference_steps.join(', ')+'.')
   const missing=list('references').filter(name=>!data.reference_steps.includes(name))
   if(missing.length)line('В примерах не встретились операции '+missing.join(', ')+'.',true)
+}
+function downloadName(data){
+  return data.profile?'project.json':'profile.json'
+}
+function showLaunch(data){
+  const file=downloadName(data)
+  const option='--project team='+file
+  const port=location.port&&location.port!=='8000'?' --port '+location.port:''
+  byId('launch-file').textContent=file
+  byId('launch-option').textContent=option
+  byId('relative-paths').hidden=!data.profile
+  byId('launch-command').textContent='uv run --frozen --no-dev --extra api python -m diagnose.api '+option+' --out .venv/reports'+port
+  byId('copy-label').textContent='Скопировать команду'
+  byId('launch').hidden=false
+}
+let copyTimer
+byId('copy-command').onclick=async()=>{
+  const command=byId('launch-command'), label=byId('copy-label')
+  const id=version
+  clearTimeout(copyTimer)
+  try{
+    await navigator.clipboard.writeText(command.textContent)
+    if(id!==version)return
+    label.textContent='Скопировано'
+  }catch{
+    if(id!==version)return
+    window.getSelection().selectAllChildren(command)
+    label.textContent='Скопируйте выделенный текст'
+  }
+  copyTimer=setTimeout(()=>label.textContent='Скопировать команду',2500)
 }
 form.onsubmit=async event=>{
   event.preventDefault()
@@ -1009,7 +1114,7 @@ form.onsubmit=async event=>{
     show(data)
     if(data.valid===data.total){
       profile=settings
-      download.textContent=profile.profile?'Скачать проект':'Скачать профиль'
+      byId('download-label').textContent=profile.profile?'Скачать проект':'Скачать профиль'
       if(profile.profile){
         const line=document.createElement('p')
         line.textContent=typeof profile.profile==='string'?'Ссылка на '+profile.profile+' сохранена.':'Настройки профиля войдут в файл проекта.'
@@ -1018,9 +1123,10 @@ form.onsubmit=async event=>{
         result.append(line)
       }
       download.disabled=false
+      showLaunch(profile)
     }
   }catch(error){
-    if(id===version)result.textContent=error instanceof TypeError?'Не удалось связаться с сервисом.':error.message
+    if(id===version)showError(error instanceof TypeError?'Не удалось связаться с сервисом.':error.message)
   }finally{
     if(id===version){
       check.disabled=false
@@ -1034,8 +1140,9 @@ download.onclick=()=>{
     try{
       data=connection(readProfile())
       result.replaceChildren()
+      showLaunch(data)
     }catch(error){
-      result.textContent=error.message
+      showError(error.message)
       return
     }
   }
@@ -1043,9 +1150,10 @@ download.onclick=()=>{
   const blob=new Blob([JSON.stringify(data,null,2)+'\n'],{type:'application/json'})
   const a=document.createElement('a')
   a.href=URL.createObjectURL(blob)
-  a.download=data.profile?'project.json':'profile.json'
+  a.download=downloadName(data)
   a.click()
   unsaved=false
+  byId('launch').scrollIntoView({block:'nearest'})
   setTimeout(()=>URL.revokeObjectURL(a.href),1000)
 }
 </script>

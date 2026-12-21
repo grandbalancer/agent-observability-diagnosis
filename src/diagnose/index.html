@@ -2,159 +2,210 @@
 <html lang="ru">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Разборы</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; connect-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src data:; script-src 'self' 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>Новый разбор</title>
 <link rel="icon" href="data:,">
 <link rel="stylesheet" href="/app.css">
 <style>
-.top .end{display:flex;align-items:center;gap:12px;font-size:14px}
-#project{max-width:320px;min-height:38px;font-size:15px;color:var(--ink);font-weight:500;padding:5px 34px 5px 12px;appearance:none;background:url("data:image/svg+xml,%3Csvg width='15' height='15' viewBox='0 0 16 16' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='m4 6 4 4 4-4' fill='none' stroke='%23202321' stroke-width='1.6'/%3E%3C/svg%3E") no-repeat right 11px center;border-color:var(--line)}
-#project:hover{background-color:var(--wash)}
-#work{display:grid;grid-template-columns:minmax(0,1.9fr) minmax(295px,1fr);gap:clamp(52px,8vw,112px);padding:69px 0}
-#work:has(aside[hidden]){max-width:720px;display:block}
-h1{margin-bottom:36px}
-form label,.label{display:block;color:var(--ink);font-weight:550;font-size:15px}
-.line{display:flex;gap:14px;align-items:baseline;justify-content:space-between;margin-bottom:9px}
-.line .note{font-size:14px}
-#attach{align-self:center}
-input,textarea{display:block;width:100%;padding:12px 14px;max-width:100%}
-input{height:48px}
-textarea{display:block;min-height:140px;resize:vertical}
-form>div+div{margin-top:26px}
-#file-name{display:flex;justify-content:space-between;align-items:center;border:1px solid var(--line);padding:10px 15px;min-height:48px;background:var(--wash);border-radius:7px;gap:12px}
-#file-name span{font-family:var(--mono);font-size:14px;overflow-wrap:anywhere}
-#upload{display:block;padding:20px 12px;text-align:center;border:1px dashed #a0aca5;width:100%;min-height:80px;border-radius:7px;color:var(--accent);font-weight:500;font-size:15px}
-#upload:hover{background:var(--wash)}
-#drop.active #trace,#drop.active #upload{outline:2px solid var(--accent);background:var(--active)}
-#actions{display:flex;align-items:center;gap:22px;margin-top:23px}
-#live{max-width:300px;font-size:14px}
-.error{margin-top:12px}
-aside{min-width:0;padding-top:10px}
-aside section:not([hidden])+section{margin-top:42px}
-aside h2{font-size:19px;padding-bottom:16px;border-bottom:1px solid var(--line)}
-.row{display:block;width:100%;padding:18px 0;text-align:left;border:0;border-radius:0;border-bottom:1px solid var(--line);color:inherit;overflow-wrap:anywhere;line-height:1.45;font-weight:400;text-decoration:none}
-.row:hover{background:none;text-decoration:none;color:var(--accent)}
-.row:hover .copy{text-decoration:underline;text-underline-offset:3px}
-.copy{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden;font-size:15.5px}
-.meta{display:flex;justify-content:space-between;align-items:center;gap:9px;font-size:13px;color:var(--sub);margin-top:8px;font-variant-numeric:tabular-nums}
-.meta code{font-size:12px;white-space:nowrap;text-overflow:ellipsis;overflow:hidden}
-.meta time{flex:none}
-.confirmed,.running{color:var(--accent)}
-.probable{color:var(--amber)}
-.failed{color:var(--danger)}
-#empty,#notice{max-width:710px;padding:72px 0}
-#empty h1,#notice h1,#task h1{margin-bottom:16px}
-#empty p,#notice p,#task p{color:var(--sub);margin-bottom:25px}
-#empty code,#task code{font-size:14px;overflow-wrap:anywhere}
-#empty a{display:inline-flex}
-#empty pre{white-space:pre-wrap;padding:18px 20px;background:var(--wash);color:var(--ink);margin:16px 0 24px}
-#task{padding-block:58px;max-width:720px;margin-left:max(48px,calc((100vw - 1104px)/2))}
-#task h1{margin-top:38px}
-#task footer{display:flex;flex-wrap:wrap;align-items:center;gap:9px 18px;padding-top:20px;border-top:1px solid var(--line)}
-#return{font-size:15px}
-#task-issue{color:var(--ink);font-size:18px;white-space:pre-line;overflow-wrap:anywhere}
-#task.pending h1::before{content:"";display:inline-block;width:18px;height:18px;border:2px solid var(--line);border-top-color:var(--accent);border-radius:50%;animation:spin .9s linear infinite;margin:0 15px 1px 0}
-@keyframes spin{to{transform:rotate(360deg)}}
+main{background:var(--surface);min-height:calc(100dvh - 18px);border-radius:20px;display:grid;place-items:center;padding:44px clamp(25px,4vw,62px)}
+main>section{min-width:0;width:100%}
+#work{max-width:1000px;margin:auto;padding:0 0 clamp(0px,3vh,34px)}
+.welcome{text-align:center;margin:0 auto clamp(30px,5.2vh,48px)}
+.welcome .prism{display:block;margin:0 auto;width:clamp(76px,12.5vh,112px);height:clamp(76px,12.5vh,112px)}
+.welcome h1{font:400 32px/40px var(--heading);letter-spacing:-.025em}
+#mode{width:max-content;margin:clamp(30px,5.8vh,56px) auto 0}
+#mode button{padding-inline:19px;display:flex;gap:9px;min-width:142px}
+#mode button .ui-icon{width:19px;height:19px}
+#request{background:var(--wash);border-radius:28px;position:relative;display:flow-root}
+.toolbar,.toolbar>div,.bottom,.left,.project-picker,.trace-row,#file-name,.buttons,.flag{display:flex;gap:12px;align-items:center;min-width:0}
+.toolbar{padding:8px 15px;min-height:60px;justify-content:space-between}
+.toolbar button,.bottom button:not(.primary),.project-picker{color:var(--ink);background:transparent;min-height:38px;padding:7px 12px;border-radius:11px;font-weight:450}
+.toolbar button:hover,.bottom button:not(.primary):hover,.project-picker:hover{background:#eae8e8}
+.toolbar>div{gap:4px}
+.project-picker{position:relative;gap:8px;max-width:396px;flex:0 1 auto;cursor:pointer}
+.project-picker:focus-within{outline:2px solid var(--ring)}
+.project-picker select{position:absolute;inset:0;opacity:0;width:100%;height:100%;min-width:0}
+#active-project{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:500}
+.screen-icon{display:inline-flex;align-items:center;justify-content:center;flex-shrink:0}
+.toolbar .small-icon svg{width:15px;height:15px}
+.flag{border-left:1px solid var(--line);padding-left:20px;margin-left:12px;color:#5b5a60;gap:7px;white-space:nowrap}
+.flag>span:first-child{display:flex}
+#show-examples{flex:none}
+#composer{border-radius:28px;border:1px solid var(--line);background:var(--surface);padding:12px 12px 10px;position:relative;transition:border-color .15s}
+#composer:focus-within{border-color:#929cba}
+#request.active #composer{outline:2px solid var(--ring);background:#f8faff}
+#drop{margin:0 15px}
+.trace-row{gap:10px;min-height:50px;border-bottom:1px solid #edeaea;padding-bottom:5px}
+.trace-row .ui-icon{color:var(--sub);width:18px}
+#trace,#complaint{border:0;outline:0;box-shadow:none;width:100%;font-size:16px;line-height:1.6;color:var(--ink);min-width:0;background:none;padding:0}
+#trace{font-size:15px;height:43px;flex:1}
+#trace[aria-invalid=true]::placeholder{color:var(--danger)}
+#complaint{resize:none;display:block;height:clamp(86px,13vh,134px);padding:15px 15px 7px}
+#upload{margin:0;width:100%;background:var(--wash);min-height:54px;font-weight:450;justify-content:flex-start;border:1px dashed #c5c4cc}
+#upload:hover{background:var(--hover)}
+#file-name{font-size:15px;min-height:54px;border-bottom:1px solid var(--line);padding-bottom:9px}
+#file-name span:nth-child(2){min-width:0;overflow-wrap:anywhere}
+#remove{padding:6px 9px;margin-left:auto;min-height:34px;flex:none}
+#file-error{padding:5px 0}
+.bottom{justify-content:space-between;margin-top:7px}
+.left{gap:1px}
+.bottom #attach,.bottom #submit{padding:0;width:48px;height:48px;border-radius:16px;flex:none}
+.bottom #submit svg{width:25px;height:25px;stroke-width:1.9}
+#submit:disabled{opacity:.6}
+#attach svg{width:22px;height:22px}
+#context{gap:7px}
+#shortcut{color:var(--sub);font-size:12px}
+#footnote,#error{text-align:center;margin:12px 10px 0;font-size:13px}
+#footnote{color:var(--sub)}
+#error:not([hidden])+#footnote{display:none}
+#choices,#project-digest{display:grid;gap:6px}
+#choices button{display:block;text-align:left;padding:15px 17px;line-height:1.48;overflow-wrap:anywhere;font-weight:400}
+#choices code{display:block;color:var(--sub);font-size:12px;margin-top:6px}
+#project-digest :is(p,dl){margin:0}
+#project-digest dl{display:grid;grid-template-columns:auto 1fr;gap:14px 20px;align-items:baseline}
+#project-digest dt{font-family:var(--mono);font-size:13px;color:var(--accent)}
+#project-digest dd{margin:0}
+#project-digest h3{margin:12px 0 6px;border-top:1px solid var(--line);padding-top:20px}
+#project-digest *{overflow-wrap:anywhere}
+#project-digest .soft{margin-top:14px}
+#task,#notice,#empty{width:min(100%,575px);text-align:center}
+:is(#task,#notice,#empty) .prism{width:95px;height:95px}
+:is(#task,#notice,#empty) p{font-size:16px;color:var(--sub);line-height:1.55;margin:14px auto;overflow-wrap:anywhere}
+#task #task-issue{font-size:17px;color:var(--ink)}
+#progress:focus{outline:0}
+#task footer{font-size:13px;display:flex;align-items:center;justify-content:center;gap:10px;flex-wrap:wrap;margin:28px 0 0;color:var(--sub)}
+#task footer code{font-size:12px;overflow-wrap:anywhere}
+#task .buttons{justify-content:center;margin-top:26px}
+#task.pending .prism{animation:pending 1.8s ease-in-out infinite}
+@keyframes pending{50%{transform:translateY(-6px);opacity:.55}}
+@media(min-width:901px) and (max-width:1080px){main{padding-inline:26px}.flag{display:none}}
 @media(max-width:900px){
- #work{gap:42px;padding-top:44px;grid-template-columns:1fr}
- aside{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(300px,100%),1fr));gap:32px}
- aside section:not([hidden])+section{margin:0}
+ main{min-height:calc(100dvh - 56px);border-radius:20px 20px 0 0;padding:clamp(32px,8vh,78px) 28px 34px;place-items:start center}
+ #work{align-self:start;padding:0;margin:0 auto}
+ #empty,#task,#notice{align-self:center}
+ .welcome{margin-bottom:32px}
+ .welcome h1{font-size:28px;line-height:36px}
+ .welcome .prism{width:88px;height:88px}
+ #mode{margin-top:37px}
+ .flag{padding-left:14px;margin-left:2px}
+ #complaint{height:110px}
 }
-@media(max-width:700px){
- .top .shell{flex-wrap:wrap;gap:0 24px}
- .top .shell>a{min-height:57px}
- .top .end{width:100%;margin:0;justify-content:space-between;border-top:1px solid var(--line);min-height:66px}
- #project{max-width:75%;font-size:16px;min-height:46px}
- #work,#task,#empty,#notice{padding-top:34px}
- #task{margin-left:20px}
- h1{margin-bottom:19px}
- form .line{min-height:38px;align-items:center;margin:0}
- form>div+div{margin-top:16px}
- #actions{flex-wrap:wrap;gap:9px;margin-top:18px}
- #submit{width:100%}
- #live{max-width:none}
- #attach{min-height:48px}
- #attach svg{display:none}
+@media(max-width:720px){.flag{display:none}}
+@media(max-width:550px){
+ main{padding:26px 20px 38px}
+ .welcome h1{font-size:24px;line-height:32px}
+ .welcome .prism{width:68px;height:68px}
+ .welcome{margin-bottom:21px}
+ #mode{margin-top:32px;padding:4px;display:flex;width:100%}
+ #mode button{padding:8px;min-width:0;font-size:13px;gap:6px}
+ #mode button .ui-icon{height:17px;width:17px}
+ #request,#composer{border-radius:23px}
+ .toolbar{min-height:50px;padding:4px 8px;gap:4px}
+ .toolbar button,.project-picker{font-size:13px;min-height:42px;gap:5px;padding-inline:8px}
+ .toolbar .ui-icon{height:17px;width:17px}
+ #show-examples{font-size:13px}
+ #composer{padding:9px}
+ #drop{margin-inline:9px}
+ #trace{font-size:16px;height:38px}
+ #complaint{height:98px;padding:12px 9px}
+ .trace-row{gap:8px;min-height:45px}
+ .trace-row .screen-icon{display:none}
+ .bottom #submit,.bottom #attach{height:42px;width:42px;border-radius:13px;min-height:42px}
+ .bottom #context{padding-inline:7px}
+ #shortcut{display:none}
+ #footnote{font-size:12px;margin-inline:5px}
+ #project-digest dl{grid-template-columns:1fr;gap:4px}
+ #project-digest dd{margin-bottom:6px}
 }
+@media(max-width:370px){main{padding-inline:13px}#mode button{font-size:12px;padding-inline:4px}.toolbar .project-picker .screen-icon:first-child{display:none}#show-examples .screen-icon{display:none}}
+@media(max-height:640px){main{padding-block:18px}.welcome{margin-bottom:16px}.welcome .prism{height:55px;width:55px}#mode{margin-top:18px}#complaint{height:83px}}
 </style>
 </head>
-<body>
-<nav class="top" aria-label="Разделы"><div class="shell">
-  <a href="/" aria-current="page">Разборы</a><a href="/setup">Настройка проекта</a>
-  <label class="end" id="switch" hidden>Проект <select id="project"></select></label>
-</div></nav>
+<body data-screen="home">
+<script src="/shell.js"></script>
 <main>
-<section class="shell" id="notice" role="status"><h1>Разборы</h1><p>Загружаем проекты…</p><button type="button" hidden>Попробовать ещё раз</button></section>
-<section class="shell" id="empty" hidden>
+<section id="notice" role="status"><span class="prism" aria-hidden="true"></span><h1>Новый разбор</h1><p>Загружаем проекты…</p><button type="button" hidden>Попробовать ещё раз</button></section>
+<section id="empty" hidden>
+  <span class="prism" aria-hidden="true"></span>
   <h1>Подключите проект</h1>
-  <p>Загрузите пример трейса в настройках и выберите, какие ошибки искать. Скачайте файл проекта и укажите его при запуске сервиса.</p>
-  <pre><code>python -m diagnose.api --project agent=project.json --out reports</code></pre>
+  <p>Загрузите пример трейса и укажите, какие ошибки искать. После проверки вы получите файл настроек и команду запуска.</p>
   <a class="primary" href="/setup">Настроить проект</a>
 </section>
-<div class="shell" id="work" hidden>
-  <section>
-    <h1>Новый разбор</h1>
-    <form id="request" novalidate>
+<section id="work" hidden>
+  <div class="welcome">
+    <span class="prism" aria-hidden="true"></span>
+    <h1>Где ошибся агент?</h1>
+    <div class="segmented" id="mode" role="group" aria-label="Источник трейса">
+      <button type="button" id="by-id" aria-pressed="true"><span class="screen-icon" data-icon="link"></span><span id="id-label">ID трейса</span></button>
+      <button type="button" id="by-file" aria-pressed="false"><span class="screen-icon" data-icon="file"></span>Файл JSON</button>
+    </div>
+  </div>
+  <form id="request" novalidate>
+    <div class="toolbar">
+      <div>
+        <label class="project-picker" id="switch"><span class="screen-icon" data-icon="folder"></span>
+          <span id="active-project"></span><span class="screen-icon small-icon" data-icon="down"></span>
+          <select aria-label="Проект" id="project"></select>
+        </label>
+        <span class="flag" id="source"><span data-icon="layers"></span><span id="source-label"></span></span>
+      </div>
+      <button id="show-examples" type="button" aria-haspopup="dialog"><span class="screen-icon" data-icon="help"></span>Примеры</button>
+    </div>
+    <div id="composer">
       <div id="drop">
-        <div class="line">
-          <label for="trace" id="id-label">ID трейса</label>
-          <span id="file-label" class="label" hidden>Файл трейса</span>
-          <button type="button" id="attach" class="plain">
-            <svg width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="m7.8 13.6 6.8-6.8a2 2 0 0 0-2.8-2.8L4.4 11.4a3.8 3.8 0 0 0 5.4 5.4l7.1-7.1a5.6 5.6 0 0 0-7.9-7.9L3.6 7.2" transform="translate(.5 .5) scale(.95)"/></svg>Загрузить JSON
-          </button>
-        </div>
-        <input id="trace" autocomplete="off" spellcheck="false" placeholder="ID запуска агента" aria-describedby="file-error">
+        <label class="trace-row" id="trace-line"><span class="screen-icon" data-icon="link"></span>
+          <input id="trace" aria-label="ID трейса" aria-describedby="file-error" autocomplete="off" spellcheck="false" placeholder="Вставьте ID трейса">
+        </label>
         <input type="file" id="file" accept=".json,application/json" aria-label="Файл трейса" hidden>
-        <button type="button" id="upload" aria-describedby="file-error" hidden>Выберите JSON или перетащите его сюда</button>
-        <div id="file-name" hidden><span></span><button type="button" class="plain" id="remove">Убрать</button></div>
+        <button id="upload" type="button" hidden aria-describedby="file-error"><span class="screen-icon" data-icon="file"></span>Выберите JSON одного запуска или перетащите его сюда</button>
+        <div id="file-name" hidden><span class="screen-icon" data-icon="file"></span><span id="chosen-file"></span><button type="button" id="remove">Убрать</button></div>
         <p class="error" id="file-error" role="alert" hidden></p>
       </div>
-      <div>
-        <div class="line"><label for="complaint">Жалоба</label><span class="note">Необязательно</span></div>
-        <textarea id="complaint" rows="4" placeholder="Что пошло не так в ответе агента?"></textarea>
+      <textarea id="complaint" aria-label="Жалоба" placeholder="Что пошло не так в ответе агента?" rows="3"></textarea>
+      <div class="bottom">
+        <div class="left">
+          <button type="button" id="attach" aria-label="Прикрепить JSON" title="Прикрепить JSON"><span class="screen-icon" data-icon="plus"></span></button>
+          <button type="button" id="context" aria-haspopup="dialog"><span class="screen-icon" data-icon="layers"></span>Контекст</button>
+        </div>
+        <div class="buttons"><span id="shortcut" aria-hidden="true"></span>
+          <button id="submit" aria-label="Начать разбор" title="Начать разбор" class="primary"><span class="screen-icon" data-icon="up"></span></button>
+        </div>
       </div>
-      <div id="actions">
-        <button id="submit" class="primary" type="submit">Начать разбор
-          <svg width="17" height="17" viewBox="0 0 18 18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M2 9h13m-5.5-5.5L15 9l-5.5 5.5"/></svg>
-        </button>
-        <p class="note" id="live" hidden>Для разбора сервис обратится к модели.</p>
-      </div>
-      <p class="error" id="error" role="alert" hidden></p>
-    </form>
-  </section>
-  <aside hidden>
-    <section id="recent" hidden><h2>Недавние разборы</h2><div id="rows"></div></section>
-    <section id="examples" hidden><h2>Примеры жалоб</h2><div id="choices"></div></section>
-  </aside>
-</div>
-<section id="task" class="shell" hidden>
-  <a id="return" class="plain" href="/">Все разборы</a>
+    </div>
+  </form>
+  <p class="error" id="error" role="alert" hidden></p>
+  <p id="footnote">Жалобу можно пропустить. Разбор продолжится в фоне.</p>
+</section>
+<section id="task" hidden>
+  <span class="prism" aria-hidden="true"></span>
   <h1 id="progress" role="status" tabindex="-1"></h1>
   <p id="task-issue" hidden></p><p id="explain"></p>
-  <footer><span class="note">ID разбора</span><code id="number"></code><button type="button" id="copy" class="plain">Скопировать</button></footer>
+  <footer> ID разбора <code id="number"></code><button type="button" id="copy" class="plain">Скопировать</button></footer>
   <p class="error" id="copy-error" hidden>Скопируйте ID из строки выше.</p>
-  <button type="button" id="retry" hidden>Проверить статус</button>
+  <div class="buttons"><a id="return" class="soft" href="/">Новый разбор</a><button type="button" id="retry" class="primary" hidden>Проверить статус</button></div>
 </section>
 </main>
+<dialog id="examples" aria-labelledby="sample-title">
+  <div class="dialog-top"><h2 id="sample-title">Примеры жалоб</h2><button data-close aria-label="Закрыть примеры"><span class="screen-icon" data-icon="close"></span></button></div>
+  <div id="choices"></div>
+</dialog>
+<dialog id="configuration" aria-labelledby="configuration-title">
+  <div class="dialog-top"><h2 id="configuration-title">Контекст проекта</h2><button data-close aria-label="Закрыть контекст"><span class="screen-icon" data-icon="close"></span></button></div>
+  <div id="project-digest"></div>
+</dialog>
 <script>
 const $=id=>document.getElementById(id)
 const form=$('request'), project=$('project'), trace=$('trace'), complaint=$('complaint')
-const aside=document.querySelector('aside')
-const statuses={queued:'В очереди',running:'В работе',confirmed:'Подтверждено',probable:'Гипотеза',unresolved:'Причина не установлена',failed:'Разбор прерван'}
-const validId=id=>/^[\da-f]{8}(?:-[\da-f]{4}){3}-[\da-f]{12}$/i.test(id)
-const stamp=new Intl.DateTimeFormat('ru-RU',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})
+const {valid:validId,stored,getStatus,read,save}=workspace
+$('shortcut').textContent=/Mac/.test(navigator.platform)?'⌘ Enter':'Ctrl Enter'
+let fileMode=false
 let projects={}, fileData=null, refresh=0, loading=0
 function element(tag,cls,text){
   const node=document.createElement(tag)
   node.className=cls
   node.textContent=text
   return node
-}
-function read(key,fallback){
-  try{return JSON.parse(localStorage.getItem(key))??fallback}catch{return fallback}
-}
-function save(key,item){
-  try{localStorage.setItem(key,JSON.stringify(item))}catch{}
 }
 function draft(){
   const data={trace:trace.value,complaint:complaint.value}
@@ -171,17 +222,27 @@ function message(id,text){
   $(id).textContent=text
   $(id).hidden=!text
 }
+
 function fileState(){
-  const byId=projects[project.value].by_id
-  trace.hidden=$('id-label').hidden=!byId||!!fileData
-  $('file-label').hidden=!trace.hidden
-  $('file-name').hidden=!fileData
-  $('upload').hidden=byId||!!fileData
-  $('attach').hidden=trace.hidden
+  const upload=fileMode||!projects[project.value]?.by_id
+  $('by-id').setAttribute('aria-pressed',String(!upload))
+  $('by-file').setAttribute('aria-pressed',String(upload))
+  trace.hidden=$('trace-line').hidden=upload
+  $('file-name').hidden=!upload||!fileData
+  $('upload').hidden=!upload||!!fileData
+  $('attach').hidden=upload
   message('file-error','')
   trace.removeAttribute('aria-invalid')
   $('file').value=''
 }
+function mode(upload){
+  fileMode=upload
+  fileState()
+  if(upload)(fileData?$('remove'):$('upload')).focus()
+  else trace.focus()
+}
+$('by-id').onclick=()=>mode(false)
+$('by-file').onclick=()=>mode(true)
 function clearFile(){
   loading++
   fileData=null
@@ -190,16 +251,22 @@ function clearFile(){
 }
 async function selectFile(file){
   if(!file)return
+  fileMode=true
   clearFile()
   const version=loading
   $('submit').disabled=true
   try{
     if(file.size>64*1024*1024)throw Error('Размер запроса ограничен 64 МиБ. Укажите ID трейса или выберите файл поменьше.')
-    const data=JSON.parse(await file.text())
+    const text=await file.text()
+    if(/^\s*\{.*\}\s*\n\s*\{/.test(text))throw Error('В файле несколько запусков. Оставьте один трейс в формате JSON.')
+    const data=JSON.parse(text)
     if(version!==loading)return
     if(!data||typeof data!=='object'||Array.isArray(data))throw Error('Выберите JSON с одним трейсом.')
+    if((data.taxonomy&&data.fields?.steps)||(typeof data.profile==='string'&&data.profile.endsWith('.json')&&!data.id)){
+      throw Error('Похоже, это настройки проекта. Для разбора нужен файл с одним трейсом.')
+    }
     fileData=data
-    $('file-name').querySelector('span').textContent=file.name
+    $('chosen-file').textContent=file.name
     fileState()
     complaint.focus()
   }catch(e){
@@ -209,7 +276,7 @@ async function selectFile(file){
 $('attach').onclick=$('upload').onclick=()=>$('file').click()
 $('file').onchange=e=>selectFile(e.target.files[0])
 $('remove').onclick=()=>{clearFile();(trace.hidden?$('upload'):trace).focus()}
-const drop=$('drop')
+const drop=$('request')
 drop.ondragover=e=>{e.preventDefault();drop.classList.add('active')}
 drop.ondragleave=()=>drop.classList.remove('active')
 drop.ondrop=e=>{
@@ -218,103 +285,88 @@ drop.ondrop=e=>{
   if(e.dataTransfer.files.length===1)selectFile(e.dataTransfer.files[0])
   else message('file-error','Нужен один файл с одним трейсом.')
 }
-form.oninput=()=>{
-  message('file-error','');message('error','')
+trace.oninput=complaint.oninput=event=>{
+  if(event.target===trace)message('file-error','')
+  message('error','')
   trace.removeAttribute('aria-invalid')
   draft()
 }
-function row(tag,text){
-  const entry=element(tag,'row','')
-  entry.append(element('span','copy',text))
-  return entry
-}
-function stored(){
-  const items=read('analyses',[])
-  return Array.isArray(items)?items.filter(a=>validId(a?.id)):[]
-}
-function side(){
-  aside.hidden=$('examples').hidden && $('recent').hidden
-}
+
 function showExamples(items){
-  $('choices').replaceChildren()
+  const dialog=$('choices')
+  const sidebar=$('sample-list').querySelector('div')
+  dialog.replaceChildren()
+  sidebar.replaceChildren()
   for(const [id,text] of Object.entries(items)){
-    const button=row('button',text)
-    button.type='button'
-    const foot=element('span','meta','')
-    foot.append(element('code','',id),element('span','','Заполнить форму'))
-    button.append(foot)
-    button.onclick=()=>{
+    const entry=element('button','','')
+    entry.type='button'
+    const caption=element('span','rail-copy',text)
+    entry.append(caption,element('code','',id))
+    const sample=element('button','rail-row','')
+    sample.type='button'
+    sample.append(caption.cloneNode(true))
+    sample.title=text
+    sample.onclick=entry.onclick=()=>{
+      if($('examples').open)$('examples').close()
+      if(document.documentElement.classList.contains('drawer'))workspace.drawer(false)
+      fileMode=false
       clearFile()
-      trace.value=id
-      complaint.value=text
+      trace.value=id;complaint.value=text
       message('error','')
       draft()
       complaint.focus()
     }
-    $('choices').append(button)
+    dialog.append(entry)
+    sidebar.append(sample)
   }
-  $('examples').hidden=!$('choices').childElementCount
-  side()
+  $('show-examples').hidden=$('sample-list').hidden=!dialog.childElementCount
 }
-async function getStatus(id){
-  const response=await fetch('/analyses/'+id+'?brief=true',{cache:'no-store'})
-  if(response.status===404)return null
-  if(!response.ok)throw Error()
-  return response.json()
-}
-async function recent(){
-  const key=project.value
-  const jobs=stored().filter(a=>a.project===key).slice(0,6)
-  const data=await Promise.all(jobs.map(({id})=>getStatus(id).catch(()=>undefined)))
-  if(project.value!==key || $('work').hidden)return
-  const rows=$('rows')
-  const previous=rows.querySelector(':focus')?.href
-  rows.replaceChildren()
-  for(const [i,current] of data.entries()){
-    if(current===null)continue
-    const {id,at}=jobs[i]
-    const report=current?.report
-    const entry=row('a',report?.complaint||report?.trace_id||'Разбор '+id.slice(0,8))
-    entry.href=report?'/analyses/'+id+'/report.html':'#'+id
-    const status=report?.status||current?.status
-    const foot=element('span','meta','')
-    foot.append(element('span',status||'',statuses[status]||'Нет связи'),element('time','',stamp.format(at)))
-    entry.append(foot)
-    rows.append(entry)
-    if(entry.href===previous)entry.focus({preventScroll:true})
+$('show-examples').onclick=()=>$('examples').showModal()
+function projectInfo(p){
+  $('configuration-title').textContent=p.name
+  const fields=$('project-digest'),table=document.createElement('dl')
+  fields.replaceChildren()
+  let origin=p.langfuse?'Langfuse':p.file?'Файл с записями':p.adapter?'Архив запусков':p.preset?'Записи стенда':'Файл JSON'
+  const connected=[origin]
+  if(p.code)connected.push('Git на чтение')
+  if(p.replay)connected.push('программа повтора')
+  if(p.live)connected.push('языковая модель')
+  $('source-label').textContent=origin
+  fields.append(element('p','',connected.join(', ')),element('h3','','Таксономия проекта'))
+  for(const [code,label] of Object.entries(p.taxonomy||{})){
+    table.append(element('dt','',code),element('dd','',label))
   }
-  $('recent').hidden=!rows.childElementCount
-  side()
-  const examples=$('examples')
-  if(rows.childElementCount && !examples.hidden){
-    const used=new Set(data.map(item=>item?.report?.complaint).filter(Boolean))
-    for(const entry of $('choices').children)entry.hidden=used.has(entry.firstChild.textContent)
-    examples.hidden=!$('choices').querySelector('button:not([hidden])')
-  }
-  if(data.some(item=>item?.status==='running'||item?.status==='queued'))refresh=setTimeout(recent,3000)
+  const link=element('a','soft','Настройка проекта')
+  link.href='/setup'
+  fields.append(table,link)
 }
+$('context').onclick=()=>$('configuration').showModal()
 function changeProject(){
-  clearTimeout(refresh)
   const p=projects[project.value]
   if(!p)return
   save('lastProject',project.value)
   restore()
+  fileMode=!p.by_id
   clearFile()
-  $('recent').hidden=true
-  $('id-label').textContent=p.langfuse?'ID или ссылка на трейс':'ID трейса'
-  const example=Object.keys(p.examples||{})[0]
-  trace.placeholder=p.langfuse?'Вставьте ссылку из Langfuse или ID':example?'Например, '+example:'ID запуска агента'
-  $('live').hidden=!p.live
+  $('active-project').textContent=project.selectedOptions[0].textContent
+  $('mode').hidden=!p.by_id
+  $('id-label').textContent=p.langfuse?'Ссылка или ID':'ID трейса'
+  trace.setAttribute('aria-label',p.langfuse?'ID или ссылка на трейс':'ID трейса')
+  const sample=Object.keys(p.examples||{})[0]
+  trace.placeholder=p.langfuse?'Ссылка на трейс в Langfuse или ID':sample?'ID трейса, например '+sample:'Введите ID трейса'
+  projectInfo(p)
   message('error','')
-  showExamples(p.examples)
-  recent()
+  showExamples(p.examples||{})
 }
+form.addEventListener('keydown',e=>{
+  if((e.ctrlKey||e.metaKey)&&e.key==='Enter'){e.preventDefault();form.requestSubmit()}
+})
 project.onchange=changeProject
 form.onsubmit=async event=>{
   event.preventDefault()
   if($('submit').disabled)return
   const body={project:project.value,complaint:complaint.value.trim()}
-  if(fileData)body.trace=fileData
+  if(trace.hidden&&fileData)body.trace=fileData
   else if(!trace.hidden&&trace.value.trim())body.trace_id=trace.value.trim()
   else{
     message('file-error',trace.hidden?'Выберите файл трейса.':'Укажите ID трейса или загрузите JSON.')
@@ -337,11 +389,13 @@ form.onsubmit=async event=>{
     }
     const {analysis_id:id}=await res.json()
     if(!validId(id))throw Error()
-    save('analyses',[{id,project:project.value,at:Date.now()},...stored()].slice(0,32))
+    const job={id,project:project.value,at:Date.now()}
+    if(body.trace_id&&Object.hasOwn(projects[project.value].examples||{},body.trace_id))job.example=body.trace_id
+    save('analyses',[job,...stored()].slice(0,32))
     $('task-issue').textContent=body.complaint
     $('task-issue').hidden=!body.complaint
     trace.value=complaint.value=''
-    draft();clearFile()
+    draft();clearFile();workspace.refresh()
     location.hash=id
   }catch{message('error','Нет ответа от сервиса. Проверьте подключение.')}
   finally{
@@ -355,7 +409,7 @@ async function waitFor(id,first=true){
   $('retry').hidden=true
   $('task').classList.add('pending')
   if(first)$('progress').textContent='Идёт разбор'
-  $('explain').textContent='Можно вернуться к списку. Разбор продолжится в фоне.'
+  $('explain').textContent='Статус можно проверить в истории. Разбор продолжится в фоне.'
   $('number').textContent=id
   if(first)$('progress').focus()
   try{
@@ -389,28 +443,38 @@ $('copy').onclick=async()=>{
     setTimeout(()=>$('copy').textContent='Скопировать',2200)
   }catch{$('copy-error').hidden=false}
 }
+
 function show(){
   const id=location.hash.slice(1)
   const pending=validId(id)
   const empty=!Object.keys(projects).length
   $('notice').hidden=true
-  $('work').hidden=$('switch').hidden=pending||empty
+  $('work').hidden=pending||empty
   $('empty').hidden=pending||!empty
   $('task').hidden=!pending
+  $('sample-list').hidden=pending||empty
   if(!pending)$('task-issue').hidden=true
   clearTimeout(refresh)
-  if(pending)waitFor(id)
-  else if(!empty)changeProject()
+  if(pending){
+    $('new-analysis').removeAttribute('aria-current')
+    waitFor(id)
+  }else if(!empty){
+    $('new-analysis').setAttribute('aria-current','page')
+    changeProject()
+  }
 }
 async function init(){
   try{
     const response=await fetch('/projects?details=true',{cache:'no-store'})
     if(!response.ok)throw Error()
     projects=await response.json()
-    const names=Object.values(projects).map(p=>p.name)
+    const choices=Object.values(projects)
+    const displayName=p=>p.langfuse&&choices.some(o=>o.name===p.name&&!o.langfuse)?p.name+' / Langfuse':p.name
+    const names=choices.map(displayName)
     project.replaceChildren()
     for(const [key,p] of Object.entries(projects)){
-      const label=names.indexOf(p.name)===names.lastIndexOf(p.name)?p.name:p.name+' ('+key+')'
+      const name=displayName(p)
+      const label=names.indexOf(name)===names.lastIndexOf(name)?name:name+' / '+key
       project.add(new Option(label,key))
     }
     const last=read('lastProject','')

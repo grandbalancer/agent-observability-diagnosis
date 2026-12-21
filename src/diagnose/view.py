@@ -1,6 +1,8 @@
 """Автономная страница по готовым отчётам. Входные трейсы в неё не входят."""
 
+import base64
 import json
+import os
 from pathlib import Path
 
 from .project import Profile
@@ -57,10 +59,27 @@ def summary(report) -> dict[str, object]:
     return row
 
 
+def stylesheet() -> str:
+    folder = Path(__file__).parent
+    css = (folder / "app.css").read_text(encoding="utf-8")
+    for script in ("latin", "cyrillic"):
+        name = f"onest-{script}.woff2"
+        data = base64.b64encode((folder / name).read_bytes()).decode()
+        css = css.replace("/" + name, "data:font/woff2;base64," + data)
+    if fonts := os.getenv("DIAGNOSE_FONTS"):
+        title = Path(fonts) / "Navigo-Regular.woff2"
+        if title.is_file():
+            data = base64.b64encode(title.read_bytes()).decode()
+            css = ("@font-face{font-family:Navigo;src:url('data:font/woff2;base64,"
+                   + data + "') format('woff2');font-weight:400;font-display:swap}\n" + css)
+    license_text = (folder / "Onest-LICENSE.txt").read_text(encoding="utf-8")
+    return css + "/* " + license_text + " */"
+
+
 def html(reports: list[dict], profile: Profile) -> str:
     data = {"name": profile.name, "taxonomy": profile.taxonomy, "reports": [summary(r) for r in reports]}
     # Текст из поля трейса не должен закрыть элемент script с данными.
     payload = json.dumps(data, ensure_ascii=False, separators=(",", ":")).replace("<", r"\u003c")
     template = Path(__file__).with_suffix(".html").read_text(encoding="utf-8")
-    css = Path(__file__).with_name("app.css").read_text(encoding="utf-8")
-    return template.replace("{{theme}}", css).replace("{{data}}", payload)
+    shell = Path(__file__).with_name("shell.js").read_text(encoding="utf-8")
+    return template.replace("{{theme}}", stylesheet()).replace("{{shell}}", shell).replace("{{data}}", payload)

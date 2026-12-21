@@ -15,13 +15,14 @@ from uuid import UUID, uuid4
 import uvicorn
 from fastapi import FastAPI, HTTPException, Request
 from fastapi.exceptions import RequestValidationError
-from fastapi.responses import FileResponse, JSONResponse
+from fastapi.responses import FileResponse, JSONResponse, Response
 from pydantic import BaseModel, Field, StrictBool, model_validator
 
 from .check import check_profile
 from .common import write_json
 from .project import Profile
 from .service import Project, save_report
+from .view import stylesheet
 
 logger = logging.getLogger(__name__)
 MAX_BODY = 64 * 1024 * 1024
@@ -175,9 +176,13 @@ def create_app(projects: dict[str, Project], out: Path, workers: int = 2, queue_
     def home():
         return FileResponse(Path(__file__).with_name("index.html"), media_type="text/html")
 
-    @app.get("/app.css", response_class=FileResponse, include_in_schema=False)
-    def stylesheet():
-        return FileResponse(Path(__file__).with_name("app.css"), media_type="text/css")
+    @app.get("/app.css", include_in_schema=False)
+    def theme():
+        return Response(stylesheet(), media_type="text/css")
+
+    @app.get("/shell.js", response_class=FileResponse, include_in_schema=False)
+    def navigation():
+        return FileResponse(Path(__file__).with_name("shell.js"), media_type="text/javascript")
 
     @app.get("/setup", response_class=FileResponse)
     def setup():
@@ -193,7 +198,10 @@ def create_app(projects: dict[str, Project], out: Path, workers: int = 2, queue_
         if details:
             return {key: {"name": p.profile.name, "langfuse": bool(p.langfuse),
                           "by_id": bool(p.langfuse or p.traces or p.adapter or p.preset),
-                          "examples": p.examples, "live": bool(p.model or getattr(p.preset, "model", None))}
+                          "examples": p.examples, "taxonomy": p.profile.taxonomy,
+                          "replay": bool(p.runner or p.preset), "preset": bool(p.preset),
+                          "code": bool(p.repo), "file": bool(p.traces), "adapter": bool(p.adapter),
+                          "live": bool(p.model or getattr(p.preset, "model", None))}
                     for key, p in projects.items()}
         return {key: project.profile.name for key, project in projects.items()}
 
