@@ -15,8 +15,23 @@ from .junkie_schema import SCHEMA
 
 
 def requested_name(query):
-    names = set(FILE.findall(query.casefold()))
+    text = query.casefold()
+    quoted = re.compile(r'["«“]([^"«»“”\n/]+\.(?:' + FORMATS + r'))["»”]')
+    names = set(quoted.findall(text))
+    names.update(FILE.findall(quoted.sub(" ", text)))
     return names.pop() if len(names) == 1 else None
+
+
+def one_typo(left, right):
+    """Одна вставка, замена, удаление или перестановка соседних букв."""
+    if len(left) > len(right):
+        left, right = right, left
+    if left == right or len(right) - len(left) > 1:
+        return False
+    i = next((i for i, char in enumerate(left) if char != right[i]), len(left))
+    if len(left) != len(right):
+        return left[i:] == right[i + 1:]
+    return left[i + 1:] == right[i + 1:] or left[i:i + 2][::-1] + left[i + 2:] == right[i:]
 
 
 def file_candidates(query, eligible):
@@ -24,17 +39,25 @@ def file_candidates(query, eligible):
     name = requested_name(query)
     if not name:
         return None
-    extension = name.rsplit(".", 1)[1]
-    exact, close = [], []
+    stem, extension = name.rsplit(".", 1)
+    numbered = re.match(r"^\d{3}_", name)
+    exact, close, variants = [], [], []
     for key, row in eligible.items():
         title = filename(row["path"]).casefold()
-        base = re.sub(r"^\d{3}_", "", title)
+        base = title if numbered else re.sub(r"^\d{3}_", "", title)
         if name in {title, base}:
             exact.append(key)
-        # Порог поиска с опечаткой тот же, что у агента в corpus.py.
-        elif base.endswith("." + extension) and SequenceMatcher(None, name, base).ratio() >= 0.87:
-            close.append(key)
-    return exact or close
+        elif base.endswith("." + extension):
+            other = base.rsplit(".", 1)[0]
+            if other.startswith((stem + "_", stem + " ", stem + "-")):
+                variants.append(key)
+            # Одной похожести строк мало. Длинные имена могут отличаться целым словом.
+            if (one_typo(stem, other) and re.findall(r"\d+", stem) == re.findall(r"\d+", other)
+                    and SequenceMatcher(None, name, base).ratio() >= 0.87):
+                close.append(key)
+    if exact or close:
+        return exact or close
+    return variants if len(variants) > 1 else []
 
 
 def named_document(query, complaint, eligible, *, strict=False):
