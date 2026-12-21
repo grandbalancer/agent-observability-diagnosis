@@ -68,6 +68,8 @@ def import_trace(row, session, run):
 class JunkieLive:
     description = AgentDescription(tuple(TYPES), TYPES, set(PURPOSES.values()),
                                    {"search_documents", "get_document"})
+    # Для публичных записей нет проверенного снимка исходных файлов.
+    _strict = False
     observe = staticmethod(observe)
     rules_reference = staticmethod(rules_reference)
     target = Sandbox.target
