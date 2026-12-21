@@ -20,6 +20,8 @@ class Inspection:
     missing: list[str] = field(default_factory=list)
     details: str = ""
     facts: dict = field(default_factory=dict)
+    sources: dict = field(default_factory=dict)
+    allow_review: bool = True
 
 
 class Adapter(Protocol):

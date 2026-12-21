@@ -4,7 +4,18 @@
     "junkie-20261122T203305Z-1/E20": "Заявление есть в архиве, но поиск его не показал."
   },
   "adapter": "benchmarks.junkie.integration:Adapter",
+  "handoff": {
+    "endpoint": "http://127.0.0.1:8317/v1/chat/completions",
+    "model_version": "gpt-6.2-sol",
+    "reasoning_effort": "medium",
+    "max_input_tokens": 48000,
+    "encoding": "o200k_base",
+    "max_output_tokens": 4096
+  },
   "options": {
+    "domain": "Личный архив студента. В нём есть учебные материалы, документы университета, статьи и справочники.",
+    "live": false,
+    "include_excerpt": true,
     "archives": "../../.venv/junkie",
     "code": "../../.venv/junkie",
     "corpus": "${JUNKIE_ZIP}",

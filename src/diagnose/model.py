@@ -98,16 +98,17 @@ class ChatModel(BaseModel, extra="forbid", allow_inf_nan=False, str_strip_whites
     def price(self, inputs, outputs):
         return (inputs * self.input_usd_per_million + outputs * self.output_usd_per_million) / 1_000_000
 
-    def request(self, data):
+    def request(self, data, *, prompt=None, schema=Proposal):
         request = {"model": self.model_version, "stream": False}
-        prompt, payload = prompt_data(data)
+        if prompt is None:
+            prompt, data = prompt_data(data)
         if self.response_format != "json_schema":
-            prompt += "\nВерни только JSON по схеме " + json_bytes(Proposal.model_json_schema()).decode()
+            prompt += "\nВерни только JSON по схеме " + json_bytes(schema.model_json_schema()).decode()
         if self.response_format:
-            request["response_format"] = (response_format(Proposal) if self.response_format == "json_schema"
+            request["response_format"] = (response_format(schema) if self.response_format == "json_schema"
                                           else {"type": self.response_format})
         request["messages"] = [{"role": "system", "content": prompt},
-                               {"role": "user", "content": json_bytes(payload).decode()}]
+                               {"role": "user", "content": json_bytes(data).decode()}]
         if self.max_output_tokens:
             request[self.output_parameter] = self.max_output_tokens
         for name in ("reasoning_effort", "temperature", "seed"):
@@ -130,8 +131,8 @@ class ChatModel(BaseModel, extra="forbid", allow_inf_nan=False, str_strip_whites
             if self.max_call_usd is not None and self.price(size, self.max_output_tokens) > self.max_call_usd:
                 raise ToolError("budget_exhausted")
 
-    def complete(self, data):
-        body = json_bytes(self.request(data))
+    def complete(self, data, *, prompt=None, schema=Proposal):
+        body = json_bytes(self.request(data, prompt=prompt, schema=schema))
         self.check_size(body)
         headers = {"Content-Type": "application/json"}
         if self.key_env:
@@ -164,7 +165,7 @@ class ChatModel(BaseModel, extra="forbid", allow_inf_nan=False, str_strip_whites
             choice = answer["choices"][0]
             if choice.get("finish_reason") not in (None, "stop"):
                 raise ToolError("incomplete_response")
-            proposal = Proposal.model_validate_json(choice["message"]["content"])
+            proposal = schema.model_validate_json(choice["message"]["content"])
         except (AttributeError, IndexError, KeyError, TypeError, ValueError):
             raise ToolError("invalid_response") from None
         usage = {"response_model": answer["model"], "request_sha256": sha256(body),

@@ -30,6 +30,7 @@ class Settings(BaseModel, extra="forbid"):
     timeout: float = Field(default=30, gt=0, allow_inf_nan=False)
     recorded: Path | None = None
     model: Path | ChatModel | None = None
+    handoff: Path | ChatModel | None = None
     live: StrictBool = False
     adapter: str | None = None
     preset: str | None = None
@@ -115,7 +116,7 @@ class Project(Analyzer):
             if config.profile.redact:
                 raise ValueError("Поля для маскирования задаёт пресет. Он не применяет redact из общего профиля.")
             if any((repo, runner, recorded, model_config, live, config.runner, config.live, config.repo,
-                    config.recorded, config.model)):
+                    config.recorded, config.model, config.handoff)):
                 raise ValueError("Для пресета окружение и модель задаются в options")
             preset = load_adapter(config.preset, config.options, Path(path).resolve().parent)
             return cls(config.profile, preset=preset, traces=config.traces,
@@ -135,7 +136,16 @@ class Project(Analyzer):
         adapter = None
         if config.adapter:
             adapter = load_adapter(config.adapter, config.options, Path(path).resolve().parent)
+            if getattr(adapter, "live", False):
+                if model or records:
+                    raise ValueError("Модель для проверки уже подключена в адаптере")
+                if config.profile.redact:
+                    raise ValueError("Маскирование нужно выполнить до передачи данных в адаптер")
+        handoff = None
+        if config.handoff and (model or getattr(adapter, "live", False)):
+            handoff = client(config.handoff)
         return cls(config.profile, repo=repo or config.repo, runner=runner or config.runner, timeout=config.timeout,
+                   handoff_model=handoff,
                    records=cache(records) if records else None, model=model, adapter=adapter,
                    traces=config.traces, langfuse=config.langfuse, examples=config.examples)
 
@@ -201,7 +211,8 @@ class Project(Analyzer):
 
 
 def save_report(report, profile, directory: Path):
-    text, page = markdown(report, profile), html([report], profile)
+    text = markdown(report, profile)
+    page = html([report], profile, text=text)
     write_json(directory / "report.json", report)
     write_text(directory / "report.md", text)
     write_text(directory / "report.html", page)

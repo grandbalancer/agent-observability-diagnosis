@@ -74,7 +74,10 @@ def markdown(trace, report):
     if report["complaint"]:
         lines += ["Жалоба " + inline(report["complaint"]), ""]
     if report["plan"].get("query_only"):
-        lines += ["Использован сохранённый разбор запроса. Модель не видела текст жалобы.", ""]
+        if report["plan"].get("fallback"):
+            lines += ["Для определения цели взяли сохранённый ответ по запросу без текста жалобы.", ""]
+        else:
+            lines += ["Использован сохранённый разбор запроса. Модель не видела текст жалобы.", ""]
     if step:
         lines += ["Вероятный шаг " + inline(step), ""]
     else:

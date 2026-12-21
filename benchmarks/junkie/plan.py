@@ -1,14 +1,16 @@
-"""Два независимых запроса к Sol. В модель уходят только вопрос и слова поиска."""
+"""Два коротких запроса к Sol до локальной проверки поиска."""
 
 import argparse
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
+from time import sleep
 from typing import Literal
 
 from pydantic import BaseModel
 
 from benchmarks.harness.common import json_bytes, jsonl, sha256
 from benchmarks.harness.model import append_row, response_format
+from benchmarks.harness.runtime import ToolError
 from .suggest import client
 from .traces import load, read
 
@@ -69,17 +71,45 @@ def generate(model, job):
     call = model.for_analysis(key)
     request, estimate = call._request(prompt, data, schema)
     content, usage = call._ask(request, estimate, timeout=60)
+    if not isinstance(content, str) or usage.get("finish_reason") not in (None, "stop"):
+        raise ToolError("invalid_response")
     value = schema.model_validate_json(content).model_dump()
     return {"key": key, "name": name, "value": value, "request_sha256": usage["request_sha256"],
             "model": usage["response_model"], "input_tokens": usage["input_tokens"],
             "output_tokens": usage["output_tokens"]}
 
 
-def get_plan(trace, cache, complaint="", model=None):
+def get_plan(trace, cache, complaint="", model=None, *, domain=""):
     result = {"calls": []}
     for job in jobs(trace, complaint):
         name, prompt, data, schema = job
-        row = generate(model, job) if model else cache.get(key_for(prompt, data, schema))
+        if model and (domain or name == "terms" and complaint):
+            # В старых записях вопрос переводили без контекста жалобы.
+            live_data = dict(data)
+            if domain:
+                live_data["domain"] = domain
+            if complaint:
+                live_data["complaint"] = complaint
+            hint = " Учитывай тематику архива и жалобу при разборе неоднозначных слов."
+            job = name, prompt + hint, live_data, schema
+        row = None
+        live = False
+        for attempt in range(6 if model else 0):
+            try:
+                row = generate(model, job)
+                live = True
+                break
+            except (ToolError, ValueError) as exc:
+                if isinstance(exc, ToolError) and exc.code == "unavailable" and attempt < 5:
+                    sleep(2 ** attempt)
+                    continue
+                result["fallback"] = True
+                if isinstance(exc, ToolError) and exc.code == "rate_limit":
+                    result["rate_limit"] = True
+                    model = None
+                break
+        if row is None:
+            row = cache.get(key_for(prompt, data, schema))
         if not row and "complaint" in data:
             query_only = {k: v for k, v in data.items() if k != "complaint"}
             row = cache.get(key_for(prompt, query_only, schema))
@@ -87,7 +117,10 @@ def get_plan(trace, cache, complaint="", model=None):
                 result["query_only"] = True
         if row:
             result[name] = schema.model_validate(row["value"]).model_dump()
-            result["calls"].append({k:v for k,v in row.items() if k != "value"})
+            call = {k: v for k, v in row.items() if k not in ("value", "source")}
+            if live:
+                call["source"] = "live"
+            result["calls"].append(call)
     return result
 
 

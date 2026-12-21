@@ -78,6 +78,11 @@ def normalize(row, session, run):
     session["context"] = history(session["context"])
     trace = import_trace(clean, session, run)
     trace["metadata"]["fixture_id"] = session.get("fixture_id")
+    params = run.get("parameters")
+    model = run.get("model") or (params.get("model") if isinstance(params, dict) else None)
+    if isinstance(model, str) and model.strip():
+        # /metadata входит в контрольные суммы архивного повтора.
+        trace["agent_model"] = model.strip()
     cards = [pick(c, ("doc_id", "title", "snippet")) for c in row.get("results", [])]
     if cards and [c.get("doc_id") for c in cards] == row.get("result_doc_ids"):
         trace["cards"] = cards

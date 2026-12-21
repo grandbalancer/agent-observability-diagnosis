@@ -81,6 +81,8 @@ def main():
     try:
         project = Project.load(args.project, repo=args.repo, runner=args.runner, recorded=args.recorded,
                                model_config=args.model_config, live=args.live)
+        if args.batch and getattr(project.adapter, "live", False):
+            parser.error("Для пакетной проверки отключите модель в настройках адаптера")
         if args.batch and project.model is not None:
             parser.error("Для пакета сначала запишите ответы командой python -m diagnose.record")
         reports = run(project, args)

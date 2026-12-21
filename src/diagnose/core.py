@@ -6,6 +6,7 @@ from pathlib import Path
 
 from .common import ToolError, json_bytes, write_text
 from .engine.outputs import verify_outputs
+from .handoff import review
 from .model import obtain
 from .preset import confirmed_steps, consistency_note, replay_notes, summary
 from .project import (
@@ -137,9 +138,12 @@ class Analyzer:
     timeout: float = 30
     records: dict | None = None
     model: object | None = None
+    handoff_model: object | None = dataclasses.field(default=None, kw_only=True)
     response_file: Path | None = dataclasses.field(default=None, kw_only=True)
 
     def with_recording(self, directory):
+        if self.handoff_model:
+            raise ValueError("Для записи одного ответа отключите handoff")
         if self.model is None:
             raise ValueError("Для --save-response нужен разбор с подключённой моделью")
         path = directory / "responses.jsonl"
@@ -274,7 +278,20 @@ class Analyzer:
         if not findings and not missing and not report["observation"]:
             missing.append("Нет эталона, с которым можно сверить ответ агента.")
         report["steps"] = step_list(row, trace, profile, indices, findings, checked)
+        if inspection:
+            notes = inspection.facts.get("step_observations", {})
+            names = [s["name"] for s in report["steps"]]
+            for step in report["steps"]:
+                note = notes.get(step["name"])
+                if note and step["verdict"] == "unchecked" and not step["error"] and names.count(step["name"]) == 1:
+                    for key in ("outcome", "observation"):
+                        if isinstance(note.get(key), str):
+                            step[key] = note[key]
         report["missing"] = list(dict.fromkeys(missing))
+        if (self.handoff_model and (not inspection or inspection.allow_review) and not trace.get("order_ambiguous")
+                and decision in (None, "accepted", "no_hypothesis")):
+            sources = inspection.sources if inspection else {}
+            report["handoff"] = review(self.handoff_model, trace, profile, files | sources, report)
         return report
 
 

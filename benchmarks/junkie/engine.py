@@ -123,6 +123,7 @@ class Engine:
         self.archive = module.build_archive(root, documents)
         self.matches = module._matches
         self.tokenize = module.tokenize
+        self.units = module.units
         if any(self.archive.documents[d["doc_id"]]["searchable"] != d["searchable"] for d in documents):
             raise ValueError("Не удалось восстановить индекс")
 

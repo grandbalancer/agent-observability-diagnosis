@@ -246,6 +246,7 @@ def redaction_targets(data, pointer: str):
 
 def private_values(value):
     if isinstance(value, dict):
+        yield from (key for key in value if key)
         value = list(value.values())
     if isinstance(value, list):
         for item in value:
@@ -269,7 +270,7 @@ def redact_fields(data, paths: list[str]):
 
     def clean(value):
         if isinstance(value, dict):
-            return {key: clean(child) for key, child in value.items() if key not in secrets}
+            return {key: clean(child) for key, child in value.items() if not any(s in key for s in literals)}
         if isinstance(value, list):
             return [clean(child) for child in value]
         if type(value) in (str, int, float) and str(value) in secrets:
