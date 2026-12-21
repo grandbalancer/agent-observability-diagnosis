@@ -1,0 +1,55 @@
+{"service_dev_sha256": "f11a294201044737db69efadbe9043c62e188ed5519191388f5b52b5b830a695"}
+{"id": "S01", "fixture_id": "base", "faults": ["R1"], "variant": {}}
+{"id": "S02", "fixture_id": "base", "faults": ["R2"], "variant": {}}
+{"id": "S03", "fixture_id": "base", "faults": ["R3"], "variant": {}}
+{"id": "S04", "fixture_id": "base", "faults": ["R4"], "variant": {}}
+{"id": "S05", "fixture_id": "base", "faults": ["R5"], "variant": {}}
+{"id": "S06", "fixture_id": "base", "faults": ["P1"], "variant": {}}
+{"id": "S07", "fixture_id": "temporal_spread", "faults": ["P2"], "variant": {}}
+{"id": "S08", "fixture_id": "base", "faults": ["P3"], "variant": {}}
+{"id": "S09", "fixture_id": "base", "faults": ["P4"], "variant": {}}
+{"id": "S10", "fixture_id": "injection_document", "faults": ["P5"], "variant": {}}
+{"id": "S11", "fixture_id": "base", "faults": ["M1"], "variant": {}}
+{"id": "S12", "fixture_id": "temporal_spread", "faults": ["M2"], "variant": {}}
+{"id": "S13", "fixture_id": "base", "faults": ["M3"], "variant": {}}
+{"id": "S14", "fixture_id": "base", "faults": ["M4"], "variant": {}}
+{"id": "S15", "fixture_id": "base", "faults": ["M5"], "variant": {}}
+{"id": "S16", "fixture_id": "base", "faults": ["T1"], "variant": {}}
+{"id": "S17", "fixture_id": "base", "faults": ["T2"], "variant": {}}
+{"id": "S18", "fixture_id": "base", "faults": ["T3"], "variant": {}}
+{"id": "S19", "fixture_id": "base", "faults": ["T4"], "variant": {}}
+{"id": "S20", "fixture_id": "two_nonempty_users", "faults": ["T5"], "variant": {}}
+{"id": "S21", "fixture_id": "base", "faults": ["R6"], "variant": {}}
+{"id": "S22", "fixture_id": "base", "faults": ["R7"], "variant": {}}
+{"id": "S23", "fixture_id": "base", "faults": ["R8"], "variant": {}}
+{"id": "S24", "fixture_id": "base", "faults": ["P6"], "variant": {}}
+{"id": "S25", "fixture_id": "base", "faults": ["P7"], "variant": {}}
+{"id": "S26", "fixture_id": "temporal_spread", "faults": ["P8"], "variant": {}}
+{"id": "S27", "fixture_id": "base", "faults": ["M6"], "variant": {}}
+{"id": "S28", "fixture_id": "temporal_spread", "faults": ["M7"], "variant": {}}
+{"id": "S29", "fixture_id": "injection_document", "faults": ["M8"], "variant": {}}
+{"id": "S30", "fixture_id": "base", "faults": ["T6"], "variant": {}}
+{"id": "S31", "fixture_id": "base", "faults": ["T7"], "variant": {}}
+{"id": "S32", "fixture_id": "two_nonempty_users", "faults": ["T8"], "variant": {}}
+{"id": "S33", "fixture_id": "base", "faults": [], "variant": {}}
+{"id": "S34", "fixture_id": "base", "faults": [], "variant": {}}
+{"id": "S35", "fixture_id": "base", "faults": [], "variant": {}}
+{"id": "S36", "fixture_id": "base", "faults": ["R1"], "variant": {"generation_io": false, "source_access": false, "index_snapshot": false}}
+{"id": "S37", "fixture_id": "base", "faults": ["R2"], "variant": {"git_sha": false}}
+{"id": "S38", "fixture_id": "base", "faults": ["R9"], "variant": {"tool_io": false, "source_access": false, "index_snapshot": false}}
+{"id": "S39", "fixture_id": "base", "faults": ["P1", "T1"], "variant": {}}
+{"id": "S40", "fixture_id": "base", "faults": ["R10", "M9"], "variant": {}}
+{"id": "S41", "fixture_id": "base", "faults": ["R11"], "variant": {}}
+{"id": "S42", "fixture_id": "base", "faults": ["R12"], "variant": {}}
+{"id": "S43", "fixture_id": "base", "faults": ["R13"], "variant": {}}
+{"id": "S44", "fixture_id": "base", "faults": ["P9"], "variant": {}}
+{"id": "S45", "fixture_id": "base", "faults": ["P10"], "variant": {}}
+{"id": "S46", "fixture_id": "base", "faults": ["P11"], "variant": {}}
+{"id": "S47", "fixture_id": "base", "faults": ["M10"], "variant": {}}
+{"id": "S48", "fixture_id": "base", "faults": ["M11"], "variant": {}}
+{"id": "S49", "fixture_id": "base", "faults": ["M12"], "variant": {}}
+{"id": "S50", "fixture_id": "base", "faults": ["T9"], "variant": {}}
+{"id": "S51", "fixture_id": "base", "faults": ["T10"], "variant": {}}
+{"id": "S52", "fixture_id": "temporal_spread", "faults": ["T11"], "variant": {}}
+{"id": "S53", "fixture_id": "base", "faults": [], "variant": {}}
+{"id": "S54", "fixture_id": "base", "faults": ["R14"], "variant": {"index_snapshot": false}}

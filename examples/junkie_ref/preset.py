@@ -12,11 +12,13 @@ from benchmarks.harness.adapters.junkie_reference import CURRENT_ENGINE
 from benchmarks.harness.agent import JunkieRef
 from benchmarks.harness.common import json_bytes, sha256
 from benchmarks.harness.corpus import Corpus
-from benchmarks.harness.preflight import check_public_trace, injection_ids
+from benchmarks.harness.preflight import check_public_trace
 from benchmarks.harness.score import OBSERVATIONS
-from benchmarks.harness.suite import case_file, run_id, same_agent
+from benchmarks.harness.suite import run_id, same_agent
 
 from .langfuse import verify
+
+PLAN_SHA256 = "e9eb4f7c56368b23664f3f898e24f839d471583502ed6ac72f49ee1331b1bfd5"
 
 
 class Options(BaseModel, extra="forbid"):
@@ -32,6 +34,14 @@ def checked(path, expected):
     if sha256(data) != expected:
         raise ValueError(f"Не совпала контрольная сумма файла {path.name}")
     return data
+
+
+def replay_plan(summary):
+    """Только настройки песочницы. Разметка нужна при подготовке плана."""
+    header, *rows = checked(Path(__file__).with_name("plan.jsonl"), PLAN_SHA256).splitlines()
+    if json.loads(header)["service_dev_sha256"] != summary["service_dev_sha256"]:
+        raise ValueError("План повтора подготовлен для другого набора запусков")
+    return {row["id"]: row for row in map(json.loads, rows)}
 
 
 def check_snapshot(sandbox, snapshot, variant):
@@ -101,23 +111,22 @@ class Preset:
         if not same_agent(summary["agent_code_fingerprint"], self.agent.version):
             raise ValueError("Версия агента не совпадает с записью стенда")
 
-        cases = checked(case_file(summary), summary["service_dev_sha256"])
+        plan = replay_plan(summary)
         manifest = json.loads(checked(folder / "trace-hashes.json", summary["trace_manifest_sha256"]))
+        if manifest.keys() - plan.keys():
+            raise ValueError("В плане повтора нет части запусков стенда")
         self.runs = {}
         self.ids = {}
-        for line in cases.splitlines():
-            case = json.loads(line)
-            name = case["id"]
-            if name not in manifest:
-                continue
-            snapshot = json.loads(checked(folder / "traces" / f"{name}.json", manifest[name]))
+        for name, fingerprint in manifest.items():
+            setup = plan[name]
+            snapshot = json.loads(checked(folder / "traces" / f"{name}.json", fingerprint))
             trace = snapshot["trace"]
             check_public_trace(trace)
             key = trace["trace_id"]
             if key in self.runs:
                 raise ValueError("Повторяется ID трейса")
             self.ids[name] = key
-            self.runs[key] = snapshot, case["agent_case"]["fixture_id"], injection_ids(case), case["trace_variant"]
+            self.runs[key] = snapshot, setup["fixture_id"], tuple(setup["faults"]), setup["variant"]
 
     def evidence_data(self, trace_id):
         snapshot = self.runs[trace_id][0]
