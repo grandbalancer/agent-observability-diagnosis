@@ -6,8 +6,9 @@ import json
 import logging
 from concurrent.futures import ThreadPoolExecutor
 from contextlib import asynccontextmanager
+from dataclasses import replace
 from pathlib import Path
-from threading import BoundedSemaphore
+from threading import BoundedSemaphore, Lock
 from time import perf_counter
 from typing import Literal
 from uuid import UUID, uuid4
@@ -20,7 +21,7 @@ from pydantic import BaseModel, Field, StrictBool, model_validator
 
 from .check import check_profile
 from .common import write_json
-from .project import Profile
+from .project import Profile, digest, prepare_trace
 from .service import Project, save_report
 from .view import stylesheet
 
@@ -32,7 +33,23 @@ TOO_LARGE = "Лимит тела запроса 64 МиБ"
 
 class ProfileRequest(BaseModel, extra="forbid"):
     profile: Profile
-    traces: list[dict] = Field(min_length=1)
+    traces: list[dict] | None = Field(default=None, min_length=1)
+    project: str | None = None
+    trace_id: str | None = None
+
+    @model_validator(mode="after")
+    def check_source(self):
+        if self.traces is None:
+            if not self.project or not self.trace_id:
+                raise ValueError("Укажите проект и пример")
+        elif self.project is not None or self.trace_id is not None:
+            raise ValueError("Выберите один источник примеров")
+        return self
+
+
+class ProfileUpdate(BaseModel, extra="forbid"):
+    profile: Profile
+    trace_id: str
 
 
 class AnalysisRequest(BaseModel, extra="forbid"):
@@ -65,7 +82,7 @@ class AnalysisStatus(BaseModel):
 def limit_uploads(app, slots):
     """Резервируем место до чтения JSON, в том числе при отправке частями."""
     async def handle(scope, receive, send):
-        if scope["type"] != "http" or scope["method"] != "POST":
+        if scope["type"] != "http" or scope["method"] not in {"POST", "PUT"}:
             return await app(scope, receive, send)
         request = Request(scope)
         length = request.headers.get("content-length", "0")
@@ -103,7 +120,7 @@ def limit_uploads(app, slots):
 async def invalid_request(request: Request, error: RequestValidationError):
     # Стандартный ответ валидации может содержать весь присланный трейс.
     message = "Нужны project и один из trace_id или trace. Допустимы complaint и логическое поле failed_check."
-    if request.url.path == "/profiles/check":
+    if request.url.path.startswith("/profiles/"):
         # Путь и текст исключения валидатора тоже могут содержать данные пользователя.
         location = error.errors()[0]["loc"][1:]
         message = "Нужны профиль и примеры трейсов"
@@ -115,14 +132,56 @@ async def invalid_request(request: Request, error: RequestValidationError):
     return JSONResponse({"detail": message}, status_code=422)
 
 
+def project_info(project, editable, overridden):
+    adapter = project.adapter
+    profile = project.profile
+    sample = bool(project.examples and callable(getattr(adapter, "sample", None)))
+    live = getattr(adapter, "live", False)
+    info = {
+        "name": profile.name, "langfuse": bool(project.langfuse), "file": bool(project.traces),
+        "by_id": bool(project.langfuse or project.traces or adapter or project.preset),
+        "examples": project.examples, "taxonomy": profile.taxonomy,
+        "adapter": bool(adapter), "preset": bool(project.preset),
+        "replay": bool(project.runner or project.preset or getattr(adapter, "replay", False)),
+        "code": bool(project.repo or getattr(adapter, "uses_code", False)),
+        "live": bool(project.model or getattr(project.preset, "model", None) or live),
+        "model_name": getattr(adapter, "model_name", None), "sample": sample,
+    }
+    if sample:
+        info.update(profile=profile.model_dump(include={"name", "tools", "taxonomy"}),
+                    editable=editable, overridden=overridden)
+    return info
+
+
 def create_app(projects: dict[str, Project], out: Path, workers: int = 2, queue_size: int = 2,
-               *, save_response: bool = False) -> FastAPI:
+               *, save_response: bool = False, edit_profiles: bool = False) -> FastAPI:
     if workers < 1 or queue_size < 0:
         raise ValueError("Нужен хотя бы один обработчик и неотрицательный размер очереди")
+    if save_response and any(getattr(p.adapter, "live", False) or p.handoff_model for p in projects.values()):
+        raise ValueError("--save-response не сохраняет ответы адаптера и дополнительного разбора")
     out.mkdir(parents=True, exist_ok=True)
     pool = ThreadPoolExecutor(max_workers=workers)
     slots = BoundedSemaphore(workers + queue_size)
     active = {}
+    original = projects.copy()
+    projects = projects.copy()
+
+    def profile_path(key):
+        version = digest([key, original[key].profile.model_dump(mode="json")])
+        return out / "profiles" / f"{version}.json"
+
+    def with_descriptions(key, taxonomy):
+        project = original[key]
+        if taxonomy.keys() != project.profile.taxonomy.keys():
+            raise HTTPException(422, "Коды сбоев должны совпадать с профилем проекта")
+        profile = Profile.model_validate({**project.profile.model_dump(), "taxonomy": taxonomy})
+        return replace(project, profile=profile)
+
+    if edit_profiles:
+        for key in projects:
+            path = profile_path(key)
+            if path.is_file():
+                projects[key] = with_descriptions(key, json.loads(path.read_bytes()))
 
     @asynccontextmanager
     async def lifespan(app):
@@ -188,21 +247,58 @@ def create_app(projects: dict[str, Project], out: Path, workers: int = 2, queue_
     def setup():
         return FileResponse(Path(__file__).with_name("setup.html"), media_type="text/html")
 
+    def sample_project(key, trace_id, profile):
+        project = projects.get(key)
+        if not project or trace_id not in project.examples or not callable(getattr(project.adapter, "sample", None)):
+            raise HTTPException(404, "У проекта нет такого примера")
+        if (profile.name != project.profile.name or profile.tools != project.profile.tools
+                or profile.model_fields_set - {"name", "taxonomy", "tools"}):
+            raise HTTPException(422, "Для подключённого проекта можно менять описания сбоев")
+        candidate = with_descriptions(key, profile.taxonomy)
+        try:
+            row = project.adapter.sample(trace_id)
+            trace, _ = prepare_trace(row, candidate.profile)
+        except (OSError, ValueError, TypeError):
+            raise HTTPException(422, "Не удалось прочитать пример из проекта") from None
+        result = check_profile(candidate.profile, [row])
+        result["sequence"] = [step["name"] for step in trace["steps"]]
+        return candidate, result
+
     @app.post("/profiles/check")
     def check(body: ProfileRequest) -> dict:
         """Проверить профиль без модели, доступа к коду и сохранения примеров."""
-        return check_profile(body.profile, body.traces)
+        if body.traces is not None:
+            return check_profile(body.profile, body.traces)
+        return sample_project(body.project, body.trace_id, body.profile)[1]
+
+    def details_for(key):
+        return project_info(projects[key], edit_profiles, projects[key].profile != original[key].profile)
+
+    if edit_profiles:
+        profile_lock = Lock()
+
+        @app.put("/profiles/{key}")
+        def update_profile(key: str, body: ProfileUpdate) -> dict:
+            """Изменить описания сбоев для следующих разборов. Подключения остаются на сервере."""
+            candidate, _ = sample_project(key, body.trace_id, body.profile)
+            with profile_lock:
+                write_json(profile_path(key), candidate.profile.taxonomy)
+                projects[key] = candidate
+                return details_for(key)
+
+        @app.delete("/profiles/{key}")
+        def restore_profile(key: str) -> dict:
+            if key not in original:
+                raise HTTPException(404, "Проект не подключён")
+            with profile_lock:
+                profile_path(key).unlink(missing_ok=True)
+                projects[key] = original[key]
+                return details_for(key)
 
     @app.get("/projects")
     def list_projects(details: bool = False) -> dict:
         if details:
-            return {key: {"name": p.profile.name, "langfuse": bool(p.langfuse),
-                          "by_id": bool(p.langfuse or p.traces or p.adapter or p.preset),
-                          "examples": p.examples, "taxonomy": p.profile.taxonomy,
-                          "replay": bool(p.runner or p.preset), "preset": bool(p.preset),
-                          "code": bool(p.repo), "file": bool(p.traces), "adapter": bool(p.adapter),
-                          "live": bool(p.model or getattr(p.preset, "model", None))}
-                    for key, p in projects.items()}
+            return {key: details_for(key) for key in projects}
         return {key: project.profile.name for key, project in projects.items()}
 
     @app.post("/analyses", status_code=202, response_model_exclude_none=True)
@@ -268,6 +364,7 @@ def main():
     parser.add_argument("--workers", type=int, default=2, help="Сколько разборов выполнять одновременно")
     parser.add_argument("--queue-size", type=int, default=2, help="Сколько разборов могут ждать в очереди")
     parser.add_argument("--save-response", action="store_true", help="Сохранить ответ модели для повтора на диске")
+    parser.add_argument("--edit-profiles", action="store_true", help="Сохранять описания сбоев в каталоге отчётов")
     args = parser.parse_args()
     projects = {}
     for value in args.project:
@@ -280,7 +377,10 @@ def main():
             parser.error(f"Не удалось загрузить проект {name}")
     if args.workers < 1 or args.queue_size < 0:
         parser.error("Нужен хотя бы один обработчик и неотрицательный размер очереди")
-    app = create_app(projects, args.out, args.workers, args.queue_size, save_response=args.save_response)
+    if args.edit_profiles and args.host not in {"127.0.0.1", "localhost", "::1"}:
+        parser.error("Настройка профилей доступна при локальном запуске")
+    app = create_app(projects, args.out, args.workers, args.queue_size, save_response=args.save_response,
+                     edit_profiles=args.edit_profiles)
     uvicorn.run(app, host=args.host, port=args.port, access_log=False)
 
 

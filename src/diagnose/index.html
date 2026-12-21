@@ -24,6 +24,8 @@ main>section{min-width:0;width:100%}
 .toolbar button:hover,.bottom button:not(.primary):hover,.project-picker:hover{background:#eae8e8}
 .toolbar>div{gap:4px}
 .project-picker{position:relative;gap:8px;max-width:396px;flex:0 1 auto;cursor:pointer}
+.toolbar #single-project{cursor:default;background:transparent;overflow:hidden}
+#single-name{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .toolbar .project-picker[aria-expanded=true]{background:#eae8e8}
 #active-project{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:500}
 .screen-icon{display:inline-flex;align-items:center;justify-content:center;flex-shrink:0}
@@ -143,6 +145,7 @@ main>section{min-width:0;width:100%}
   <form id="request" novalidate>
     <div class="toolbar">
       <div>
+        <span class="project-picker" id="single-project" hidden><span class="screen-icon" data-icon="folder"></span><span id="single-name"></span></span>
         <button class="project-picker" id="switch" type="button" aria-label="Проект"><span class="screen-icon" data-icon="folder"></span>
           <span id="active-project"></span><span class="screen-icon small-icon" data-icon="down"></span>
         </button>
@@ -165,7 +168,7 @@ main>section{min-width:0;width:100%}
       <div class="bottom">
         <div class="left">
           <button type="button" id="attach" aria-label="Прикрепить JSON" title="Прикрепить JSON"><span class="screen-icon" data-icon="plus"></span></button>
-          <button type="button" id="context" aria-haspopup="dialog"><span class="screen-icon" data-icon="layers"></span>Контекст</button>
+          <button type="button" id="context" aria-haspopup="dialog"><span class="screen-icon" data-icon="layers"></span><span id="context-name">Контекст</span></button>
         </div>
         <div class="buttons"><span id="shortcut" aria-hidden="true"></span>
           <button id="submit" aria-label="Начать разбор" title="Начать разбор" class="primary"><span class="screen-icon" data-icon="up"></span></button>
@@ -207,6 +210,7 @@ function element(tag,cls,text){
   return node
 }
 function draft(){
+  syncProfileLink()
   const data={trace:trace.value,complaint:complaint.value}
   try{sessionStorage.setItem('draft/'+project.value,JSON.stringify(data))}catch{}
 }
@@ -223,7 +227,18 @@ function message(id,text){
 }
 
 function fileState(){
+  syncProfileLink()
   const upload=fileMode||!projects[project.value]?.by_id
+  // Прикреплённый трейс хранится только в памяти этой вкладки.
+  for(const link of document.querySelectorAll('#setup-link,#project-digest a')){
+    if(upload&&fileData){
+      link.target='_blank'
+      link.rel='noopener'
+    }else{
+      link.removeAttribute('target')
+      link.removeAttribute('rel')
+    }
+  }
   $('by-id').setAttribute('aria-pressed',String(!upload))
   $('by-file').setAttribute('aria-pressed',String(upload))
   trace.hidden=$('trace-line').hidden=upload
@@ -321,25 +336,38 @@ function showExamples(items){
   $('show-examples').hidden=$('sample-list').hidden=!dialog.childElementCount
 }
 $('show-examples').onclick=()=>$('examples').showModal()
+function syncProfileLink(){
+  const p=projects[project.value]
+  const params=new URLSearchParams({project:project.value})
+  const id=trace.value.trim()
+  if(!fileMode&&p?.sample&&Object.hasOwn(p.examples,id))params.set('example',id)
+  if(!fileMode&&(id||complaint.value.trim()))params.set('draft','1')
+  $('setup-link').href=p?.sample?'/setup?'+params:'/setup'
+}
 function projectInfo(p){
   $('configuration-title').textContent=p.name
   const fields=$('project-digest'),table=document.createElement('dl')
   fields.replaceChildren()
   let origin=p.langfuse?'Langfuse':p.file?'Файл с записями':p.adapter?'Архив запусков':p.preset?'Записи стенда':'Файл JSON'
   const connected=[origin]
-  if(p.code)connected.push('Git на чтение')
-  if(p.replay)connected.push('программа повтора')
-  if(p.live)connected.push('языковая модель')
+  if(p.code)connected.push(p.adapter?'код агента':'Git на чтение')
+  if(p.replay)connected.push('локальный повтор')
+  if(p.live)connected.push(p.model_name||'языковая модель')
   $('source-label').textContent=origin
   fields.append(element('p','',connected.join(', ')),element('h3','','Таксономия проекта'))
   for(const [code,label] of Object.entries(p.taxonomy||{})){
     table.append(element('dt','',code),element('dd','',label))
   }
   const link=element('a','soft','Настройка проекта')
-  link.href='/setup'
+  link.href=$('setup-link').href
+  $('context-name').textContent=p.sample?'Профиль':'Контекст'
+  $('context').setAttribute('aria-haspopup',p.sample?'false':'dialog')
+  $('context').onclick=()=>{
+    if(!p.sample)return $('configuration').showModal()
+    $('setup-link').click()
+  }
   fields.append(table,link)
 }
-$('context').onclick=()=>$('configuration').showModal()
 function changeProject(){
   const p=projects[project.value]
   if(!p)return
@@ -476,9 +504,23 @@ async function init(){
       const label=names.indexOf(name)===names.lastIndexOf(name)?name:name+' / '+key
       project.add(new Option(label,key))
     }
-    const last=read('lastProject','')
+    $('single-project').hidden=choices.length!==1
+    $('switch').hidden=choices.length===1
+    $('single-name').textContent=choices.length===1?choices[0].name:''
+    const params=new URLSearchParams(location.search)
+    const last=params.get('project')||read('lastProject','')
     if(Object.hasOwn(projects,last))project.value=last
     show()
+    const id=params.get('example')
+    const examples=projects[project.value]?.examples||{}
+    if(id&&params.get('project')===project.value&&Object.hasOwn(examples,id)&&!location.hash){
+      if(trace.value!==id){
+        trace.value=id
+        complaint.value=examples[id]
+        draft()
+      }
+      history.replaceState(null,'','/')
+    }
   }catch{
     $('notice').hidden=false
     $('notice').querySelector('p').textContent='Не удалось загрузить проекты. Проверьте подключение.'
@@ -487,7 +529,7 @@ async function init(){
   }
 }
 window.addEventListener('hashchange',show)
-window.addEventListener('pageshow',e=>{if(e.persisted)show()})
+window.addEventListener('pageshow',e=>{if(e.persisted)init()})
 init()
 </script>
 </body>

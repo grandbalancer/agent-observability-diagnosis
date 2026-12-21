@@ -128,11 +128,116 @@ main.shell{width:100%;container:editor / inline-size;--sticky-top:0px}
   .sections .short{display:inline}
   .sections .long{display:none}
 }
+/* Подключённый проект */
+#connected{--pad:clamp(20px,2.6cqw,36px);display:grid;grid-template-rows:auto 1fr;min-height:calc(100dvh - var(--sticky-top) - 18px);overflow-wrap:anywhere}
+#profile-loading,#connected header,#connected aside,#connected article{background:var(--surface);border-radius:20px;padding:22px var(--pad,28px)}
+#connected header,.profile-actions,.profile-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+#connected header{position:sticky;top:var(--sticky-top);z-index:2;padding-block:16px;box-shadow:0 4px var(--bg)}
+#connected h1{font-size:27px}
+#connected h2{font-size:19px}
+.profile-actions{gap:8px}
+#profile-status{margin-top:4px;color:var(--sub)}
+#profile-status[data-state=ok]{color:var(--success)}
+#profile-status[data-state=error]{color:var(--danger)}
+#profile-status[data-state=draft]{color:var(--amber)}
+.profile-layout{display:grid;grid-template-columns:minmax(310px,33%) minmax(0,1fr);gap:4px;margin-top:4px}
+#profile-complaint{margin-block:12px 6px;font-size:16px;line-height:1.45}
+#profile-trace{font-size:12px;color:var(--sub)}
+#connected aside h2{margin-bottom:12px}
+@container editor (min-width:851px){
+  #connected aside section+section{margin-top:22px;border-top:1px solid var(--line);padding-top:20px}
+}
+#profile-sequence{list-style:none;margin:0;padding:0;display:grid;gap:8px;counter-reset:step}
+#profile-sequence li{display:flex;align-items:center;gap:10px;font:14px/1.5 var(--mono)}
+#profile-sequence li:before{counter-increment:step;content:counter(step);display:grid;place-items:center;flex:none;width:26px;height:26px;border-radius:50%;color:var(--accent);background:var(--active);font:500 13px var(--body)}
+#profile-connections{display:grid;grid-template-columns:auto minmax(0,1fr);gap:10px 14px;margin:0}
+#profile-connections dt{color:var(--sub)}
+#profile-connections dd{margin:0}
+#profile-tools{font:13px/1.65 var(--mono)}
+#profile-instructions{margin:6px 0 12px;color:var(--sub)}
+#profile-taxonomy{border:0;padding:0;margin:0;min-width:0}
+#profile-taxonomy label{display:grid;align-items:center;grid-template-columns:30% minmax(0,1fr);gap:10px;border-top:1px solid var(--line);padding-block:3px}
+#profile-taxonomy code{font-size:13px;color:var(--accent)}
+#profile-taxonomy textarea{field-sizing:content;width:100%;min-width:0;resize:none;font-size:14px;line-height:20px;padding:8px 10px;border-radius:10px;border-color:transparent;scroll-margin:calc(var(--sticky-top) + 112px) 0 24px}
+#profile-taxonomy textarea:enabled:read-write:hover{background:var(--wash)}
+#profile-taxonomy textarea:focus{background:var(--surface)}
+#profile-taxonomy textarea.changed{background:var(--active)}
+#restore-dialog p{margin-bottom:20px}
+#restore-dialog .profile-actions{justify-content:flex-end}
+@container editor (max-width:850px){
+  .profile-layout{grid-template-columns:100%}
+  #connected aside{display:grid;grid-template-columns:1fr 1fr;align-content:start;gap:16px 24px}
+  #connected aside section:last-child{grid-column:1/-1;border-top:1px solid var(--line);padding-top:16px}
+  #profile-connections{grid-template-columns:auto 1fr auto 1fr}
+}
+@container editor (max-width:620px){
+  #connected{--pad:18px}
+  #connected header{gap:10px}
+  #connected h1{font-size:24px}
+  #connected .profile-actions{width:100%}
+  #connected .profile-actions :is(button,a){padding-inline:10px;min-height:44px;flex:auto}
+  #connected .profile-actions .ui-icon{display:none}
+  #connected aside{grid-template-columns:100%;gap:16px}
+  #profile-connections{grid-template-columns:auto minmax(0,1fr)}
+  #profile-taxonomy label{grid-template-columns:100%;gap:5px;padding-block:12px}
+  #profile-taxonomy textarea{border-color:var(--line);font-size:16px;line-height:1.45;scroll-margin-top:calc(var(--sticky-top) + 190px)}
+}
+@container editor (max-width:370px){
+  #connected .profile-actions :is(button,a){padding-inline:5px;font-size:13px}
+}
 </style>
 </head>
 <body data-screen="setup">
 <script src="/shell.js"></script>
 <main class="shell">
+<div id="profile-loading" hidden role="status">Загружаем профиль…</div>
+<form id="connected" hidden autocomplete="off">
+  <header>
+    <div>
+      <h1>Профиль <span id="profile-name"></span></h1>
+      <p id="profile-status" role="status"></p>
+    </div>
+    <div class="profile-actions">
+      <button type="button" class="plain" id="profile-revert" hidden>Отменить</button>
+      <button type="submit" id="profile-check"><span data-icon="check"></span>Проверить</button>
+      <button type="button" class="primary" id="profile-save" hidden>Сохранить</button>
+      <a class="primary" id="profile-analyze">К разбору<span data-icon="arrow"></span></a>
+    </div>
+  </header>
+  <div class="profile-layout">
+    <aside>
+      <section>
+        <h2>Пример жалобы</h2>
+        <p id="profile-complaint"></p>
+        <code id="profile-trace"></code>
+      </section>
+      <section>
+        <h2>Шаги агента</h2>
+        <ol id="profile-sequence"></ol>
+      </section>
+      <section>
+        <h2>Подключения</h2>
+        <dl id="profile-connections"></dl>
+      </section>
+    </aside>
+    <article>
+      <div class="profile-heading">
+        <h2>Виды сбоев</h2>
+        <button type="button" class="plain" id="profile-restore" aria-haspopup="dialog" hidden>Вернуть исходные описания</button>
+      </div>
+      <p id="profile-instructions"></p>
+      <fieldset id="profile-taxonomy" aria-label="Описания сбоев"></fieldset>
+    </article>
+  </div>
+</form>
+<dialog id="restore-dialog" aria-labelledby="restore-title">
+  <div class="dialog-top"><h2 id="restore-title">Вернуть исходные описания?</h2></div>
+  <p>Сервис удалит сохранённые изменения для этого проекта.</p>
+  <div class="profile-actions">
+    <button type="button" autofocus data-close>Отмена</button>
+    <button type="button" class="primary" id="confirm-restore">Восстановить</button>
+  </div>
+</dialog>
 <form id="setup" autocomplete="off">
 <header>
   <h1>Настройка проекта</h1>
@@ -373,7 +478,7 @@ const traces=byId('traces'), upload=byId('file'), traceInfo=byId('trace-info')
 const value=id=>byId(id).value.trim()
 const links=[...document.querySelectorAll('.sections a')]
 function activeSection(){
-  if(editor.hidden)return
+  if(form.hidden||editor.hidden)return
   const nearBottom=window.scrollY+innerHeight>=document.documentElement.scrollHeight-4
   const offset=parseFloat(getComputedStyle(byId('trace')).scrollMarginTop)+4
   let current=links.find(link=>!link.hidden)
@@ -1161,6 +1266,163 @@ download.onclick=()=>{
   byId('launch').scrollIntoView({block:'nearest'})
   setTimeout(()=>URL.revokeObjectURL(a.href),1000)
 }
+
+// Подключённый профиль хранится на сервере. Меняются только описания сбоев.
+async function connectedProfile(key,requestedExample){
+  const page=byId('connected'), loading=byId('profile-loading')
+  const fields=byId('profile-taxonomy'), status=byId('profile-status')
+  const checkButton=byId('profile-check'), saveButton=byId('profile-save')
+  const restore=byId('profile-restore'), revert=byId('profile-revert')
+  const analyze=byId('profile-analyze'), sequence=byId('profile-sequence')
+  const path='/profiles/'+encodeURIComponent(key)
+  byId('setup-link').href=location.href
+  form.hidden=true
+  loading.hidden=false
+  let current, traceId, busy=false
+
+  function message(text,state=''){
+    status.textContent=text
+    status.dataset.state=state
+  }
+  function updateActions(){
+    fields.disabled=busy
+    checkButton.disabled=saveButton.disabled=revert.disabled=restore.disabled=busy
+    saveButton.hidden=revert.hidden=!unsaved
+    restore.hidden=!current.editable||!current.overridden||unsaved
+    analyze.hidden=unsaved
+  }
+  function showDescriptions(project){
+    current=project
+    unsaved=false
+    fields.replaceChildren()
+    for(const [code,text] of Object.entries(project.profile.taxonomy)){
+      const label=document.createElement('label'), name=document.createElement('code')
+      const input=document.createElement('textarea')
+      input.dataset.code=code
+      input.value=text
+      input.readOnly=!project.editable
+      input.required=Boolean(project.editable)
+      input.rows=CSS.supports('field-sizing','content')?1:3
+      name.textContent=code
+      label.append(name,input)
+      fields.append(label)
+    }
+    byId('profile-instructions').textContent=project.editable?'Нажмите на описание, чтобы изменить его.':'Только для чтения'
+    updateActions()
+  }
+  function connections(project){
+    const list=byId('profile-connections')
+    function add(name,value){
+      const label=document.createElement('dt'), description=document.createElement('dd')
+      label.textContent=name
+      description.textContent=value
+      list.append(label,description)
+      return description
+    }
+    add('Источник',project.langfuse?'Langfuse':project.file?'Файл с трейсами':project.adapter?'Архив запусков':'Файл JSON')
+    add('Код агента',project.code?'Доступен для чтения':'Не подключён')
+    add('Повтор',project.replay?'Подключён':'Не подключён')
+    add('Диагност',project.live?(project.model_name||'Модель подключена'):'По записям')
+    const tools=project.profile.tools
+    if(tools?.length)add('Инструменты',tools.join(', ')).id='profile-tools'
+  }
+  function draft(){
+    const entries=Array.from(fields.elements,input=>[input.dataset.code,input.value.trim()])
+    return {...current.profile,taxonomy:Object.fromEntries(entries)}
+  }
+  fields.oninput=event=>{
+    const input=event.target
+    input.setCustomValidity(input.value.trim()?'':'Укажите описание сбоя.')
+    input.classList.toggle('changed',input.value!==current.profile.taxonomy[input.dataset.code])
+    unsaved=Boolean(fields.querySelector('.changed'))
+    updateActions()
+    if(unsaved)message('Изменения не сохранены','draft')
+    else message('Нет изменений')
+  }
+  async function request(method){
+    if(busy||!page.reportValidity())return
+    const checking=method==='POST'
+    busy=true
+    updateActions()
+    message(checking?'Проверяем профиль…':method==='PUT'?'Сохраняем описания…':'Восстанавливаем описания…')
+    try{
+      const options={method}
+      if(method!=='DELETE'){
+        const payload={profile:draft(),trace_id:traceId}
+        if(checking)payload.project=key
+        options.headers={'Content-Type':'application/json'}
+        options.body=JSON.stringify(payload)
+      }
+      const response=await fetch(checking?'/profiles/check':path,options)
+      const data=await response.json()
+      if(!response.ok){
+        message(typeof data.detail==='string'?data.detail:'Проверьте описания и доступ к проекту.','error')
+        return
+      }
+      if(checking){
+        if(!data.valid||data.valid!==data.total){
+          message(data.issues?.[0]?.message||'Не удалось прочитать трейс.','error')
+          return
+        }
+        sequence.replaceChildren()
+        for(const step of data.sequence){
+          const item=document.createElement('li')
+          item.textContent=step
+          sequence.append(item)
+        }
+        const id=traceId.split('/').pop()
+        if(unsaved)message('Черновик проверен на трейсе '+id,'draft')
+        else message('Профиль проверен на трейсе '+id,'ok')
+      }else{
+        showDescriptions(data)
+        message(method==='PUT'?'Описания сохранены':'Исходные описания восстановлены','ok')
+      }
+    }catch{
+      message('Нет ответа от сервиса. Повторите попытку.','error')
+    }finally{
+      busy=false
+      updateActions()
+    }
+  }
+  page.onsubmit=event=>{event.preventDefault();request('POST')}
+  saveButton.onclick=()=>request('PUT')
+  revert.onclick=()=>{
+    showDescriptions(current)
+    message('Изменения отменены')
+  }
+  const dialog=byId('restore-dialog')
+  restore.onclick=()=>dialog.showModal()
+  byId('confirm-restore').onclick=()=>{dialog.close();request('DELETE')}
+  try{
+    const response=await fetch('/projects?details=true',{cache:'no-store'})
+    if(!response.ok)throw Error()
+    const projects=await response.json()
+    const item=projects[key]
+    if(!item?.sample||!item.profile||!Object.keys(item.examples||{}).length)throw Error()
+    traceId=requestedExample&&Object.hasOwn(item.examples,requestedExample)?requestedExample:Object.keys(item.examples)[0]
+    byId('profile-name').textContent=item.profile.name
+    document.title='Профиль '+item.profile.name
+    byId('profile-complaint').textContent=item.examples[traceId]
+    byId('profile-trace').textContent=traceId
+    const back=new URLSearchParams({project:key})
+    if(params.has('draft'))analyze.firstChild.textContent='К черновику'
+    else back.set('example',traceId)
+    analyze.href='/?'+back
+    connections(item)
+    showDescriptions(item)
+    loading.hidden=true
+    page.hidden=false
+    await request('POST')
+  }catch{
+    loading.textContent='Не удалось открыть профиль проекта. '
+    const link=document.createElement('a')
+    link.href='/setup'
+    link.textContent='Открыть конструктор'
+    loading.append(link)
+  }
+}
+const params=new URLSearchParams(location.search)
+if(params.get('project'))connectedProfile(params.get('project'),params.get('example'))
 </script>
 </body>
 </html>
