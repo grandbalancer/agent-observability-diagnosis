@@ -15,6 +15,7 @@ from .junkie_reference import (
     explicit_order,
     literal_search,
     named_document,
+    needs_list,
     required_results,
     selected_document,
     stated_filters,
@@ -67,6 +68,7 @@ PROOFS = {
     "unexpected_ids_or_overflow": ("compose_answer", "compose_answer.input", "compose_answer.output"),
     "answer_inconsistent_with_prompt": ("compose_answer", "compose_answer.input", "compose_answer.output"),
     # Эталон предложен моделью и принят кодом; ожидаемое значение хранится в самом утверждении.
+    "missing_list": ("parse_query", "parse_query.output", "session.query", "session.context"),
     "expected_action_mismatch": ("parse_query", "parse_query.output.action"),
     "expected_filter_missing": ("parse_query", "parse_query.input.schema", "parse_query.output.filters"),
     "expected_document_missing": ("search_documents.rank", "search_documents.rank.output.doc_ids",
@@ -129,7 +131,8 @@ def holds(claim, values, artifact):
         complaint, document, owner, query, now = rest[3:]
         if not results or query != a["query"] or now != a.get("now"):
             return False
-        target = required_results(artifact["trace"], artifact["source_manifest"], complaint)
+        target = required_results(artifact["trace"], artifact["source_manifest"], complaint,
+                                  strict=claim.get("strict_name", False))
         shown = {row["doc_id"] for row in results}
         if document["owner_id"] != owner or claim["document"] not in target - shown:
             return False
@@ -150,8 +153,10 @@ def holds(claim, values, artifact):
         return any(k in a["schema"] and rest[0].get(k) != v for k, v in stated_filters(a["query"], a.get("now")).items())
     if reason == "explicit_order_missing":
         return bool(explicit_order(a)) and rest[0] != explicit_order(a)
+    if reason == "missing_list":
+        return needs_list(artifact["trace"]) and a.get("action") != "clarify"
     if reason in {"wrong_history_selection", "wrong_history_rank"}:
-        choice = selected_document(artifact["trace"], artifact["source_manifest"])
+        choice = selected_document(artifact["trace"], artifact["source_manifest"], strict=True)
         if not choice or choice != claim["document"]:
             return False
         if reason == "wrong_history_selection":
@@ -187,7 +192,7 @@ def holds(claim, values, artifact):
             return False
         query, complaint = rest[3:]
         source = eligible_documents(artifact["trace"], artifact["source_manifest"], filters)
-        if named_document(query, complaint, source) == claim["document"]:
+        if named_document(query, complaint, source, strict=claim.get("strict_name", False)) == claim["document"]:
             return True
         tool = artifact["trace"]["spans"]["search_documents"]
         snapshot = artifact["index_snapshot"]

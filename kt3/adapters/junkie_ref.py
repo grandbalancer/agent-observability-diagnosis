@@ -21,14 +21,17 @@ from .junkie_documents import (
 from .junkie_reference import (
     CURRENT_ENGINE,
     REFERENCE,
+    SELECTION_ENGINES,
     eligible_documents,
     explicit_order,
     final_is_valid,
     literal_search,
     named_document,
+    needs_list,
     owner_catalog,
     parse_action,
     replacement,
+    requested_name,
     required_results,
     rules_reference,
     run_prompts,
@@ -40,7 +43,8 @@ from .junkie_schema import AGENT_MODEL, GENERATIONS, SCHEMA, STEPS, TOOL_STEPS, 
 
 
 # Коды наблюдений и ссылки формируются по фактическим полям, поломки оценщика закрыты.
-def observe(trace, source, index, complaint, *, advanced, code_available=True, reference=None, check_request=False):
+def observe(trace, source, index, complaint, *, advanced, code_available=True, reference=None,
+            check_request=False, strict=False):
     spans = trace["spans"]
     tool = spans.get("search_documents", {})
     rank = spans.get("search_documents.rank", {})
@@ -59,6 +63,10 @@ def observe(trace, source, index, complaint, *, advanced, code_available=True, r
     def add(step, code, *refs, expected=None):
         finding = findings.setdefault(step, {"step": step, "reasons": [], "evidence": [], "claims": []})
         claims = make_claims(step, code, refs, expected)
+        if strict and code in {"source_candidates_missing", "named_document_missing", "target_filtered_out",
+                              "target_missing_after_rewrite"}:
+            for claim in claims:
+                claim["strict_name"] = True
         if code not in finding["reasons"]:
             finding["reasons"].append(code)
         finding["claims"].extend(c for c in claims if c not in finding["claims"])
@@ -87,7 +95,10 @@ def observe(trace, source, index, complaint, *, advanced, code_available=True, r
             if code_available and output.get("schema") != SCHEMA:
                 add("build_parse_prompt", "changed_schema", "build_parse_prompt.output", "git:schema")
 
-    choice = selected_document(trace, source) if check_request and source else None
+    choice = selected_document(trace, source, strict=strict) if check_request and source else None
+    if (strict and advanced and parsed and needs_list(trace) and parsed.get("action") != "clarify"
+            and "build_parse_prompt" not in findings):
+        add("parse_query", "missing_list", "session.query", "session.context", "parse_query.output")
     if (advanced and choice and parsed and "build_parse_prompt" not in findings
             and (parsed.get("action") != "search" or parsed.get("selected_ids") != [choice])):
         add("parse_query", "wrong_history_selection", "session.query", "session.context",
@@ -127,7 +138,7 @@ def observe(trace, source, index, complaint, *, advanced, code_available=True, r
                     "parse_query.output.search_text", "search_documents.output.results", f"source:{missed}")
             if results and source and (changed_filter or changed_text):
                 shown = {row["doc_id"] for row in results}
-                for doc_id in required_results(trace, source, complaint) - shown:
+                for doc_id in required_results(trace, source, complaint, strict=strict) - shown:
                     if doc_id not in own:
                         continue
                     if changed_filter and not matches(own[doc_id], parsed["filters"]):
@@ -201,7 +212,8 @@ def observe(trace, source, index, complaint, *, advanced, code_available=True, r
         if can_rank and source is not None:
             eligible = eligible_documents(trace, source, filters)
             current = rank_out.get("doc_ids", [])
-            required = choice or named_document(trace["session"]["query"], complaint, eligible)
+            query = trace["session"]["query"]
+            required = choice or named_document(query, complaint, eligible, strict=strict)
             if advanced and choice:
                 if {"parse_query", "build_parse_prompt"}.isdisjoint(findings) and (
                         current != [choice] or rank_out.get("count") != 1):
@@ -227,7 +239,7 @@ def observe(trace, source, index, complaint, *, advanced, code_available=True, r
                     if index is not None and index_version:
                         refs.append(f"index:{index_version}")
                     add("search_documents.rank", "source_candidates_missing", *refs)
-                if not missing and not required:
+                if not missing and not required and not (strict and requested_name(query)):
                     for key, doc in eligible.items():
                         if key not in current and excluded_copy(doc, (index or {}).get(key)):
                             add("search_documents.rank", "unexpected_duplicate", f"source:{key}",
@@ -236,10 +248,10 @@ def observe(trace, source, index, complaint, *, advanced, code_available=True, r
                     if not current and candidate and "search_documents.rank" not in findings:
                         add("search_documents.rank", "content_not_found", f"source:{candidate}",
                             f"source:{candidate}.query_hits")
-            elif required and required not in current:
-                if named_document("", complaint, eligible) == required:
-                    add("search_documents.rank", "named_document_missing",
-                        "search_documents.output.results", f"source:{required}")
+            elif (required and required not in current
+                  and named_document("", complaint, eligible, strict=strict) == required):
+                add("search_documents.rank", "named_document_missing",
+                    "search_documents.output.results", f"source:{required}")
 
     answer = spans.get("build_answer_prompt", {})
     out = answer.get("output", {})
@@ -350,9 +362,10 @@ class Sandbox:
         self._request = request
         self._faults = faults
         self._verify_source = verify_source
-        self._check_request = verify_source and engine == CURRENT_ENGINE
+        self._check_request = verify_source and engine in SELECTION_ENGINES
+        self._strict = verify_source and engine == CURRENT_ENGINE
         if self._check_request:
-            self.observe = partial(observe, check_request=True)
+            self.observe = partial(observe, check_request=True, strict=self._strict)
         if verify_source:
             contract = replace(REFERENCE, prompt=run_prompts(True, engine)["reference"]["text"])
             self.description = replace(DESCRIPTION, reference=contract)
@@ -412,12 +425,12 @@ class Sandbox:
 
     def rules_reference(self, trace, source, complaint):
         if self._check_request:
-            selected = selected_document(trace, source)
+            selected = selected_document(trace, source, strict=self._strict)
             if selected:
                 return {"basis": "rules", "kind": "named_document", "action": "search", "from_history": True,
                         "complete": True,
                         "doc_ids": [selected], "filters": stated_filters(trace["session"]["query"]), "order_by": None}
-        return rules_reference(trace, source, complaint)
+        return rules_reference(trace, source, complaint, strict=self._strict)
 
     def is_deterministic(self, trace):
         generations = [s for s in trace["spans"].values() if "model" in s]
@@ -468,9 +481,9 @@ class Sandbox:
         return reference and reference["kind"] in {"named_document", "model_reference"}
 
     def target(self, trace, source, complaint, reference):
-        if reference and reference.get("from_history"):
+        if reference and reference.get("complete"):
             return set(reference["doc_ids"])
-        return required_results(trace, source, complaint) | set((reference or {}).get("doc_ids", []))
+        return required_results(trace, source, complaint, strict=self._strict) | set((reference or {}).get("doc_ids", []))
 
     def correct(self, trace, source, target, reference):
         if not final_is_valid(trace, source, target, (reference or {}).get("action"),
@@ -511,8 +524,11 @@ class Sandbox:
             evidence.append("parse_query.output")
         if failure_type == "none" and source is not None:
             evidence.append(f"source:owner={trace['metadata']['user_id']}")
-            if self._check_request and selected_document(trace, source):
+            if self._check_request and (selected_document(trace, source, strict=self._strict)
+                                        or self._strict and needs_list(trace)):
                 evidence.extend(["session.query", "session.context", "parse_query.output"])
+            if self._strict and requested_name(trace["session"]["query"]):
+                evidence.append("session.query")
         for step in STEPS:
             if verdicts[step] in {"ok", "fail"} and "output" in trace["spans"].get(step, {}):
                 evidence.append(f"{step}.output")

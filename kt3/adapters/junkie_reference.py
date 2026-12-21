@@ -2,35 +2,71 @@
 import json
 import re
 from datetime import date, timedelta
+from difflib import SequenceMatcher
 
 from pydantic import BaseModel, Field
 
 from ..adapter import ReferenceContract
 from ..common import PROMPTS, bounded_history, filename, prompt
 from ..corpus import matches, words
+from ..query import FILE, FORMATS
 from .junkie_documents import title_and_text, valid_doc_ids
 from .junkie_schema import SCHEMA
 
 
-def named_document(query, complaint, eligible):
-    titles = {doc_id: set(words(filename(row["path"]), False)) for doc_id, row in eligible.items()}
+def requested_name(query):
+    names = set(FILE.findall(query.casefold()))
+    return names.pop() if len(names) == 1 else None
+
+
+def file_candidates(query, eligible):
+    """None означает обычный запрос, пустой список означает отсутствие имени в каталоге."""
+    name = requested_name(query)
+    if not name:
+        return None
+    extension = name.rsplit(".", 1)[1]
+    exact, close = [], []
+    for key, row in eligible.items():
+        title = filename(row["path"]).casefold()
+        base = re.sub(r"^\d{3}_", "", title)
+        if name in {title, base}:
+            exact.append(key)
+        # Порог поиска с опечаткой тот же, что у агента в corpus.py.
+        elif base.endswith("." + extension) and SequenceMatcher(None, name, base).ratio() >= 0.87:
+            close.append(key)
+    return exact or close
+
+
+def named_document(query, complaint, eligible, *, strict=False):
+    if strict:
+        candidates = file_candidates(query, eligible)
+        if candidates is not None:
+            return candidates[0] if len(candidates) == 1 else None
+
+    def terms(text):
+        if strict:
+            # Расширение и части одного слова в CamelCase не дают два независимых совпадения.
+            return set(words(text.casefold(), False)).difference(FORMATS.split("|"))
+        return set(words(text, False))
+
+    titles = {doc_id: terms(filename(row["path"])) for doc_id, row in eligible.items()}
     for text, other in ((query, complaint), (complaint, query)):
         exact = [doc_id for doc_id, row in eligible.items()
                  if filename(row["path"]).casefold() in text.casefold()]
         if len(exact) == 1:
             return exact[0]
-        tokens = set(words(text, False))
+        tokens = terms(text)
         near = [doc_id for doc_id, title in titles.items() if len(tokens & title) >= 2]
         if len(near) == 1:
             return near[0]
         # Одно слово из названия может совпасть случайно. Проверяем, что
         # общие слова запроса и жалобы указывают только на один файл.
         if query:
-            tokens &= set(words(other, False))
+            tokens &= terms(other)
             if sum(bool(title & tokens) for title in titles.values()) != 1:
                 continue
-        terms = {term for term in tokens if re.fullmatch(r"[a-z][a-z0-9]{5,}", term)}
-        distinctive = [doc_id for doc_id, title in titles.items() if title & terms]
+        long_terms = {term for term in tokens if re.fullmatch(r"[a-z][a-z0-9]{5,}", term)}
+        distinctive = [doc_id for doc_id, title in titles.items() if title & long_terms]
         if not near and len(distinctive) == 1:
             return distinctive[0]
     return None
@@ -117,7 +153,14 @@ def shown_result(row, existing):
             "snippet": existing.get("snippet", ""), "uploaded_at": row["uploaded_at"]}
 
 
-def selected_document(trace, source):
+def needs_list(trace):
+    session = trace["session"]
+    query = session["query"].casefold().replace("ё", "е")
+    return (not session["context"] and not FILE.search(query)
+            and bool(re.search(r"\b(?:перв|втор|трет|четверт|пят)\w*\s+из (них|этого списка|этих)\b", query)))
+
+
+def selected_document(trace, source, *, strict=False):
     """Одна явная позиция из последнего списка документов в диалоге."""
     query = trace["session"]["query"].casefold()
     positions = {"первый": 0, "первую": 0, "второй": 1, "вторую": 1, "третий": 2, "третью": 2,
@@ -129,6 +172,8 @@ def selected_document(trace, source):
         return None
     choice = choices[0]
     noun = r"(?:документ|файл|бланк|ссылку)"
+    if strict:
+        noun += r"|из этих|из этого списка"
     if not re.search(rf"(?:\b{choice}\s+(?:{noun}|из них|из списка)\b|"
                      rf"(?:\b{noun}\s*№?|\bпокажи|\bоткрой|№)\s*{choice}\s*[.?!]*$|^{choice}[.?!]*$)", query):
         return None
@@ -146,7 +191,7 @@ def selected_document(trace, source):
     return None
 
 
-def required_results(trace, source, complaint):
+def required_results(trace, source, complaint, *, strict=False):
     query = trace["session"]["query"]
     tool = trace["spans"].get("search_documents", {}).get("input", {})
     filters = tool.get("filters", {})
@@ -154,7 +199,7 @@ def required_results(trace, source, complaint):
     if parse.get("input") and parse.get("output") and filters == parse["output"].get("filters"):
         filters = literal_search(parse["input"], parse["output"], source)["filters"]
     eligible = eligible_documents(trace, source, filters | stated_filters(query, trace["metadata"].get("now")))
-    named = named_document(query, complaint, eligible)
+    named = named_document(query, complaint, eligible, strict=strict)
     if named:
         return {named}
     match = re.search(r"\b(перв\w*|втор\w*)\s+(?:из них|бланк)", query.casefold())
@@ -227,6 +272,8 @@ def replacement(step, trace, source, required, reference=None):
                          "order_by": explicit_order(query) or original["order_by"]}
         if reference.get("from_history"):
             return value | {"action": "search", "selected_ids": reference["doc_ids"], "search_text": ""}
+        if reference.get("missing_list"):
+            return value | {"action": "clarify", "selected_ids": [], "search_text": ""}
         expected = parse_action(reference.get("action"))
         if expected and expected != original.get("action"):
             value["action"] = expected
@@ -286,11 +333,23 @@ def owner_catalog(trace, source):
             for doc_id, row in sorted(source.items()) if row["owner_id"] == user and row["searchable"]]
 
 
-def rules_reference(trace, source, complaint):
+def rules_reference(trace, source, complaint, *, strict=False):
     """Эталон итога, который правила строят без модели: файл из жалобы или явные ограничения запроса."""
     query = trace["session"]["query"]
     now = trace["metadata"].get("now")
-    required = required_results(trace, source, complaint)
+    if strict:
+        catalog = eligible_documents(trace, source, {})
+        candidates = file_candidates(query, catalog)
+        if candidates is not None:
+            if len(candidates) > 1:
+                return None
+            return {"basis": "rules", "kind": "named_document", "from_filename": True, "complete": True,
+                    "action": "search" if candidates else "no_result", "doc_ids": candidates,
+                    "filters": stated_filters(query, now), "order_by": explicit_order(query)}
+        if needs_list(trace):
+            return {"basis": "rules", "kind": "named_document", "missing_list": True, "complete": True,
+                    "action": "clarify", "doc_ids": [], "filters": {}, "order_by": None}
+    required = required_results(trace, source, complaint, strict=strict)
     constraints = stated_filters(query, now)
     order = explicit_order(query)
     if required:
@@ -457,11 +516,12 @@ REFERENCE = ReferenceContract(PROMPTS["reference"]["text"], reference_payload, p
 ARCHIVE_PROMPTS = PROMPTS | {"reference": prompt("archive_reference")}
 
 
-CURRENT_ENGINE = "local-contract-checks-v7"
+CURRENT_ENGINE = "local-contract-checks-v8"
+SELECTION_ENGINES = {"local-contract-checks-v7", CURRENT_ENGINE}
 SELECTION_PROMPTS = PROMPTS | {"reference": prompt("archive_selection")}
 
 
 def run_prompts(verify_source, engine=None):
-    if verify_source and engine == CURRENT_ENGINE:
+    if verify_source and engine in SELECTION_ENGINES:
         return SELECTION_PROMPTS
     return ARCHIVE_PROMPTS if verify_source else PROMPTS

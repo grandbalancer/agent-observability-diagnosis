@@ -24,6 +24,7 @@ OBSERVATIONS = {
     "changed_schema": "Промпт содержит другую схему фильтров",
     "explicit_filter_missing": "Фильтр разбора расходится с явно указанным в запросе",
     "wrong_history_selection": "Разбор запроса не сохранил выбор документа из предыдущей выдачи",
+    "missing_list": "Пользователь сослался на позицию в списке, но истории нет. Агенту нужно уточнить запрос",
     "wrong_history_rank": "Ранжирование изменило выбор документа из предыдущей выдачи",
     "explicit_order_missing": "Порядок сортировки расходится с явно указанным в запросе",
     "rank_error": "Шаг ранжирования сообщил об ошибке",
@@ -297,6 +298,10 @@ def render(report, artifact_link=None):
         parts = [REFERENCE_KINDS.get(reference.get("kind"), reference.get("kind"))]
         if reference.get("from_history"):
             parts = ["позиция документа в предыдущей выдаче и выбор агента"]
+        if reference.get("from_filename"):
+            parts = ["имя файла в запросе и каталог пользователя"]
+        if reference.get("missing_list"):
+            parts = ["ссылка на позицию в списке и пустая история диалога"]
         if reference.get("action"):
             parts.append(f"действие `{reference['action']}`")
         if reference.get("doc_ids"):
