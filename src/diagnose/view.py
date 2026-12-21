@@ -11,14 +11,14 @@ def fields(data, names) -> dict[str, object]:
 
 
 def finding(item) -> dict[str, object]:
-    result = fields(item, "step name category reason next basis observation_id")
+    result = fields(item, "step name category reason next basis observation_id status")
     evidence = item.get("evidence", {})
     facts = []
     if "source" in evidence:
         facts.append(evidence["source"])
         result["target"] = evidence["path"]
     facts.extend([evidence, *evidence.get("related", [])])
-    result["facts"] = [fields(fact, "quote path sha256 field step pointer offset full_chars")
+    result["facts"] = [fields(fact, "quote path sha256 field step pointer offset full_chars label")
                        for fact in facts if "quote" in fact]
     if evidence.get("code"):
         result["code"] = fields(evidence["code"], "file line text sha256")
@@ -27,9 +27,16 @@ def finding(item) -> dict[str, object]:
 
 def summary(report) -> dict[str, object]:
     row = fields(report, "trace_id trace_sha256 git_sha status root_step failure_type complaint "
-                         "missing observation next details model_decision series replay_count root_name secondary")
+                         "missing observation next details model_decision series replay_count root_name secondary "
+                         "source_trace_id analysis_id consistency_note model_version usage trace_url order_note")
+    facts = report.get("facts", {})
+    row.update(fields(facts, "comparison replay_matched"))
+    if facts.get("root_step"):
+        row["root_name"] = facts["root_step"]
+    if contract := report.get("contract"):
+        row["citations"] = [fields(ref, "pointer value_sha256") for ref in contract["citations"]]
     row["findings"] = [finding(item) for item in report.get("findings", [])]
-    row["steps"] = [fields(step, "number name error verdict path observation_id") for step in report.get("steps", [])]
+    row["steps"] = [fields(step, "number name error verdict path observation_id output") for step in report.get("steps", [])]
     if not row["steps"]:
         # В старых отчётах сохранены только шаги с наблюдениями.
         names = {item["step"]: item["name"] for item in row["findings"]}
@@ -55,4 +62,5 @@ def html(reports: list[dict], profile: Profile) -> str:
     # Текст из поля трейса не должен закрыть элемент script с данными.
     payload = json.dumps(data, ensure_ascii=False, separators=(",", ":")).replace("<", r"\u003c")
     template = Path(__file__).with_suffix(".html").read_text(encoding="utf-8")
-    return template.replace("{{data}}", payload)
+    css = Path(__file__).with_name("app.css").read_text(encoding="utf-8")
+    return template.replace("{{theme}}", css).replace("{{data}}", payload)

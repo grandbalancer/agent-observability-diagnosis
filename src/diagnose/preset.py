@@ -46,7 +46,7 @@ def confirmed_steps(result):
 def series(result):
     for trial in result["replay"]:
         names = ", ".join(trial["steps"])
-        yield "Подстановка в " + names, trial["wrong_after"], trial["completed"]
+        yield "Замена в " + names, trial["wrong_after"], trial["completed"]
         for check in trial.get("necessity_checks", []):
             yield "Без замены " + check["step"], check["wrong"], check["completed"]
 
@@ -59,9 +59,29 @@ def summary(result):
     return [{"change": text, "wrong": wrong, "total": total} for text, wrong, total in rows]
 
 
+def consistency_note(result):
+    if result["status"] != "confirmed" or not result["replay"]:
+        return ""
+    changes = result["replay"][-1]["steps"]
+    good = {run["final_sha256"] for run in result["replay_runs"]
+            if run["substitutions"] == changes and run["correct"]}
+    for run in result["replay_runs"]:
+        if run["omitted"] and not run["correct"] and run["final_sha256"] in good:
+            return (f"Без замены {run['omitted']} итоговый ответ совпал с успешным, "
+                    "но данные на промежуточных шагах не прошли проверку.")
+    return ""
+
+
 def replay_notes(result):
-    missing = list(result["missing"])
-    missing.extend(f"{p['tool']} ({p['error']})" for p in result["problems"])
+    reasons = {"trace": "Нет трейса.", "index_snapshot": "Не найден снимок индекса этого запуска.",
+               "source_access": "Нет доступа к исходным данным.", "git_sha": "Версия кода не установлена.",
+               "model_reference_not_confirmable": "Эталон предложила модель. Нужна независимая проверка.",
+               "root_masked": "Замена более позднего шага могла скрыть ошибку на первом."}
+    missing = [reasons.get(k, k) for k in result["missing"]]
+    for p in result["problems"]:
+        if p["error"] == "unavailable" and p["tool"] in ("read_source", "read_index"):
+            continue
+        missing.append(reasons.get(p["error"], f"{p['tool']} ({p['error']})"))
     if not missing and result["status"] == "unresolved":
         missing.append("По доступным данным нельзя проверить итог или выбрать один шаг.")
     elif not missing and result["status"] == "probable" and result["root_step"]:
@@ -69,7 +89,7 @@ def replay_notes(result):
             missing.append("Повторы не подтвердили влияние шага на итог.")
         else:
             missing.append("Для контрольной подстановки не удалось получить эталон шага.")
-    return missing
+    return list(dict.fromkeys(missing))
 
 
 def analyze_preset(preset, profile, row, trace_id, complaint, analysis_id):
@@ -87,7 +107,15 @@ def analyze_preset(preset, profile, row, trace_id, complaint, analysis_id):
     if hasattr(preset, "evidence_data"):
         data.update(preset.evidence_data(key))
     citations = verified_values(data, result)
+    for step in steps:
+        path = step["path"]
+        if path:
+            output = next((v for v in citations.values() if v["path"] == path + "/output"), None)
+            if output:
+                step["output"] = output
     verified = confirmed_steps(result)
+    calls = [event for event in result["events"] if event["name"] in ("select_hypotheses", "propose_reference")]
+    usage = {k: sum(call[k] for call in calls) for k in ("input_tokens", "output_tokens", "cost_usd")} if calls else None
     if row and "observations" in row:
         ids = {item["name"]: item.get("id") for item in row["observations"]}
         for step in steps:
@@ -97,10 +125,16 @@ def analyze_preset(preset, profile, row, trace_id, complaint, analysis_id):
     for item in result["findings"]:
         step = by_name[item["step"]]
         refs = [citations[ref] for ref in item["evidence"] if ref in citations]
+        if hasattr(preset, "labels"):
+            labels = preset.labels(trace, item)
+            refs = [ref | {"label": labels[ref["path"]]} if ref["path"] in labels else ref for ref in refs]
+            refs.sort(key=lambda ref: "label" not in ref)
         if not refs and step["path"]:
             refs = [proof(data, step["path"])]
         value = refs[0] | {"related": refs[1:]} if refs else {}
         cause = ". ".join(reasons.get(r, r) for r in item["reasons"])
+        if hasattr(preset, "explain"):
+            cause = preset.explain(trace, item) or cause
         findings.append({"name": step["name"], "step": step["number"], "basis": "rule",
                          "category": result["failure_types"][step["name"]], "reason": cause, "next": "",
                          "evidence": value, "status": "confirmed" if step["name"] in verified else "probable"})
@@ -113,6 +147,7 @@ def analyze_preset(preset, profile, row, trace_id, complaint, analysis_id):
         "status": result["status"], "root_step": by_name.get(result["root_step"], {}).get("number"),
         "root_name": result["root_step"], "failure_type": result["failure_type"], "secondary": result["secondary"],
         "steps": steps, "findings": findings, "missing": replay_notes(result), "contract": result,
-        "series": summary(result), "replay_count": result["replay_count"],
-        "replay": None, "verification": None, "model_key": None, "usage": None, "observation": "", "next": "",
+        "consistency_note": consistency_note(result), "series": summary(result), "replay_count": result["replay_count"],
+        "replay": None, "verification": None, "model_key": None, "usage": usage,
+        "model_version": getattr(model, "version", None) if calls else None, "observation": "", "next": "",
     }

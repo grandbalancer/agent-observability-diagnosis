@@ -7,7 +7,7 @@ from pathlib import Path
 from .common import ToolError, json_bytes, write_text
 from .engine.outputs import verify_outputs
 from .model import obtain
-from .preset import confirmed_steps, replay_notes, summary
+from .preset import confirmed_steps, consistency_note, replay_notes, summary
 from .project import (
     Profile,
     digest,
@@ -151,7 +151,7 @@ class Analyzer:
         if not self.runner:
             if report["status"] == "probable":
                 if report.get("facts", {}).get("replay_matched"):
-                    report["missing"].append("Повтор совпал с записью. Нет независимого эталона для подтверждения причины.")
+                    report["missing"].append("Исходный запрос дал тот же результат, что и в трейсе. Для проверки причины нужен независимый эталон.")
                 else:
                     report["missing"].append("Для подтверждения причины нужен повтор в тестовой среде.")
             return
@@ -199,7 +199,8 @@ class Analyzer:
         report.update(status=result["status"], failure_type=result["failure_type"],
                       root_step=numbers.get(result["root_step"]), root_name=result["root_step"],
                       analysis_id=result["analysis_id"], contract=result, series=summary(result),
-                      replay_count=result["replay_count"], secondary=result["secondary"])
+                      replay_count=result["replay_count"], secondary=result["secondary"],
+                      consistency_note=consistency_note(result))
 
     def check_effect(self, trace, report, edits):
         rules = [f for f in report["findings"] if f["basis"] == "rule"]
@@ -268,6 +269,10 @@ class Analyzer:
             self.local_check(trace, report, edits, proposal if model_finding else None)
         if report["root_step"] is None and any(f["status"] == "probable" for f in findings):
             missing.append("Проверки указывают на разные шаги")
+        if profile.fields.get("steps") == "/observations" and not profile.order_fields:
+            report["order_note"] = "Номера показывают порядок записей в Langfuse. Порядок вызовов неизвестен."
+        if not findings and not missing and not report["observation"]:
+            missing.append("Нет эталона, с которым можно сверить ответ агента.")
         report["steps"] = step_list(row, trace, profile, indices, findings, checked)
         report["missing"] = list(dict.fromkeys(missing))
         return report

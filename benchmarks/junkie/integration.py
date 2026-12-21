@@ -145,6 +145,16 @@ def inspection(trace, code, corpus, cache_dirs, year_policy, complaint):
     if trial := proposal(report):
         facts["change"] = {"kind": trial["kind"], "effect": trial["effect"], "fields": trial.get("change", {}),
                                "after": pick(trial["after"], ("action", "result_doc_ids", "has_more"))}
+        before = trace["final"].get("result_doc_ids")
+        after = trial["after"].get("result_doc_ids")
+        query = trial.get("change", {}).get("query")
+        if query and isinstance(before, list) and isinstance(after, list):
+            candidate = next((f["evidence"].get("candidate") for f in report["findings"]
+                              if f["step"] == report["root_step"]), None)
+            facts["comparison"] = [
+                {"label": "Исходный запрос", "input": trace["session"]["query"], "values": before},
+                {"label": "После изменения запроса", "input": query, "values": after, "focus": candidate},
+            ]
     return Inspection(row, findings(row["steps"], report), report.get("missing", []), details, facts)
 
 

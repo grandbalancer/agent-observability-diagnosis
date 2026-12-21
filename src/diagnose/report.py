@@ -100,6 +100,8 @@ def verification_lines(trial):
 
 def markdown(report, profile):
     lines = [f"# {plain(profile.name)}. Разбор {inline(report['trace_id'])}"]
+    if report.get("trace_url"):
+        lines.append(f"[Открыть трейс в Langfuse](<{report['trace_url']}>)")
     extra = report.get("details", "").strip()
     if extra.startswith("# "):
         extra = extra.partition("\n")[2].strip()
@@ -109,11 +111,19 @@ def markdown(report, profile):
         lines.append("При запуске разбора указали, что агент не прошёл проверку результата.")
     if report.get("source_trace_id", report["trace_id"]) != report["trace_id"]:
         lines.append(f"ID запуска в локальном архиве {inline(report['source_trace_id'])}.")
+    if report.get("model_version"):
+        usage = report["usage"]
+        lines.append(f"Модель {inline(report['model_version'])}. На входе {usage['input_tokens']} токенов, "
+                     f"на выходе {usage['output_tokens']}.")
     step = report["root_step"]
     category = profile.taxonomy.get(report["failure_type"])
     if step:
         title = f"Повтор подтвердил влияние шага {step}" if report["status"] == "confirmed" else f"Гипотеза по шагу {step}"
-        lines.append(f"**{title}.** {plain(category or 'Тип сбоя требует уточнения').rstrip('.')}.")
+        first = next((item for item in report["findings"] if item["step"] == step and item["status"] == "confirmed"), None)
+        conclusion = first["reason"] if first else category
+        lines.append(f"**{title}.** {plain(conclusion or 'Тип сбоя требует уточнения').rstrip('.')}.")
+        if category and category != conclusion:
+            lines.append(f"Вид сбоя по таксономии проекта {inline(report['failure_type'])}. {plain(category)}.")
     elif report["failure_type"] == "none":
         lines.append("**Сбой не найден.** Проверенный результат совпал с эталоном.")
     else:
@@ -122,15 +132,20 @@ def markdown(report, profile):
         lines.append(f"Статус {inline(report['status'])}. Запусков агента при проверке {report['replay_count']}.")
         for other in report["secondary"]:
             cause = profile.taxonomy[other["failure_type"]]
+            cause = next((f["reason"] for f in report["findings"] if f["name"] == other["step"]), cause)
             mark = "Вторая причина" if other["necessity"] == "needed" and report["status"] == "confirmed" else "Также проверяли"
             lines.append(f"{mark} {inline(other['step'])}. {plain(cause)}.")
         if report["series"]:
-            table = ["| Что меняли | Неверных ответов |", "| --- | --- |"]
+            table = ["| Что меняли | Не прошли проверку |", "| --- | --- |"]
             for run in report["series"]:
                 count = f"{run['wrong']} из {run['total']}" if run['total'] else "Серия не завершена"
                 table.append(f"| {plain(run['change'])} | {count} |")
             lines.append("\n".join(table))
+            if report.get("consistency_note"):
+                lines.append(plain(report["consistency_note"]))
     if report.get("steps"):
+        if report.get("order_note"):
+            lines.append(plain(report["order_note"]))
         labels = {"fail": "Влияние подтверждено", "suspect": "Гипотеза", "observed": "Расхождение",
                   "unchecked": "Нет проверки", "ok": "Правило выполнено"}
         if "series" in report:

@@ -8,6 +8,7 @@ from pydantic import BaseModel
 
 from diagnose.common import TraceUnavailable
 from benchmarks.harness.adapters.junkie_ref import Sandbox
+from benchmarks.harness.adapters.junkie_reference import CURRENT_ENGINE
 from benchmarks.harness.agent import JunkieRef
 from benchmarks.harness.common import json_bytes, sha256
 from benchmarks.harness.corpus import Corpus
@@ -23,6 +24,7 @@ class Options(BaseModel, extra="forbid"):
     corpus: Path
     cache: Path | None = None
     agent_env: Path | None = None
+    live_model: Path | None = None
 
 
 def checked(path, expected):
@@ -50,12 +52,48 @@ def check_snapshot(sandbox, snapshot, variant):
 class Preset:
     reasons = OBSERVATIONS
 
+    @staticmethod
+    def labels(trace, item):
+        path = "/trace/spans/" + item["step"]
+        reasons = item["reasons"]
+        if "changed_context" in reasons:
+            size = len(trace["session"].get("context") or [])
+            return {"/trace/session/context": f"Реплик в диалоге {size}",
+                    path + "/output/context": "История в промпте"}
+        if "changed_tool_arguments" in reasons:
+            return {path + "/input/filters": "Фильтры на входе инструмента",
+                    path + "/metadata/db/query/input": "Запрос к базе"}
+        if "masked_db_error" in reasons:
+            return {path + "/metadata/db/query/status_message": "Ошибка базы",
+                    path + "/output/status": "Что вернул инструмент"}
+        return {}
+
+    @staticmethod
+    def explain(trace, item):
+        reasons = item["reasons"]
+        span = trace["spans"].get(item["step"], {})
+        if "changed_context" in reasons and trace["session"].get("context") and span.get("output", {}).get("context") == []:
+            return "В промпт не попала история диалога"
+        if "changed_tool_arguments" in reasons:
+            before = span.get("input", {}).get("filters", {})
+            after = span.get("metadata", {}).get("db", {}).get("query", {}).get("input", {}).get("filters")
+            if before and after == {}:
+                return "Инструмент получил фильтры, но отправил запрос в базу без них"
+        if "masked_db_error" in reasons:
+            return "База вернула ошибку, а инструмент сообщил об успехе"
+        return ""
+
     def __init__(self, options: dict, base: Path):
         config = Options.model_validate(options)
         folder = base / config.run
         self.run = run_id(folder.name)
         self.agent_env = base / config.agent_env if config.agent_env else None
+        self.model = None
+        if config.live_model:
+            from benchmarks.harness.model import HypothesisModel
+            self.model = HypothesisModel(json.loads((base / config.live_model).read_bytes()))
         summary = json.loads((folder / "summary.json").read_bytes())
+        self.inspect_documents = summary.get("verify_source", False)
         corpus = Corpus(base / config.corpus, base / config.cache if config.cache else None)
         self.agent = JunkieRef(corpus)
         if corpus.digest != summary["corpus_sha256"]:
@@ -104,7 +142,8 @@ class Preset:
         metadata = trace["metadata"]
         request = dict(trace["session"], fixture_id=fixture_id, user_id=metadata["user_id"],
                        now=metadata["now"], timezone=metadata["timezone"])
-        sandbox = Sandbox(self.agent, request, faults, variant=variant)
+        sandbox = Sandbox(self.agent, request, faults, variant=variant,
+                          verify_source=self.inspect_documents, engine=CURRENT_ENGINE)
         check_snapshot(sandbox, snapshot, variant)
         sandbox.trace = deepcopy(trace)
-        return trace_id, sandbox, None
+        return trace_id, sandbox, self.model
