@@ -1,0 +1,110 @@
+"""По ID стенд восстанавливает окружение запуска. Диагноз строится заново."""
+
+import json
+from copy import deepcopy
+from pathlib import Path
+
+from pydantic import BaseModel
+
+from diagnose.common import TraceUnavailable
+from benchmarks.harness.adapters.junkie_ref import Sandbox
+from benchmarks.harness.agent import JunkieRef
+from benchmarks.harness.common import json_bytes, sha256
+from benchmarks.harness.corpus import Corpus
+from benchmarks.harness.preflight import check_public_trace, injection_ids
+from benchmarks.harness.score import OBSERVATIONS
+from benchmarks.harness.suite import case_file, run_id, same_agent
+
+from .langfuse import verify
+
+
+class Options(BaseModel, extra="forbid"):
+    run: Path
+    corpus: Path
+    cache: Path | None = None
+    agent_env: Path | None = None
+
+
+def checked(path, expected):
+    data = path.read_bytes()
+    if sha256(data) != expected:
+        raise ValueError(f"Не совпала контрольная сумма файла {path.name}")
+    return data
+
+
+def check_snapshot(sandbox, snapshot, variant):
+    saved = snapshot["trace"]["metadata"]
+    actual = sandbox.trace["metadata"]
+    if not same_agent(saved.get("git_sha"), actual.get("git_sha")):
+        raise TraceUnavailable("Код стенда изменился с момента записи")
+    if any(saved.get(k) != actual.get(k) for k in ("config_hash", "index_version")):
+        raise TraceUnavailable("Настройки или версия индекса отличаются от записи")
+    source = sandbox.read_source() if variant.get("source_access", True) else None
+    if source != snapshot["source_manifest"]:
+        raise TraceUnavailable("Источник изменился с момента записи")
+    index = sandbox.read_index(saved["index_version"]) if variant.get("index_snapshot", True) else None
+    if index != snapshot["index_snapshot"]:
+        raise TraceUnavailable("Индекс изменился с момента записи")
+
+
+class Preset:
+    reasons = OBSERVATIONS
+
+    def __init__(self, options: dict, base: Path):
+        config = Options.model_validate(options)
+        folder = base / config.run
+        self.run = run_id(folder.name)
+        self.agent_env = base / config.agent_env if config.agent_env else None
+        summary = json.loads((folder / "summary.json").read_bytes())
+        corpus = Corpus(base / config.corpus, base / config.cache if config.cache else None)
+        self.agent = JunkieRef(corpus)
+        if corpus.digest != summary["corpus_sha256"]:
+            raise ValueError("Корпус не совпадает с записью стенда")
+        if not same_agent(summary["agent_code_fingerprint"], self.agent.version):
+            raise ValueError("Версия агента не совпадает с записью стенда")
+
+        cases = checked(case_file(summary), summary["service_dev_sha256"])
+        manifest = json.loads(checked(folder / "trace-hashes.json", summary["trace_manifest_sha256"]))
+        self.runs = {}
+        self.ids = {}
+        for line in cases.splitlines():
+            case = json.loads(line)
+            name = case["id"]
+            if name not in manifest:
+                continue
+            snapshot = json.loads(checked(folder / "traces" / f"{name}.json", manifest[name]))
+            trace = snapshot["trace"]
+            check_public_trace(trace)
+            key = trace["trace_id"]
+            if key in self.runs:
+                raise ValueError("Повторяется ID трейса")
+            self.ids[name] = key
+            self.runs[key] = snapshot, case["agent_case"]["fixture_id"], injection_ids(case), case["trace_variant"]
+
+    def evidence_data(self, trace_id):
+        snapshot = self.runs[trace_id][0]
+        return {k: snapshot[k] for k in ("lookups", "code_reference") if k in snapshot}
+
+    def open(self, row: dict | None, *, trace_id: str | None, complaint: str):
+        if row is None:
+            trace_id = self.ids.get(trace_id, trace_id)
+        else:
+            source = row.get("metadata") if self.agent_env else row
+            trace_id = source.get("trace_id") if isinstance(source, dict) else None
+        if not isinstance(trace_id, str) or trace_id not in self.runs:
+            raise TraceUnavailable("В записи стенда нет такого трейса")
+        snapshot, fixture_id, faults, variant = self.runs[trace_id]
+        trace = snapshot["trace"]
+        if row is not None:
+            if self.agent_env:
+                verify(row, trace, self.agent_env, self.run)
+            elif json_bytes(row) != json_bytes(trace):
+                raise ValueError("Переданный трейс отличается от записи стенда")
+
+        metadata = trace["metadata"]
+        request = dict(trace["session"], fixture_id=fixture_id, user_id=metadata["user_id"],
+                       now=metadata["now"], timezone=metadata["timezone"])
+        sandbox = Sandbox(self.agent, request, faults, variant=variant)
+        check_snapshot(sandbox, snapshot, variant)
+        sandbox.trace = deepcopy(trace)
+        return trace_id, sandbox, None

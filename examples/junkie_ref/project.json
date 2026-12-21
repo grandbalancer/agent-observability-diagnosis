@@ -1,0 +1,9 @@
+{
+  "profile": "../../profiles/junkie_ref.json",
+  "preset": "examples.junkie_ref.preset:Preset",
+  "options": {
+    "run": "../../benchmarks/harness/results/sol",
+    "corpus": "${JUNKIE_ZIP}",
+    "cache": "../../.venv/corpus.json"
+  }
+}
