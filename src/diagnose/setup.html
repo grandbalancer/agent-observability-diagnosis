@@ -7,6 +7,7 @@
 <title>Профиль проекта</title>
 <style>
 *{box-sizing:border-box}
+[hidden]{display:none!important}
 :root{--ink:#20211f;--muted:#62645e;--line:#dfdfdc;--accent:#205748}
 body{margin:0;color:var(--ink);background:white;font:15px/1.48 "Helvetica Neue",Arial,sans-serif;overflow-wrap:anywhere}
 main{width:min(960px,92%);margin:32px auto 56px}
@@ -29,13 +30,15 @@ fieldset p{margin-bottom:10px}
 input,textarea,select,button{font:inherit;color:inherit;background:white;border:1px solid #cbcdc9;border-radius:5px;min-width:0;padding:8px 10px}
 input,textarea,select{width:100%;font-weight:400}
 textarea{resize:vertical}
-code,.paths input,#traces,#redact,.rule input{font:13px/1.5 "SFMono-Regular",Menlo,Consolas,monospace}
+code,.paths input,#traces,#redact,.rule input,#source,#runner{font:13px/1.5 "SFMono-Regular",Menlo,Consolas,monospace}
 button,summary{cursor:pointer}
 button{font-weight:500;padding:8px 14px}
 button:disabled{opacity:.46;cursor:default}
 button:hover:not(:disabled){background:#f5f5f2}
 .primary,.primary:hover:not(:disabled){background:var(--accent);color:white;border-color:var(--accent)}
 summary{color:var(--accent);font-weight:500}
+details>.stack{margin-top:10px}
+#import-note:not(:empty){margin-bottom:18px;color:var(--accent)}
 :focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 input[type=file]{padding:0;border:0;font-size:14px}
 input::file-selector-button{font:inherit;background:#f5f5f2;padding:7px 11px;border:0;border-radius:4px;cursor:pointer;margin-right:12px}
@@ -52,7 +55,7 @@ input::file-selector-button{font:inherit;background:#f5f5f2;padding:7px 11px;bor
   h1{font-size:24px}
   section{grid-template-columns:minmax(0,1fr);gap:14px;padding:18px 0}
   .pair,.paths{grid-template-columns:minmax(0,1fr)}
-  input,select,textarea,.paths input,#traces,#redact,.rule input{font-size:16px}
+  input,select,textarea,.paths input,#traces,#redact,.rule input,#source,#runner{font-size:16px}
   button{min-height:44px}
 }
 </style>
@@ -64,11 +67,12 @@ input::file-selector-button{font:inherit;background:#f5f5f2;padding:7px 11px;bor
   <h1>Профиль проекта</h1>
   <div class="actions">
     <input type="file" id="saved" hidden accept=".json,application/json">
-    <button type="button" id="open">Открыть профиль</button>
+    <button type="button" id="open">Открыть профиль или проект</button>
     <button type="button" id="example">Заполнить пример</button>
     <button type="reset">Очистить</button>
   </div>
 </header>
+<p id="import-note" role="status"></p>
 <section>
   <div><h2>Примеры запусков</h2><p>Возьмите успешный запуск и один с ошибкой. Примеры нужны только для проверки.</p></div>
   <div class="stack">
@@ -137,7 +141,53 @@ input::file-selector-button{font:inherit;background:#f5f5f2;padding:7px 11px;bor
   </div>
 </section>
 <section>
-  <div><h2>Проверка</h2><p>Сервис проверит поля и правила. Модель не вызывается. Трейсы в профиль не попадут.</p></div>
+  <div><h2>Настройки сервера</h2><p>Необязательно. Пути задайте относительно файла проекта. Сервер прочитает его при запуске.</p></div>
+  <div class="stack">
+    <details id="storage">
+      <summary>Где искать трейс по ID</summary>
+      <div class="stack">
+        <p>Укажите один путь. Если передаёте весь трейс в заявке, оставьте оба поля пустыми.</p>
+        <div class="pair">
+          <label>Файл с трейсами в JSON или JSONL<input id="traces-path" spellcheck="false" placeholder="traces.jsonl"></label>
+          <label>Файл настроек Langfuse<input id="langfuse" spellcheck="false" placeholder=".env"></label>
+        </div>
+        <small>Ключи Langfuse остаются на сервере. В форму нужен только путь к файлу.</small>
+      </div>
+    </details>
+    <details id="code">
+      <summary>Код агента</summary>
+      <div class="stack">
+        <label>Локальная копия репозитория Git<input id="repo" spellcheck="false" placeholder="../agent"></label>
+        <label>Какие строки кода показать модели
+          <textarea id="source" rows="2" spellcheck="false" placeholder="src/search.py 12 74"></textarea>
+        </label>
+        <small>Для каждого файла укажите путь в репозитории, первую и последнюю строки через пробел. До 500 строк на файл. Версию берём из git_sha в трейсе.</small>
+      </div>
+    </details>
+    <details id="replay">
+      <summary>Повтор в тестовой среде</summary>
+      <div class="stack">
+        <p>Укажите проверенную программу, которая принимает шаги в JSON и возвращает результат. Для повтора нужен репозиторий с версией запуска или хеш программы в трейсе.</p>
+        <label>Путь к программе или команда с каждым аргументом на новой строке
+          <textarea id="runner" rows="2" spellcheck="false" placeholder="replay.py"></textarea>
+        </label>
+        <div class="pair">
+          <label>Хеш программы в трейсе<input id="runner-hash" list="fields-list" placeholder="/metadata/runner_sha256"></label>
+          <label>Лимит одного запуска в секундах<input id="timeout" type="number" min="0" step="any" placeholder="30"></label>
+        </div>
+        <label>Какие операции можно менять<input id="tools" placeholder="Имена операций через запятую"></label>
+        <p>Укажите поле итога в правиле сравнения. Для каждой пары запусков сервис сверит исходный результат с трейсом и проверит итог после замены.</p>
+        <div class="paths">
+          <label>Сколько пар запусков<input id="runs" type="number" min="1" max="15" placeholder="7"></label>
+          <label>Минимум совпадений до<input id="high" type="number" min="1" max="15" placeholder="6"></label>
+          <label>Максимум ошибок после<input id="low" type="number" min="0" max="14" placeholder="1"></label>
+        </div>
+      </div>
+    </details>
+  </div>
+</section>
+<section>
+  <div><h2>Проверка</h2><p>Сервис проверит поля и правила на примерах. К модели и файлам проекта он не обращается. Примеры в настройки не попадут.</p></div>
   <div class="stack">
     <div class="actions">
       <button id="check" class="primary">Проверить профиль</button>
@@ -150,6 +200,7 @@ input::file-selector-button{font:inherit;background:#f5f5f2;padding:7px 11px;bor
 <datalist id="fields-list"></datalist>
 <datalist id="call-list"></datalist>
 <datalist id="steps-list"></datalist>
+<datalist id="outcomes"></datalist>
 <datalist id="operations"></datalist>
 <noscript>Для настройки профиля включите JavaScript.</noscript>
 </main>
@@ -175,11 +226,16 @@ input::file-selector-button{font:inherit;background:#f5f5f2;padding:7px 11px;bor
       <label>Во втором шаге<input name="right" placeholder="/input/order_id"></label>
     </div>
   </details>
+  <details class="outcome">
+    <summary>Как проверить итог после замены</summary>
+    <p>Вход шага заменим значением из источника. Выберите поле в /final или /state, где должно появиться это значение.</p>
+    <label>Поле итога<input name="outcome" list="outcomes" placeholder="/final/flight"></label>
+  </details>
 </template>
 <template id="condition-fields">
   <small>Путь задаётся от исходной записи шага. Числа и true или false указывайте без кавычек. Для строки из цифр нужны двойные кавычки.</small>
-  <div class="pair">
-    <label>Операция<input name="operation" list="operations" placeholder="Любая"></label>
+  <label>Операция<input name="operation" list="operations" placeholder="Любая"></label>
+  <div class="pair condition">
     <label>Путь к полю<input name="path" list="call-list" required placeholder="/error"></label>
     <label>Значение при сбое<input name="failed" required placeholder="true"></label>
     <label>При успешном повторе<input name="recovered" placeholder="Не учитывать повторы"></label>
@@ -208,6 +264,12 @@ for(const [group,fields] of Object.entries(defaults)){
 }
 
 let profile=null, version=0
+let project=null, original=null
+const same=(a,b)=>{
+  const canonical=x=>JSON.stringify(x,(_,v)=>v && typeof v==='object' && !Array.isArray(v)
+    ?Object.fromEntries(Object.entries(v).sort(([a],[b])=>a.localeCompare(b))):v)
+  return canonical(a)===canonical(b)
+}
 function suggestions(){
   const part=s=>s.replaceAll('~','~0').replaceAll('/','~1')
   const at=(obj,group,key)=>{
@@ -237,6 +299,7 @@ function suggestions(){
     }
   }
   fill('steps-list',options)
+  fill('outcomes',['final','state'].flatMap(k=>['/'+k,...paths(at(row,'fields',k),'/'+k)]))
   // В списках по умолчанию закрываем поле у каждого элемента.
   const hidden=['/complaint','/source','/final',...paths(at(row,'fields','final'),'/final'),...options]
     .map(path=>path.replace(/\/0(?=\/|$)/g,'/*'))
@@ -256,13 +319,14 @@ byId('mapping').onchange=suggestions
 function invalidate(){
   version++
   profile=null
-  download.disabled=true
+  download.disabled=!project?.preset||Boolean(value('traces'))
+  download.textContent=!download.disabled?'Скачать проект без проверки':project?'Скачать проект':'Скачать профиль'
   check.disabled=false
   result.replaceChildren()
 }
 function toggleModel(){
   const options=byId('model-options')
-  options.disabled=options.hidden=!byId('live').checked
+  options.disabled=options.hidden=!byId('live').checked||typeof project?.model==='string'
 }
 byId('live').onchange=toggleModel
 form.oninput=event=>{
@@ -273,10 +337,13 @@ form.oninput=event=>{
   invalidate()
 }
 form.onreset=()=>{
+  project=original=null
+  byId('import-note').textContent=''
+  byId('open').textContent='Открыть профиль или проект'
+  for(const section of form.querySelectorAll('section'))section.inert=false
+  byId('live').parentElement.hidden=byId('code').hidden=byId('replay').hidden=false
   rules.replaceChildren()
-  byId('mapping').open=false
-  byId('policy-section').open=false
-  byId('redaction').open=false
+  for(const details of form.querySelectorAll('details'))details.open=false
   byId('hide-choice').replaceChildren()
   byId('open').disabled=example.disabled=false
   byId('terminal').replaceChildren(new Option('Пропустить',''))
@@ -369,6 +436,27 @@ function literal(text){
   }
 }
 const list=id=>value(id).split(',').map(s=>s.trim()).filter(Boolean)
+function sourceFiles(){
+  const files=Object.create(null)
+  for(const line of value('source').split(/\r?\n/)){
+    if(!line.trim())continue
+    const match=line.trim().match(/^(.+?)\s+(\d+)\s+(\d+)$/)
+    if(!match)throw Error('Для файла укажите путь и два номера строк.')
+    const file=match[1], start=Number(match[2]), end=Number(match[3])
+    if(file.startsWith('/')||file.includes(':')||file.split('/').includes('..')||file in files)
+      throw Error('Проверьте путь к файлу '+file+'. Укажите каждый файл один раз.')
+    if(start<1||end<start||end-start>=500||!Number.isSafeInteger(end))
+      throw Error('Укажите от 1 до 500 строк в файле '+file+'.')
+    files[file]=[start,end]
+  }
+  return files
+}
+// Сохраняем явно записанные пустые поля при импорте полной схемы.
+function keepEmpty(data,saved){
+  for(const [key,v] of Object.entries(saved??{})){
+    if(!(key in data)&&(v===null||v===''||typeof v==='object'&&!Object.keys(v).length))data[key]=v
+  }
+}
 function readProfile(){
   const taxonomy=Object.create(null)
   for(const [code,...words] of categories()){
@@ -379,11 +467,22 @@ function readProfile(){
   const data={name:value('name'),taxonomy}
   if(!data.name)throw Error('Укажите название проекта.')
   for(const key of ['guidance','success_criteria','policy']){
-    if(value(key))data[key]=value(key)
+    if(value(key))data[key]=value(key)===original?.[key]?.trim()?original[key]:value(key)
   }
   if(list('references').length)data.reference_steps=list('references')
+  if(original?.error_values)data.error_values=original.error_values
+  if(value('source'))data.source=sourceFiles()
+  if(list('tools').length)data.tools=list('tools')
+  for(const key of ['runs','high','low']){
+    if(value(key))(data.confirmation??={})[key]=Number(value(key))
+  }
+  if(data.confirmation){
+    const {runs=7,high=6,low=1}=data.confirmation
+    if(!(low<high&&high<=runs))throw Error('Ошибок после замены должно быть меньше, чем совпадений до неё. Совпадений не может быть больше числа пар.')
+  }
   if(value('redact'))data.redact=value('redact').split(/\r?\n/).map(s=>s.trim()).filter(Boolean)
-  if(list('order').length)data.order_by=list('order')
+  const order=list('order')
+  if(order.length)data.order_by=typeof original?.order_by==='string'&&order.length===1?order[0]:order
   if(value('terminal'))data.terminal_error=value('terminal')
   for(const group of ['fields','call']){
     for(const key of Object.keys(defaults[group])){
@@ -391,12 +490,15 @@ function readProfile(){
       if(path)(data[group]??={})[key]=path
     }
   }
+  if(value('runner-hash'))(data.fields??={}).runner_sha256=value('runner-hash')
   for(const row of rules.children){
     const get=name=>row.querySelector('[name='+name+']').value.trim()
     const rule={category:row.querySelector('select').value,next_check:get('next')}
     if(row.dataset.kind==='link'){
+      if(!rule.next_check)delete rule.next_check
       rule.source=get('source')
       rule.target=get('target')
+      if(get('outcome'))rule.outcome=get('outcome')
       if(get('left')||get('right')){
         if(!get('left')||!get('right'))throw Error('Укажите пути к ключу в обоих шагах.')
         rule.match=[get('left'),get('right')]
@@ -405,12 +507,22 @@ function readProfile(){
       data.links.push(rule)
     }else{
       if(get('operation'))rule.step=get('operation')
-      rule.when={[get('path')]:literal(get('failed'))}
-      if(get('recovered'))rule.recovered_when={[get('path')]:literal(get('recovered'))}
+      rule.when={}
+      const seen=new Set()
+      for(const condition of row.querySelectorAll('.condition')){
+        const read=k=>condition.querySelector('[name='+k+']').value.trim()
+        const path=read('path')
+        if(seen.has(path))throw Error('Путь '+path+' повторяется в одном правиле.')
+        seen.add(path)
+        if(read('failed'))rule.when[path]=literal(read('failed'))
+        if(read('recovered'))(rule.recovered_when??={})[path]=literal(read('recovered'))
+      }
       data.violations??=[]
       data.violations.push(rule)
     }
+    keepEmpty(rule,row.original)
   }
+  keepEmpty(data,original)
   return data
 }
 // Отправляем исходные числа. JSON.stringify округлил бы большие ID до проверки.
@@ -430,28 +542,68 @@ function traceArray(){
 }
 
 function connection(draft){
-  if(!byId('live').checked)return draft
-  const endpoint=value('endpoint'), model_version=value('model')
-  const url=new URL(endpoint)
-  const local=url.protocol==='http:' && ['127.0.0.1','localhost','[::1]'].includes(url.hostname)
-  if((url.protocol!=='https:' && !local) || url.username || url.password || url.search || url.hash)
-    throw Error('Укажите HTTPS или локальный HTTP без пароля и параметров.')
-  if(!model_version)throw Error('Укажите имя модели.')
-  return {profile:draft,model:{endpoint,model_version},live:true}
+  const settings={...project}
+  for(const key of ['repo','langfuse','traces','runner','timeout']){
+    const text=value(key==='traces'?'traces-path':key)
+    if(text)settings[key]=text
+    else if(settings[key]!=null)delete settings[key]
+  }
+  if(settings.langfuse&&settings.traces)throw Error('Для поиска по ID выберите либо файл с трейсами, либо Langfuse.')
+  if(settings.preset&&settings.adapter)throw Error('Выберите пресет или адаптер.')
+  if(settings.preset&&(settings.runner||settings.repo||settings.model||settings.recorded||settings.live))
+    throw Error('При работе с пресетом укажите окружение и модель в options.')
+  if(settings.timeout!=null){
+    settings.timeout=Number(settings.timeout)
+    if(!(settings.timeout>0))throw Error('Укажите положительное время повтора.')
+  }
+  if(settings.runner){
+    const args=settings.runner.split(/\r?\n/)
+    if(args.length>1||Array.isArray(project?.runner))settings.runner=args
+    if(Array.isArray(settings.runner)&&draft.fields?.runner_sha256)
+      throw Error('Сверка хеша доступна для одного файла. Для команды с аргументами используйте репозиторий и git_sha.')
+  }
+  if(byId('live').checked){
+    if(settings.recorded)throw Error('В проекте уже указан файл ответов модели. Отключите запросы к модели или уберите recorded из проекта.')
+    settings.live=true
+    if(typeof settings.model!=='string'){
+      const endpoint=value('endpoint'), model_version=value('model')
+      let url
+      try{url=new URL(endpoint)}catch{throw Error('Проверьте адрес сервера модели.')}
+      const local=url.protocol==='http:' && ['127.0.0.1','localhost','[::1]'].includes(url.hostname)
+      if((url.protocol!=='https:' && !local) || url.username || url.password || url.search || url.hash)
+        throw Error('Укажите HTTPS или локальный HTTP без пароля и параметров.')
+      if(!model_version)throw Error('Укажите имя модели.')
+      settings.model={...settings.model,endpoint,model_version}
+    }
+  }else if('live' in settings)settings.live=false
+  if(!Object.keys(settings).length)return draft
+  if(typeof settings.profile!=='string'||!same(original,draft))settings.profile=draft
+  return settings
 }
 
-function loadProfile(config){
-  const data=config.profile??config
+function loadProfile(data){
   if(!data.name||!data.taxonomy)throw Error('Выберите профиль с названием и таксономией.')
+  original=data
+  byId('live').parentElement.hidden=byId('code').hidden=byId('replay').hidden=Boolean(project?.preset)
   byId('name').value=data.name
   byId('taxonomy').value=Object.entries(data.taxonomy).map(([code,text])=>code+' '+text).join('\n')
   for(const key of ['guidance','success_criteria','policy'])byId(key).value=data[key]??''
   byId('policy-section').open=Boolean(data.policy)
   byId('references').value=(data.reference_steps??[]).join(', ')
+  byId('source').value=Object.entries(data.source??{}).map(([file,[start,end]])=>[file,start,end].join(' ')).join('\n')
+  byId('tools').value=(data.tools??[]).join(', ')
+  byId('runner-hash').value=data.fields?.runner_sha256??''
+  for(const key of ['runs','high','low'])byId(key).value=data.confirmation?.[key]??''
+  byId('traces-path').value=project?.traces??''
+  byId('runner').value=[].concat(project?.runner??[]).join('\n')
+  for(const key of ['timeout','repo','langfuse'])byId(key).value=project?.[key]??''
+  byId('storage').open=Boolean(project?.traces||project?.langfuse)
+  byId('code').open=Boolean(project?.repo||data.source)
+  byId('replay').open=Boolean(project?.runner||data.tools||data.confirmation)
   byId('redact').value=(data.redact??[]).join('\n')
   byId('redaction').open=Boolean(data.redact?.length)
   byId('order').value=[].concat(data.order_by??[]).join(', ')
-  byId('mapping').open=Boolean(data.fields||data.call||data.order_by)
+  byId('mapping').open=Boolean(Object.keys(data.fields??{}).some(k=>k!=='runner_sha256')||Object.keys(data.call??{}).length||data.order_by)
   for(const group of ['fields','call']){
     for(const key of Object.keys(defaults[group]))byId(group+'-'+key).value=data[group]?.[key]??''
   }
@@ -459,18 +611,28 @@ function loadProfile(config){
   byId('terminal').value=data.terminal_error??''
   for(const rule of [...(data.links??[]),...(data.violations??[])]){
     const row=addRule(rule.when?'condition':'link')
+    row.original=rule
     row.querySelector('select').value=rule.category
     const put=(key,v)=>row.querySelector('[name='+key+']').value=v??''
     put('next',rule.next_check)
     if(rule.when){
-      const [path,val]=Object.entries(rule.when)[0]
       put('operation',rule.step)
-      put('path',path)
-      put('failed',JSON.stringify(val))
-      if(rule.recovered_when)put('recovered',JSON.stringify(rule.recovered_when[path]))
+      const paths=new Set([...Object.keys(rule.when),...Object.keys(rule.recovered_when??{})])
+      const first=row.querySelector('.condition')
+      for(const [i,path] of [...paths].entries()){
+        const item=i?first.cloneNode(true):first
+        item.querySelector('[name=path]').value=path
+        const failed=item.querySelector('[name=failed]')
+        failed.required=Object.hasOwn(rule.when,path)
+        failed.value=JSON.stringify(rule.when[path])??''
+        item.querySelector('[name=recovered]').value=JSON.stringify(rule.recovered_when?.[path])??''
+        if(i)first.parentElement.append(item)
+      }
     }else{
       put('source',rule.source)
       put('target',rule.target)
+      put('outcome',rule.outcome)
+      row.querySelector('.outcome').open=Boolean(rule.outcome)
       if(rule.match){
         row.querySelector('details').open=true
         put('left',rule.match[0])
@@ -478,16 +640,15 @@ function loadProfile(config){
       }
     }
   }
-  if(config.live){
-    byId('live').checked=true
+  if(project?.model||project?.live){
+    byId('live').checked=Boolean(project.live)
     toggleModel()
-    byId('endpoint').value=config.model.endpoint
-    byId('model').value=config.model.model_version
+    byId('endpoint').value=project.model?.endpoint??''
+    byId('model').value=project.model?.model_version??''
   }
   // Не даём сохранить неполную копию проекта с настройками за пределами формы.
-  const canonical=x=>JSON.stringify(x,(_,v)=>v && typeof v==='object' && !Array.isArray(v)
-    ?Object.fromEntries(Object.entries(v).sort(([a],[b])=>a.localeCompare(b))):v)
-  if(canonical(config)!==canonical(connection(readProfile())))
+  const draft=readProfile()
+  if(!same(data,draft)||!same(project??data,connection(draft)))
     throw Error('В файле есть настройки, которые форма не редактирует. Используйте python -m diagnose.check для проверки исходного файла.')
 }
 byId('open').onclick=()=>byId('saved').click()
@@ -498,7 +659,33 @@ byId('saved').onchange=async event=>{
   try{
     const text=await file.text()
     if(id!==version)return
-    loadProfile(parseConfig(text))
+    const config=parseConfig(text)
+    const note=byId('import-note')
+    if(!project&&config.profile){
+      project=config
+      if(typeof project.profile==='string'){
+        note.textContent='Профиль хранится отдельно. Выберите файл '+project.profile+'.'
+        byId('open').textContent='Выбрать файл профиля'
+        example.disabled=true
+        for(const section of form.querySelectorAll('section'))section.inert=true
+        event.target.value=''
+        return
+      }
+    }
+    const linked=typeof project?.profile==='string'
+    if(linked&&!project.profile.includes('$')&&file.name!==project.profile.split(/[\\/]/).at(-1)){
+      note.textContent='По ссылке в проекте нужен файл '+project.profile+'. Выберите его ещё раз.'
+      event.target.value=''
+      return
+    }
+    loadProfile(linked?config:config.profile??config)
+    for(const section of form.querySelectorAll('section'))section.inert=false
+    byId('open').textContent='Открыть профиль или проект'
+    note.textContent=linked?'Проект ссылается на '+project.profile+'. Если вы измените профиль, его копия попадёт в новый файл проекта. ':''
+    if(project?.preset)note.textContent+='Пресет '+project.preset+' задаёт окружение и модель. Параметры options сохранятся без изменений.'
+    else if(project?.adapter||project?.recorded||typeof project?.model==='string')
+      note.textContent+='Пути и параметры проекта сохранятся в скачанном файле. Проверьте их перед запуском.'
+    invalidate()
     byId('open').disabled=example.disabled=true
     byId('traces').focus()
   }catch(error){
@@ -550,8 +737,8 @@ function show(data){
       result.append(details)
     }
   }
-  if(data.model_only.length)line('Для категорий '+data.model_only.join(', ')+' нужна модель.',!byId('live').checked)
-  if(!data.rules.length&&!byId('live').checked)line('В профиле пока нет правил. Подключите модель в форме или при запуске.',true)
+  if(project?.adapter||project?.preset)line('Проверены только поля и правила профиля. Подключение агента можно проверить при запуске сервера.')
+  else if(data.model_only.length)line('Для категорий '+data.model_only.join(', ')+' нужна модель.',!byId('live').checked&&!project?.recorded)
   if(data.reference_steps.length)line('Для поиска значений совпали имена операций '+data.reference_steps.join(', ')+'.')
   const missing=list('references').filter(name=>!data.reference_steps.includes(name))
   if(missing.length)line('В примерах не встретились операции '+missing.join(', ')+'.',true)
@@ -577,6 +764,14 @@ form.onsubmit=async event=>{
     show(data)
     if(data.valid===data.total){
       profile=settings
+      download.textContent=profile.profile?'Скачать проект':'Скачать профиль'
+      if(profile.profile){
+        const line=document.createElement('p')
+        line.textContent=typeof profile.profile==='string'?'Ссылка на '+profile.profile+' сохранена.':'Настройки профиля войдут в файл проекта.'
+        if(profile.runner||profile.adapter||profile.preset)
+          line.textContent+=' Перед запуском проверьте программу и параметры на сервере.'
+        result.append(line)
+      }
       download.disabled=false
     }
   }catch(error){
@@ -586,11 +781,21 @@ form.onsubmit=async event=>{
   }
 }
 download.onclick=()=>{
-  if(!profile)return
-  const blob=new Blob([JSON.stringify(profile,null,2)+'\n'],{type:'application/json'})
+  let data=profile
+  if(!data&&project?.preset){
+    try{
+      if(!same(original,readProfile()))throw Error('Проверьте изменённый профиль на примерах перед сохранением.')
+      data=connection(original)
+    }catch(error){
+      result.textContent=error.message
+      return
+    }
+  }
+  if(!data)return
+  const blob=new Blob([JSON.stringify(data,null,2)+'\n'],{type:'application/json'})
   const a=document.createElement('a')
   a.href=URL.createObjectURL(blob)
-  a.download='profile.json'
+  a.download=data.profile?'project.json':'profile.json'
   a.click()
   setTimeout(()=>URL.revokeObjectURL(a.href),1000)
 }
