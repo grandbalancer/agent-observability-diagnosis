@@ -1,0 +1,70 @@
+[
+  {
+    "query": "elective replacement form",
+    "terms": [
+      "elective",
+      "replacement",
+      "form"
+    ],
+    "positive": 9,
+    "documents": {
+      "doc_007": {
+        "rank_in_top5": null,
+        "counts": {},
+        "in_filename": []
+      },
+      "doc_075": {
+        "rank_in_top5": 2,
+        "counts": {
+          "form": 263
+        },
+        "in_filename": []
+      },
+      "doc_079": {
+        "rank_in_top5": 4,
+        "counts": {
+          "form": 1
+        },
+        "in_filename": []
+      }
+    }
+  },
+  {
+    "query": "elective replacement form форма замены факультатива",
+    "terms": [
+      "elective",
+      "replacement",
+      "form",
+      "форм",
+      "замен",
+      "факультатив"
+    ],
+    "positive": 33,
+    "documents": {
+      "doc_007": {
+        "rank_in_top5": 4,
+        "counts": {
+          "форм": 1,
+          "замен": 1
+        },
+        "in_filename": [
+          "замен"
+        ]
+      },
+      "doc_075": {
+        "rank_in_top5": null,
+        "counts": {
+          "form": 263
+        },
+        "in_filename": []
+      },
+      "doc_079": {
+        "rank_in_top5": null,
+        "counts": {
+          "form": 1
+        },
+        "in_filename": []
+      }
+    }
+  }
+]
