@@ -44,7 +44,8 @@ SUITES = {
         "defense-revision": ("После правок", "defense-revision", DEFENSE),
     },
     "pairs": {
-        "defense-pairs": ("24 пары", "defense-pairs", ("Q01", "Q05", "Q15", "Q16", "Q31", "Q39")),
+        "defense-pairs": ("До правок", "defense-pairs", ("Q14", "Q43", "Q28", "Q39", "Q48", "Q11")),
+        "defense-catalog": ("После правок", "defense-catalog", ("Q14", "Q43", "Q28", "Q39", "Q48", "Q11")),
     },
 }
 FIELDS = ("case_id", "repeat", "analysis_id", "trace_id", "status", "duration_ms", "intake_ms",
