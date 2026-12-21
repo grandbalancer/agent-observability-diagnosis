@@ -5,7 +5,8 @@ import json
 from benchmarks.harness.adapters.junkie_ref import Sandbox
 from benchmarks.harness.agent import JunkieRef
 from benchmarks.harness.common import (AGENT_EVAL, HARNESS, ROOT, SERVICE_EVAL, jsonl, load_agent_inputs,
-                        sha256, source_version, write_json)
+                        sha256, write_json)
+from benchmarks.harness.suite import source_version
 from benchmarks.harness.corpus import Corpus
 from benchmarks.harness.diagnosis import analyze
 from benchmarks.harness.evidence import verify_citation

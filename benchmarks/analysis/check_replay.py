@@ -3,9 +3,9 @@ import argparse
 import json
 from pathlib import Path
 
-from benchmarks.harness.common import HARNESS, jsonl, sha256, source_version
+from benchmarks.harness.common import HARNESS, jsonl, sha256
 from benchmarks.harness.replay import differences, scenario_reports
-from benchmarks.harness.suite import same_agent
+from benchmarks.harness.suite import same_agent, source_version
 
 
 def load(folder):

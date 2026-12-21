@@ -29,7 +29,7 @@ build-backend = "setuptools.build_meta"
 
 [tool.setuptools]
 package-dir = {"" = "src"}
-packages = ["diagnose"]
+packages = ["diagnose", "diagnose.engine"]
 
 [tool.setuptools.package-data]
 diagnose = ["view.html", "setup.html"]

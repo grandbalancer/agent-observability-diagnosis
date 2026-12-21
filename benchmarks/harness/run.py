@@ -22,7 +22,6 @@ from .common import (
     SERVICE_EVAL,
     jsonl,
     sha256,
-    source_version,
     write_json,
 )
 from .corpus import Corpus
@@ -35,7 +34,7 @@ from .replay import recorded_model, scenario_reports
 from .runtime import Limits, Runtime, ToolError
 from .scenarios import scenarios
 from .score import consensus, render, score
-from .suite import agent_file, agent_request, make_agent, make_sandbox, portable_path
+from .suite import agent_file, agent_request, make_agent, make_sandbox, portable_path, source_version
 from .telemetry import rate_limit, record_analysis, rejected_by_api
 
 

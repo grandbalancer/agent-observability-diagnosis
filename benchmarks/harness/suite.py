@@ -4,7 +4,18 @@
 """
 from pathlib import Path
 
+from . import common
 from .common import AGENT_EVAL, DATASETS, ROOT, SERVICE_EVAL, load_agent_inputs
+
+
+def source_version():
+    from diagnose import engine
+
+    folder = Path(engine.__file__).parent
+    files = {p.name: common.text_sha256(p) for p in folder.glob("*.py")}
+    files["service_common"] = common.text_sha256(folder.parent / "common.py")
+    files["harness"] = common.source_version()
+    return common.sha256(common.json_bytes(files))
 
 
 # Полные идентификаторы из agent_code_fingerprint до и после переноса common.py.
