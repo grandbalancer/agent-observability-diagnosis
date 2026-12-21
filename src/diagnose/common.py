@@ -6,6 +6,10 @@ from pathlib import Path
 from tempfile import NamedTemporaryFile
 
 
+class TraceUnavailable(ValueError):
+    """Трейс или его снимок недоступен для разбора."""
+
+
 class ToolError(Exception):
     def __init__(self, code):
         self.code = code

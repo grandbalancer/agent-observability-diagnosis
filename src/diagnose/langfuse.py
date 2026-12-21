@@ -6,6 +6,7 @@ from urllib.parse import urlsplit
 
 import httpx
 from dotenv import dotenv_values
+from .common import TraceUnavailable
 
 TRACE_ID = r"[A-Za-z0-9_][A-Za-z0-9_.-]*"
 
@@ -42,7 +43,7 @@ def fetch(key: str, env_file: Path) -> dict:
                              timeout=10, trust_env=False, follow_redirects=False)
         row = response.raise_for_status().json()
     except (httpx.HTTPError, ValueError) as exc:
-        raise ValueError("Не удалось получить трейс из Langfuse") from exc
+        raise TraceUnavailable("Не удалось получить трейс из Langfuse. Проверьте ID и доступ к проекту.") from exc
     if not isinstance(row, dict) or row.get("id") != ident or row.get("projectId") != project:
         raise ValueError("Langfuse вернул другой трейс или проект")
     return row

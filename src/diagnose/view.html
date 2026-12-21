@@ -198,6 +198,18 @@ function valueText(value){
 
 function outcome(r,panel){
   const v=r.verification,t=r.replay
+  if(r.series?.length || r.secondary?.length || r.replay_count){
+    const info=el('section','content',el('h2',null,'Запусков агента при проверке '+r.replay_count))
+    for(const other of r.secondary||[]){
+      const label=r.status==='confirmed' && other.necessity==='needed'?'Вторая причина':'Также проверяли'
+      info.append(el('p',null,label+' ',el('code',null,other.step),'. ',taxonomy[other.failure_type]))
+    }
+    for(const run of r.series){
+      const count=run.total ? 'Ошибок '+run.wrong+' из '+run.total : 'Серия не завершена'
+      info.append(el('div','line',el('span',null,run.change),el('strong',null,count)))
+    }
+    panel.append(info)
+  }
   if(t || v){
     const info=el('section','content',el('h2',null,'Локальный повтор'))
     if(t?.baseline==='matched')info.append('Исходный запуск совпал с трейсом.')
@@ -254,7 +266,8 @@ function report(n,selected){
   if(n<reports.length)nav.append(link(n+1,null,'Далее'))
   if(reports.length>1)bar.append(nav)
   const top=el('div','line')
-  if(r.root_step)top.append(status(r),el('small',null,'Шаг '+r.root_step))
+  top.append(status(r))
+  if(r.root_step)top.append(el('small',null,'Шаг '+r.root_step))
   top.append(el('code','trace muted',r.trace_id))
   main.append(top,el('h1',null,title(r)))
   if(r.complaint)main.append(el('p',null,r.complaint))
@@ -267,7 +280,7 @@ function report(n,selected){
     const steps=el('section','steps',el('h2','head','Шаги вызова'))
     for(const s of r.steps){
       const row=link(n+'/'+s.number,'step',el('b',null,s.number),el('code',null,s.name),
-        el('small',s.verdict,verdicts[s.verdict]))
+        el('small',s.verdict,r.series && s.verdict==='fail'?'Есть ошибка':verdicts[s.verdict]))
       if(s===chosen)row.setAttribute('aria-current','step')
       steps.append(row)
     }

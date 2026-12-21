@@ -107,21 +107,42 @@ def markdown(report, profile):
         lines.append(plain(report["complaint"]))
     if report.get("model_decision", {}).get("failed_check"):
         lines.append("При запуске разбора указали, что агент не прошёл проверку результата.")
+    if report.get("source_trace_id", report["trace_id"]) != report["trace_id"]:
+        lines.append(f"ID запуска в локальном архиве {inline(report['source_trace_id'])}.")
     step = report["root_step"]
     category = profile.taxonomy.get(report["failure_type"])
     if step:
         title = f"Повтор подтвердил влияние шага {step}" if report["status"] == "confirmed" else f"Гипотеза по шагу {step}"
         lines.append(f"**{title}.** {plain(category or 'Тип сбоя требует уточнения').rstrip('.')}.")
+    elif report["failure_type"] == "none":
+        lines.append("**Сбой не найден.** Проверенный результат совпал с эталоном.")
     else:
         lines.append("**Причина не установлена.**")
+    if "series" in report:
+        lines.append(f"Статус {inline(report['status'])}. Запусков агента при проверке {report['replay_count']}.")
+        for other in report["secondary"]:
+            cause = profile.taxonomy[other["failure_type"]]
+            mark = "Вторая причина" if other["necessity"] == "needed" and report["status"] == "confirmed" else "Также проверяли"
+            lines.append(f"{mark} {inline(other['step'])}. {plain(cause)}.")
+        if report["series"]:
+            table = ["| Что меняли | Неверных ответов |", "| --- | --- |"]
+            for run in report["series"]:
+                count = f"{run['wrong']} из {run['total']}" if run['total'] else "Серия не завершена"
+                table.append(f"| {plain(run['change'])} | {count} |")
+            lines.append("\n".join(table))
     if report.get("steps"):
         labels = {"fail": "Влияние подтверждено", "suspect": "Гипотеза", "observed": "Расхождение",
                   "unchecked": "Нет проверки", "ok": "Правило выполнено"}
+        if "series" in report:
+            labels.update(ok="ok", fail="fail", unchecked="не проверено")
         table = ["| Шаг | Вызов | Проверка | Поле трейса |", "| --- | --- | --- | --- |"]
         for s in report["steps"]:
-            table.append(f"| {s['number']} | {inline(s['name'])} | {labels[s['verdict']]} | {inline(s['path'])} |")
+            link = inline(s["path"]) if s["path"] else "Шаг отсутствует"
+            if s.get("observation_id"):
+                link += " " + inline(s["observation_id"])
+            table.append(f"| {s['number']} | {inline(s['name'])} | {labels[s['verdict']]} | {link} |")
         lines.append("\n".join(table))
-    if report["files"]:
+    if report["git_sha"] and (report["files"] or report.get("contract")):
         lines.append(f"Версия кода {inline(report['git_sha'])}.")
     previous_step = None
     for item in sorted(report["findings"], key=lambda row: row["step"]):
@@ -130,7 +151,8 @@ def markdown(report, profile):
             previous_step = item["step"]
         if item["reason"] != category and item["reason"] not in extra:
             lines.append(plain(item["reason"]))
-        lines.extend(evidence_lines(item))
+        if item.get("evidence"):
+            lines.extend(evidence_lines(item))
     if report["observation"]:
         lines.append(plain(report["observation"]))
     if report["next"]:

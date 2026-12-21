@@ -38,7 +38,10 @@ def validate_pair(label, row):
             raise ValueError("Номера шагов начинаются с единицы")
     if row["status"] not in {"probable", "confirmed", "unresolved"}:
         raise ValueError("Неизвестный статус диагноза")
-    if (row["root_step"] is None) != (row["status"] == "unresolved"):
+    no_failure = row.get("failure_type") == "none"
+    if no_failure and row["status"] != "probable":
+        raise ValueError("Вывод «сбой не найден» допускает только статус probable")
+    if (row["root_step"] is None) != (row["status"] == "unresolved" or no_failure):
         raise ValueError("Статус диагноза не соответствует выбранному шагу")
     category = label.get("failure_type")
     if category is not None and (not isinstance(category, str) or not category.strip()):

@@ -61,6 +61,8 @@ def link_problem(original, trace, steps, profile):
 
 
 def verify(runner, repo, trace, link, profile, timeout):
+    if not profile.confirmation.sufficient():
+        return {"problem": "Слишком мало повторов или слишком мягкие пороги для подтверждения"}
     index = int(tokens(link.target)[1])
     actions = calls(trace)
     if actions[index]["name"] not in profile.tools:
@@ -102,7 +104,8 @@ def verify(runner, repo, trace, link, profile, timeout):
     checks_passed = not any(item["after"] for item in failures.values())
     result = {
         "runs": limits.runs, "before_failed": before_failed, "after_failed": after_failed, "reproduced": reproduced,
-        "confirmed": reproduced >= limits.high and after_failed <= limits.low and checks_passed,
+        "confirmed": reproduced >= limits.high and before_failed >= limits.high
+                     and after_failed <= limits.low and checks_passed,
         "high": limits.high, "low": limits.low, "outcome": link.outcome, "expected": expected,
         "before": old, "after": new, "pairs": pairs,
     }

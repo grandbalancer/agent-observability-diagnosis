@@ -49,8 +49,8 @@ class Link(BaseModel, extra="forbid"):
             raise ValueError("Для сравнения нужен вопрос или значение предыдущего шага")
         if self.match and (left[0] != "steps" or any(tokens(p)[0] not in CALL for p in self.match)):
             raise ValueError("Для связи по ключу нужны два шага и пути к ключам")
-        if self.outcome is not None and (tokens(self.outcome)[0] not in {"state", "final"} or right[2] != "input"):
-            raise ValueError("Для повтора нужны вход вызова и критерий по final или state")
+        if self.outcome is not None and tokens(self.outcome)[0] not in {"state", "final"}:
+            raise ValueError("Для повтора нужен критерий по final или state")
         return self
 
 
@@ -72,6 +72,11 @@ class Confirmation(BaseModel, extra="forbid", strict=True):
         if not 0 <= self.low < self.high <= self.runs:
             raise ValueError("Для подтверждения нужно 0 <= low < high <= runs")
         return self
+
+    def sufficient(self) -> bool:
+        if self.high == self.runs and self.low == 0:
+            return self.runs >= 3
+        return self.runs >= 5 and self.high >= self.runs - 1 and self.low <= 1
 
 
 class Profile(BaseModel, extra="forbid"):

@@ -5,7 +5,9 @@ import subprocess
 from pathlib import Path
 
 from .common import ToolError, json_bytes, write_text
+from .engine.outputs import verify_outputs
 from .model import obtain
+from .preset import confirmed_steps, replay_notes, summary
 from .project import (
     Profile,
     digest,
@@ -14,6 +16,7 @@ from .project import (
     original_path,
     prepare_trace,
     snapshot,
+    tokens,
 )
 from .references import references
 from .replay import check_version, replay
@@ -93,8 +96,9 @@ def model_check(data, trace, profile, files, records, model, missing, indices):
         return None, None, None, exc.code
 
 
-def step_list(row, trace, profile, indices, findings, checked, verdict):
+def step_list(row, trace, profile, indices, findings, checked):
     suspects = {f["step"] for f in findings if f["status"] != "observed"}
+    confirmed = {f["step"] for f in findings if f["status"] == "confirmed"}
     observations = {f["step"] for f in findings if f["status"] == "observed"}
     steps = []
     for number, item in enumerate(trace["steps"], 1):
@@ -103,7 +107,7 @@ def step_list(row, trace, profile, indices, findings, checked, verdict):
         if number in observations:
             status = "observed"
         if number in suspects:
-            status = "fail" if verdict["status"] == "confirmed" else "suspect"
+            status = "fail" if number in confirmed else "suspect"
         step = {"number": number, "name": item["name"], "error": item["error"], "verdict": status, "path": path}
         observation_id = field(row, path + profile.call.get("id", "/id"))
         if isinstance(observation_id, str) and observation_id:
@@ -117,11 +121,9 @@ def step_list(row, trace, profile, indices, findings, checked, verdict):
     return steps
 
 
-def conclusion(findings, steps, missing):
+def conclusion(findings, steps):
     candidates = [f for f in findings if f["status"] == "probable"]
     verdict = decision(candidates, range(1, len(steps) + 1))
-    if candidates and verdict["root_step"] is None:
-        missing.append("Проверки указывают на разные шаги")
     categories = {f["category"] for f in candidates}
     verdict["failure_type"] = next(iter(categories)) if verdict["root_step"] and len(categories) == 1 else None
     return verdict
@@ -146,7 +148,14 @@ class Analyzer:
         return dataclasses.replace(self, response_file=path)
 
     def local_check(self, trace, report, edits, proposal):
-        if not self.runner or trace.get("order_ambiguous"):
+        if not self.runner:
+            if report["status"] == "probable":
+                if report.get("facts", {}).get("replay_matched"):
+                    report["missing"].append("Повтор совпал с записью. Нет независимого эталона для подтверждения причины.")
+                else:
+                    report["missing"].append("Для подтверждения причины нужен повтор в тестовой среде.")
+            return
+        if trace.get("order_ambiguous"):
             return
         if self.profile.source and not report["files"]:
             report["missing"].append("Для повтора нужен код из указанной версии")
@@ -155,13 +164,42 @@ class Analyzer:
             problem = check_version(self.runner, self.repo, trace)
             if problem:
                 report["verification"] = {"problem": problem}
+            elif any(tokens(link.target)[2] == "output" for link in edits):
+                self.check_outputs(trace, report, edits)
             elif edits:
                 self.check_effect(trace, report, edits)
             else:
+                if report["status"] == "probable":
+                    report["missing"].append("Для подтверждения нужен эталон шага и проверка итога.")
                 edit = proposal if report["failure_type"] else None
                 report["replay"] = replay(self.runner, self.repo, trace, edit, self.profile.tools, self.timeout)
         except (OSError, subprocess.SubprocessError, ValueError, TypeError, KeyError):
             report["verification"] = {"problem": "Программа повтора не вернула данные для проверки"}
+
+    def check_outputs(self, trace, report, edits):
+        checks = {(int(tokens(link.target)[1]) + 1, link.category) for link in edits}
+        for item in report["findings"]:
+            if item["status"] != "observed" and (item["step"], item["category"]) not in checks:
+                report["missing"].append("Для части подозрительных шагов нет проверки результата.")
+                return
+        if any(shared_target(trace, self.profile, link.target) for link in edits):
+            report["missing"].append("Для одного выхода заданы разные источники.")
+            return
+        try:
+            result = verify_outputs(self.runner, self.repo, trace, edits, self.profile, self.timeout)
+        except ValueError as exc:
+            report["missing"].append(str(exc))
+            return
+        numbers = {step["name"]: i for i, step in enumerate(trace["steps"], 1)}
+        proved = {numbers[name] for name in confirmed_steps(result)}
+        for item in report["findings"]:
+            if item["step"] in proved and item["status"] == "probable" and item["basis"] == "rule":
+                item["status"] = "confirmed"
+        report["missing"].extend(replay_notes(result))
+        report.update(status=result["status"], failure_type=result["failure_type"],
+                      root_step=numbers.get(result["root_step"]), root_name=result["root_step"],
+                      analysis_id=result["analysis_id"], contract=result, series=summary(result),
+                      replay_count=result["replay_count"], secondary=result["secondary"])
 
     def check_effect(self, trace, report, edits):
         rules = [f for f in report["findings"] if f["basis"] == "rule"]
@@ -210,7 +248,7 @@ class Analyzer:
         elif inspection is None and not (profile.links or profile.terminal_error or profile.violations):
             missing.append("Для этого профиля нужны правила, модель или сохранённые ответы")
 
-        report = conclusion(findings, trace["steps"], missing)
+        report = conclusion(findings, trace["steps"])
         report.update(project=profile.name, profile_sha256=digest(profile.model_dump(mode="json")),
                       trace_id=trace["id"], trace_sha256=digest(trace), complaint=complaint, git_sha=trace["sha"],
                       files={k: v["sha256"] for k, v in files.items()}, findings=findings, missing=missing,
@@ -224,8 +262,13 @@ class Analyzer:
         if inspection is not None:
             report.update(details=inspection.details, facts=inspection.facts)
         if decision != "budget_exhausted":
+            metadata = row.get("metadata")
+            if isinstance(metadata, dict) and any(tokens(link.target)[2] == "output" for link in edits):
+                trace = trace | {k: metadata[k] for k in ("index_version", "config_hash") if k in metadata}
             self.local_check(trace, report, edits, proposal if model_finding else None)
-        report["steps"] = step_list(row, trace, profile, indices, findings, checked, report)
+        if report["root_step"] is None and any(f["status"] == "probable" for f in findings):
+            missing.append("Проверки указывают на разные шаги")
+        report["steps"] = step_list(row, trace, profile, indices, findings, checked)
         report["missing"] = list(dict.fromkeys(missing))
         return report
 

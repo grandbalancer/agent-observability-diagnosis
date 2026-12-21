@@ -140,7 +140,7 @@ def create_app(projects: dict[str, Project], out: Path, workers: int = 2, queue_
             if save_response and project.model is not None:
                 project = project.with_recording(folder)
             report = project.analyze(body.trace, trace_id=body.trace_id, complaint=body.complaint,
-                                     failed_check=body.failed_check)
+                                     failed_check=body.failed_check, analysis_id=str(analysis_id))
             save_report(report, project.profile, folder)
         except (TypeError, ValueError):
             code = "invalid_data"
