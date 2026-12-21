@@ -27,6 +27,7 @@ from .common import (
 from .corpus import Corpus
 from .evidence import evidence_artifact
 from .evidence_eval import check as check_evidence
+from diagnose.engine import diagnosis
 from .model import HypothesisModel, RecordedModel
 from .preflight import check_agent, gold_check
 from .repeat_metrics import case_table, comparison, dev_report
@@ -277,7 +278,7 @@ def main():
                "environment_sha256": sha256((AGENT_EVAL / "fixtures" / "environment.json").read_bytes()),
                "taxonomy_version": "1.0", "taxonomy_sha256": sha256((SERVICE_EVAL / "taxonomy.md").read_bytes()),
                "baseline_version": "B0-v3",
-               "baseline_sha256": sha256(Path(__file__).with_name("diagnosis.py").read_bytes()),
+               "baseline_sha256": sha256(Path(diagnosis.__file__).read_bytes()),
                "seed": SEED, "temperature": 0, "agent_model": AGENT_MODEL,
                "python_hash_seed": os.environ.get("PYTHONHASHSEED"),
                "diagnosis_model": model.version if model else None,

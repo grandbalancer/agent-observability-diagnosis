@@ -6,8 +6,36 @@ from ..common import json_bytes, sha256
 from .runtime import Limits, Runtime, ToolError
 
 
+def check_repeat(original, row, runs, overrides, same_version, deterministic=False, suspects=()):
+    key = row.get("trace_id")
+    if not isinstance(key, str) or not key or key == original["trace_id"] or any(r["trace_id"] == key for r in runs):
+        raise ToolError("repeated_trace_id")
+    before, after = original["metadata"], row.get("metadata", {})
+    left, right = before.get("git_sha"), after.get("git_sha")
+    if left != right and not (right and same_version and same_version(left, right)):
+        raise ToolError("version_changed")
+    keys = ("config_hash", "index_version", "session_id", "user_id", "now", "timezone")
+    if any(before.get(k) != after.get(k) for k in keys) or original.get("session") != row.get("session"):
+        raise ToolError("environment_changed")
+    for name, value in overrides.items():
+        if json_bytes(row["spans"].get(name, {}).get("output")) != json_bytes(value):
+            raise ToolError("override_not_applied")
+    if deterministic:
+        if not overrides:
+            for name in suspects:
+                old, new = (t["spans"].get(name, {}).get("output") for t in (original, row))
+                if json_bytes(old) != json_bytes(new):
+                    raise ToolError("baseline_mismatch")
+            if json_bytes(original["final"]) != json_bytes(row["final"]):
+                raise ToolError("baseline_mismatch")
+        changed = sha256(json_bytes(overrides))
+        final = sha256(json_bytes(row["final"]))
+        if any(r["overrides_sha256"] == changed and r["final_sha256"] != final for r in runs):
+            raise ToolError("unstable_replay")
+
+
 def analyze(trace_id, complaint, sandbox: AgentAdapter, *, mode="service", limits=None, model=None, reference_matches=None,
-            analysis_id=None):
+            analysis_id=None, inputs=None):
     rt = Runtime(limits or Limits())
     if analysis_id:
         rt.analysis_id = analysis_id
@@ -40,12 +68,16 @@ def analyze(trace_id, complaint, sandbox: AgentAdapter, *, mode="service", limit
         return [{"step": name, "failure_type": types[name], "necessity": "unchecked"} for name in names]
 
     def replay(overrides, required, *, phase="confirmation", omitted=None):
+        def validate(row):
+            check_repeat(trace, row, replay_runs, overrides, sandbox.description.same_version,
+                         deterministic and phase == "confirmation", candidates)
+
         for _ in range(2):
             try:
                 rt.check()
                 if rt.replays >= replay_plan["attempts"] or not rt.fits_replays(1, estimate):
                     raise ToolError("replay_budget_insufficient")
-                row = rt.call("replay", sandbox.replay, overrides, reserve=estimate.usd)
+                row = rt.call("replay", sandbox.replay, overrides, reserve=estimate.usd, validate=validate)
                 failed = sandbox.observe(row, source, index, complaint, advanced=True, code_available=code_available,
                                  reference=reference)
                 correct = (reference_matches(row) if reference_matches
@@ -60,19 +92,23 @@ def analyze(trace_id, complaint, sandbox: AgentAdapter, *, mode="service", limit
                 return row
             except ToolError as exc:
                 problems.append({"tool": "replay", "error": exc.code})
-                if exc.code in {"budget_exhausted", "invalid_arguments", "replay_budget_insufficient"}:
+                if exc.code in {"budget_exhausted", "replay_budget_insufficient"}:
                     raise
+                if exc.code not in {"timeout", "unavailable"}:
+                    raise ToolError("replay_failed") from exc
         raise ToolError("replay_failed")
 
     try:
         trace = run_tool("get_trace", sandbox.get_trace, trace_id)
+        if trace is not None and trace.get("trace_id") != trace_id:
+            raise ValueError("Получен трейс другого запуска")
         if trace is None:
             missing.append("trace")
         else:
             missing.extend(sandbox.missing_io(trace))
             version = trace["metadata"].get("git_sha")
             code_available = bool(version and run_tool("check_version", sandbox.check_version, version))
-            if version and not code_available:
+            if not code_available:
                 missing.append("git_sha")
             source = run_tool("read_source", sandbox.read_source)
             if source is None:
@@ -94,7 +130,7 @@ def analyze(trace_id, complaint, sandbox: AgentAdapter, *, mode="service", limit
                         problems.append({"tool": "propose_reference", "error": result["error"]})
                     proposed, rejected = sandbox.accept_reference(trace, source, reference, result["reference"])
                     if proposed:
-                        reference = proposed
+                        reference = {**proposed, "basis": "model"}
                         findings = sandbox.observe(trace, source, index, complaint, advanced=True,
                                            code_available=code_available, reference=reference)
                 except ToolError as exc:
@@ -140,7 +176,8 @@ def analyze(trace_id, complaint, sandbox: AgentAdapter, *, mode="service", limit
                     and sandbox.correct(trace, source, required, reference)):
                 status, failure_type = "probable", "none"
             if mode in {"service", "known"} and selected and not missing:
-                rule = sandbox.description.confirmation_rule(sandbox.is_deterministic(trace))
+                deterministic = sandbox.is_deterministic(trace)
+                rule = sandbox.description.confirmation_rule(deterministic)
                 n, high, low = rule.n, rule.high, rule.low
                 basis = trace
                 overrides = {}
@@ -197,6 +234,10 @@ def analyze(trace_id, complaint, sandbox: AgentAdapter, *, mode="service", limit
                         if not correct:
                             basis = repaired
                     if test["wrong_after"] <= low:
+                        original_passed = (reference_matches(trace) if reference_matches
+                                           else sandbox.correct(trace, source, required, reference))
+                        if original_passed:
+                            raise ToolError("original_passed")
                         root, failure_type, status = candidate_root, types[candidate_root], "confirmed"
                         secondary = []
                         if len(overrides) > 1:
@@ -250,6 +291,8 @@ def analyze(trace_id, complaint, sandbox: AgentAdapter, *, mode="service", limit
         if status == "confirmed":
             status = "probable" if root else "unresolved"
 
+    if inputs is not None:
+        inputs.update(trace=trace, source_manifest=source, index_snapshot=index, request={"complaint": complaint})
     evidence, citations = [], []
     if trace:
         evidence, citations = sandbox.evidence(trace, source, index, code_available, complaint,

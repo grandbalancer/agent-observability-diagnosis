@@ -59,7 +59,7 @@ class Runtime:
                 and self.cost + count * estimate.usd <= self.limits.usd
                 and perf_counter() - self.started + count * estimate.seconds <= self.limits.seconds)
 
-    def call(self, name, function, *args, reserve=0.0, **kwargs):
+    def call(self, name, function, *args, reserve=0.0, validate=None, **kwargs):
         self.check(reserve)
         if name in self.CALL_LIMITS and self.calls[name] >= self.CALL_LIMITS[name]:
             self.stop = "tool_call_budget"
@@ -97,6 +97,8 @@ class Runtime:
             if self.cost > self.limits.usd:
                 self.stop = "cost_budget"
                 raise ToolError("budget_exhausted")
+            if validate:
+                validate(result)
             return result
         except ToolError as exc:
             event.update(status="error", error=exc.code)

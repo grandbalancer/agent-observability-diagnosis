@@ -43,6 +43,7 @@ class AgentDescription:
     equivalent: Callable | None = None
     deterministic_rule: ConfirmationRule = DETERMINISTIC_RULE
     stochastic_rule: ConfirmationRule = STOCHASTIC_RULE
+    same_version: Callable | None = None
 
     def confirmation_rule(self, deterministic):
         return self.deterministic_rule if deterministic else self.stochastic_rule

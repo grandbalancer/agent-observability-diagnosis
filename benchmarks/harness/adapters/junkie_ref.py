@@ -342,7 +342,7 @@ DESCRIPTION = AgentDescription(
                "search_documents.rank": ("search_documents",),
                "search_documents": ("build_answer_prompt",),
                "build_answer_prompt": ("compose_answer",)},
-    reference=REFERENCE, equivalent=equivalent,
+    reference=REFERENCE, equivalent=equivalent, same_version=same_agent,
     # Стенд воспроизводим (3/3/0). Стохастическим он становится только в MS06,
     # где по §8.2 сохраняем правило КТ-3 5/4/1 как контроль.
     stochastic_rule=ConfirmationRule(5, 4, 1),
