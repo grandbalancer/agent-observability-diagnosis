@@ -1,0 +1,431 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Разборы</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="/app.css">
+<style>
+.top .end{display:flex;align-items:center;gap:12px;font-size:14px}
+#project{max-width:320px;min-height:38px;font-size:15px;color:var(--ink);font-weight:500;padding:5px 34px 5px 12px;appearance:none;background:url("data:image/svg+xml,%3Csvg width='15' height='15' viewBox='0 0 16 16' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='m4 6 4 4 4-4' fill='none' stroke='%23202321' stroke-width='1.6'/%3E%3C/svg%3E") no-repeat right 11px center;border-color:var(--line)}
+#project:hover{background-color:var(--wash)}
+#work{display:grid;grid-template-columns:minmax(0,1.9fr) minmax(295px,1fr);gap:clamp(52px,8vw,112px);padding:69px 0}
+#work:has(aside[hidden]){max-width:720px;display:block}
+h1{margin-bottom:36px}
+form label,.label{display:block;color:var(--ink);font-weight:550;font-size:15px}
+.line{display:flex;gap:14px;align-items:baseline;justify-content:space-between;margin-bottom:9px}
+.line .note{font-size:14px}
+#attach{align-self:center}
+input,textarea{display:block;width:100%;padding:12px 14px;max-width:100%}
+input{height:48px}
+textarea{display:block;min-height:140px;resize:vertical}
+form>div+div{margin-top:26px}
+#file-name{display:flex;justify-content:space-between;align-items:center;border:1px solid var(--line);padding:10px 15px;min-height:48px;background:var(--wash);border-radius:7px;gap:12px}
+#file-name span{font-family:var(--mono);font-size:14px;overflow-wrap:anywhere}
+#upload{display:block;padding:20px 12px;text-align:center;border:1px dashed #a0aca5;width:100%;min-height:80px;border-radius:7px;color:var(--accent);font-weight:500;font-size:15px}
+#upload:hover{background:var(--wash)}
+#drop.active #trace,#drop.active #upload{outline:2px solid var(--accent);background:var(--active)}
+#actions{display:flex;align-items:center;gap:22px;margin-top:23px}
+#live{max-width:300px;font-size:14px}
+.error{margin-top:12px}
+aside{min-width:0;padding-top:10px}
+aside section:not([hidden])+section{margin-top:42px}
+aside h2{font-size:19px;padding-bottom:16px;border-bottom:1px solid var(--line)}
+.row{display:block;width:100%;padding:18px 0;text-align:left;border:0;border-radius:0;border-bottom:1px solid var(--line);color:inherit;overflow-wrap:anywhere;line-height:1.45;font-weight:400;text-decoration:none}
+.row:hover{background:none;text-decoration:none;color:var(--accent)}
+.row:hover .copy{text-decoration:underline;text-underline-offset:3px}
+.copy{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden;font-size:15.5px}
+.meta{display:flex;justify-content:space-between;align-items:center;gap:9px;font-size:13px;color:var(--sub);margin-top:8px;font-variant-numeric:tabular-nums}
+.meta code{font-size:12px;white-space:nowrap;text-overflow:ellipsis;overflow:hidden}
+.meta time{flex:none}
+.confirmed,.running{color:var(--accent)}
+.probable{color:var(--amber)}
+.failed{color:var(--danger)}
+#empty,#notice{max-width:710px;padding:72px 0}
+#empty h1,#notice h1,#task h1{margin-bottom:16px}
+#empty p,#notice p,#task p{color:var(--sub);margin-bottom:25px}
+#empty code,#task code{font-size:14px;overflow-wrap:anywhere}
+#empty a{display:inline-flex}
+#empty pre{white-space:pre-wrap;padding:18px 20px;background:var(--wash);color:var(--ink);margin:16px 0 24px}
+#task{padding-block:58px;max-width:720px;margin-left:max(48px,calc((100vw - 1104px)/2))}
+#task h1{margin-top:38px}
+#task footer{display:flex;flex-wrap:wrap;align-items:center;gap:9px 18px;padding-top:20px;border-top:1px solid var(--line)}
+#return{font-size:15px}
+#task-issue{color:var(--ink);font-size:18px;white-space:pre-line;overflow-wrap:anywhere}
+#task.pending h1::before{content:"";display:inline-block;width:18px;height:18px;border:2px solid var(--line);border-top-color:var(--accent);border-radius:50%;animation:spin .9s linear infinite;margin:0 15px 1px 0}
+@keyframes spin{to{transform:rotate(360deg)}}
+@media(max-width:900px){
+ #work{gap:42px;padding-top:44px;grid-template-columns:1fr}
+ aside{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(300px,100%),1fr));gap:32px}
+ aside section:not([hidden])+section{margin:0}
+}
+@media(max-width:700px){
+ .top .shell{flex-wrap:wrap;gap:0 24px}
+ .top .shell>a{min-height:57px}
+ .top .end{width:100%;margin:0;justify-content:space-between;border-top:1px solid var(--line);min-height:66px}
+ #project{max-width:75%;font-size:16px;min-height:46px}
+ #work,#task,#empty,#notice{padding-top:34px}
+ #task{margin-left:20px}
+ h1{margin-bottom:19px}
+ form .line{min-height:38px;align-items:center;margin:0}
+ form>div+div{margin-top:16px}
+ #actions{flex-wrap:wrap;gap:9px;margin-top:18px}
+ #submit{width:100%}
+ #live{max-width:none}
+ #attach{min-height:48px}
+ #attach svg{display:none}
+}
+</style>
+</head>
+<body>
+<nav class="top" aria-label="Разделы"><div class="shell">
+  <a href="/" aria-current="page">Разборы</a><a href="/setup">Настройка проекта</a>
+  <label class="end" id="switch" hidden>Проект <select id="project"></select></label>
+</div></nav>
+<main>
+<section class="shell" id="notice" role="status"><h1>Разборы</h1><p>Загружаем проекты…</p><button type="button" hidden>Попробовать ещё раз</button></section>
+<section class="shell" id="empty" hidden>
+  <h1>Подключите проект</h1>
+  <p>Загрузите пример трейса в настройках и выберите, какие ошибки искать. Скачайте файл проекта и укажите его при запуске сервиса.</p>
+  <pre><code>python -m diagnose.api --project agent=project.json --out reports</code></pre>
+  <a class="primary" href="/setup">Настроить проект</a>
+</section>
+<div class="shell" id="work" hidden>
+  <section>
+    <h1>Новый разбор</h1>
+    <form id="request" novalidate>
+      <div id="drop">
+        <div class="line">
+          <label for="trace" id="id-label">ID трейса</label>
+          <span id="file-label" class="label" hidden>Файл трейса</span>
+          <button type="button" id="attach" class="plain">
+            <svg width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="m7.8 13.6 6.8-6.8a2 2 0 0 0-2.8-2.8L4.4 11.4a3.8 3.8 0 0 0 5.4 5.4l7.1-7.1a5.6 5.6 0 0 0-7.9-7.9L3.6 7.2" transform="translate(.5 .5) scale(.95)"/></svg>Загрузить JSON
+          </button>
+        </div>
+        <input id="trace" autocomplete="off" spellcheck="false" placeholder="ID запуска агента" aria-describedby="file-error">
+        <input type="file" id="file" accept=".json,application/json" aria-label="Файл трейса" hidden>
+        <button type="button" id="upload" aria-describedby="file-error" hidden>Выберите JSON или перетащите его сюда</button>
+        <div id="file-name" hidden><span></span><button type="button" class="plain" id="remove">Убрать</button></div>
+        <p class="error" id="file-error" role="alert" hidden></p>
+      </div>
+      <div>
+        <div class="line"><label for="complaint">Жалоба</label><span class="note">Необязательно</span></div>
+        <textarea id="complaint" rows="4" placeholder="Что пошло не так в ответе агента?"></textarea>
+      </div>
+      <div id="actions">
+        <button id="submit" class="primary" type="submit">Начать разбор
+          <svg width="17" height="17" viewBox="0 0 18 18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M2 9h13m-5.5-5.5L15 9l-5.5 5.5"/></svg>
+        </button>
+        <p class="note" id="live" hidden>Для разбора сервис обратится к модели.</p>
+      </div>
+      <p class="error" id="error" role="alert" hidden></p>
+    </form>
+  </section>
+  <aside hidden>
+    <section id="recent" hidden><h2>Недавние разборы</h2><div id="rows"></div></section>
+    <section id="examples" hidden><h2>Примеры жалоб</h2><div id="choices"></div></section>
+  </aside>
+</div>
+<section id="task" class="shell" hidden>
+  <a id="return" class="plain" href="/">Все разборы</a>
+  <h1 id="progress" role="status" tabindex="-1"></h1>
+  <p id="task-issue" hidden></p><p id="explain"></p>
+  <footer><span class="note">ID разбора</span><code id="number"></code><button type="button" id="copy" class="plain">Скопировать</button></footer>
+  <p class="error" id="copy-error" hidden>Скопируйте ID из строки выше.</p>
+  <button type="button" id="retry" hidden>Проверить статус</button>
+</section>
+</main>
+<script>
+const $=id=>document.getElementById(id)
+const form=$('request'), project=$('project'), trace=$('trace'), complaint=$('complaint')
+const aside=document.querySelector('aside')
+const statuses={queued:'В очереди',running:'В работе',confirmed:'Подтверждено',probable:'Гипотеза',unresolved:'Причина не установлена',failed:'Разбор прерван'}
+const validId=id=>/^[\da-f]{8}(?:-[\da-f]{4}){3}-[\da-f]{12}$/i.test(id)
+const stamp=new Intl.DateTimeFormat('ru-RU',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})
+let projects={}, fileData=null, refresh=0, loading=0
+function element(tag,cls,text){
+  const node=document.createElement(tag)
+  node.className=cls
+  node.textContent=text
+  return node
+}
+function read(key,fallback){
+  try{return JSON.parse(localStorage.getItem(key))??fallback}catch{return fallback}
+}
+function save(key,item){
+  try{localStorage.setItem(key,JSON.stringify(item))}catch{}
+}
+function draft(){
+  const data={trace:trace.value,complaint:complaint.value}
+  try{sessionStorage.setItem('draft/'+project.value,JSON.stringify(data))}catch{}
+}
+function restore(){
+  try{
+    const data=JSON.parse(sessionStorage.getItem('draft/'+project.value))
+    trace.value=data?.trace||''
+    complaint.value=data?.complaint||''
+  }catch{form.reset()}
+}
+function message(id,text){
+  $(id).textContent=text
+  $(id).hidden=!text
+}
+function fileState(){
+  const byId=projects[project.value].by_id
+  trace.hidden=$('id-label').hidden=!byId||!!fileData
+  $('file-label').hidden=!trace.hidden
+  $('file-name').hidden=!fileData
+  $('upload').hidden=byId||!!fileData
+  $('attach').hidden=trace.hidden
+  message('file-error','')
+  trace.removeAttribute('aria-invalid')
+  $('file').value=''
+}
+function clearFile(){
+  loading++
+  fileData=null
+  $('submit').disabled=false
+  fileState()
+}
+async function selectFile(file){
+  if(!file)return
+  clearFile()
+  const version=loading
+  $('submit').disabled=true
+  try{
+    if(file.size>64*1024*1024)throw Error('Размер запроса ограничен 64 МиБ. Укажите ID трейса или выберите файл поменьше.')
+    const data=JSON.parse(await file.text())
+    if(version!==loading)return
+    if(!data||typeof data!=='object'||Array.isArray(data))throw Error('Выберите JSON с одним трейсом.')
+    fileData=data
+    $('file-name').querySelector('span').textContent=file.name
+    fileState()
+    complaint.focus()
+  }catch(e){
+    if(version===loading)message('file-error',e instanceof SyntaxError?'Файл не удалось прочитать. Проверьте формат JSON.':e.message)
+  }finally{if(version===loading)$('submit').disabled=false}
+}
+$('attach').onclick=$('upload').onclick=()=>$('file').click()
+$('file').onchange=e=>selectFile(e.target.files[0])
+$('remove').onclick=()=>{clearFile();(trace.hidden?$('upload'):trace).focus()}
+const drop=$('drop')
+drop.ondragover=e=>{e.preventDefault();drop.classList.add('active')}
+drop.ondragleave=()=>drop.classList.remove('active')
+drop.ondrop=e=>{
+  e.preventDefault()
+  drop.classList.remove('active')
+  if(e.dataTransfer.files.length===1)selectFile(e.dataTransfer.files[0])
+  else message('file-error','Нужен один файл с одним трейсом.')
+}
+form.oninput=()=>{
+  message('file-error','');message('error','')
+  trace.removeAttribute('aria-invalid')
+  draft()
+}
+function row(tag,text){
+  const entry=element(tag,'row','')
+  entry.append(element('span','copy',text))
+  return entry
+}
+function stored(){
+  const items=read('analyses',[])
+  return Array.isArray(items)?items.filter(a=>validId(a?.id)):[]
+}
+function side(){
+  aside.hidden=$('examples').hidden && $('recent').hidden
+}
+function showExamples(items){
+  $('choices').replaceChildren()
+  for(const [id,text] of Object.entries(items)){
+    const button=row('button',text)
+    button.type='button'
+    const foot=element('span','meta','')
+    foot.append(element('code','',id),element('span','','Заполнить форму'))
+    button.append(foot)
+    button.onclick=()=>{
+      clearFile()
+      trace.value=id
+      complaint.value=text
+      message('error','')
+      draft()
+      complaint.focus()
+    }
+    $('choices').append(button)
+  }
+  $('examples').hidden=!$('choices').childElementCount
+  side()
+}
+async function getStatus(id){
+  const response=await fetch('/analyses/'+id+'?brief=true',{cache:'no-store'})
+  if(response.status===404)return null
+  if(!response.ok)throw Error()
+  return response.json()
+}
+async function recent(){
+  const key=project.value
+  const jobs=stored().filter(a=>a.project===key).slice(0,6)
+  const data=await Promise.all(jobs.map(({id})=>getStatus(id).catch(()=>undefined)))
+  if(project.value!==key || $('work').hidden)return
+  const rows=$('rows')
+  const previous=rows.querySelector(':focus')?.href
+  rows.replaceChildren()
+  for(const [i,current] of data.entries()){
+    if(current===null)continue
+    const {id,at}=jobs[i]
+    const report=current?.report
+    const entry=row('a',report?.complaint||report?.trace_id||'Разбор '+id.slice(0,8))
+    entry.href=report?'/analyses/'+id+'/report.html':'#'+id
+    const status=report?.status||current?.status
+    const foot=element('span','meta','')
+    foot.append(element('span',status||'',statuses[status]||'Нет связи'),element('time','',stamp.format(at)))
+    entry.append(foot)
+    rows.append(entry)
+    if(entry.href===previous)entry.focus({preventScroll:true})
+  }
+  $('recent').hidden=!rows.childElementCount
+  side()
+  const examples=$('examples')
+  if(rows.childElementCount && !examples.hidden){
+    const used=new Set(data.map(item=>item?.report?.complaint).filter(Boolean))
+    for(const entry of $('choices').children)entry.hidden=used.has(entry.firstChild.textContent)
+    examples.hidden=!$('choices').querySelector('button:not([hidden])')
+  }
+  if(data.some(item=>item?.status==='running'||item?.status==='queued'))refresh=setTimeout(recent,3000)
+}
+function changeProject(){
+  clearTimeout(refresh)
+  const p=projects[project.value]
+  if(!p)return
+  save('lastProject',project.value)
+  restore()
+  clearFile()
+  $('recent').hidden=true
+  $('id-label').textContent=p.langfuse?'ID или ссылка на трейс':'ID трейса'
+  const example=Object.keys(p.examples||{})[0]
+  trace.placeholder=p.langfuse?'Вставьте ссылку из Langfuse или ID':example?'Например, '+example:'ID запуска агента'
+  $('live').hidden=!p.live
+  message('error','')
+  showExamples(p.examples)
+  recent()
+}
+project.onchange=changeProject
+form.onsubmit=async event=>{
+  event.preventDefault()
+  if($('submit').disabled)return
+  const body={project:project.value,complaint:complaint.value.trim()}
+  if(fileData)body.trace=fileData
+  else if(!trace.hidden&&trace.value.trim())body.trace_id=trace.value.trim()
+  else{
+    message('file-error',trace.hidden?'Выберите файл трейса.':'Укажите ID трейса или загрузите JSON.')
+    if(!trace.hidden)trace.setAttribute('aria-invalid','true')
+    const target=trace.hidden?$('upload'):trace
+    target.focus()
+    return
+  }
+  message('error','')
+  form.inert=true
+  project.disabled=true
+  $('submit').disabled=true
+  form.setAttribute('aria-busy','true')
+  try{
+    const res=await fetch('/analyses',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)})
+    if(!res.ok){
+      const issues={413:'Размер запроса превышает 64 МиБ.',422:'Проверьте ID или формат JSON.',429:'Все обработчики заняты. Попробуйте ещё раз через несколько секунд.'}
+      message('error',issues[res.status]||'Сервис не принял заявку. Проверьте подключение проекта.')
+      return
+    }
+    const {analysis_id:id}=await res.json()
+    if(!validId(id))throw Error()
+    save('analyses',[{id,project:project.value,at:Date.now()},...stored()].slice(0,32))
+    $('task-issue').textContent=body.complaint
+    $('task-issue').hidden=!body.complaint
+    trace.value=complaint.value=''
+    draft();clearFile()
+    location.hash=id
+  }catch{message('error','Нет ответа от сервиса. Проверьте подключение.')}
+  finally{
+    form.inert=false;project.disabled=false;$('submit').disabled=false
+    form.removeAttribute('aria-busy')
+    if(!$('error').hidden)$('submit').focus()
+  }
+}
+async function waitFor(id,first=true){
+  clearTimeout(refresh)
+  $('retry').hidden=true
+  $('task').classList.add('pending')
+  if(first)$('progress').textContent='Идёт разбор'
+  $('explain').textContent='Можно вернуться к списку. Разбор продолжится в фоне.'
+  $('number').textContent=id
+  if(first)$('progress').focus()
+  try{
+    const item=await getStatus(id)
+    if(location.hash!=='#'+id)return
+    if(item?.status==='completed'){
+      location.replace('/analyses/'+id+'/report.html')
+      return
+    }
+    if(item?.status==='queued'||item?.status==='running'){
+      const label=item.status==='queued'?'Заявка в очереди':'Идёт разбор'
+      if($('progress').textContent!==label)$('progress').textContent=label
+      refresh=setTimeout(()=>waitFor(id,false),1300)
+      return
+    }
+    $('task').classList.remove('pending')
+    $('progress').textContent=item?'Разбор прерван':'Разбор не найден'
+    $('explain').textContent=item?.error||'Проверьте идентификатор разбора.'
+  }catch{
+    $('task').classList.remove('pending')
+    $('progress').textContent='Нет связи с сервисом'
+    $('explain').textContent='Проверьте статус ещё раз. Новую заявку отправлять не нужно.'
+    $('retry').hidden=false
+    $('retry').onclick=()=>waitFor(id)
+  }
+}
+$('copy').onclick=async()=>{
+  try{
+    await navigator.clipboard.writeText($('number').textContent)
+    $('copy').textContent='Скопировано'
+    setTimeout(()=>$('copy').textContent='Скопировать',2200)
+  }catch{$('copy-error').hidden=false}
+}
+function show(){
+  const id=location.hash.slice(1)
+  const pending=validId(id)
+  const empty=!Object.keys(projects).length
+  $('notice').hidden=true
+  $('work').hidden=$('switch').hidden=pending||empty
+  $('empty').hidden=pending||!empty
+  $('task').hidden=!pending
+  if(!pending)$('task-issue').hidden=true
+  clearTimeout(refresh)
+  if(pending)waitFor(id)
+  else if(!empty)changeProject()
+}
+async function init(){
+  try{
+    const response=await fetch('/projects?details=true',{cache:'no-store'})
+    if(!response.ok)throw Error()
+    projects=await response.json()
+    const names=Object.values(projects).map(p=>p.name)
+    project.replaceChildren()
+    for(const [key,p] of Object.entries(projects)){
+      const label=names.indexOf(p.name)===names.lastIndexOf(p.name)?p.name:p.name+' ('+key+')'
+      project.add(new Option(label,key))
+    }
+    const last=read('lastProject','')
+    if(Object.hasOwn(projects,last))project.value=last
+    show()
+  }catch{
+    $('notice').hidden=false
+    $('notice').querySelector('p').textContent='Не удалось загрузить проекты. Проверьте подключение.'
+    const retry=$('notice').querySelector('button')
+    retry.hidden=false;retry.onclick=init
+  }
+}
+window.addEventListener('hashchange',show)
+window.addEventListener('pageshow',e=>{if(e.persisted)show()})
+init()
+</script>
+</body>
+</html>

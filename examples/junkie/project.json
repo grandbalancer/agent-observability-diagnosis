@@ -1,5 +1,8 @@
 {
   "profile": "../../profiles/junkie.json",
+  "examples": {
+    "junkie-20261122T203305Z-1/E20": "Заявление есть в архиве, но поиск его не показал."
+  },
   "adapter": "benchmarks.junkie.integration:Adapter",
   "options": {
     "archives": "../../.venv/junkie",

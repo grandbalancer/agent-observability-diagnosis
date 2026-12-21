@@ -1,6 +1,10 @@
 {
   "langfuse": "../../.env",
   "profile": "../../profiles/junkie_ref.json",
+  "examples": {
+    "f08c70fe7dc5f094ec77969aef8bd520": "Просила из найденных за 18 октября оставить только docx, а он показал всё подряд.",
+    "945e449c4b170c0a6d336f7b319ad566": "Ничего не нашёл, хотя инструкция по headscale у меня точно есть"
+  },
   "preset": "examples.junkie_ref.preset:Preset",
   "options": {
     "run": "../../benchmarks/harness/results/sol",

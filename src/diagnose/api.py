@@ -171,6 +171,14 @@ def create_app(projects: dict[str, Project], out: Path, workers: int = 2, queue_
         # После перезапуска сервера незавершённые отчёты выдавать нельзя.
         return "completed" if (folder / "completed").is_file() else "failed"
 
+    @app.get("/", response_class=FileResponse, include_in_schema=False)
+    def home():
+        return FileResponse(Path(__file__).with_name("index.html"), media_type="text/html")
+
+    @app.get("/app.css", response_class=FileResponse, include_in_schema=False)
+    def stylesheet():
+        return FileResponse(Path(__file__).with_name("app.css"), media_type="text/css")
+
     @app.get("/setup", response_class=FileResponse)
     def setup():
         return FileResponse(Path(__file__).with_name("setup.html"), media_type="text/html")
@@ -181,7 +189,12 @@ def create_app(projects: dict[str, Project], out: Path, workers: int = 2, queue_
         return check_profile(body.profile, body.traces)
 
     @app.get("/projects")
-    def list_projects() -> dict[str, str]:
+    def list_projects(details: bool = False) -> dict:
+        if details:
+            return {key: {"name": p.profile.name, "langfuse": bool(p.langfuse),
+                          "by_id": bool(p.langfuse or p.traces or p.adapter or p.preset),
+                          "examples": p.examples, "live": bool(p.model or getattr(p.preset, "model", None))}
+                    for key, p in projects.items()}
         return {key: project.profile.name for key, project in projects.items()}
 
     @app.post("/analyses", status_code=202, response_model_exclude_none=True)
@@ -198,7 +211,7 @@ def create_app(projects: dict[str, Project], out: Path, workers: int = 2, queue_
         return AnalysisStatus(analysis_id=analysis_id, status="queued")
 
     @app.get("/analyses/{analysis_id:uuid}", response_model_exclude_none=True)
-    def result(analysis_id: UUID) -> AnalysisStatus:
+    def result(analysis_id: UUID, brief: bool = False) -> AnalysisStatus:
         data = AnalysisStatus(analysis_id=analysis_id, status=status(analysis_id))
         if data.status in {"queued", "running"}:
             return data
@@ -211,6 +224,9 @@ def create_app(projects: dict[str, Project], out: Path, workers: int = 2, queue_
                 data.error_code = measured["error_code"]
             if data.status == "completed":
                 data.report = json.loads((folder / "report.json").read_bytes())
+                if brief:
+                    keys = ("trace_id", "project", "complaint", "status", "root_step")
+                    data.report = {key: data.report.get(key) for key in keys}
         except (OSError, ValueError, KeyError, TypeError):
             data.status = "failed"
             data.error_code = "report_unavailable"
@@ -222,7 +238,7 @@ def create_app(projects: dict[str, Project], out: Path, workers: int = 2, queue_
     @app.get("/analyses/{analysis_id:uuid}/report.{extension}", response_class=FileResponse,
              responses={200: {"content": {"text/markdown": {}, "text/html": {}}}})
     def download(analysis_id: UUID, extension: str):
-        formats = {"md": "text/markdown", "html": "text/html"}
+        formats = {"md": "text/markdown", "html": "text/html", "json": "application/json"}
         if extension not in formats:
             raise HTTPException(404, "Неизвестный формат отчёта")
         if status(analysis_id) != "completed":

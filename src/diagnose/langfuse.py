@@ -2,7 +2,7 @@
 
 import re
 from pathlib import Path
-from urllib.parse import urlsplit
+from urllib.parse import quote, urlsplit
 
 import httpx
 from dotenv import dotenv_values
@@ -23,7 +23,7 @@ def trace_id(key: str, host: str, project: str) -> str:
     return match[1]
 
 
-def fetch(key: str, env_file: Path) -> dict:
+def settings(env_file):
     env = dotenv_values(env_file)
     host = (env.get("LANGFUSE_HOST") or env.get("LANGFUSE_BASE_URL") or "").rstrip("/")
     url = urlsplit(host)
@@ -37,9 +37,20 @@ def fetch(key: str, env_file: Path) -> dict:
             break
     else:
         raise ValueError("В настройках Langfuse нужны ID проекта и оба ключа")
+    return host, project, (public, secret)
+
+
+def trace_url(key: str, env_file: Path) -> str:
+    host, project, _ = settings(env_file)
+    ident = trace_id(key, host, project)
+    return f"{host}/project/{quote(project, safe='')}/traces/{ident}"
+
+
+def fetch(key: str, env_file: Path) -> dict:
+    host, project, auth = settings(env_file)
     ident = trace_id(key, host, project)
     try:
-        response = httpx.get(f"{host}/api/public/traces/{ident}", auth=(public, secret),
+        response = httpx.get(f"{host}/api/public/traces/{ident}", auth=auth,
                              timeout=10, trust_env=False, follow_redirects=False)
         row = response.raise_for_status().json()
     except (httpx.HTTPError, ValueError) as exc:

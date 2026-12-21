@@ -3,7 +3,7 @@
 import json
 import os
 import re
-from dataclasses import dataclass
+from dataclasses import dataclass, field as default_field
 from importlib import import_module
 from pathlib import Path
 
@@ -13,7 +13,7 @@ from .common import TraceUnavailable, jsonl, write_json, write_text
 from .core import Analyzer
 from .hooks import Adapter
 from .preset import Preset, analyze_preset
-from .langfuse import fetch
+from .langfuse import fetch, trace_url
 from .model import ChatModel, cache, client
 from .project import FIELDS, Profile, digest, field
 from .report import markdown
@@ -22,6 +22,7 @@ from .view import html
 
 class Settings(BaseModel, extra="forbid"):
     profile: Profile
+    examples: dict[str, str] = {}
     traces: Path | None = None
     langfuse: Path | None = None
     repo: Path | None = None
@@ -105,16 +106,20 @@ class Project(Analyzer):
     preset: Preset | None = None
     traces: Path | None = None
     langfuse: Path | None = None
+    examples: dict[str, str] = default_field(default_factory=dict)
 
     @classmethod
     def load(cls, path: Path, *, repo=None, runner=None, recorded=None, model_config=None, live=False):
         config = settings(Path(path))
         if config.preset:
+            if config.profile.redact:
+                raise ValueError("Поля для маскирования задаёт пресет. Он не применяет redact из общего профиля.")
             if any((repo, runner, recorded, model_config, live, config.runner, config.live, config.repo,
                     config.recorded, config.model)):
                 raise ValueError("Для пресета окружение и модель задаются в options")
             preset = load_adapter(config.preset, config.options, Path(path).resolve().parent)
-            return cls(config.profile, preset=preset, traces=config.traces, langfuse=config.langfuse)
+            return cls(config.profile, preset=preset, traces=config.traces,
+                       langfuse=config.langfuse, examples=config.examples)
         if live and recorded:
             raise ValueError("Выберите записанные ответы или запрос к модели")
         if recorded:
@@ -132,7 +137,7 @@ class Project(Analyzer):
             adapter = load_adapter(config.adapter, config.options, Path(path).resolve().parent)
         return cls(config.profile, repo=repo or config.repo, runner=runner or config.runner, timeout=config.timeout,
                    records=cache(records) if records else None, model=model, adapter=adapter,
-                   traces=config.traces, langfuse=config.langfuse)
+                   traces=config.traces, langfuse=config.langfuse, examples=config.examples)
 
     def select(self, rows, trace_id):
         pointer = self.profile.fields.get("id", FIELDS["id"])
@@ -165,7 +170,10 @@ class Project(Analyzer):
 
     def analyze(self, row=None, *, trace_id=None, complaint="", failed_check=False, analysis_id=None):
         try:
-            return self._analyze(row, trace_id, complaint, failed_check, analysis_id)
+            result = self._analyze(row, trace_id, complaint, failed_check, analysis_id)
+            if trace_id and self.langfuse:
+                result["trace_url"] = trace_url(trace_id, self.langfuse)
+            return result
         except TraceUnavailable as exc:
             if trace_id is None:
                 raise
@@ -185,8 +193,10 @@ class Project(Analyzer):
                                   complaint, analysis_id)
         row, inspection = self.load_trace(row, trace_id=trace_id, complaint=complaint)
         report = self.run(row, complaint, inspection, failed_check=failed_check)
-        if analysis_id and "contract" in report:
-            report["analysis_id"] = report["contract"]["analysis_id"] = analysis_id
+        if analysis_id:
+            report["analysis_id"] = analysis_id
+            if "contract" in report:
+                report["contract"]["analysis_id"] = analysis_id
         return report
 
 
