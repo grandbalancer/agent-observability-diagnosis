@@ -1,0 +1,306 @@
+{
+  "kt4-defense-catalog": {
+    "M7_resolved": {
+      "before": {
+        "value": 1.0,
+        "sum": 590,
+        "n": 590
+      },
+      "after": {
+        "value": 1.0,
+        "sum": 1497,
+        "n": 1497
+      }
+    },
+    "M7_required": {
+      "before": {
+        "value": 0.42142857142857143,
+        "sum": 59,
+        "n": 140
+      },
+      "after": {
+        "value": 0.95,
+        "sum": 133,
+        "n": 140
+      }
+    },
+    "M7_case": {
+      "before": {
+        "value": 0.16666666666666666,
+        "sum": 8,
+        "n": 48
+      },
+      "after": {
+        "value": 0.7708333333333334,
+        "sum": 37,
+        "n": 48
+      }
+    }
+  },
+  "kt4-defense-dev": {
+    "M7_resolved": {
+      "before": {
+        "value": 1.0,
+        "sum": 528,
+        "n": 528
+      },
+      "after": {
+        "value": 1.0,
+        "sum": 1630,
+        "n": 1630
+      }
+    },
+    "M7_required": {
+      "before": {
+        "value": 0.8854166666666666,
+        "sum": 85,
+        "n": 96
+      },
+      "after": {
+        "value": 0.9166666666666666,
+        "sum": 88,
+        "n": 96
+      }
+    },
+    "M7_case": {
+      "before": {
+        "value": 0.8076923076923077,
+        "sum": 42,
+        "n": 52
+      },
+      "after": {
+        "value": 0.8653846153846154,
+        "sum": 45,
+        "n": 52
+      }
+    }
+  },
+  "kt4-defense-dev15": {
+    "M7_resolved": {
+      "before": {
+        "value": 1.0,
+        "sum": 207,
+        "n": 207
+      },
+      "after": {
+        "value": 1.0,
+        "sum": 584,
+        "n": 584
+      }
+    },
+    "M7_required": {
+      "before": {
+        "value": 1.0,
+        "sum": 62,
+        "n": 62
+      },
+      "after": {
+        "value": 1.0,
+        "sum": 62,
+        "n": 62
+      }
+    },
+    "M7_case": {
+      "before": {
+        "value": 1.0,
+        "sum": 22,
+        "n": 22
+      },
+      "after": {
+        "value": 1.0,
+        "sum": 22,
+        "n": 22
+      }
+    }
+  },
+  "kt4-defense-new1024": {
+    "M7_resolved": {
+      "before": {
+        "value": 0.9984251968503937,
+        "sum": 634,
+        "n": 635
+      },
+      "after": {
+        "value": 0.9994182664339732,
+        "sum": 1718,
+        "n": 1719
+      }
+    },
+    "M7_required": {
+      "before": {
+        "value": 0.8015873015873016,
+        "sum": 101,
+        "n": 126
+      },
+      "after": {
+        "value": 0.9126984126984127,
+        "sum": 115,
+        "n": 126
+      }
+    },
+    "M7_case": {
+      "before": {
+        "value": 0.6346153846153846,
+        "sum": 33,
+        "n": 52
+      },
+      "after": {
+        "value": 0.7884615384615384,
+        "sum": 41,
+        "n": 52
+      }
+    }
+  },
+  "kt4-defense-new384": {
+    "M7_resolved": {
+      "before": {
+        "value": 0.9984399375975039,
+        "sum": 640,
+        "n": 641
+      },
+      "after": {
+        "value": 0.9994275901545506,
+        "sum": 1746,
+        "n": 1747
+      }
+    },
+    "M7_required": {
+      "before": {
+        "value": 0.8015873015873016,
+        "sum": 101,
+        "n": 126
+      },
+      "after": {
+        "value": 0.9206349206349206,
+        "sum": 116,
+        "n": 126
+      }
+    },
+    "M7_case": {
+      "before": {
+        "value": 0.6153846153846154,
+        "sum": 32,
+        "n": 52
+      },
+      "after": {
+        "value": 0.75,
+        "sum": 39,
+        "n": 52
+      }
+    }
+  },
+  "kt4-defense-old": {
+    "M7_resolved": {
+      "before": {
+        "value": 1.0,
+        "sum": 234,
+        "n": 234
+      },
+      "after": {
+        "value": 1.0,
+        "sum": 736,
+        "n": 736
+      }
+    },
+    "M7_required": {
+      "before": {
+        "value": 0.9166666666666666,
+        "sum": 44,
+        "n": 48
+      },
+      "after": {
+        "value": 0.9583333333333334,
+        "sum": 46,
+        "n": 48
+      }
+    },
+    "M7_case": {
+      "before": {
+        "value": 0.8076923076923077,
+        "sum": 21,
+        "n": 26
+      },
+      "after": {
+        "value": 0.8461538461538461,
+        "sum": 22,
+        "n": 26
+      }
+    }
+  },
+  "kt4-defense-pairs": {
+    "M7_resolved": {
+      "before": {
+        "value": 1.0,
+        "sum": 598,
+        "n": 598
+      },
+      "after": {
+        "value": 1.0,
+        "sum": 1503,
+        "n": 1503
+      }
+    },
+    "M7_required": {
+      "before": {
+        "value": 0.40714285714285714,
+        "sum": 57,
+        "n": 140
+      },
+      "after": {
+        "value": 0.9357142857142857,
+        "sum": 131,
+        "n": 140
+      }
+    },
+    "M7_case": {
+      "before": {
+        "value": 0.16666666666666666,
+        "sum": 8,
+        "n": 48
+      },
+      "after": {
+        "value": 0.6666666666666666,
+        "sum": 32,
+        "n": 48
+      }
+    }
+  },
+  "kt4-defense-revision": {
+    "M7_resolved": {
+      "before": {
+        "value": 1.0,
+        "sum": 646,
+        "n": 646
+      },
+      "after": {
+        "value": 1.0,
+        "sum": 1747,
+        "n": 1747
+      }
+    },
+    "M7_required": {
+      "before": {
+        "value": 0.8333333333333334,
+        "sum": 105,
+        "n": 126
+      },
+      "after": {
+        "value": 0.9285714285714286,
+        "sum": 117,
+        "n": 126
+      }
+    },
+    "M7_case": {
+      "before": {
+        "value": 0.6538461538461539,
+        "sum": 34,
+        "n": 52
+      },
+      "after": {
+        "value": 0.8076923076923077,
+        "sum": 42,
+        "n": 52
+      }
+    }
+  }
+}

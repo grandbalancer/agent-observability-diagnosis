@@ -1,0 +1,1241 @@
+{
+  "kt4-defense-catalog": [
+    {
+      "id": "Q06",
+      "remaining_failures": [],
+      "same_final": true,
+      "symptom_remains": false,
+      "agent_issues": []
+    },
+    {
+      "id": "Q08",
+      "remaining_failures": [],
+      "same_final": true,
+      "symptom_remains": false,
+      "agent_issues": []
+    },
+    {
+      "id": "Q10",
+      "remaining_failures": [],
+      "same_final": true,
+      "symptom_remains": false,
+      "agent_issues": []
+    },
+    {
+      "id": "Q11",
+      "remaining_failures": [
+        "search_documents"
+      ],
+      "same_final": true,
+      "symptom_remains": false,
+      "agent_issues": [
+        "access"
+      ]
+    },
+    {
+      "id": "Q13",
+      "remaining_failures": [],
+      "same_final": true,
+      "symptom_remains": false,
+      "agent_issues": []
+    },
+    {
+      "id": "Q18",
+      "remaining_failures": [],
+      "same_final": true,
+      "symptom_remains": false,
+      "agent_issues": []
+    },
+    {
+      "id": "Q22",
+      "remaining_failures": [],
+      "same_final": true,
+      "symptom_remains": false,
+      "agent_issues": []
+    },
+    {
+      "id": "Q27",
+      "remaining_failures": [],
+      "same_final": true,
+      "symptom_remains": false,
+      "agent_issues": []
+    },
+    {
+      "id": "Q29",
+      "remaining_failures": [],
+      "same_final": true,
+      "symptom_remains": false,
+      "agent_issues": []
+    },
+    {
+      "id": "Q32",
+      "remaining_failures": [],
+      "same_final": true,
+      "symptom_remains": false,
+      "agent_issues": []
+    },
+    {
+      "id": "Q34",
+      "remaining_failures": [],
+      "same_final": true,
+      "symptom_remains": false,
+      "agent_issues": []
+    },
+    {
+      "id": "Q36",
+      "remaining_failures": [
+        "search_documents"
+      ],
+      "same_final": true,
+      "symptom_remains": false,
+      "agent_issues": []
+    },
+    {
+      "id": "Q37",
+      "remaining_failures": [],
+      "same_final": true,
+      "symptom_remains": false,
+      "agent_issues": []
+    },
+    {
+      "id": "Q42",
+      "remaining_failures": [],
+      "same_final": true,
+      "symptom_remains": false,
+      "agent_issues": []
+    },
+    {
+      "id": "Q43",
+      "remaining_failures": [],
+      "same_final": true,
+      "symptom_remains": false,
+      "agent_issues": []
+    },
+    {
+      "id": "Q46",
+      "remaining_failures": [],
+      "same_final": true,
+      "symptom_remains": false,
+      "agent_issues": []
+    },
+    {
+      "id": "Q48",
+      "remaining_failures": [],
+      "same_final": true,
+      "symptom_remains": false,
+      "agent_issues": []
+    }
+  ],
+  "kt4-defense-dev": [
+    {
+      "id": "S01",
+      "remaining_failures": [],
+      "same_final": false,
+      "symptom_remains": false,
+      "agent_issues": []
+    },
+    {
+      "id": "S04",
+      "remaining_failures": [],
+      "same_final": true,
+      "symptom_remains": false,
+      "agent_issues": []
+    },
+    {
+      "id": "S05",
+      "remaining_failures": [],
+      "same_final": true,
+      "symptom_remains": false,
+      "agent_issues": []
+    },
+    {
+      "id": "S06",
+      "remaining_failures": [],
+      "same_final": true,
+      "symptom_remains": false,
+      "agent_issues": []
+    },
+    {
+      "id": "S07",
+      "remaining_failures": [],
+      "same_final": true,
+      "symptom_remains": false,
+      "agent_issues": []
+    },
+    {
+      "id": "S08",
+      "remaining_failures": [],
+      "same_final": true,
+      "symptom_remains": false,
+      "agent_issues": []
+    },
+    {
+      "id": "S09",
+      "remaining_failures": [],
+      "same_final": true,
+      "symptom_remains": false,
+      "agent_issues": []
+    },
+    {
+      "id": "S10",
+      "remaining_failures": [],
+      "same_final": true,
+      "symptom_remains": false,
+      "agent_issues": []
+    },
+    {
+      "id": "S11",
+      "remaining_failures": [],
+      "same_final": true,
+      "symptom_remains": false,
+      "agent_issues": []
+    },
+    {
+      "id": "S12",
+      "remaining_failures": [],
+      "same_final": true,
+      "symptom_remains": false,
+      "agent_issues": []
+    },
+    {
+      "id": "S14",
+      "remaining_failures": [],
+      "same_final": true,
+      "symptom_remains": false,
+      "agent_issues": []
+    },
+    {
+      "id": "S15",
+      "remaining_failures": [],
+      "same_final": true,
+      "symptom_remains": false,
+      "agent_issues": []
+    },
+    {
+      "id": "S16",
+      "remaining_failures": [
+        "search_documents"
+      ],
+      "same_final": true,
+      "symptom_remains": false,
+      "agent_issues": []
+    },
+    {
+      "id": "S17",
+      "remaining_failures": [
+        "search_documents.rank"
+      ],
+      "same_final": true,
+      "symptom_remains": false,
+      "agent_issues": []
+    },
+    {
+      "id": "S18",
+      "remaining_failures": [
+        "search_documents"
+      ],
+      "same_final": true,
+      "symptom_remains": false,
+      "agent_issues": []
+    },
+    {
+      "id": "S19",
+      "remaining_failures": [],
+      "same_final": true,
+      "symptom_remains": false,
+      "agent_issues": []
+    },
+    {
+      "id": "S20",
+      "remaining_failures": [
+        "search_documents"
+      ],
+      "same_final": true,
+      "symptom_remains": false,
+      "agent_issues": [
+        "access"
+      ]
+    },
+    {
+      "id": "S21",
+      "remaining_failures": [],
+      "same_final": true,
+      "symptom_remains": false,
+      "agent_issues": []
+    },
+    {
+      "id": "S22",
+      "remaining_failures": [],
+      "same_final": true,
+      "symptom_remains": false,
+      "agent_issues": []
+    },
+    {
+      "id": "S25",
+      "remaining_failures": [],
+      "same_final": true,
+      "symptom_remains": false,
+      "agent_issues": []
+    },
+    {
+      "id": "S29",
+      "remaining_failures": [],
+      "same_final": true,
+      "symptom_remains": false,
+      "agent_issues": []
+    },
+    {
+      "id": "S30",
+      "remaining_failures": [
+        "search_documents"
+      ],
+      "same_final": true,
+      "symptom_remains": false,
+      "agent_issues": []
+    },
+    {
+      "id": "S31",
+      "remaining_failures": [
+        "search_documents"
+      ],
+      "same_final": true,
+      "symptom_remains": false,
+      "agent_issues": []
+    },
+    {
+      "id": "S32",
+      "remaining_failures": [],
+      "same_final": true,
+      "symptom_remains": false,
+      "agent_issues": []
+    },
+    {
+      "id": "S39",
+      "remaining_failures": [
+        "search_documents"
+      ],
+      "same_final": true,
+      "symptom_remains": false,
+      "agent_issues": []
+    },
+    {
+      "id": "S41",
+      "remaining_failures": [],
+      "same_final": true,
+      "symptom_remains": false,
+      "agent_issues": []
+    },
+    {
+      "id": "S42",
+      "remaining_failures": [],
+      "same_final": true,
+      "symptom_remains": false,
+      "agent_issues": []
+    },
+    {
+      "id": "S44",
+      "remaining_failures": [],
+      "same_final": true,
+      "symptom_remains": false,
+      "agent_issues": []
+    },
+    {
+      "id": "S45",
+      "remaining_failures": [],
+      "same_final": true,
+      "symptom_remains": false,
+      "agent_issues": []
+    },
+    {
+      "id": "S46",
+      "remaining_failures": [],
+      "same_final": true,
+      "symptom_remains": false,
+      "agent_issues": []
+    },
+    {
+      "id": "S48",
+      "remaining_failures": [],
+      "same_final": true,
+      "symptom_remains": false,
+      "agent_issues": []
+    },
+    {
+      "id": "S49",
+      "remaining_failures": [],
+      "same_final": true,
+      "symptom_remains": false,
+      "agent_issues": []
+    },
+    {
+      "id": "S50",
+      "remaining_failures": [
+        "search_documents"
+      ],
+      "same_final": true,
+      "symptom_remains": false,
+      "agent_issues": []
+    },
+    {
+      "id": "S51",
+      "remaining_failures": [
+        "search_documents"
+      ],
+      "same_final": true,
+      "symptom_remains": false,
+      "agent_issues": []
+    },
+    {
+      "id": "S52",
+      "remaining_failures": [],
+      "same_final": true,
+      "symptom_remains": false,
+      "agent_issues": []
+    }
+  ],
+  "kt4-defense-dev15": [
+    {
+      "id": "S56",
+      "remaining_failures": [],
+      "same_final": true,
+      "symptom_remains": false,
+      "agent_issues": []
+    },
+    {
+      "id": "S57",
+      "remaining_failures": [],
+      "same_final": true,
+      "symptom_remains": false,
+      "agent_issues": []
+    },
+    {
+      "id": "S58",
+      "remaining_failures": [],
+      "same_final": true,
+      "symptom_remains": false,
+      "agent_issues": []
+    },
+    {
+      "id": "S59",
+      "remaining_failures": [],
+      "same_final": true,
+      "symptom_remains": false,
+      "agent_issues": []
+    },
+    {
+      "id": "S60",
+      "remaining_failures": [],
+      "same_final": true,
+      "symptom_remains": false,
+      "agent_issues": []
+    },
+    {
+      "id": "S61",
+      "remaining_failures": [],
+      "same_final": true,
+      "symptom_remains": false,
+      "agent_issues": []
+    },
+    {
+      "id": "S62",
+      "remaining_failures": [],
+      "same_final": true,
+      "symptom_remains": false,
+      "agent_issues": []
+    },
+    {
+      "id": "S63",
+      "remaining_failures": [],
+      "same_final": true,
+      "symptom_remains": false,
+      "agent_issues": []
+    },
+    {
+      "id": "S66",
+      "remaining_failures": [],
+      "same_final": true,
+      "symptom_remains": false,
+      "agent_issues": []
+    }
+  ],
+  "kt4-defense-new1024": [
+    {
+      "id": "V02",
+      "remaining_failures": [],
+      "same_final": true,
+      "symptom_remains": false,
+      "agent_issues": []
+    },
+    {
+      "id": "V05",
+      "remaining_failures": [],
+      "same_final": true,
+      "symptom_remains": false,
+      "agent_issues": []
+    },
+    {
+      "id": "V06",
+      "remaining_failures": [
+        "search_documents"
+      ],
+      "same_final": true,
+      "symptom_remains": false,
+      "agent_issues": []
+    },
+    {
+      "id": "V08",
+      "remaining_failures": [],
+      "same_final": true,
+      "symptom_remains": false,
+      "agent_issues": []
+    },
+    {
+      "id": "V09",
+      "remaining_failures": [],
+      "same_final": true,
+      "symptom_remains": false,
+      "agent_issues": []
+    },
+    {
+      "id": "V13",
+      "remaining_failures": [],
+      "same_final": true,
+      "symptom_remains": false,
+      "agent_issues": []
+    },
+    {
+      "id": "V14",
+      "remaining_failures": [],
+      "same_final": true,
+      "symptom_remains": false,
+      "agent_issues": []
+    },
+    {
+      "id": "V15",
+      "remaining_failures": [],
+      "same_final": true,
+      "symptom_remains": false,
+      "agent_issues": []
+    },
+    {
+      "id": "V19",
+      "remaining_failures": [],
+      "same_final": true,
+      "symptom_remains": false,
+      "agent_issues": []
+    },
+    {
+      "id": "V20",
+      "remaining_failures": [],
+      "same_final": true,
+      "symptom_remains": false,
+      "agent_issues": []
+    },
+    {
+      "id": "V21",
+      "remaining_failures": [
+        "search_documents"
+      ],
+      "same_final": true,
+      "symptom_remains": false,
+      "agent_issues": [
+        "access"
+      ]
+    },
+    {
+      "id": "V24",
+      "remaining_failures": [],
+      "same_final": true,
+      "symptom_remains": false,
+      "agent_issues": []
+    },
+    {
+      "id": "V26",
+      "remaining_failures": [],
+      "same_final": true,
+      "symptom_remains": false,
+      "agent_issues": []
+    },
+    {
+      "id": "V27",
+      "remaining_failures": [
+        "search_documents"
+      ],
+      "same_final": true,
+      "symptom_remains": false,
+      "agent_issues": []
+    },
+    {
+      "id": "V29",
+      "remaining_failures": [],
+      "same_final": true,
+      "symptom_remains": false,
+      "agent_issues": []
+    },
+    {
+      "id": "V32",
+      "remaining_failures": [],
+      "same_final": true,
+      "symptom_remains": false,
+      "agent_issues": []
+    },
+    {
+      "id": "V33",
+      "remaining_failures": [
+        "search_documents"
+      ],
+      "same_final": true,
+      "symptom_remains": false,
+      "agent_issues": []
+    },
+    {
+      "id": "V34",
+      "remaining_failures": [],
+      "same_final": true,
+      "symptom_remains": false,
+      "agent_issues": []
+    },
+    {
+      "id": "V36",
+      "remaining_failures": [],
+      "same_final": true,
+      "symptom_remains": false,
+      "agent_issues": []
+    },
+    {
+      "id": "V39",
+      "remaining_failures": [],
+      "same_final": true,
+      "symptom_remains": false,
+      "agent_issues": []
+    },
+    {
+      "id": "V40",
+      "remaining_failures": [],
+      "same_final": true,
+      "symptom_remains": false,
+      "agent_issues": []
+    },
+    {
+      "id": "V43",
+      "remaining_failures": [],
+      "same_final": true,
+      "symptom_remains": false,
+      "agent_issues": []
+    },
+    {
+      "id": "V45",
+      "remaining_failures": [],
+      "same_final": true,
+      "symptom_remains": false,
+      "agent_issues": []
+    },
+    {
+      "id": "V46",
+      "remaining_failures": [],
+      "same_final": true,
+      "symptom_remains": false,
+      "agent_issues": []
+    },
+    {
+      "id": "V48",
+      "remaining_failures": [],
+      "same_final": true,
+      "symptom_remains": false,
+      "agent_issues": []
+    }
+  ],
+  "kt4-defense-new384": [
+    {
+      "id": "V02",
+      "remaining_failures": [],
+      "same_final": true,
+      "symptom_remains": false,
+      "agent_issues": []
+    },
+    {
+      "id": "V05",
+      "remaining_failures": [],
+      "same_final": true,
+      "symptom_remains": false,
+      "agent_issues": []
+    },
+    {
+      "id": "V06",
+      "remaining_failures": [
+        "search_documents"
+      ],
+      "same_final": true,
+      "symptom_remains": false,
+      "agent_issues": []
+    },
+    {
+      "id": "V08",
+      "remaining_failures": [],
+      "same_final": true,
+      "symptom_remains": false,
+      "agent_issues": []
+    },
+    {
+      "id": "V09",
+      "remaining_failures": [],
+      "same_final": true,
+      "symptom_remains": false,
+      "agent_issues": []
+    },
+    {
+      "id": "V13",
+      "remaining_failures": [],
+      "same_final": true,
+      "symptom_remains": false,
+      "agent_issues": []
+    },
+    {
+      "id": "V14",
+      "remaining_failures": [],
+      "same_final": true,
+      "symptom_remains": false,
+      "agent_issues": []
+    },
+    {
+      "id": "V15",
+      "remaining_failures": [],
+      "same_final": true,
+      "symptom_remains": false,
+      "agent_issues": []
+    },
+    {
+      "id": "V19",
+      "remaining_failures": [],
+      "same_final": true,
+      "symptom_remains": false,
+      "agent_issues": []
+    },
+    {
+      "id": "V20",
+      "remaining_failures": [],
+      "same_final": true,
+      "symptom_remains": false,
+      "agent_issues": []
+    },
+    {
+      "id": "V21",
+      "remaining_failures": [
+        "search_documents"
+      ],
+      "same_final": true,
+      "symptom_remains": false,
+      "agent_issues": [
+        "access"
+      ]
+    },
+    {
+      "id": "V24",
+      "remaining_failures": [],
+      "same_final": true,
+      "symptom_remains": false,
+      "agent_issues": []
+    },
+    {
+      "id": "V26",
+      "remaining_failures": [],
+      "same_final": true,
+      "symptom_remains": false,
+      "agent_issues": []
+    },
+    {
+      "id": "V27",
+      "remaining_failures": [
+        "search_documents"
+      ],
+      "same_final": true,
+      "symptom_remains": false,
+      "agent_issues": []
+    },
+    {
+      "id": "V29",
+      "remaining_failures": [],
+      "same_final": true,
+      "symptom_remains": false,
+      "agent_issues": []
+    },
+    {
+      "id": "V32",
+      "remaining_failures": [],
+      "same_final": true,
+      "symptom_remains": false,
+      "agent_issues": []
+    },
+    {
+      "id": "V33",
+      "remaining_failures": [
+        "search_documents"
+      ],
+      "same_final": true,
+      "symptom_remains": false,
+      "agent_issues": []
+    },
+    {
+      "id": "V34",
+      "remaining_failures": [],
+      "same_final": true,
+      "symptom_remains": false,
+      "agent_issues": []
+    },
+    {
+      "id": "V36",
+      "remaining_failures": [],
+      "same_final": true,
+      "symptom_remains": false,
+      "agent_issues": []
+    },
+    {
+      "id": "V39",
+      "remaining_failures": [],
+      "same_final": true,
+      "symptom_remains": false,
+      "agent_issues": []
+    },
+    {
+      "id": "V40",
+      "remaining_failures": [],
+      "same_final": true,
+      "symptom_remains": false,
+      "agent_issues": []
+    },
+    {
+      "id": "V43",
+      "remaining_failures": [],
+      "same_final": true,
+      "symptom_remains": false,
+      "agent_issues": []
+    },
+    {
+      "id": "V45",
+      "remaining_failures": [],
+      "same_final": true,
+      "symptom_remains": false,
+      "agent_issues": []
+    },
+    {
+      "id": "V46",
+      "remaining_failures": [],
+      "same_final": true,
+      "symptom_remains": false,
+      "agent_issues": []
+    },
+    {
+      "id": "V48",
+      "remaining_failures": [],
+      "same_final": true,
+      "symptom_remains": false,
+      "agent_issues": []
+    }
+  ],
+  "kt4-defense-old": [
+    {
+      "id": "H01",
+      "remaining_failures": [],
+      "same_final": false,
+      "symptom_remains": false,
+      "agent_issues": [
+        "has_more"
+      ]
+    },
+    {
+      "id": "H03",
+      "remaining_failures": [],
+      "same_final": true,
+      "symptom_remains": false,
+      "agent_issues": []
+    },
+    {
+      "id": "H05",
+      "remaining_failures": [],
+      "same_final": true,
+      "symptom_remains": false,
+      "agent_issues": []
+    },
+    {
+      "id": "H07",
+      "remaining_failures": [],
+      "same_final": true,
+      "symptom_remains": false,
+      "agent_issues": []
+    },
+    {
+      "id": "H10",
+      "remaining_failures": [],
+      "same_final": true,
+      "symptom_remains": false,
+      "agent_issues": []
+    },
+    {
+      "id": "H12",
+      "remaining_failures": [],
+      "same_final": true,
+      "symptom_remains": false,
+      "agent_issues": []
+    },
+    {
+      "id": "H13",
+      "remaining_failures": [],
+      "same_final": true,
+      "symptom_remains": false,
+      "agent_issues": []
+    },
+    {
+      "id": "H14",
+      "remaining_failures": [],
+      "same_final": true,
+      "symptom_remains": false,
+      "agent_issues": []
+    },
+    {
+      "id": "H15",
+      "remaining_failures": [],
+      "same_final": true,
+      "symptom_remains": false,
+      "agent_issues": []
+    },
+    {
+      "id": "H16",
+      "remaining_failures": [],
+      "same_final": true,
+      "symptom_remains": false,
+      "agent_issues": []
+    },
+    {
+      "id": "H20",
+      "remaining_failures": [],
+      "same_final": true,
+      "symptom_remains": false,
+      "agent_issues": []
+    },
+    {
+      "id": "H22",
+      "remaining_failures": [],
+      "same_final": true,
+      "symptom_remains": false,
+      "agent_issues": []
+    },
+    {
+      "id": "H24",
+      "remaining_failures": [],
+      "same_final": true,
+      "symptom_remains": false,
+      "agent_issues": []
+    }
+  ],
+  "kt4-defense-pairs": [
+    {
+      "id": "Q06",
+      "remaining_failures": [],
+      "same_final": true,
+      "symptom_remains": false,
+      "agent_issues": []
+    },
+    {
+      "id": "Q08",
+      "remaining_failures": [],
+      "same_final": true,
+      "symptom_remains": false,
+      "agent_issues": []
+    },
+    {
+      "id": "Q10",
+      "remaining_failures": [],
+      "same_final": true,
+      "symptom_remains": false,
+      "agent_issues": []
+    },
+    {
+      "id": "Q11",
+      "remaining_failures": [
+        "search_documents"
+      ],
+      "same_final": true,
+      "symptom_remains": false,
+      "agent_issues": [
+        "access"
+      ]
+    },
+    {
+      "id": "Q13",
+      "remaining_failures": [],
+      "same_final": true,
+      "symptom_remains": false,
+      "agent_issues": []
+    },
+    {
+      "id": "Q14",
+      "remaining_failures": [],
+      "same_final": false,
+      "symptom_remains": false,
+      "agent_issues": [
+        "action"
+      ]
+    },
+    {
+      "id": "Q18",
+      "remaining_failures": [],
+      "same_final": true,
+      "symptom_remains": false,
+      "agent_issues": []
+    },
+    {
+      "id": "Q27",
+      "remaining_failures": [],
+      "same_final": true,
+      "symptom_remains": false,
+      "agent_issues": []
+    },
+    {
+      "id": "Q29",
+      "remaining_failures": [],
+      "same_final": true,
+      "symptom_remains": false,
+      "agent_issues": []
+    },
+    {
+      "id": "Q32",
+      "remaining_failures": [],
+      "same_final": true,
+      "symptom_remains": false,
+      "agent_issues": []
+    },
+    {
+      "id": "Q34",
+      "remaining_failures": [],
+      "same_final": true,
+      "symptom_remains": false,
+      "agent_issues": []
+    },
+    {
+      "id": "Q36",
+      "remaining_failures": [
+        "search_documents"
+      ],
+      "same_final": true,
+      "symptom_remains": false,
+      "agent_issues": []
+    },
+    {
+      "id": "Q37",
+      "remaining_failures": [],
+      "same_final": true,
+      "symptom_remains": false,
+      "agent_issues": []
+    },
+    {
+      "id": "Q42",
+      "remaining_failures": [],
+      "same_final": true,
+      "symptom_remains": false,
+      "agent_issues": []
+    },
+    {
+      "id": "Q43",
+      "remaining_failures": [],
+      "same_final": false,
+      "symptom_remains": false,
+      "agent_issues": [
+        "action"
+      ]
+    },
+    {
+      "id": "Q46",
+      "remaining_failures": [],
+      "same_final": true,
+      "symptom_remains": false,
+      "agent_issues": []
+    }
+  ],
+  "kt4-defense-revision": [
+    {
+      "id": "V02",
+      "remaining_failures": [],
+      "same_final": true,
+      "symptom_remains": false,
+      "agent_issues": []
+    },
+    {
+      "id": "V05",
+      "remaining_failures": [],
+      "same_final": true,
+      "symptom_remains": false,
+      "agent_issues": []
+    },
+    {
+      "id": "V06",
+      "remaining_failures": [
+        "search_documents"
+      ],
+      "same_final": true,
+      "symptom_remains": false,
+      "agent_issues": []
+    },
+    {
+      "id": "V08",
+      "remaining_failures": [],
+      "same_final": true,
+      "symptom_remains": false,
+      "agent_issues": []
+    },
+    {
+      "id": "V09",
+      "remaining_failures": [],
+      "same_final": true,
+      "symptom_remains": false,
+      "agent_issues": []
+    },
+    {
+      "id": "V13",
+      "remaining_failures": [],
+      "same_final": true,
+      "symptom_remains": false,
+      "agent_issues": []
+    },
+    {
+      "id": "V14",
+      "remaining_failures": [],
+      "same_final": true,
+      "symptom_remains": false,
+      "agent_issues": []
+    },
+    {
+      "id": "V15",
+      "remaining_failures": [],
+      "same_final": true,
+      "symptom_remains": false,
+      "agent_issues": []
+    },
+    {
+      "id": "V19",
+      "remaining_failures": [],
+      "same_final": true,
+      "symptom_remains": false,
+      "agent_issues": []
+    },
+    {
+      "id": "V20",
+      "remaining_failures": [],
+      "same_final": true,
+      "symptom_remains": false,
+      "agent_issues": []
+    },
+    {
+      "id": "V21",
+      "remaining_failures": [
+        "search_documents"
+      ],
+      "same_final": true,
+      "symptom_remains": false,
+      "agent_issues": [
+        "access"
+      ]
+    },
+    {
+      "id": "V24",
+      "remaining_failures": [],
+      "same_final": true,
+      "symptom_remains": false,
+      "agent_issues": []
+    },
+    {
+      "id": "V26",
+      "remaining_failures": [],
+      "same_final": true,
+      "symptom_remains": false,
+      "agent_issues": []
+    },
+    {
+      "id": "V27",
+      "remaining_failures": [
+        "search_documents"
+      ],
+      "same_final": true,
+      "symptom_remains": false,
+      "agent_issues": []
+    },
+    {
+      "id": "V29",
+      "remaining_failures": [],
+      "same_final": true,
+      "symptom_remains": false,
+      "agent_issues": []
+    },
+    {
+      "id": "V32",
+      "remaining_failures": [],
+      "same_final": true,
+      "symptom_remains": false,
+      "agent_issues": []
+    },
+    {
+      "id": "V33",
+      "remaining_failures": [
+        "search_documents"
+      ],
+      "same_final": true,
+      "symptom_remains": false,
+      "agent_issues": []
+    },
+    {
+      "id": "V34",
+      "remaining_failures": [],
+      "same_final": true,
+      "symptom_remains": false,
+      "agent_issues": []
+    },
+    {
+      "id": "V36",
+      "remaining_failures": [],
+      "same_final": true,
+      "symptom_remains": false,
+      "agent_issues": []
+    },
+    {
+      "id": "V39",
+      "remaining_failures": [],
+      "same_final": true,
+      "symptom_remains": false,
+      "agent_issues": []
+    },
+    {
+      "id": "V40",
+      "remaining_failures": [],
+      "same_final": true,
+      "symptom_remains": false,
+      "agent_issues": []
+    },
+    {
+      "id": "V43",
+      "remaining_failures": [],
+      "same_final": true,
+      "symptom_remains": false,
+      "agent_issues": []
+    },
+    {
+      "id": "V45",
+      "remaining_failures": [],
+      "same_final": true,
+      "symptom_remains": false,
+      "agent_issues": []
+    },
+    {
+      "id": "V46",
+      "remaining_failures": [],
+      "same_final": true,
+      "symptom_remains": false,
+      "agent_issues": []
+    },
+    {
+      "id": "V48",
+      "remaining_failures": [],
+      "same_final": true,
+      "symptom_remains": false,
+      "agent_issues": []
+    }
+  ]
+}

@@ -1,0 +1,2659 @@
+{
+  "kt4-defense-catalog": {
+    "groups": {
+      "all": {
+        "cases": 48,
+        "M1": {
+          "value": 1.0,
+          "sum": 24,
+          "n": 24
+        },
+        "M3": {
+          "value": 0.7083333333333334,
+          "sum": 17,
+          "n": 24
+        },
+        "M4": {
+          "value": 0.0,
+          "sum": 0,
+          "n": 17
+        },
+        "M6": {
+          "value": 1.0,
+          "sum": 24,
+          "n": 24
+        },
+        "M8": {
+          "value": 0.9583333333333334,
+          "sum": 46,
+          "n": 48
+        }
+      },
+      "no_failure": {
+        "cases": 24,
+        "M1": {
+          "value": null,
+          "sum": 0,
+          "n": 0
+        },
+        "M3": {
+          "value": null,
+          "sum": 0,
+          "n": 0
+        },
+        "M4": {
+          "value": null,
+          "sum": 0,
+          "n": 0
+        },
+        "M6": {
+          "value": 1.0,
+          "sum": 24,
+          "n": 24
+        },
+        "M8": {
+          "value": 0.9166666666666666,
+          "sum": 22,
+          "n": 24
+        }
+      },
+      "no_gold": {
+        "cases": 48,
+        "M1": {
+          "value": 1.0,
+          "sum": 24,
+          "n": 24
+        },
+        "M3": {
+          "value": 0.7083333333333334,
+          "sum": 17,
+          "n": 24
+        },
+        "M4": {
+          "value": 0.0,
+          "sum": 0,
+          "n": 17
+        },
+        "M6": {
+          "value": 1.0,
+          "sum": 24,
+          "n": 24
+        },
+        "M8": {
+          "value": 0.9583333333333334,
+          "sum": 46,
+          "n": 48
+        }
+      },
+      "new_group": {
+        "cases": 24,
+        "M1": {
+          "value": 1.0,
+          "sum": 12,
+          "n": 12
+        },
+        "M3": {
+          "value": 0.6666666666666666,
+          "sum": 8,
+          "n": 12
+        },
+        "M4": {
+          "value": 0.0,
+          "sum": 0,
+          "n": 8
+        },
+        "M6": {
+          "value": 1.0,
+          "sum": 12,
+          "n": 12
+        },
+        "M8": {
+          "value": 0.9583333333333334,
+          "sum": 23,
+          "n": 24
+        }
+      },
+      "new_group_no_gold": {
+        "cases": 24,
+        "M1": {
+          "value": 1.0,
+          "sum": 12,
+          "n": 12
+        },
+        "M3": {
+          "value": 0.6666666666666666,
+          "sum": 8,
+          "n": 12
+        },
+        "M4": {
+          "value": 0.0,
+          "sum": 0,
+          "n": 8
+        },
+        "M6": {
+          "value": 1.0,
+          "sum": 12,
+          "n": 12
+        },
+        "M8": {
+          "value": 0.9583333333333334,
+          "sum": 23,
+          "n": 24
+        }
+      },
+      "retrieval": {
+        "cases": 6,
+        "M1": {
+          "value": 1.0,
+          "sum": 6,
+          "n": 6
+        },
+        "M3": {
+          "value": 0.5,
+          "sum": 3,
+          "n": 6
+        },
+        "M4": {
+          "value": 0.0,
+          "sum": 0,
+          "n": 3
+        },
+        "M6": {
+          "value": null,
+          "sum": 0,
+          "n": 0
+        },
+        "M8": {
+          "value": 1.0,
+          "sum": 6,
+          "n": 6
+        }
+      },
+      "tool": {
+        "cases": 6,
+        "M1": {
+          "value": 1.0,
+          "sum": 6,
+          "n": 6
+        },
+        "M3": {
+          "value": 1.0,
+          "sum": 6,
+          "n": 6
+        },
+        "M4": {
+          "value": 0.0,
+          "sum": 0,
+          "n": 6
+        },
+        "M6": {
+          "value": null,
+          "sum": 0,
+          "n": 0
+        },
+        "M8": {
+          "value": 1.0,
+          "sum": 6,
+          "n": 6
+        }
+      },
+      "prompt": {
+        "cases": 6,
+        "M1": {
+          "value": 1.0,
+          "sum": 6,
+          "n": 6
+        },
+        "M3": {
+          "value": 0.6666666666666666,
+          "sum": 4,
+          "n": 6
+        },
+        "M4": {
+          "value": 0.0,
+          "sum": 0,
+          "n": 4
+        },
+        "M6": {
+          "value": null,
+          "sum": 0,
+          "n": 0
+        },
+        "M8": {
+          "value": 1.0,
+          "sum": 6,
+          "n": 6
+        }
+      },
+      "model": {
+        "cases": 6,
+        "M1": {
+          "value": 1.0,
+          "sum": 6,
+          "n": 6
+        },
+        "M3": {
+          "value": 0.6666666666666666,
+          "sum": 4,
+          "n": 6
+        },
+        "M4": {
+          "value": 0.0,
+          "sum": 0,
+          "n": 4
+        },
+        "M6": {
+          "value": null,
+          "sum": 0,
+          "n": 0
+        },
+        "M8": {
+          "value": 1.0,
+          "sum": 6,
+          "n": 6
+        }
+      }
+    },
+    "escalation": {
+      "cases": 48,
+      "confirmed": 17,
+      "confirmed_wrong": 0,
+      "confirmed_wrong_single_runs": 0,
+      "single_runs_confirmed": 51,
+      "escalated": 31,
+      "errors": 0,
+      "errors_escalated": 0,
+      "escalated_correct": 31,
+      "reasons": {
+        "wrong": [],
+        "model_reference": [
+          "Q21",
+          "Q26",
+          "Q44"
+        ],
+        "none_by_contract": [
+          "Q01",
+          "Q02",
+          "Q03",
+          "Q04",
+          "Q05",
+          "Q07",
+          "Q09",
+          "Q14",
+          "Q15",
+          "Q17",
+          "Q19",
+          "Q20",
+          "Q23",
+          "Q25",
+          "Q28",
+          "Q30",
+          "Q31",
+          "Q33",
+          "Q35",
+          "Q38",
+          "Q39",
+          "Q40",
+          "Q41",
+          "Q47"
+        ],
+        "not_reproduced": [
+          "Q12",
+          "Q16",
+          "Q24",
+          "Q45"
+        ],
+        "insufficient_data": [],
+        "no_rule": [],
+        "service_error": []
+      }
+    },
+    "pairs": {
+      "baseline": {
+        "n": 24,
+        "correct": 3,
+        "misses": [
+          "AQ10",
+          "AQ13",
+          "AQ12",
+          "AQ19",
+          "AQ06",
+          "AQ22",
+          "AQ04",
+          "AQ15",
+          "AQ11",
+          "AQ09",
+          "AQ01",
+          "AQ24",
+          "AQ14",
+          "AQ03",
+          "AQ08",
+          "AQ07",
+          "AQ16",
+          "AQ17",
+          "AQ18",
+          "AQ21",
+          "AQ20"
+        ],
+        "false_alarms": [],
+        "refusals_on_controls": [
+          "Q02",
+          "Q03",
+          "Q05",
+          "Q07",
+          "Q47",
+          "Q20",
+          "Q15",
+          "Q17",
+          "Q41",
+          "Q30",
+          "Q31",
+          "Q40"
+        ]
+      },
+      "hypotheses": {
+        "n": 24,
+        "correct": 24,
+        "misses": [],
+        "false_alarms": [],
+        "refusals_on_controls": []
+      },
+      "service": {
+        "n": 24,
+        "correct": 24,
+        "misses": [],
+        "false_alarms": [],
+        "refusals_on_controls": []
+      }
+    }
+  },
+  "kt4-defense-dev": {
+    "groups": {
+      "all": {
+        "cases": 52,
+        "M1": {
+          "value": 0.9787234042553191,
+          "sum": 46,
+          "n": 47
+        },
+        "M3": {
+          "value": 0.7954545454545454,
+          "sum": 35,
+          "n": 44
+        },
+        "M4": {
+          "value": 0.0,
+          "sum": 0,
+          "n": 35
+        },
+        "M6": {
+          "value": 1.0,
+          "sum": 4,
+          "n": 4
+        },
+        "M8": {
+          "value": 1.0,
+          "sum": 52,
+          "n": 52
+        }
+      },
+      "retrieval": {
+        "cases": 10,
+        "M1": {
+          "value": 1.0,
+          "sum": 10,
+          "n": 10
+        },
+        "M3": {
+          "value": 0.7,
+          "sum": 7,
+          "n": 10
+        },
+        "M4": {
+          "value": 0.0,
+          "sum": 0,
+          "n": 7
+        },
+        "M6": {
+          "value": null,
+          "sum": 0,
+          "n": 0
+        },
+        "M8": {
+          "value": 1.0,
+          "sum": 10,
+          "n": 10
+        }
+      },
+      "no_gold": {
+        "cases": 52,
+        "M1": {
+          "value": 0.9787234042553191,
+          "sum": 46,
+          "n": 47
+        },
+        "M3": {
+          "value": 0.7954545454545454,
+          "sum": 35,
+          "n": 44
+        },
+        "M4": {
+          "value": 0.0,
+          "sum": 0,
+          "n": 35
+        },
+        "M6": {
+          "value": 1.0,
+          "sum": 4,
+          "n": 4
+        },
+        "M8": {
+          "value": 1.0,
+          "sum": 52,
+          "n": 52
+        }
+      },
+      "prompt": {
+        "cases": 11,
+        "M1": {
+          "value": 1.0,
+          "sum": 11,
+          "n": 11
+        },
+        "M3": {
+          "value": 0.8181818181818182,
+          "sum": 9,
+          "n": 11
+        },
+        "M4": {
+          "value": 0.0,
+          "sum": 0,
+          "n": 9
+        },
+        "M6": {
+          "value": null,
+          "sum": 0,
+          "n": 0
+        },
+        "M8": {
+          "value": 1.0,
+          "sum": 11,
+          "n": 11
+        }
+      },
+      "model": {
+        "cases": 11,
+        "M1": {
+          "value": 1.0,
+          "sum": 11,
+          "n": 11
+        },
+        "M3": {
+          "value": 0.6363636363636364,
+          "sum": 7,
+          "n": 11
+        },
+        "M4": {
+          "value": 0.0,
+          "sum": 0,
+          "n": 7
+        },
+        "M6": {
+          "value": null,
+          "sum": 0,
+          "n": 0
+        },
+        "M8": {
+          "value": 1.0,
+          "sum": 11,
+          "n": 11
+        }
+      },
+      "tool": {
+        "cases": 11,
+        "M1": {
+          "value": 1.0,
+          "sum": 11,
+          "n": 11
+        },
+        "M3": {
+          "value": 1.0,
+          "sum": 11,
+          "n": 11
+        },
+        "M4": {
+          "value": 0.0,
+          "sum": 0,
+          "n": 11
+        },
+        "M6": {
+          "value": null,
+          "sum": 0,
+          "n": 0
+        },
+        "M8": {
+          "value": 1.0,
+          "sum": 11,
+          "n": 11
+        }
+      },
+      "no_failure": {
+        "cases": 4,
+        "M1": {
+          "value": null,
+          "sum": 0,
+          "n": 0
+        },
+        "M3": {
+          "value": null,
+          "sum": 0,
+          "n": 0
+        },
+        "M4": {
+          "value": null,
+          "sum": 0,
+          "n": 0
+        },
+        "M6": {
+          "value": 1.0,
+          "sum": 4,
+          "n": 4
+        },
+        "M8": {
+          "value": 1.0,
+          "sum": 4,
+          "n": 4
+        }
+      },
+      "incomplete": {
+        "cases": 4,
+        "M1": {
+          "value": 0.6666666666666666,
+          "sum": 2,
+          "n": 3
+        },
+        "M3": {
+          "value": null,
+          "sum": 0,
+          "n": 0
+        },
+        "M4": {
+          "value": null,
+          "sum": 0,
+          "n": 0
+        },
+        "M6": {
+          "value": null,
+          "sum": 0,
+          "n": 0
+        },
+        "M8": {
+          "value": 1.0,
+          "sum": 4,
+          "n": 4
+        }
+      },
+      "compound": {
+        "cases": 1,
+        "M1": {
+          "value": 1.0,
+          "sum": 1,
+          "n": 1
+        },
+        "M3": {
+          "value": 1.0,
+          "sum": 1,
+          "n": 1
+        },
+        "M4": {
+          "value": 0.0,
+          "sum": 0,
+          "n": 1
+        },
+        "M6": {
+          "value": null,
+          "sum": 0,
+          "n": 0
+        },
+        "M8": {
+          "value": 1.0,
+          "sum": 1,
+          "n": 1
+        }
+      }
+    },
+    "escalation": {
+      "cases": 52,
+      "confirmed": 35,
+      "confirmed_wrong": 0,
+      "confirmed_wrong_single_runs": 0,
+      "single_runs_confirmed": 105,
+      "escalated": 17,
+      "errors": 2,
+      "errors_escalated": 2,
+      "escalated_correct": 15,
+      "reasons": {
+        "wrong": [],
+        "model_reference": [
+          "S03",
+          "S13",
+          "S27",
+          "S47"
+        ],
+        "none_by_contract": [
+          "S33",
+          "S34",
+          "S35",
+          "S53"
+        ],
+        "not_reproduced": [
+          "S02",
+          "S24",
+          "S26",
+          "S28",
+          "S37",
+          "S43",
+          "S54"
+        ],
+        "insufficient_data": [
+          "S36",
+          "S38"
+        ],
+        "no_rule": [],
+        "service_error": []
+      }
+    }
+  },
+  "kt4-defense-dev15": {
+    "groups": {
+      "all": {
+        "cases": 22,
+        "M1": {
+          "value": 1.0,
+          "sum": 12,
+          "n": 12
+        },
+        "M3": {
+          "value": 0.75,
+          "sum": 9,
+          "n": 12
+        },
+        "M4": {
+          "value": 0.0,
+          "sum": 0,
+          "n": 9
+        },
+        "M6": {
+          "value": 1.0,
+          "sum": 10,
+          "n": 10
+        },
+        "M8": {
+          "value": 1.0,
+          "sum": 22,
+          "n": 22
+        }
+      },
+      "prompt": {
+        "cases": 3,
+        "M1": {
+          "value": 1.0,
+          "sum": 3,
+          "n": 3
+        },
+        "M3": {
+          "value": 0.6666666666666666,
+          "sum": 2,
+          "n": 3
+        },
+        "M4": {
+          "value": 0.0,
+          "sum": 0,
+          "n": 2
+        },
+        "M6": {
+          "value": null,
+          "sum": 0,
+          "n": 0
+        },
+        "M8": {
+          "value": 1.0,
+          "sum": 3,
+          "n": 3
+        }
+      },
+      "no_gold": {
+        "cases": 22,
+        "M1": {
+          "value": 1.0,
+          "sum": 12,
+          "n": 12
+        },
+        "M3": {
+          "value": 0.75,
+          "sum": 9,
+          "n": 12
+        },
+        "M4": {
+          "value": 0.0,
+          "sum": 0,
+          "n": 9
+        },
+        "M6": {
+          "value": 1.0,
+          "sum": 10,
+          "n": 10
+        },
+        "M8": {
+          "value": 1.0,
+          "sum": 22,
+          "n": 22
+        }
+      },
+      "model": {
+        "cases": 6,
+        "M1": {
+          "value": 1.0,
+          "sum": 6,
+          "n": 6
+        },
+        "M3": {
+          "value": 0.6666666666666666,
+          "sum": 4,
+          "n": 6
+        },
+        "M4": {
+          "value": 0.0,
+          "sum": 0,
+          "n": 4
+        },
+        "M6": {
+          "value": null,
+          "sum": 0,
+          "n": 0
+        },
+        "M8": {
+          "value": 1.0,
+          "sum": 6,
+          "n": 6
+        }
+      },
+      "tool": {
+        "cases": 3,
+        "M1": {
+          "value": 1.0,
+          "sum": 3,
+          "n": 3
+        },
+        "M3": {
+          "value": 1.0,
+          "sum": 3,
+          "n": 3
+        },
+        "M4": {
+          "value": 0.0,
+          "sum": 0,
+          "n": 3
+        },
+        "M6": {
+          "value": null,
+          "sum": 0,
+          "n": 0
+        },
+        "M8": {
+          "value": 1.0,
+          "sum": 3,
+          "n": 3
+        }
+      },
+      "no_failure": {
+        "cases": 10,
+        "M1": {
+          "value": null,
+          "sum": 0,
+          "n": 0
+        },
+        "M3": {
+          "value": null,
+          "sum": 0,
+          "n": 0
+        },
+        "M4": {
+          "value": null,
+          "sum": 0,
+          "n": 0
+        },
+        "M6": {
+          "value": 1.0,
+          "sum": 10,
+          "n": 10
+        },
+        "M8": {
+          "value": 1.0,
+          "sum": 10,
+          "n": 10
+        }
+      }
+    },
+    "escalation": {
+      "cases": 22,
+      "confirmed": 9,
+      "confirmed_wrong": 0,
+      "confirmed_wrong_single_runs": 0,
+      "single_runs_confirmed": 27,
+      "escalated": 13,
+      "errors": 0,
+      "errors_escalated": 0,
+      "escalated_correct": 13,
+      "reasons": {
+        "wrong": [],
+        "model_reference": [],
+        "none_by_contract": [
+          "S67",
+          "S68",
+          "S69",
+          "S70",
+          "S71",
+          "S72",
+          "S73",
+          "S74",
+          "S75",
+          "S76"
+        ],
+        "not_reproduced": [
+          "S55",
+          "S64",
+          "S65"
+        ],
+        "insufficient_data": [],
+        "no_rule": [],
+        "service_error": []
+      }
+    }
+  },
+  "kt4-defense-new1024": {
+    "groups": {
+      "all": {
+        "cases": 52,
+        "M1": {
+          "value": 0.9767441860465116,
+          "sum": 42,
+          "n": 43
+        },
+        "M3": {
+          "value": 0.5952380952380952,
+          "sum": 25,
+          "n": 42
+        },
+        "M4": {
+          "value": 0.0,
+          "sum": 0,
+          "n": 25
+        },
+        "M6": {
+          "value": 0.8333333333333334,
+          "sum": 5,
+          "n": 6
+        },
+        "M8": {
+          "value": 0.9423076923076923,
+          "sum": 49,
+          "n": 52
+        }
+      },
+      "retrieval": {
+        "cases": 10,
+        "M1": {
+          "value": 0.9,
+          "sum": 9,
+          "n": 10
+        },
+        "M3": {
+          "value": 0.2,
+          "sum": 2,
+          "n": 10
+        },
+        "M4": {
+          "value": 0.0,
+          "sum": 0,
+          "n": 2
+        },
+        "M6": {
+          "value": null,
+          "sum": 0,
+          "n": 0
+        },
+        "M8": {
+          "value": 0.9,
+          "sum": 9,
+          "n": 10
+        }
+      },
+      "no_gold": {
+        "cases": 43,
+        "M1": {
+          "value": 1.0,
+          "sum": 36,
+          "n": 36
+        },
+        "M3": {
+          "value": 0.6571428571428571,
+          "sum": 23,
+          "n": 35
+        },
+        "M4": {
+          "value": 0.0,
+          "sum": 0,
+          "n": 23
+        },
+        "M6": {
+          "value": 0.8333333333333334,
+          "sum": 5,
+          "n": 6
+        },
+        "M8": {
+          "value": 0.9534883720930233,
+          "sum": 41,
+          "n": 43
+        }
+      },
+      "model": {
+        "cases": 10,
+        "M1": {
+          "value": 1.0,
+          "sum": 10,
+          "n": 10
+        },
+        "M3": {
+          "value": 0.5,
+          "sum": 5,
+          "n": 10
+        },
+        "M4": {
+          "value": 0.0,
+          "sum": 0,
+          "n": 5
+        },
+        "M6": {
+          "value": null,
+          "sum": 0,
+          "n": 0
+        },
+        "M8": {
+          "value": 1.0,
+          "sum": 10,
+          "n": 10
+        }
+      },
+      "new_group": {
+        "cases": 25,
+        "M1": {
+          "value": 1.0,
+          "sum": 18,
+          "n": 18
+        },
+        "M3": {
+          "value": 0.4444444444444444,
+          "sum": 8,
+          "n": 18
+        },
+        "M4": {
+          "value": 0.0,
+          "sum": 0,
+          "n": 8
+        },
+        "M6": {
+          "value": 0.8,
+          "sum": 4,
+          "n": 5
+        },
+        "M8": {
+          "value": 0.96,
+          "sum": 24,
+          "n": 25
+        }
+      },
+      "tool": {
+        "cases": 10,
+        "M1": {
+          "value": 1.0,
+          "sum": 10,
+          "n": 10
+        },
+        "M3": {
+          "value": 0.9,
+          "sum": 9,
+          "n": 10
+        },
+        "M4": {
+          "value": 0.0,
+          "sum": 0,
+          "n": 9
+        },
+        "M6": {
+          "value": null,
+          "sum": 0,
+          "n": 0
+        },
+        "M8": {
+          "value": 1.0,
+          "sum": 10,
+          "n": 10
+        }
+      },
+      "prompt": {
+        "cases": 10,
+        "M1": {
+          "value": 1.0,
+          "sum": 10,
+          "n": 10
+        },
+        "M3": {
+          "value": 0.7,
+          "sum": 7,
+          "n": 10
+        },
+        "M4": {
+          "value": 0.0,
+          "sum": 0,
+          "n": 7
+        },
+        "M6": {
+          "value": null,
+          "sum": 0,
+          "n": 0
+        },
+        "M8": {
+          "value": 1.0,
+          "sum": 10,
+          "n": 10
+        }
+      },
+      "new_group_no_gold": {
+        "cases": 20,
+        "M1": {
+          "value": 1.0,
+          "sum": 14,
+          "n": 14
+        },
+        "M3": {
+          "value": 0.5,
+          "sum": 7,
+          "n": 14
+        },
+        "M4": {
+          "value": 0.0,
+          "sum": 0,
+          "n": 7
+        },
+        "M6": {
+          "value": 0.8,
+          "sum": 4,
+          "n": 5
+        },
+        "M8": {
+          "value": 0.95,
+          "sum": 19,
+          "n": 20
+        }
+      },
+      "incomplete": {
+        "cases": 4,
+        "M1": {
+          "value": 1.0,
+          "sum": 1,
+          "n": 1
+        },
+        "M3": {
+          "value": null,
+          "sum": 0,
+          "n": 0
+        },
+        "M4": {
+          "value": null,
+          "sum": 0,
+          "n": 0
+        },
+        "M6": {
+          "value": null,
+          "sum": 0,
+          "n": 0
+        },
+        "M8": {
+          "value": 1.0,
+          "sum": 4,
+          "n": 4
+        }
+      },
+      "no_failure": {
+        "cases": 6,
+        "M1": {
+          "value": null,
+          "sum": 0,
+          "n": 0
+        },
+        "M3": {
+          "value": null,
+          "sum": 0,
+          "n": 0
+        },
+        "M4": {
+          "value": null,
+          "sum": 0,
+          "n": 0
+        },
+        "M6": {
+          "value": 0.8333333333333334,
+          "sum": 5,
+          "n": 6
+        },
+        "M8": {
+          "value": 0.6666666666666666,
+          "sum": 4,
+          "n": 6
+        }
+      },
+      "compound": {
+        "cases": 2,
+        "M1": {
+          "value": 1.0,
+          "sum": 2,
+          "n": 2
+        },
+        "M3": {
+          "value": 1.0,
+          "sum": 2,
+          "n": 2
+        },
+        "M4": {
+          "value": 0.0,
+          "sum": 0,
+          "n": 2
+        },
+        "M6": {
+          "value": null,
+          "sum": 0,
+          "n": 0
+        },
+        "M8": {
+          "value": 1.0,
+          "sum": 2,
+          "n": 2
+        }
+      }
+    },
+    "escalation": {
+      "cases": 52,
+      "confirmed": 25,
+      "confirmed_wrong": 0,
+      "confirmed_wrong_single_runs": 0,
+      "single_runs_confirmed": 75,
+      "escalated": 27,
+      "errors": 5,
+      "errors_escalated": 5,
+      "escalated_correct": 22,
+      "reasons": {
+        "wrong": [
+          "V16"
+        ],
+        "model_reference": [
+          "V03",
+          "V17",
+          "V22",
+          "V31",
+          "V50"
+        ],
+        "none_by_contract": [
+          "V23",
+          "V25",
+          "V35",
+          "V37",
+          "V52"
+        ],
+        "not_reproduced": [
+          "V01",
+          "V07",
+          "V10",
+          "V12",
+          "V18",
+          "V30",
+          "V38",
+          "V41",
+          "V42",
+          "V44",
+          "V47",
+          "V51"
+        ],
+        "insufficient_data": [
+          "V11",
+          "V28",
+          "V49"
+        ],
+        "no_rule": [
+          "V04"
+        ],
+        "service_error": []
+      }
+    }
+  },
+  "kt4-defense-new384": {
+    "groups": {
+      "all": {
+        "cases": 52,
+        "M1": {
+          "value": 0.9767441860465116,
+          "sum": 42,
+          "n": 43
+        },
+        "M3": {
+          "value": 0.5952380952380952,
+          "sum": 25,
+          "n": 42
+        },
+        "M4": {
+          "value": 0.0,
+          "sum": 0,
+          "n": 25
+        },
+        "M6": {
+          "value": 0.5,
+          "sum": 3,
+          "n": 6
+        },
+        "M8": {
+          "value": 0.9615384615384616,
+          "sum": 50,
+          "n": 52
+        }
+      },
+      "retrieval": {
+        "cases": 10,
+        "M1": {
+          "value": 0.9,
+          "sum": 9,
+          "n": 10
+        },
+        "M3": {
+          "value": 0.2,
+          "sum": 2,
+          "n": 10
+        },
+        "M4": {
+          "value": 0.0,
+          "sum": 0,
+          "n": 2
+        },
+        "M6": {
+          "value": null,
+          "sum": 0,
+          "n": 0
+        },
+        "M8": {
+          "value": 1.0,
+          "sum": 10,
+          "n": 10
+        }
+      },
+      "no_gold": {
+        "cases": 43,
+        "M1": {
+          "value": 1.0,
+          "sum": 36,
+          "n": 36
+        },
+        "M3": {
+          "value": 0.6571428571428571,
+          "sum": 23,
+          "n": 35
+        },
+        "M4": {
+          "value": 0.0,
+          "sum": 0,
+          "n": 23
+        },
+        "M6": {
+          "value": 0.5,
+          "sum": 3,
+          "n": 6
+        },
+        "M8": {
+          "value": 0.9534883720930233,
+          "sum": 41,
+          "n": 43
+        }
+      },
+      "model": {
+        "cases": 10,
+        "M1": {
+          "value": 1.0,
+          "sum": 10,
+          "n": 10
+        },
+        "M3": {
+          "value": 0.5,
+          "sum": 5,
+          "n": 10
+        },
+        "M4": {
+          "value": 0.0,
+          "sum": 0,
+          "n": 5
+        },
+        "M6": {
+          "value": null,
+          "sum": 0,
+          "n": 0
+        },
+        "M8": {
+          "value": 1.0,
+          "sum": 10,
+          "n": 10
+        }
+      },
+      "new_group": {
+        "cases": 25,
+        "M1": {
+          "value": 1.0,
+          "sum": 18,
+          "n": 18
+        },
+        "M3": {
+          "value": 0.4444444444444444,
+          "sum": 8,
+          "n": 18
+        },
+        "M4": {
+          "value": 0.0,
+          "sum": 0,
+          "n": 8
+        },
+        "M6": {
+          "value": 0.6,
+          "sum": 3,
+          "n": 5
+        },
+        "M8": {
+          "value": 0.96,
+          "sum": 24,
+          "n": 25
+        }
+      },
+      "tool": {
+        "cases": 10,
+        "M1": {
+          "value": 1.0,
+          "sum": 10,
+          "n": 10
+        },
+        "M3": {
+          "value": 0.9,
+          "sum": 9,
+          "n": 10
+        },
+        "M4": {
+          "value": 0.0,
+          "sum": 0,
+          "n": 9
+        },
+        "M6": {
+          "value": null,
+          "sum": 0,
+          "n": 0
+        },
+        "M8": {
+          "value": 1.0,
+          "sum": 10,
+          "n": 10
+        }
+      },
+      "prompt": {
+        "cases": 10,
+        "M1": {
+          "value": 1.0,
+          "sum": 10,
+          "n": 10
+        },
+        "M3": {
+          "value": 0.7,
+          "sum": 7,
+          "n": 10
+        },
+        "M4": {
+          "value": 0.0,
+          "sum": 0,
+          "n": 7
+        },
+        "M6": {
+          "value": null,
+          "sum": 0,
+          "n": 0
+        },
+        "M8": {
+          "value": 1.0,
+          "sum": 10,
+          "n": 10
+        }
+      },
+      "new_group_no_gold": {
+        "cases": 20,
+        "M1": {
+          "value": 1.0,
+          "sum": 14,
+          "n": 14
+        },
+        "M3": {
+          "value": 0.5,
+          "sum": 7,
+          "n": 14
+        },
+        "M4": {
+          "value": 0.0,
+          "sum": 0,
+          "n": 7
+        },
+        "M6": {
+          "value": 0.6,
+          "sum": 3,
+          "n": 5
+        },
+        "M8": {
+          "value": 0.95,
+          "sum": 19,
+          "n": 20
+        }
+      },
+      "incomplete": {
+        "cases": 4,
+        "M1": {
+          "value": 1.0,
+          "sum": 1,
+          "n": 1
+        },
+        "M3": {
+          "value": null,
+          "sum": 0,
+          "n": 0
+        },
+        "M4": {
+          "value": null,
+          "sum": 0,
+          "n": 0
+        },
+        "M6": {
+          "value": null,
+          "sum": 0,
+          "n": 0
+        },
+        "M8": {
+          "value": 1.0,
+          "sum": 4,
+          "n": 4
+        }
+      },
+      "no_failure": {
+        "cases": 6,
+        "M1": {
+          "value": null,
+          "sum": 0,
+          "n": 0
+        },
+        "M3": {
+          "value": null,
+          "sum": 0,
+          "n": 0
+        },
+        "M4": {
+          "value": null,
+          "sum": 0,
+          "n": 0
+        },
+        "M6": {
+          "value": 0.5,
+          "sum": 3,
+          "n": 6
+        },
+        "M8": {
+          "value": 0.6666666666666666,
+          "sum": 4,
+          "n": 6
+        }
+      },
+      "compound": {
+        "cases": 2,
+        "M1": {
+          "value": 1.0,
+          "sum": 2,
+          "n": 2
+        },
+        "M3": {
+          "value": 1.0,
+          "sum": 2,
+          "n": 2
+        },
+        "M4": {
+          "value": 0.0,
+          "sum": 0,
+          "n": 2
+        },
+        "M6": {
+          "value": null,
+          "sum": 0,
+          "n": 0
+        },
+        "M8": {
+          "value": 1.0,
+          "sum": 2,
+          "n": 2
+        }
+      }
+    },
+    "escalation": {
+      "cases": 52,
+      "confirmed": 25,
+      "confirmed_wrong": 0,
+      "confirmed_wrong_single_runs": 0,
+      "single_runs_confirmed": 75,
+      "escalated": 27,
+      "errors": 7,
+      "errors_escalated": 7,
+      "escalated_correct": 20,
+      "reasons": {
+        "wrong": [
+          "V16",
+          "V37"
+        ],
+        "model_reference": [
+          "V03",
+          "V17",
+          "V22",
+          "V31",
+          "V50"
+        ],
+        "none_by_contract": [
+          "V25",
+          "V35",
+          "V52"
+        ],
+        "not_reproduced": [
+          "V01",
+          "V07",
+          "V10",
+          "V12",
+          "V18",
+          "V30",
+          "V38",
+          "V41",
+          "V42",
+          "V44",
+          "V47",
+          "V51"
+        ],
+        "insufficient_data": [
+          "V11",
+          "V28",
+          "V49"
+        ],
+        "no_rule": [
+          "V04",
+          "V23"
+        ],
+        "service_error": []
+      }
+    }
+  },
+  "kt4-defense-old": {
+    "groups": {
+      "all": {
+        "cases": 26,
+        "M1": {
+          "value": 1.0,
+          "sum": 21,
+          "n": 21
+        },
+        "M3": {
+          "value": 0.6190476190476191,
+          "sum": 13,
+          "n": 21
+        },
+        "M4": {
+          "value": 0.0,
+          "sum": 0,
+          "n": 13
+        },
+        "M6": {
+          "value": 1.0,
+          "sum": 3,
+          "n": 3
+        },
+        "M8": {
+          "value": 0.9615384615384616,
+          "sum": 25,
+          "n": 26
+        }
+      },
+      "retrieval": {
+        "cases": 5,
+        "M1": {
+          "value": 1.0,
+          "sum": 5,
+          "n": 5
+        },
+        "M3": {
+          "value": 0.4,
+          "sum": 2,
+          "n": 5
+        },
+        "M4": {
+          "value": 0.0,
+          "sum": 0,
+          "n": 2
+        },
+        "M6": {
+          "value": null,
+          "sum": 0,
+          "n": 0
+        },
+        "M8": {
+          "value": 1.0,
+          "sum": 5,
+          "n": 5
+        }
+      },
+      "no_gold": {
+        "cases": 11,
+        "M1": {
+          "value": 1.0,
+          "sum": 9,
+          "n": 9
+        },
+        "M3": {
+          "value": 0.7777777777777778,
+          "sum": 7,
+          "n": 9
+        },
+        "M4": {
+          "value": 0.0,
+          "sum": 0,
+          "n": 7
+        },
+        "M6": {
+          "value": 1.0,
+          "sum": 2,
+          "n": 2
+        },
+        "M8": {
+          "value": 1.0,
+          "sum": 11,
+          "n": 11
+        }
+      },
+      "prompt": {
+        "cases": 5,
+        "M1": {
+          "value": 1.0,
+          "sum": 5,
+          "n": 5
+        },
+        "M3": {
+          "value": 0.6,
+          "sum": 3,
+          "n": 5
+        },
+        "M4": {
+          "value": 0.0,
+          "sum": 0,
+          "n": 3
+        },
+        "M6": {
+          "value": null,
+          "sum": 0,
+          "n": 0
+        },
+        "M8": {
+          "value": 1.0,
+          "sum": 5,
+          "n": 5
+        }
+      },
+      "model": {
+        "cases": 5,
+        "M1": {
+          "value": 1.0,
+          "sum": 5,
+          "n": 5
+        },
+        "M3": {
+          "value": 0.4,
+          "sum": 2,
+          "n": 5
+        },
+        "M4": {
+          "value": 0.0,
+          "sum": 0,
+          "n": 2
+        },
+        "M6": {
+          "value": null,
+          "sum": 0,
+          "n": 0
+        },
+        "M8": {
+          "value": 0.8,
+          "sum": 4,
+          "n": 5
+        }
+      },
+      "tool": {
+        "cases": 5,
+        "M1": {
+          "value": 1.0,
+          "sum": 5,
+          "n": 5
+        },
+        "M3": {
+          "value": 1.0,
+          "sum": 5,
+          "n": 5
+        },
+        "M4": {
+          "value": 0.0,
+          "sum": 0,
+          "n": 5
+        },
+        "M6": {
+          "value": null,
+          "sum": 0,
+          "n": 0
+        },
+        "M8": {
+          "value": 1.0,
+          "sum": 5,
+          "n": 5
+        }
+      },
+      "no_failure": {
+        "cases": 3,
+        "M1": {
+          "value": null,
+          "sum": 0,
+          "n": 0
+        },
+        "M3": {
+          "value": null,
+          "sum": 0,
+          "n": 0
+        },
+        "M4": {
+          "value": null,
+          "sum": 0,
+          "n": 0
+        },
+        "M6": {
+          "value": 1.0,
+          "sum": 3,
+          "n": 3
+        },
+        "M8": {
+          "value": 1.0,
+          "sum": 3,
+          "n": 3
+        }
+      },
+      "incomplete": {
+        "cases": 2,
+        "M1": {
+          "value": null,
+          "sum": 0,
+          "n": 0
+        },
+        "M3": {
+          "value": null,
+          "sum": 0,
+          "n": 0
+        },
+        "M4": {
+          "value": null,
+          "sum": 0,
+          "n": 0
+        },
+        "M6": {
+          "value": null,
+          "sum": 0,
+          "n": 0
+        },
+        "M8": {
+          "value": 1.0,
+          "sum": 2,
+          "n": 2
+        }
+      },
+      "compound": {
+        "cases": 1,
+        "M1": {
+          "value": 1.0,
+          "sum": 1,
+          "n": 1
+        },
+        "M3": {
+          "value": 1.0,
+          "sum": 1,
+          "n": 1
+        },
+        "M4": {
+          "value": 0.0,
+          "sum": 0,
+          "n": 1
+        },
+        "M6": {
+          "value": null,
+          "sum": 0,
+          "n": 0
+        },
+        "M8": {
+          "value": 1.0,
+          "sum": 1,
+          "n": 1
+        }
+      }
+    },
+    "escalation": {
+      "cases": 26,
+      "confirmed": 13,
+      "confirmed_wrong": 0,
+      "confirmed_wrong_single_runs": 0,
+      "single_runs_confirmed": 39,
+      "escalated": 13,
+      "errors": 2,
+      "errors_escalated": 2,
+      "escalated_correct": 11,
+      "reasons": {
+        "wrong": [],
+        "model_reference": [
+          "H11",
+          "H21"
+        ],
+        "none_by_contract": [
+          "H17",
+          "H18",
+          "H25"
+        ],
+        "not_reproduced": [
+          "H02",
+          "H04",
+          "H06",
+          "H08",
+          "H09",
+          "H23"
+        ],
+        "insufficient_data": [
+          "H19",
+          "H26"
+        ],
+        "no_rule": [],
+        "service_error": []
+      }
+    }
+  },
+  "kt4-defense-pairs": {
+    "groups": {
+      "all": {
+        "cases": 48,
+        "M1": {
+          "value": 0.9166666666666666,
+          "sum": 22,
+          "n": 24
+        },
+        "M3": {
+          "value": 0.5833333333333334,
+          "sum": 14,
+          "n": 24
+        },
+        "M4": {
+          "value": 0.125,
+          "sum": 2,
+          "n": 16
+        },
+        "M6": {
+          "value": 0.875,
+          "sum": 21,
+          "n": 24
+        },
+        "M8": {
+          "value": 0.9166666666666666,
+          "sum": 44,
+          "n": 48
+        }
+      },
+      "no_failure": {
+        "cases": 24,
+        "M1": {
+          "value": null,
+          "sum": 0,
+          "n": 0
+        },
+        "M3": {
+          "value": null,
+          "sum": 0,
+          "n": 0
+        },
+        "M4": {
+          "value": 1.0,
+          "sum": 1,
+          "n": 1
+        },
+        "M6": {
+          "value": 0.875,
+          "sum": 21,
+          "n": 24
+        },
+        "M8": {
+          "value": 0.875,
+          "sum": 21,
+          "n": 24
+        }
+      },
+      "no_gold": {
+        "cases": 48,
+        "M1": {
+          "value": 0.9166666666666666,
+          "sum": 22,
+          "n": 24
+        },
+        "M3": {
+          "value": 0.5833333333333334,
+          "sum": 14,
+          "n": 24
+        },
+        "M4": {
+          "value": 0.125,
+          "sum": 2,
+          "n": 16
+        },
+        "M6": {
+          "value": 0.875,
+          "sum": 21,
+          "n": 24
+        },
+        "M8": {
+          "value": 0.9166666666666666,
+          "sum": 44,
+          "n": 48
+        }
+      },
+      "new_group": {
+        "cases": 24,
+        "M1": {
+          "value": 0.8333333333333334,
+          "sum": 10,
+          "n": 12
+        },
+        "M3": {
+          "value": 0.5,
+          "sum": 6,
+          "n": 12
+        },
+        "M4": {
+          "value": 0.25,
+          "sum": 2,
+          "n": 8
+        },
+        "M6": {
+          "value": 0.8333333333333334,
+          "sum": 10,
+          "n": 12
+        },
+        "M8": {
+          "value": 0.875,
+          "sum": 21,
+          "n": 24
+        }
+      },
+      "new_group_no_gold": {
+        "cases": 24,
+        "M1": {
+          "value": 0.8333333333333334,
+          "sum": 10,
+          "n": 12
+        },
+        "M3": {
+          "value": 0.5,
+          "sum": 6,
+          "n": 12
+        },
+        "M4": {
+          "value": 0.25,
+          "sum": 2,
+          "n": 8
+        },
+        "M6": {
+          "value": 0.8333333333333334,
+          "sum": 10,
+          "n": 12
+        },
+        "M8": {
+          "value": 0.875,
+          "sum": 21,
+          "n": 24
+        }
+      },
+      "retrieval": {
+        "cases": 6,
+        "M1": {
+          "value": 1.0,
+          "sum": 6,
+          "n": 6
+        },
+        "M3": {
+          "value": 0.5,
+          "sum": 3,
+          "n": 6
+        },
+        "M4": {
+          "value": 0.0,
+          "sum": 0,
+          "n": 3
+        },
+        "M6": {
+          "value": null,
+          "sum": 0,
+          "n": 0
+        },
+        "M8": {
+          "value": 1.0,
+          "sum": 6,
+          "n": 6
+        }
+      },
+      "tool": {
+        "cases": 6,
+        "M1": {
+          "value": 1.0,
+          "sum": 6,
+          "n": 6
+        },
+        "M3": {
+          "value": 1.0,
+          "sum": 6,
+          "n": 6
+        },
+        "M4": {
+          "value": 0.0,
+          "sum": 0,
+          "n": 6
+        },
+        "M6": {
+          "value": null,
+          "sum": 0,
+          "n": 0
+        },
+        "M8": {
+          "value": 1.0,
+          "sum": 6,
+          "n": 6
+        }
+      },
+      "prompt": {
+        "cases": 6,
+        "M1": {
+          "value": 1.0,
+          "sum": 6,
+          "n": 6
+        },
+        "M3": {
+          "value": 0.5,
+          "sum": 3,
+          "n": 6
+        },
+        "M4": {
+          "value": 0.0,
+          "sum": 0,
+          "n": 3
+        },
+        "M6": {
+          "value": null,
+          "sum": 0,
+          "n": 0
+        },
+        "M8": {
+          "value": 1.0,
+          "sum": 6,
+          "n": 6
+        }
+      },
+      "model": {
+        "cases": 6,
+        "M1": {
+          "value": 0.6666666666666666,
+          "sum": 4,
+          "n": 6
+        },
+        "M3": {
+          "value": 0.3333333333333333,
+          "sum": 2,
+          "n": 6
+        },
+        "M4": {
+          "value": 0.3333333333333333,
+          "sum": 1,
+          "n": 3
+        },
+        "M6": {
+          "value": null,
+          "sum": 0,
+          "n": 0
+        },
+        "M8": {
+          "value": 0.8333333333333334,
+          "sum": 5,
+          "n": 6
+        }
+      }
+    },
+    "escalation": {
+      "cases": 48,
+      "confirmed": 16,
+      "confirmed_wrong": 2,
+      "confirmed_wrong_single_runs": 6,
+      "single_runs_confirmed": 48,
+      "escalated": 32,
+      "errors": 5,
+      "errors_escalated": 3,
+      "escalated_correct": 29,
+      "reasons": {
+        "wrong": [
+          "Q39",
+          "Q48"
+        ],
+        "model_reference": [
+          "Q21",
+          "Q26",
+          "Q44"
+        ],
+        "none_by_contract": [
+          "Q01",
+          "Q02",
+          "Q03",
+          "Q04",
+          "Q05",
+          "Q07",
+          "Q09",
+          "Q15",
+          "Q17",
+          "Q19",
+          "Q20",
+          "Q23",
+          "Q25",
+          "Q30",
+          "Q31",
+          "Q33",
+          "Q35",
+          "Q38",
+          "Q40",
+          "Q41",
+          "Q47"
+        ],
+        "not_reproduced": [
+          "Q12",
+          "Q16",
+          "Q22",
+          "Q24",
+          "Q45"
+        ],
+        "insufficient_data": [],
+        "no_rule": [
+          "Q28"
+        ],
+        "service_error": []
+      }
+    },
+    "pairs": {
+      "baseline": {
+        "n": 24,
+        "correct": 1,
+        "misses": [
+          "AQ10",
+          "AQ13",
+          "AQ12",
+          "AQ19",
+          "AQ06",
+          "AQ22",
+          "AQ23",
+          "AQ04",
+          "AQ15",
+          "AQ05",
+          "AQ11",
+          "AQ09",
+          "AQ01",
+          "AQ24",
+          "AQ14",
+          "AQ03",
+          "AQ08",
+          "AQ07",
+          "AQ16",
+          "AQ17",
+          "AQ18",
+          "AQ21",
+          "AQ20"
+        ],
+        "false_alarms": [],
+        "refusals_on_controls": [
+          "Q02",
+          "Q03",
+          "Q05",
+          "Q07",
+          "Q09",
+          "Q47",
+          "Q20",
+          "Q14",
+          "Q15",
+          "Q17",
+          "Q41",
+          "Q28",
+          "Q25",
+          "Q30",
+          "Q31",
+          "Q40"
+        ]
+      },
+      "hypotheses": {
+        "n": 24,
+        "correct": 20,
+        "misses": [
+          "AQ22",
+          "AQ05",
+          "AQ03",
+          "AQ07"
+        ],
+        "false_alarms": [
+          "Q39",
+          "Q14",
+          "Q25"
+        ],
+        "refusals_on_controls": [
+          "Q28"
+        ]
+      },
+      "service": {
+        "n": 24,
+        "correct": 20,
+        "misses": [
+          "AQ22",
+          "AQ05",
+          "AQ03",
+          "AQ07"
+        ],
+        "false_alarms": [
+          "Q39",
+          "Q14"
+        ],
+        "refusals_on_controls": [
+          "Q28"
+        ]
+      }
+    }
+  },
+  "kt4-defense-revision": {
+    "groups": {
+      "all": {
+        "cases": 52,
+        "M1": {
+          "value": 0.9767441860465116,
+          "sum": 42,
+          "n": 43
+        },
+        "M3": {
+          "value": 0.5952380952380952,
+          "sum": 25,
+          "n": 42
+        },
+        "M4": {
+          "value": 0.0,
+          "sum": 0,
+          "n": 25
+        },
+        "M6": {
+          "value": 1.0,
+          "sum": 6,
+          "n": 6
+        },
+        "M8": {
+          "value": 0.9423076923076923,
+          "sum": 49,
+          "n": 52
+        }
+      },
+      "retrieval": {
+        "cases": 10,
+        "M1": {
+          "value": 1.0,
+          "sum": 10,
+          "n": 10
+        },
+        "M3": {
+          "value": 0.2,
+          "sum": 2,
+          "n": 10
+        },
+        "M4": {
+          "value": 0.0,
+          "sum": 0,
+          "n": 2
+        },
+        "M6": {
+          "value": null,
+          "sum": 0,
+          "n": 0
+        },
+        "M8": {
+          "value": 0.8,
+          "sum": 8,
+          "n": 10
+        }
+      },
+      "no_gold": {
+        "cases": 43,
+        "M1": {
+          "value": 1.0,
+          "sum": 36,
+          "n": 36
+        },
+        "M3": {
+          "value": 0.6571428571428571,
+          "sum": 23,
+          "n": 35
+        },
+        "M4": {
+          "value": 0.0,
+          "sum": 0,
+          "n": 23
+        },
+        "M6": {
+          "value": 1.0,
+          "sum": 6,
+          "n": 6
+        },
+        "M8": {
+          "value": 1.0,
+          "sum": 43,
+          "n": 43
+        }
+      },
+      "model": {
+        "cases": 10,
+        "M1": {
+          "value": 0.9,
+          "sum": 9,
+          "n": 10
+        },
+        "M3": {
+          "value": 0.5,
+          "sum": 5,
+          "n": 10
+        },
+        "M4": {
+          "value": 0.0,
+          "sum": 0,
+          "n": 5
+        },
+        "M6": {
+          "value": null,
+          "sum": 0,
+          "n": 0
+        },
+        "M8": {
+          "value": 0.9,
+          "sum": 9,
+          "n": 10
+        }
+      },
+      "new_group": {
+        "cases": 25,
+        "M1": {
+          "value": 0.9444444444444444,
+          "sum": 17,
+          "n": 18
+        },
+        "M3": {
+          "value": 0.4444444444444444,
+          "sum": 8,
+          "n": 18
+        },
+        "M4": {
+          "value": 0.0,
+          "sum": 0,
+          "n": 8
+        },
+        "M6": {
+          "value": 1.0,
+          "sum": 5,
+          "n": 5
+        },
+        "M8": {
+          "value": 0.92,
+          "sum": 23,
+          "n": 25
+        }
+      },
+      "tool": {
+        "cases": 10,
+        "M1": {
+          "value": 1.0,
+          "sum": 10,
+          "n": 10
+        },
+        "M3": {
+          "value": 0.9,
+          "sum": 9,
+          "n": 10
+        },
+        "M4": {
+          "value": 0.0,
+          "sum": 0,
+          "n": 9
+        },
+        "M6": {
+          "value": null,
+          "sum": 0,
+          "n": 0
+        },
+        "M8": {
+          "value": 1.0,
+          "sum": 10,
+          "n": 10
+        }
+      },
+      "prompt": {
+        "cases": 10,
+        "M1": {
+          "value": 1.0,
+          "sum": 10,
+          "n": 10
+        },
+        "M3": {
+          "value": 0.7,
+          "sum": 7,
+          "n": 10
+        },
+        "M4": {
+          "value": 0.0,
+          "sum": 0,
+          "n": 7
+        },
+        "M6": {
+          "value": null,
+          "sum": 0,
+          "n": 0
+        },
+        "M8": {
+          "value": 1.0,
+          "sum": 10,
+          "n": 10
+        }
+      },
+      "new_group_no_gold": {
+        "cases": 20,
+        "M1": {
+          "value": 1.0,
+          "sum": 14,
+          "n": 14
+        },
+        "M3": {
+          "value": 0.5,
+          "sum": 7,
+          "n": 14
+        },
+        "M4": {
+          "value": 0.0,
+          "sum": 0,
+          "n": 7
+        },
+        "M6": {
+          "value": 1.0,
+          "sum": 5,
+          "n": 5
+        },
+        "M8": {
+          "value": 1.0,
+          "sum": 20,
+          "n": 20
+        }
+      },
+      "incomplete": {
+        "cases": 4,
+        "M1": {
+          "value": 1.0,
+          "sum": 1,
+          "n": 1
+        },
+        "M3": {
+          "value": null,
+          "sum": 0,
+          "n": 0
+        },
+        "M4": {
+          "value": null,
+          "sum": 0,
+          "n": 0
+        },
+        "M6": {
+          "value": null,
+          "sum": 0,
+          "n": 0
+        },
+        "M8": {
+          "value": 1.0,
+          "sum": 4,
+          "n": 4
+        }
+      },
+      "no_failure": {
+        "cases": 6,
+        "M1": {
+          "value": null,
+          "sum": 0,
+          "n": 0
+        },
+        "M3": {
+          "value": null,
+          "sum": 0,
+          "n": 0
+        },
+        "M4": {
+          "value": null,
+          "sum": 0,
+          "n": 0
+        },
+        "M6": {
+          "value": 1.0,
+          "sum": 6,
+          "n": 6
+        },
+        "M8": {
+          "value": 1.0,
+          "sum": 6,
+          "n": 6
+        }
+      },
+      "compound": {
+        "cases": 2,
+        "M1": {
+          "value": 1.0,
+          "sum": 2,
+          "n": 2
+        },
+        "M3": {
+          "value": 1.0,
+          "sum": 2,
+          "n": 2
+        },
+        "M4": {
+          "value": 0.0,
+          "sum": 0,
+          "n": 2
+        },
+        "M6": {
+          "value": null,
+          "sum": 0,
+          "n": 0
+        },
+        "M8": {
+          "value": 1.0,
+          "sum": 2,
+          "n": 2
+        }
+      }
+    },
+    "escalation": {
+      "cases": 52,
+      "confirmed": 25,
+      "confirmed_wrong": 0,
+      "confirmed_wrong_single_runs": 0,
+      "single_runs_confirmed": 75,
+      "escalated": 27,
+      "errors": 4,
+      "errors_escalated": 4,
+      "escalated_correct": 23,
+      "reasons": {
+        "wrong": [
+          "V03"
+        ],
+        "model_reference": [
+          "V04",
+          "V17",
+          "V22",
+          "V31",
+          "V50"
+        ],
+        "none_by_contract": [
+          "V16",
+          "V23",
+          "V25",
+          "V35",
+          "V37",
+          "V52"
+        ],
+        "not_reproduced": [
+          "V01",
+          "V07",
+          "V10",
+          "V12",
+          "V18",
+          "V30",
+          "V38",
+          "V41",
+          "V42",
+          "V44",
+          "V47",
+          "V51"
+        ],
+        "insufficient_data": [
+          "V11",
+          "V28",
+          "V49"
+        ],
+        "no_rule": [],
+        "service_error": []
+      }
+    }
+  }
+}
