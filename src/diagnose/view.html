@@ -20,6 +20,9 @@ body[data-screen="report"]:not(:has(#rail)){padding:8px;max-width:1280px;margin:
 .bar .end>a:not(.soft){padding:10px}
 .bar .end span{color:var(--sub)}
 .bar .soft{white-space:nowrap}
+.bar .end:has(+#copy-markdown){margin-left:auto}
+#copy-markdown{min-width:14em;font-size:14px}
+#markdown-text{display:block;width:100%;height:48dvh;resize:vertical;padding:12px;font:14px/1.5 var(--body)}
 main{padding-block:32px 40px;margin-top:4px;overflow-wrap:anywhere;min-height:calc(100dvh - 106px);container:report / inline-size}
 main code{font-size:.89em;font-weight:400}
 main small,.muted,main small code{font-size:14px;color:var(--sub)}
@@ -51,6 +54,8 @@ h2{font-size:20px;line-height:1.35}
 .step code{font-size:13px}
 .step b{font-weight:400;font-size:13px;color:var(--sub);font-variant-numeric:tabular-nums}
 .step small{text-align:right;font-size:13px}
+.step:has(.step-outcome){grid-template-columns:17px minmax(0,1fr)}
+.step .step-outcome{grid-column:2;text-align:left}
 .step:hover{background:var(--wash);text-decoration:none}
 .step[aria-current]{background:var(--active)}
 .step[aria-current] code,.step[aria-current] b{color:var(--accent)}
@@ -93,6 +98,33 @@ main details code{font-size:13px}
 .compare p{margin:0 0 9px}
 .compare h3{font-size:14px;font-weight:500;color:var(--sub);margin-bottom:6px}
 .compare:last-of-type{border-bottom:1px solid var(--line)}
+.rerun .head{padding-bottom:10px}
+.rerun .compare{padding:14px 0}
+.rerun .compare h3{display:flex;align-items:baseline;justify-content:space-between;gap:6px 14px;flex-wrap:wrap;font-family:var(--body);letter-spacing:0}
+.rerun .compare b{font-weight:550}
+.rerun .compare:last-of-type b{color:var(--success)}
+.rerun .compare p{margin:0;line-height:1.55;font-size:16px;white-space:pre-wrap}
+.rerun mark{font-weight:500;border-radius:4px;padding:1px 0}
+.rerun button{margin-top:15px}
+.handoff{border-top:1px solid var(--line);padding:22px 0 9px}
+.handoff>h2{scroll-margin-top:calc(var(--top) + 12px);margin-bottom:9px}
+.handoff dl,.model-input dl{margin:0}
+.handoff dl>div,.model-input dl>div{display:grid;grid-template-columns:minmax(160px,22%) minmax(0,1fr);gap:24px;padding:12px 0}
+.handoff dl>div+div{border-top:1px solid var(--line)}
+.handoff dt,.model-input dt{font-size:14px;font-weight:500;color:var(--sub)}
+.handoff dd,.model-input dd{margin:0;font-size:15px;line-height:1.5}
+.handoff pre{font-size:14px;line-height:1.55;white-space:pre-wrap;margin:0}
+.handoff .word-test{display:inline-block;margin-right:16px}
+.word-test span{font-size:14px;color:var(--sub)}
+.handoff summary{min-height:24px;padding:0}
+.handoff details>div{padding:8px 0 0}
+.model-input{border-bottom:1px solid var(--line);padding-bottom:14px}
+.model-input h3{margin-bottom:8px}
+.model-input dl>div{padding:4px 0}
+.model-input dd{font-size:14px}
+.match-file{display:flex;align-items:center;gap:9px;margin-top:10px;font-size:16px}
+.match-file svg{flex-shrink:0;width:19px;height:19px;color:var(--sub)}
+.technical p{margin:11px 0 0}
 .why{font-size:16px;line-height:1.52}
 .next{margin:14px 0;font-size:15px;line-height:1.5}
 .next h3{margin-bottom:7px}
@@ -129,6 +161,9 @@ main details code{font-size:13px}
  .row small{text-align:left}
  .content h2 code{font-size:16px}
  .content pre{font-size:13px}
+ .handoff dl>div,.model-input dl>div{grid-template-columns:minmax(0,1fr);gap:5px}
+ .handoff pre{font-size:13px}
+ .handoff summary{min-height:40px}
 }
 @media(max-width:900px){
  body[data-screen="report"]{--gutter:24px;--top:70px}
@@ -141,6 +176,8 @@ main details code{font-size:13px}
  .bar strong{font-size:18px}
  .bar .end{gap:4px}
  .bar .soft,.bar .end a{font-size:13px;padding-inline:9px}
+ #copy-markdown{width:100%}
+ #markdown-text{font-size:16px}
  .bar .end>a:not(.soft){padding-inline:6px}
  .byline{gap:8px 14px;margin-bottom:12px}
  .byline .trace{width:100%;margin-left:0}
@@ -155,6 +192,7 @@ main details code{font-size:13px}
  .content pre{padding:12px}
 }
 @media print{
+ .rerun button{display:none}
  .top{display:none}
  main.shell{width:auto;padding:0}
  .split{display:block}
@@ -169,6 +207,10 @@ main details code{font-size:13px}
 <body data-screen="report">
 <script>{{shell}}</script>
 <section class="top" aria-label="Отчёт"><div class="shell bar"></div></section>
+<dialog id="markdown-dialog" aria-labelledby="markdown-title">
+  <div class="dialog-top"><h2 id="markdown-title">Скопируйте выделенный текст</h2><button data-close aria-label="Закрыть"><span data-icon="close"></span></button></div>
+  <textarea id="markdown-text" readonly aria-label="Отчёт в Markdown" spellcheck="false"></textarea>
+</dialog>
 <main class="shell"></main>
 <noscript>Для просмотра разборов включите JavaScript.</noscript>
 <script id="data" type="application/json">{{data}}</script>
@@ -176,7 +218,7 @@ main details code{font-size:13px}
 const {name:project,taxonomy,reports}=JSON.parse(document.getElementById('data').textContent)
 const bar=document.querySelector('.bar'), main=document.querySelector('main')
 const states={confirmed:'Подтверждено',probable:'Гипотеза',unresolved:'Причина не установлена'}
-const verdicts={fail:'Подтверждено',ok:'Правило выполнено',unchecked:'Не проверено',suspect:'Гипотеза',observed:'Расхождение'}
+const verdicts={fail:'Подтверждено',ok:'Правило выполнено',unchecked:'Виден в трейсе',suspect:'Гипотеза',observed:'Расхождение'}
 const edits={drop:'Удалили вызов',replace:'Заменили вызов',repeat:'Повторили вызов',insert_before:'Вставили вызов перед шагом'}
 document.title=project+' / Отчёт'
 let query='',state='',returnTo=null
@@ -202,6 +244,7 @@ function title(r){
   return r.root_step ? 'Проверить шаг '+r.root_step : 'Причина не установлена'
 }
 function headline(r){
+  if(r.search)return r.search.title
   const root=r.findings.find(f=>f.step===r.root_step&&f.status==='confirmed')
   return root?.reason&&root.reason.length<=105?root.reason:title(r)
 }
@@ -277,7 +320,12 @@ function stepDetail(r,step,rIndex){
   const id=step.observation_id || findings[0]?.observation_id
   if(id)meta.append(el('code',null,'ID наблюдения '+id))
   const related=r.findings.flatMap(f=>f.facts.filter(fact=>fact.step===step.number).map(fact=>[f.step,fact]))
-  if(!findings.length && !related.length)content.append(el('p','muted',verdicts[step.verdict]))
+  if(step.observation&&step.number!==r.root_step)content.append(el('p','step-observation',step.observation))
+  else if(step.outcome)content.append(el('p','step-observation',step.outcome))
+  else if(!findings.length && !related.length){
+    const observed=step.verdict==='unchecked'&&step.output?.quote!=null
+    content.append(el('p','muted',observed?'Видим вызов и его результат. Данных для проверки правильности нет.':verdicts[step.verdict]))
+  }
   for(const [number,fact] of related){
     const label=el('small',null,'Значение из объяснения к ',link(rIndex+'/'+number,null,'шагу '+number),'. ')
     showFact(content,meta,fact,label)
@@ -300,7 +348,7 @@ function stepDetail(r,step,rIndex){
       content.append(el('div',null,el('small',null,f.code.file+'#'+f.code.line),el('pre',null,f.code.text.trim())))
       if(f.code.sha256)meta.append(el('code',null,f.code.file+' SHA-256 '+f.code.sha256))
     }
-    if(f.next)content.append(el('div','part',el('small',null,r.replay?.edit?'Предложение для проверки':'Что проверить'),f.next))
+    if(f.next&&!r.search)content.append(el('div','part',el('small',null,r.replay?.edit?'Предложение для проверки':'Что проверить'),f.next))
   }
   if(step.output&&!findings.some(f=>f.facts.some(e=>e.path===step.output.path))){
     showFact(content,meta,step.output,el('small',null,'Выход шага '))
@@ -362,11 +410,58 @@ function outcome(r,panel){
     panel.append(info)
   }
 }
+function markdownButton(r){
+  const label='Скопировать Markdown'
+  const button=el('button','soft',label)
+  button.id='copy-markdown'
+  button.setAttribute('aria-live','polite')
+  let timer
+  button.onclick=async()=>{
+    if(button.hasAttribute('aria-busy'))return
+    clearTimeout(timer)
+    button.setAttribute('aria-busy','true')
+    button.textContent='Копируем…'
+    let text=r.markdown
+    if(workspace.online){
+      try{
+        const response=await fetch('report.md')
+        if(response.ok&&!response.headers.get('Content-Type')?.includes('text/html')){
+          const body=await response.text()
+          if(body.trim())text=body
+        }
+      }catch{}
+    }
+    if(!button.isConnected)return
+    if(!text?.trim())button.textContent='Не удалось загрузить Markdown'
+    else{
+      try{
+        await navigator.clipboard.writeText(text)
+        button.textContent='Скопировано'
+      }catch{
+        const dialog=document.getElementById('markdown-dialog')
+        const field=document.getElementById('markdown-text')
+        field.value=text
+        dialog.onkeydown=event=>{
+          if(event.key!=='Tab')return
+          event.preventDefault()
+          if(document.activeElement===field)dialog.querySelector('button').focus()
+          else field.focus()
+        }
+        field.onfocus=()=>{field.select();field.scrollTop=0}
+        dialog.showModal()
+        field.focus()
+        button.textContent=label
+      }
+    }
+    button.removeAttribute('aria-busy')
+    timer=setTimeout(()=>button.textContent=label,2400)
+  }
+  return button
+}
 function navigation(){
   bar.replaceChildren(el('strong',null,project))
-  if(!workspace.online)return
   const actions=el('div','end')
-  for(const ext of ['json','md']){
+  if(workspace.online)for(const ext of ['json','md']){
     const button=el('a','soft',ext==='md'?'Markdown':'JSON')
     const icon=el('span')
     icon.innerHTML=workspace.icon('download')
@@ -376,13 +471,14 @@ function navigation(){
     button.setAttribute('aria-label','Скачать отчёт в '+(ext==='md'?'Markdown':'JSON'))
     actions.append(button)
   }
-  bar.append(actions)
+  if(workspace.online)bar.append(actions)
+  if(reports.length===1&&(workspace.online||reports[0].markdown?.trim()))bar.append(markdownButton(reports[0]))
 }
 function heading(r,n){
   const line=el('div','line byline')
   if(r.status!=='unresolved')line.append(status(r))
   if(r.root_step)line.append(link(n+'/'+r.root_step,null,'Шаг '+r.root_step))
-  if(r.root_name&&r.root_name!==r.steps.find(s=>s.number===r.root_step)?.name)line.append(el('code',null,r.root_name))
+  if(!r.search&&r.root_name&&r.root_name!==r.steps.find(s=>s.number===r.root_step)?.name)line.append(el('code',null,r.root_name))
   const id=el('code',null,r.trace_id)
   if(r.trace_url && /^https?:\/\//.test(r.trace_url)){
     const a=el('a','trace','Открыть в Langfuse')
@@ -395,6 +491,17 @@ function heading(r,n){
   const heading=headline(r)
   main.append(el('h1',null,heading))
   document.title=heading+' / '+project
+  if(r.search){
+    const file=el('p','match-file')
+    file.innerHTML=workspace.icon('file')
+    file.append(r.search.file)
+    main.append(file)
+    if(r.planner?.fallback){
+      const saved=r.planner.calls.some(call=>call.source==='recorded')
+      main.append(el('p','caveat',saved?'Для части проверки взяли сохранённые ответы модели.':'Модель ответила не на все запросы.'))
+    }
+    return
+  }
   if(r.complaint)main.append(el('p','claim',el('span',null,'Жалоба'),r.complaint))
   for(const other of r.secondary||[]){
     const item=r.findings.find(f=>f.name===other.step)
@@ -429,6 +536,32 @@ function checkSeries(r,info){
   if(r.status==='confirmed')for(const warning of r.missing)info.append(el('p','note',warning))
 }
 function comparison(r,info){
+  if(r.search){
+    const [before,after]=r.comparison
+    const added=after.input.startsWith(before.input+' ')
+    info.classList.add('rerun')
+    info.append(el('h2','head','Проверка на копии архива'))
+    info.append(el('p',null,(r.search.reason||'Исходная выдача совпала с трейсом.')+' Изменили только запрос и снова запустили поиск.'))
+    const query=el('p')
+    if(added)query.append(before.input,' ',el('mark',null,after.input.slice(before.input.length+1)))
+    else query.append(after.input)
+    info.append(el('div','compare',el('h3',null,'Запрос агента',el('b',null,before.values.length?'Файла нет в выдаче':'Нет результатов')),el('p',null,before.input)))
+    info.append(el('div','compare',el('h3',null,'Повторный поиск',el('b',null,r.search.rank+'-е место')),query))
+    const copy=el('button','soft','Скопировать запрос')
+    copy.setAttribute('aria-live','polite')
+    copy.onclick=async()=>{
+      try{
+        await navigator.clipboard.writeText(after.input)
+        copy.textContent='Скопировано'
+      }catch{
+        window.getSelection().selectAllChildren(query)
+        copy.textContent='Запрос выделен'
+      }
+      setTimeout(()=>copy.textContent='Скопировать запрос',2200)
+    }
+    info.append(copy)
+    return
+  }
   const finding=r.findings.find(f=>f.step===r.root_step)
   info.append(el('h2','head','Результат повтора'))
   if(finding?.reason)info.append(el('p','why',finding.reason))
@@ -446,10 +579,21 @@ function comparison(r,info){
 function traceList(r,n,chosen){
   const items=el('div','trace-list')
   for(const s of r.steps){
-    const name=s.verdict==='fail' && r.series?'Ошибка':verdicts[s.verdict]
-    const row=link(n+'/'+s.number,'step',el('b',null,s.number),el('code',null,s.name),el('small',s.verdict,name))
+    const outcome=s.verdict==='unchecked'&&s.outcome
+    const name=outcome||(s.verdict==='fail' && r.series?'Ошибка':verdicts[s.verdict])
+    const row=link(n+'/'+s.number,'step',el('b',null,s.number),el('code',null,s.name),el('small',outcome?'step-outcome':s.verdict,name))
     row.setAttribute('aria-label','Шаг '+s.number+'. '+s.name+'. '+name+'. Посмотреть данные')
-    if(s===chosen)row.setAttribute('aria-current','step')
+    if(s===chosen){
+      row.setAttribute('aria-current','step')
+      row.onclick=event=>{
+        if(row.hash!==location.hash)return
+        event.preventDefault()
+        const info=main.querySelector('.results')
+        info.tabIndex=-1
+        info.focus({preventScroll:true})
+        info.scrollIntoView({block:'nearest'})
+      }
+    }
     items.append(row)
   }
   const heading=el('h2','head','Шаги агента',el('small',null,'Выберите шаг'))
@@ -457,14 +601,81 @@ function traceList(r,n,chosen){
   if(r.order_note)group.append(el('p','note',r.order_note))
   return group
 }
+function detailRow(list,label,value){
+  if(value!==undefined&&value!==null&&value!=='')list.append(el('div',null,el('dt',null,label),el('dd',null,value)))
+}
+function handoff(r){
+  const review=r.handoff, tests=r.search_checks?.without
+  const list=el('dl')
+  if(r.excerpt){
+    const [kind,n]=r.excerpt.locator.split(':')
+    const label=({page:'Страница',paragraph:'Абзац',slide:'Слайд',line:'Строка'})[kind]||kind
+    detailRow(list,label+' '+n+' в файле',el('q',null,r.excerpt.quote.replace(/_{5,}/g,' […] ').replace(/\s+/g,' ')))
+  }
+  if(review?.error)detailRow(list,'Предложение','Модель не вернула предложение. Результаты повторов сохранены.')
+  if(review||r.cause||r.advice){
+    const code=review?.code
+    detailRow(list,'Почему так вышло',r.cause?.explanation||review?.explanation)
+    detailRow(list,'Что ещё неизвестно',r.cause?.limitation||review?.limitation)
+    if(code)detailRow(list,el('code',null,code.file+':'+code.line),el('pre',null,code.text.trim()))
+    detailRow(list,r.advice?'Вариант правки':'Что изменить',r.advice?.suggestion||review?.suggestion)
+    detailRow(list,'Как проверить',r.advice?.acceptance||review?.acceptance)
+  }
+  if(tests?.length){
+    const results=el('div')
+    for(const test of tests){
+      const rank=test.rank===null?'вне выдачи':test.rank+'-е место'
+      results.append(el('span','word-test','«'+test.word+'» ',el('span',null,rank)))
+    }
+    const more=tests.length>4
+    detailRow(list,'Без одного слова',more?el('details',null,el('summary',null,'Место файла в каждом повторе'),results):results)
+  }
+  if(list.childElementCount)main.append(el('section','handoff',el('h2',null,'Для разработчика'),list))
+}
+function modelInput(review){
+  const checks={
+    replay_matched:'сверка исходного запуска с трейсом',change:'изменение и результат повтора',
+    candidate_file:'имя файла',search_checks:'поиск с исключением слов',matched_terms:'совпадения слов',
+    verification:'проверка причины',replay:'результат повтора',trials:'поисковые запросы и их результаты'
+  }
+  const list=el('dl')
+  detailRow(list,'Модель',review.model)
+  detailRow(list,'Данные агента','Запрос, жалоба, инструкции, инструменты и итоговый ответ')
+  detailRow(list,'Шагов в трейсе',review.steps)
+  detailRow(list,'Типов сбоев',review.classes)
+  const sources=el('div')
+  for(const [file,range] of Object.entries(review.sources||{})){
+    sources.append(el('code',null,file+'#L'+range.start+'-L'+range.end))
+  }
+  if(sources.childElementCount)detailRow(list,'Исходный код',sources)
+  detailRow(list,'Результаты проверок',review.checks?.map(key=>Object.hasOwn(checks,key)?checks[key]:key).join(', '))
+  if(review.usage)detailRow(list,'Токены','На входе '+review.usage.input_tokens+', на выходе '+review.usage.output_tokens)
+  return el('section','model-input',el('h3',null,'Данные итогового разбора'),list)
+}
 function technical(r,meta){
   const data=meta||el('div','content')
   data.classList.add('technical')
+  if(r.handoff)data.prepend(modelInput(r.handoff))
   if(r.analysis_id)data.append(el('code',null,'ID разбора '+r.analysis_id))
   if(r.trace_url)data.append(el('code',null,'ID трейса '+r.trace_id))
   if(r.source_trace_id && r.source_trace_id!==r.trace_id)data.append(el('code',null,'ID исходного запуска '+r.source_trace_id))
   if(r.model_version){
     data.append(el('p',null,'Модель '+r.model_version+', токенов на входе '+r.usage.input_tokens+', на выходе '+r.usage.output_tokens))
+  }
+  if(r.agent_model)data.append(el('p',null,'Модель агента в трейсе ',el('code',null,r.agent_model)))
+  for(const call of r.planner?.calls||[]){
+    const name=call.name==='terms'?'Слова для поиска':call.name==='intent'?'Цель запроса':call.name
+    const source=call.source==='live'?'новый вызов':'сохранённый ответ'
+    data.append(el('p',null,name+', '+source+' '+call.model+' ('+call.input_tokens+' токенов на входе, '+call.output_tokens+' на выходе)'))
+  }
+  if(r.search){
+    if(r.complaint)data.append(el('p',null,'Жалоба «'+r.complaint+'»'))
+    if(r.planner?.query_only)data.append(el('p',null,'Цель поиска взяли из записи, где модель видела только вопрос пользователя.'))
+    data.append(el('p',null,r.root_name||r.failure_type,' / ',title(r)))
+    const finding=r.findings.find(f=>f.step===r.root_step)
+    if(finding?.reason)data.append(el('p',null,finding.reason))
+    for(const row of r.comparison)data.append(el('code',null,row.label+'\n'+row.values.join(', ')))
+    for(const note of r.missing)data.append(el('p',null,note))
   }
   if(!meta){
     if(r.git_sha)data.append(el('code',null,'Версия кода '+r.git_sha))
@@ -515,7 +726,8 @@ function report(n,selected){
     outcome(r,legacy)
     main.append(legacy)
   }
-  if(r.details)main.append(el('details',null,el('summary',null,'Подробности проверки'),el('div','content',el('pre',null,r.details))))
+  if(r.details&&!r.search)main.append(el('details',null,el('summary',null,'Подробности проверки'),el('div','content',el('pre',null,r.details))))
+  if(!selected&&(r.handoff||r.search_checks))handoff(r)
   technical(r,meta)
   if(selected){
     const onPhone=getComputedStyle(info.parentElement).flexDirection==='column'
@@ -537,6 +749,15 @@ function render(){
   else report(Number(number)>0 && Number.isInteger(+number) && +number<=reports.length ? +number : 1,Number(step))
 }
 window.addEventListener('hashchange',render)
+if(workspace.online){
+  fetch('/projects?details=true').then(response=>response.json()).then(items=>{
+    const matches=Object.keys(items).filter(key=>items[key].name===project&&items[key].sample)
+    if(matches.length!==1)return
+    const key=matches[0],params=new URLSearchParams({project:key})
+    if(reports.length===1&&Object.hasOwn(items[key].examples,reports[0].trace_id))params.set('example',reports[0].trace_id)
+    document.getElementById('setup-link').href='/setup?'+params
+  }).catch(()=>{})
+}
 render()
 </script>
 </body>

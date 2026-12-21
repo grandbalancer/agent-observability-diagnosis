@@ -6,6 +6,7 @@ import os
 from pathlib import Path
 
 from .project import Profile
+from .report import search_advice, search_result
 
 
 def fields(data, names) -> dict[str, object]:
@@ -30,15 +31,20 @@ def finding(item) -> dict[str, object]:
 def summary(report) -> dict[str, object]:
     row = fields(report, "trace_id trace_sha256 git_sha status root_step failure_type complaint "
                          "missing observation next details model_decision series replay_count root_name secondary "
-                         "source_trace_id analysis_id consistency_note model_version usage trace_url order_note")
+                         "source_trace_id analysis_id consistency_note model_version usage trace_url order_note handoff")
     facts = report.get("facts", {})
-    row.update(fields(facts, "comparison replay_matched"))
-    if facts.get("root_step"):
+    row.update(fields(facts, "comparison replay_matched planner agent_model matched_terms search_checks excerpt cause"))
+    if result := search_result(report):
+        row["search"] = result
+        if row.get("search_checks") and (not row.get("handoff") or row["handoff"].get("error")):
+            row["advice"] = search_advice(report)
+    if report.get("root_step") and facts.get("root_step"):
         row["root_name"] = facts["root_step"]
     if contract := report.get("contract"):
         row["citations"] = [fields(ref, "pointer value_sha256") for ref in contract["citations"]]
     row["findings"] = [finding(item) for item in report.get("findings", [])]
-    row["steps"] = [fields(step, "number name error verdict path observation_id output") for step in report.get("steps", [])]
+    row["steps"] = [fields(step, "number name error verdict path observation_id output outcome observation")
+                    for step in report.get("steps", [])]
     if not row["steps"]:
         # В старых отчётах сохранены только шаги с наблюдениями.
         names = {item["step"]: item["name"] for item in row["findings"]}
@@ -76,8 +82,10 @@ def stylesheet() -> str:
     return css + "/* " + license_text + " */"
 
 
-def html(reports: list[dict], profile: Profile) -> str:
+def html(reports: list[dict], profile: Profile, *, text=None) -> str:
     data = {"name": profile.name, "taxonomy": profile.taxonomy, "reports": [summary(r) for r in reports]}
+    if len(reports) == 1 and text:
+        data["reports"][0]["markdown"] = text
     # Текст из поля трейса не должен закрыть элемент script с данными.
     payload = json.dumps(data, ensure_ascii=False, separators=(",", ":")).replace("<", r"\u003c")
     template = Path(__file__).with_suffix(".html").read_text(encoding="utf-8")

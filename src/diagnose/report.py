@@ -98,11 +98,167 @@ def verification_lines(trial):
         yield "Этих результатов недостаточно, чтобы подтвердить влияние шага."
 
 
+def search_result(report):
+    """Вывод только для проверенной замены одной поисковой строки."""
+    facts = report.get("facts", {})
+    pair = facts.get("comparison", [])
+    if not report.get("root_step") or not facts.get("replay_matched") or len(pair) != 2:
+        return
+    before, after = pair
+    doc = after.get("focus")
+    if not doc or doc in before["values"] or doc not in after["values"]:
+        return
+    if facts.get("change", {}).get("fields") != {"query": after["input"]}:
+        return
+    rank = after["values"].index(doc) + 1
+    name = facts.get("candidate_file") or doc
+    terms = facts.get("matched_terms", {})
+    if checks := facts.get("search_checks"):
+        terms = {key: list(checks[key]["matches"]) for key in ("before", "after")}
+    reason = "В индексе файла не нашлось совпадений с исходным запросом." if terms.get("before") == [] and terms.get("after") else ""
+    return {"file": name, "rank": rank, "reason": reason, "title": "После уточнения запроса файл появился в выдаче"}
+
+
+def review_lines(review):
+    if review.get("error"):
+        yield "Не удалось получить предложение модели. Результаты локальных проверок сохранены."
+        return
+    if review.get("basis") != "local":
+        yield plain(review["explanation"])
+    if review["limitation"]:
+        yield plain(review["limitation"])
+    if code := review.get("code"):
+        ref = inline(f"{code['file']}:{code['line']}")
+        yield f"Предлагаемое место правки в {ref}"
+        yield block(code["text"].strip())
+    yield "## Что изменить"
+    yield plain(review["suggestion"])
+    yield "## Как проверить правку"
+    yield plain(review["acceptance"])
+
+
+def rank_table(checks):
+    before, after = checks["before"], checks["after"]
+    table = ["| Место | Исходная выдача | Повторный поиск |", "| --- | --- | --- |"]
+    for i in range(max(len(before["ids"]), len(after["ids"]))):
+        row = []
+        for side in (before, after):
+            if i >= len(side["ids"]):
+                row.append("")
+                continue
+            doc = side["ids"][i]
+            name = inline(checks["filenames"][doc])
+            row.append(f"**{name}**" if doc == checks["candidate"] else name)
+        table.append(f"| {i + 1} | {row[0]} | {row[1]} |")
+    return "\n".join(table)
+
+
+def search_advice(report):
+    """Что проверить по результатам повтора, если нет предложения модели."""
+    facts = report["facts"]
+    checks = facts["search_checks"]
+    doc = checks["candidate"]
+    return {
+        "suggestion": "Проверить расширение запроса в планировщике до первого вызова поиска. "
+                      "Сохранить исходные слова и фильтры. Не добавлять термины при поиске по точному имени.",
+        "acceptance": "Запустить агента после правки с исходным вопросом без подстановки готовой строки. "
+                      f"Сверить содержимое {doc} с жалобой и проверить, есть ли он в первой выдаче. "
+                      f"Отдельно запросить файл по имени «{checks['filenames'][doc]}». "
+                      "Убедиться, что агент сохранил имя целиком.",
+    }
+
+
+def search_report(report, result):
+    facts = report["facts"]
+    checks = facts["search_checks"]
+    review = report.get("handoff")
+    before, after = checks["before"], checks["after"]
+    args = checks["arguments"]
+    candidate = inline(checks["candidate"])
+    step = report["root_step"]
+    lines = [f"# {plain(report['project'])}. Файл не попал в первую выдачу",
+             f"**Запрос пользователя** {inline(facts['user_query'])}"]
+    if report["complaint"]:
+        lines.append(f"**Жалоба** {plain(report['complaint'])}")
+    lines += [f"**Гипотеза по шагу {step}** {inline(report['failure_type'])}. "
+              f"После замены поисковой строки файл {inline(result['file'])} ({candidate}) занял "
+              f"{result['rank']}-е место. Код агента остался прежним."]
+    if not before["matches"] and after["matches"]:
+        words = ", ".join(map(inline, after["matches"]))
+        reason = facts.get("cause", {}).get("explanation", "В индексе файла нет совпадений с исходным запросом.")
+        lines.append(f"{plain(reason)} После изменения запроса совпали основы {words}.")
+    if excerpt := facts.get("excerpt"):
+        kind, _, n = excerpt["locator"].partition(":")
+        name = {"paragraph": "Абзац", "page": "Страница", "line": "Строка", "slide": "Слайд"}.get(kind, kind)
+        quote = re.sub(r"_{5,}", " […] ", excerpt["quote"])
+        quote = " ".join(quote.split())
+        lines += [f"**{name} {n} в файле** {candidate}", block(quote)]
+    if before["ids"]:
+        lines.append("Поиск вернул другие документы. Повтор только при пустой выдаче здесь не сработает.")
+    if review:
+        lines.extend(review_lines(review))
+    if not review or review.get("error"):
+        advice = search_advice(report)
+        lines += ["## Вариант правки", plain(advice["suggestion"]),
+                  "## Как проверить правку", plain(advice["acceptance"])]
+    lines += ["## Как воспроизвести поиск",
+              f"Трейс {inline(report['trace_id'])}. Версия агента {inline(report['git_sha'])}. "
+              f"Корпус {inline(facts['corpus_commit'])}."]
+    if snippet := facts.get("reproduction"):
+        lines += [f"Окружение {inline(facts['fixture_id'])}. Запустите из корня репозитория диагноста "
+                  "после подготовки архива. Первый вызов повторяет исходный поиск, во втором меняется "
+                  "только поле `query`. Для этих двух вызовов модель не нужна.", block(snippet)]
+    else:
+        lines += [f"Повторить вызов {inline(report['steps'][step - 1]['name'])} с исходными аргументами.",
+                  block(json.dumps(args, ensure_ascii=False, indent=2)),
+                  f"Повторить поиск, заменив только поле `query` на {inline(facts['change']['fields']['query'])}."]
+    lines += ["Исходная выдача совпала с записью.", rank_table(checks),
+              f"Документов после фильтрации {checks['after_filters']}. "
+              f"Число файлов хотя бы с одним совпадением изменилось с {before['positive']} до {after['positive']}."]
+    if checks.get("code"):
+        lines.append("## Где это в коде")
+        lines.append("\n".join(f"* {inline(file)}. {plain(note)}" for file, note in checks["code"].items()))
+    if checks["without"]:
+        lines.append("## Влияние отдельных слов")
+        lines.append(f"Каждый раз из расширенного запроса убирали одно слово и смотрели, где окажется {candidate}.")
+        table = ["| Убрали | Место файла |", "| --- | --- |"]
+        for row in checks["without"]:
+            rank = row["rank"] or "Вне первой выдачи"
+            table.append(f"| {inline(row['word'])} | {rank} |")
+        lines.append("\n".join(table))
+    lines.append("## По шагам трейса")
+    steps = report["steps"]
+    table = ["| Шаг | Что установили | Поле |", "| --- | --- | --- |"]
+    for s in steps:
+        outcome = s.get("outcome", "Записан в трейсе")
+        if s["number"] == step:
+            outcome = f"В исходной выдаче нет {candidate}"
+        table.append(f"| {s['number']}. {inline(s['name'])} | {outcome} | {inline(s['path'])} |")
+    lines.append("\n".join(table))
+    lines.append("При повторе использовали записанное решение модели агента. "
+                 "Смена запроса повлияла на выдачу. Независимой проверки причины по эталону здесь нет.")
+    if report.get("trace_url"):
+        lines.append(f"[Открыть трейс в Langfuse](<{report['trace_url']}>)")
+    if model := facts.get("agent_model"):
+        lines.append(f"Модель агента {inline(model)}.")
+    if review and review.get("usage") and not review.get("error"):
+        lines.append(f"Вариант правки предложила модель {inline(review['model'])}.")
+    calls = facts.get("planner", {}).get("calls", [])
+    if any(c["source"] == "recorded" for c in calls):
+        lines.append("Для части плана использовали сохранённые ответы модели.")
+    return "\n\n".join(lines) + "\n"
+
+
 def markdown(report, profile):
+    result = search_result(report)
+    if result and report["facts"].get("search_checks"):
+        return search_report(report, result)
     lines = [f"# {plain(profile.name)}. Разбор {inline(report['trace_id'])}"]
     if report.get("trace_url"):
         lines.append(f"[Открыть трейс в Langfuse](<{report['trace_url']}>)")
     extra = report.get("details", "").strip()
+    if result:
+        extra = ""
     if extra.startswith("# "):
         extra = extra.partition("\n")[2].strip()
     if report["complaint"] and report["complaint"] not in extra:
@@ -117,7 +273,17 @@ def markdown(report, profile):
                      f"на выходе {usage['output_tokens']}.")
     step = report["root_step"]
     category = profile.taxonomy.get(report["failure_type"])
-    if step:
+    if result:
+        facts = report["facts"]
+        before, after = facts["comparison"]
+        lines += [
+            f"**{result['title']}.** Файл {inline(result['file'])} занял {result['rank']}-е место.",
+            f"Гипотеза по шагу {step}. {result['reason'] or plain(category or report['failure_type'])}",
+            "На копии архива воспроизвели исходную выдачу и повторили поиск, изменив только запрос.",
+            f"Исходный запрос {inline(before['input'])}. Файла в выдаче не было.",
+            f"Проверенный запрос {inline(after['input'])}.",
+        ]
+    elif step:
         title = f"Повтор подтвердил влияние шага {step}" if report["status"] == "confirmed" else f"Гипотеза по шагу {step}"
         first = next((item for item in report["findings"] if item["step"] == step and item["status"] == "confirmed"), None)
         conclusion = first["reason"] if first else category
@@ -128,6 +294,8 @@ def markdown(report, profile):
         lines.append("**Сбой не найден.** Проверенный результат совпал с эталоном.")
     else:
         lines.append("**Причина не установлена.**")
+    if review := report.get("handoff"):
+        lines += ["## Для разработчика", *review_lines(review)]
     if "series" in report:
         lines.append(f"Статус {inline(report['status'])}. Запусков агента при проверке {report['replay_count']}.")
         for other in report["secondary"]:
@@ -146,18 +314,19 @@ def markdown(report, profile):
     if report.get("steps"):
         if report.get("order_note"):
             lines.append(plain(report["order_note"]))
-        labels = {"fail": "Влияние подтверждено", "suspect": "Гипотеза", "observed": "Расхождение",
-                  "unchecked": "Нет проверки", "ok": "Правило выполнено"}
-        if "series" in report:
-            labels.update(ok="ok", fail="fail", unchecked="не проверено")
+        series = "series" in report
+        labels = {"fail": "fail" if series else "Влияние подтверждено",
+                  "ok": "ok" if series else "Правило выполнено",
+                  "unchecked": "Нет отдельной проверки" if series else "Виден в трейсе",
+                  "suspect": "Гипотеза", "observed": "Расхождение"}
         table = ["| Шаг | Вызов | Проверка | Поле трейса |", "| --- | --- | --- | --- |"]
         for s in report["steps"]:
             link = inline(s["path"]) if s["path"] else "Шаг отсутствует"
             if s.get("observation_id"):
                 link += " " + inline(s["observation_id"])
-            table.append(f"| {s['number']} | {inline(s['name'])} | {labels[s['verdict']]} | {link} |")
+            table.append(f"| {s['number']} | {inline(s['name'])} | {s.get('outcome') or labels[s['verdict']]} | {link} |")
         lines.append("\n".join(table))
-    if report["git_sha"] and (report["files"] or report.get("contract")):
+    if report["git_sha"] and (report["files"] or report.get("contract") or result):
         lines.append(f"Версия кода {inline(report['git_sha'])}.")
     previous_step = None
     for item in sorted(report["findings"], key=lambda row: row["step"]):
@@ -172,7 +341,8 @@ def markdown(report, profile):
         lines.append(plain(report["observation"]))
     if report["next"]:
         lines.append(plain(report["next"]))
-    checks = list(dict.fromkeys(plain(f["next"]) for f in report["findings"] if f["next"] and f["next"] not in extra))
+    checks = list(dict.fromkeys(plain(f["next"]) for f in report["findings"]
+                                if not result and f["next"] and f["next"] not in extra))
     if checks and (report.get("replay") or {}).get("edit"):
         lines += ["## Предложение для проверки", *checks]
         checks = []
@@ -182,6 +352,12 @@ def markdown(report, profile):
         lines.extend(["## Проверка изменения", *verification_lines(trial)])
     if extra:
         lines += ["## Подробности проверки", re.sub(r"^(#+) ", r"#\1 ", extra, flags=re.MULTILINE)]
+    planner = report.get("facts", {}).get("planner", {})
+    if result and planner.get("query_only"):
+        lines.append("Цель поиска взяли из записи, где модель видела только вопрос пользователя.")
+    for call in planner.get("calls", []):
+        source = "новый вызов" if call["source"] == "live" else "сохранённый ответ"
+        lines.append(f"{inline(call['name'])}, {inline(call['model'])}, {source}.")
     missing = [plain(note) for note in report["missing"] if note not in extra]
     if missing:
         lines += ["## Чего не хватило", *missing]
