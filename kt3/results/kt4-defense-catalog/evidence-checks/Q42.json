@@ -1,0 +1,34 @@
+[
+  {
+    "check": [
+      "search_documents.db.query.input.query",
+      "ne_ref",
+      "search_documents.input.query"
+    ],
+    "passed": true
+  },
+  {
+    "check": [
+      "search_documents.db.query.input.query",
+      "contains",
+      "%25"
+    ],
+    "passed": true
+  },
+  {
+    "check": [
+      "search_documents.rank.output.doc_ids",
+      "contains",
+      "doc_002"
+    ],
+    "passed": true
+  },
+  {
+    "check": [
+      "search_documents.status_message",
+      "eq",
+      "invalid_arguments"
+    ],
+    "passed": true
+  }
+]

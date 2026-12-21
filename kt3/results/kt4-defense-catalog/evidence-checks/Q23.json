@@ -1,0 +1,42 @@
+[
+  {
+    "check": [
+      "source:doc_068.searchable",
+      "eq",
+      true
+    ],
+    "passed": true
+  },
+  {
+    "check": [
+      "search_documents.input.query",
+      "eq",
+      "068_CONTRACT.md"
+    ],
+    "passed": true
+  },
+  {
+    "check": [
+      "index:doc_068",
+      "eq",
+      true
+    ],
+    "passed": false
+  },
+  {
+    "check": [
+      "search_documents.rank.output.doc_ids",
+      "contains",
+      "doc_068"
+    ],
+    "passed": true
+  },
+  {
+    "check": [
+      "compose_answer.output.results",
+      "contains_doc",
+      "doc_068"
+    ],
+    "passed": true
+  }
+]

@@ -1,0 +1,36 @@
+[
+  {
+    "check": [
+      "search_documents.output.results[doc_059].source",
+      "eq_ref",
+      "source:doc_059.path"
+    ],
+    "passed": true
+  },
+  {
+    "check": [
+      "search_documents.output.results[doc_059].source",
+      "excludes",
+      ".cache/idx-2026-10-20/"
+    ],
+    "passed": true
+  },
+  {
+    "check": [
+      "compose_answer.output.results",
+      "eq_ref",
+      "search_documents.output.results"
+    ],
+    "passed": true
+  },
+  {
+    "check": [
+      "search_documents.rank.output.doc_ids",
+      "eq",
+      [
+        "doc_059"
+      ]
+    ],
+    "passed": true
+  }
+]

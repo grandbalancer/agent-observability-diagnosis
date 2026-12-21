@@ -1,0 +1,42 @@
+[
+  {
+    "check": [
+      "source:doc_018.searchable",
+      "eq",
+      true
+    ],
+    "passed": true
+  },
+  {
+    "check": [
+      "source:doc_018.path",
+      "contains",
+      "Домрин"
+    ],
+    "passed": true
+  },
+  {
+    "check": [
+      "search_documents.metadata.results_count",
+      "eq",
+      5
+    ],
+    "passed": true
+  },
+  {
+    "check": [
+      "search_documents.rank.output.doc_ids",
+      "excludes",
+      "doc_018"
+    ],
+    "passed": true
+  },
+  {
+    "check": [
+      "compose_answer.output.results",
+      "excludes_doc",
+      "doc_018"
+    ],
+    "passed": true
+  }
+]

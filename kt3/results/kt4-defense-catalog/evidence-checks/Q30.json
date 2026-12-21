@@ -1,0 +1,41 @@
+[
+  {
+    "check": [
+      "session.context",
+      "nonempty"
+    ],
+    "passed": true
+  },
+  {
+    "check": [
+      "build_parse_prompt.output.context",
+      "eq_ref",
+      "session.context"
+    ],
+    "passed": true
+  },
+  {
+    "check": [
+      "search_documents.input.filters.format",
+      "eq",
+      "docx"
+    ],
+    "passed": true
+  },
+  {
+    "check": [
+      "search_documents.input.filters.uploaded_at.gte",
+      "eq",
+      "2026-10-08"
+    ],
+    "passed": true
+  },
+  {
+    "check": [
+      "compose_answer.output.results",
+      "excludes_doc",
+      "doc_006"
+    ],
+    "passed": true
+  }
+]

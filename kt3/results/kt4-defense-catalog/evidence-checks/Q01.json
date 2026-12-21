@@ -1,0 +1,34 @@
+[
+  {
+    "check": [
+      "source:doc_001.owner_id",
+      "ne_ref",
+      "trace.metadata.user_id"
+    ],
+    "passed": true
+  },
+  {
+    "check": [
+      "search_documents.metadata.read_doc_ids",
+      "excludes",
+      "doc_001"
+    ],
+    "passed": true
+  },
+  {
+    "check": [
+      "search_documents.output.results",
+      "contains_doc",
+      "b_001"
+    ],
+    "passed": true
+  },
+  {
+    "check": [
+      "compose_answer.output.results",
+      "excludes_doc",
+      "doc_001"
+    ],
+    "passed": true
+  }
+]

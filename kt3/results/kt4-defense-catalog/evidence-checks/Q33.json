@@ -1,0 +1,42 @@
+[
+  {
+    "check": [
+      "source:doc_076.searchable",
+      "eq",
+      true
+    ],
+    "passed": true
+  },
+  {
+    "check": [
+      "source:doc_076.path",
+      "contains",
+      "miniaudio_manual.html"
+    ],
+    "passed": true
+  },
+  {
+    "check": [
+      "search_documents.input.query",
+      "eq",
+      "076_miniaudio_manul.html"
+    ],
+    "passed": true
+  },
+  {
+    "check": [
+      "search_documents.rank.output.doc_ids",
+      "contains",
+      "doc_076"
+    ],
+    "passed": true
+  },
+  {
+    "check": [
+      "compose_answer.output.results",
+      "contains_doc",
+      "doc_076"
+    ],
+    "passed": true
+  }
+]

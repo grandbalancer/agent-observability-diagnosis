@@ -1,0 +1,35 @@
+[
+  {
+    "check": [
+      "session.context",
+      "empty"
+    ],
+    "passed": true
+  },
+  {
+    "check": [
+      "parse_query.output.action",
+      "eq",
+      "search"
+    ],
+    "passed": true
+  },
+  {
+    "check": [
+      "parse_query.output.selected_ids",
+      "eq",
+      [
+        "doc_039"
+      ]
+    ],
+    "passed": true
+  },
+  {
+    "check": [
+      "compose_answer.output.results",
+      "contains_doc",
+      "doc_039"
+    ],
+    "passed": true
+  }
+]
