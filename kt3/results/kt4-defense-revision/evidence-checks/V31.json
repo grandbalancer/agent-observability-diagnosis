@@ -1,0 +1,26 @@
+[
+  {
+    "check": [
+      "parse_query.output.action",
+      "eq",
+      "search"
+    ],
+    "passed": true
+  },
+  {
+    "check": [
+      "parse_query.model_parameters.temperature",
+      "gt",
+      1
+    ],
+    "passed": true
+  },
+  {
+    "check": [
+      "parse_query.input.query",
+      "contains",
+      "погода"
+    ],
+    "passed": true
+  }
+]

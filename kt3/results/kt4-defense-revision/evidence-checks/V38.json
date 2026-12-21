@@ -1,0 +1,33 @@
+[
+  {
+    "check": [
+      "search_documents.input.query",
+      "ne_ref",
+      "search_documents.db.query.input.query"
+    ],
+    "passed": true
+  },
+  {
+    "check": [
+      "search_documents.input.query",
+      "contains",
+      "10.04.2026.pdf"
+    ],
+    "passed": true
+  },
+  {
+    "check": [
+      "search_documents.db.query.input.query",
+      "eq",
+      "048_HSE_brandbook_first_edition_"
+    ],
+    "passed": true
+  },
+  {
+    "check": [
+      "search_documents.output.results",
+      "empty"
+    ],
+    "passed": true
+  }
+]

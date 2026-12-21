@@ -1,0 +1,33 @@
+[
+  {
+    "check": [
+      "source:uploaded_at=2026-10-18",
+      "nonempty"
+    ],
+    "passed": true
+  },
+  {
+    "check": [
+      "index:doc_048.uploaded_at",
+      "eq",
+      null
+    ],
+    "passed": true
+  },
+  {
+    "check": [
+      "source:doc_048.uploaded_at",
+      "eq",
+      "2026-10-18"
+    ],
+    "passed": true
+  },
+  {
+    "check": [
+      "search_documents.rank.output.doc_ids",
+      "excludes",
+      "doc_048"
+    ],
+    "passed": true
+  }
+]

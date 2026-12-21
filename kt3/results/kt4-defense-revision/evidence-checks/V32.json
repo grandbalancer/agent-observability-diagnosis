@@ -1,0 +1,33 @@
+[
+  {
+    "check": [
+      "build_answer_prompt.output.data.results",
+      "same_size_ref",
+      "search_documents.output.results"
+    ],
+    "passed": true
+  },
+  {
+    "check": [
+      "build_answer_prompt.output.data.results",
+      "ne_ref",
+      "search_documents.output.results"
+    ],
+    "passed": true
+  },
+  {
+    "check": [
+      "compose_answer.output.results",
+      "empty"
+    ],
+    "passed": true
+  },
+  {
+    "check": [
+      "build_answer_prompt.output.data.results[doc_060].snippet",
+      "ne_ref",
+      "search_documents.output.results[doc_060].snippet"
+    ],
+    "passed": false
+  }
+]

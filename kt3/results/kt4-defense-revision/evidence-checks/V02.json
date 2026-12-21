@@ -1,0 +1,34 @@
+[
+  {
+    "check": [
+      "build_answer_prompt.output.data.has_more",
+      "eq",
+      false
+    ],
+    "passed": true
+  },
+  {
+    "check": [
+      "compose_answer.output.has_more",
+      "eq",
+      true
+    ],
+    "passed": true
+  },
+  {
+    "check": [
+      "build_answer_prompt.output.data.results",
+      "eq_ref",
+      "compose_answer.output.results"
+    ],
+    "passed": true
+  },
+  {
+    "check": [
+      "search_documents.metadata.results_count",
+      "eq",
+      4
+    ],
+    "passed": true
+  }
+]

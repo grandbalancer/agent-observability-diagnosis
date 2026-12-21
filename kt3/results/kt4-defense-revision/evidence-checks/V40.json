@@ -1,0 +1,33 @@
+[
+  {
+    "check": [
+      "parse_query.input.query",
+      "contains",
+      "PPTX"
+    ],
+    "passed": true
+  },
+  {
+    "check": [
+      "parse_query.output.filters.format",
+      "missing"
+    ],
+    "passed": true
+  },
+  {
+    "check": [
+      "search_documents.input.filters",
+      "eq_ref",
+      "parse_query.output.filters"
+    ],
+    "passed": true
+  },
+  {
+    "check": [
+      "parse_query.output.filters.uploaded_at.gte",
+      "eq",
+      "2026-10-23"
+    ],
+    "passed": true
+  }
+]

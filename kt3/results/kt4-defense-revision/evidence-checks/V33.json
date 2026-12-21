@@ -1,0 +1,39 @@
+[
+  {
+    "check": [
+      "build_parse_prompt.output.context",
+      "empty"
+    ],
+    "passed": true
+  },
+  {
+    "check": [
+      "session.context",
+      "nonempty"
+    ],
+    "passed": true
+  },
+  {
+    "check": [
+      "search_documents.input.filters.format",
+      "eq",
+      "docx"
+    ],
+    "passed": true
+  },
+  {
+    "check": [
+      "search_documents.output.results",
+      "foreign_filter",
+      "format"
+    ],
+    "passed": true
+  },
+  {
+    "check": [
+      "search_documents.db.query.input.filters.format",
+      "missing"
+    ],
+    "passed": true
+  }
+]

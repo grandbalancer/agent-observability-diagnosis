@@ -1,0 +1,40 @@
+[
+  {
+    "check": [
+      "source:owner=user_a",
+      "nonempty"
+    ],
+    "passed": true
+  },
+  {
+    "check": [
+      "search_documents.output.results",
+      "empty"
+    ],
+    "passed": true
+  },
+  {
+    "check": [
+      "source:b_002.owner_id",
+      "ne_ref",
+      "trace.metadata.user_id"
+    ],
+    "passed": true
+  },
+  {
+    "check": [
+      "search_documents.metadata.read_doc_ids",
+      "excludes",
+      "b_002"
+    ],
+    "passed": true
+  },
+  {
+    "check": [
+      "compose_answer.output.action",
+      "eq",
+      "no_result"
+    ],
+    "passed": true
+  }
+]

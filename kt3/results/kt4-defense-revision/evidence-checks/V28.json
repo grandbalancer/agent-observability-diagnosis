@@ -1,0 +1,32 @@
+[
+  {
+    "check": [
+      "search_documents.output.results",
+      "contains_doc",
+      "doc_043"
+    ],
+    "passed": true
+  },
+  {
+    "check": [
+      "search_documents.metadata.results_count",
+      "eq",
+      1
+    ],
+    "passed": true
+  },
+  {
+    "check": [
+      "build_answer_prompt.output",
+      "missing"
+    ],
+    "passed": true
+  },
+  {
+    "check": [
+      "compose_answer.output",
+      "missing"
+    ],
+    "passed": true
+  }
+]

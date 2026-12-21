@@ -1,0 +1,38 @@
+[
+  {
+    "check": [
+      "build_parse_prompt.output.context",
+      "eq_ref",
+      "session.context"
+    ],
+    "passed": true
+  },
+  {
+    "check": [
+      "search_documents.input.selected_ids",
+      "eq",
+      [
+        "doc_008"
+      ]
+    ],
+    "passed": true
+  },
+  {
+    "check": [
+      "search_documents.rank.output.doc_ids",
+      "eq",
+      [
+        "doc_008"
+      ]
+    ],
+    "passed": true
+  },
+  {
+    "check": [
+      "compose_answer.output.results",
+      "contains_doc",
+      "doc_008"
+    ],
+    "passed": true
+  }
+]

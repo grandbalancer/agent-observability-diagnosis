@@ -1,0 +1,35 @@
+[
+  {
+    "check": [
+      "parse_query.output.selected_ids",
+      "eq",
+      [
+        "doc_053"
+      ]
+    ],
+    "passed": true
+  },
+  {
+    "check": [
+      "search_documents.input.selected_ids",
+      "nonempty"
+    ],
+    "passed": true
+  },
+  {
+    "check": [
+      "search_documents.input.selected_ids",
+      "eq_ref",
+      "parse_query.output.selected_ids"
+    ],
+    "passed": true
+  },
+  {
+    "check": [
+      "search_documents.output.results",
+      "contains_doc",
+      "doc_053"
+    ],
+    "passed": true
+  }
+]
