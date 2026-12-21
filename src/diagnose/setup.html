@@ -71,8 +71,8 @@ main.shell{width:100%;container:editor / inline-size;--sticky-top:0px}
 #setup .rule{padding:20px 0;border-block:1px solid var(--line)}
 #setup .rule+.rule{border-top:0}
 #setup .rule .actions{justify-content:space-between}
-#setup .rule button{color:var(--sub);background:none;padding:5px 0}
-#setup .rule button:hover{color:var(--danger)}
+#setup .rule .actions button{color:var(--sub);background:none;padding:5px 0}
+#setup .rule .actions button:hover{color:var(--danger)}
 #setup #rules:empty,#setup #result:empty{display:none}
 #setup #review>.stack{gap:14px}
 #setup #result{display:grid;gap:6px;scroll-margin-bottom:24px}
@@ -180,7 +180,7 @@ main.shell{width:100%;container:editor / inline-size;--sticky-top:0px}
         <div class="paths" id="fields"></div>
         <div class="paths" id="call"></div>
         <label>Порядок шагов
-          <input id="order" list="call-list" placeholder="/startTime, /metadata/sequence">
+          <input id="order" data-choices="call-list" placeholder="/startTime, /metadata/sequence">
           <small>Укажите время с часовым поясом или номер шага. Если время совпадает, добавьте через запятую путь к номеру шага.</small>
         </label>
       </div>
@@ -258,7 +258,7 @@ main.shell{width:100%;container:editor / inline-size;--sticky-top:0px}
           <textarea id="runner" rows="2" spellcheck="false" placeholder="replay.py"></textarea>
         </label>
         <div class="pair">
-          <label>Хеш программы в трейсе<input id="runner-hash" list="fields-list" placeholder="/metadata/runner_sha256"></label>
+          <label>Хеш программы в трейсе<input id="runner-hash" data-choices="fields-list" placeholder="/metadata/runner_sha256"></label>
           <label>Лимит одного запуска в секундах<input id="timeout" type="number" min="0" step="any" placeholder="30"></label>
         </div>
         <label>Шаги, на которых разрешена замена<input id="tools" placeholder="Имена операций через запятую"></label>
@@ -338,8 +338,8 @@ main.shell{width:100%;container:editor / inline-size;--sticky-top:0px}
 <template id="link-fields">
   <small>В связях используйте /query или /steps/имя операции/input и /steps/имя операции/output независимо от исходного формата.</small>
   <div class="pair">
-    <label>Источник<input name="source" list="steps-list" placeholder="/steps/select/output/flight" required></label>
-    <label>С чем сравнить<input name="target" list="steps-list" placeholder="/steps/reserve/input/flight" required></label>
+    <label>Источник<input name="source" data-choices="steps-list" placeholder="/steps/select/output/flight" required></label>
+    <label>С чем сравнить<input name="target" data-choices="steps-list" placeholder="/steps/reserve/input/flight" required></label>
   </div>
   <details>
     <summary>Как связать повторяющиеся вызовы</summary>
@@ -352,14 +352,14 @@ main.shell{width:100%;container:editor / inline-size;--sticky-top:0px}
   <details class="outcome">
     <summary>Как проверить итог после замены</summary>
     <p>Сервис подставит значение из источника во вход или выход шага. Укажите поле в <code>/final</code> или <code>/state</code>, где должно появиться это значение.</p>
-    <label>Поле итога<input name="outcome" list="outcomes" placeholder="/final/flight"></label>
+    <label>Поле итога<input name="outcome" data-choices="outcomes" placeholder="/final/flight"></label>
   </details>
 </template>
 <template id="condition-fields">
   <small>Путь задаётся от исходной записи шага. Числа и true или false указывайте без кавычек. Для строки из цифр нужны двойные кавычки.</small>
-  <label>Операция<input name="operation" list="operations" placeholder="Любая"></label>
+  <label>Операция<input name="operation" data-choices="operations" placeholder="Любая"></label>
   <div class="pair condition">
-    <label>Путь к полю<input name="path" list="call-list" required placeholder="/error"></label>
+    <label>Путь к полю<input name="path" data-choices="call-list" required placeholder="/error"></label>
     <label>Значение при сбое<input name="failed" required placeholder="true"></label>
     <label>При успешном повторе<input name="recovered" placeholder="Не учитывать повторы"></label>
   </div>
@@ -410,7 +410,7 @@ for(const [group,fields] of Object.entries(defaults)){
   for(const [key,[name,path]] of Object.entries(fields)){
     const label=document.createElement('label'), input=document.createElement('input')
     input.id=group+'-'+key
-    input.setAttribute('list',group+'-list')
+    input.dataset.choices=group+'-list'
     input.placeholder=path
     label.append(name,input)
     byId(group).append(label)
@@ -513,6 +513,8 @@ function suggestions(){
     .map(path=>path.replace(/\/0(?=\/|$)/g,'/*'))
   byId('hide-choice').replaceChildren(new Option('Добавить поле',''),
     ...[...new Set(hidden)].slice(0,500).map(path=>new Option(path,path)))
+  byId('hide-choice').options[0].hidden=true
+  workspace.choices(form)
 }
 byId('redaction').ontoggle=()=>{if(byId('redaction').open)suggestions()}
 byId('hide-choice').onchange=event=>{
@@ -597,6 +599,7 @@ form.onreset=()=>{
   byId('open').disabled=example.disabled=false
   byId('open').focus({preventScroll:true})
   byId('terminal').replaceChildren(new Option('Пропустить',''))
+  workspace.choices(form)
   byId('model-options').disabled=byId('model-options').hidden=true
   for(const list of document.querySelectorAll('datalist'))list.replaceChildren()
   invalidate()
@@ -667,6 +670,7 @@ function refreshCategories(){
     if(previous&&!codes.includes(previous))select.add(new Option(previous+' (нет в таксономии)',previous))
     select.value=previous
   }
+  workspace.choices(form)
 }
 byId('taxonomy').oninput=refreshCategories
 
@@ -684,7 +688,7 @@ function addRule(kind){
 }
 for(const kind of ['link','condition'])byId(kind).onclick=()=>{
   unsaved=true
-  addRule(kind).querySelector('select').focus()
+  addRule(kind).querySelector('.choice').focus()
 }
 
 example.onclick=()=>{
@@ -935,6 +939,7 @@ function loadProfile(data){
       }
     }
   }
+  workspace.choices(form)
   byId('context').open=Boolean(data.guidance||data.success_criteria||data.reference_steps?.length)
   byId('model-section').open=Boolean(project?.model||project?.live)
   if(project?.model||project?.live){

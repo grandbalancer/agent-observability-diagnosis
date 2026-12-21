@@ -35,7 +35,170 @@ const workspace=(()=>{
     if(!r.ok)throw Error()
     return r.json()
   }
+  // У проекта, полей профиля и фильтра отчётов один открытый список.
+  const menu=document.createElement('div')
+  menu.id='field-options'
+  menu.setAttribute('role','listbox')
+  menu.hidden=true
+  let trigger=null,active=-1
+  function closeMenu(){
+    if(!trigger)return
+    trigger.setAttribute('aria-expanded','false')
+    trigger.removeAttribute('aria-activedescendant')
+    menu.hidden=true
+    trigger=null
+  }
+  function placeMenu(){
+    const box=trigger.getBoundingClientRect()
+    const viewport=window.visualViewport
+    const offset=viewport?.offsetTop||0
+    const top=offset+Math.max(10,id('mobile-nav')?.offsetHeight||0,parseFloat(getComputedStyle(trigger).scrollMarginTop)||0)
+    const bottom=offset+(viewport?.height||innerHeight)-10
+    const below=bottom-box.bottom-6, above=box.top-top-6
+    if(!box.width||box.bottom<top||box.top>bottom)return closeMenu()
+    const up=below<Math.min(290,menu.scrollHeight)&&above>below
+    menu.style.minWidth=Math.min(Math.max(box.width,272),innerWidth-20)+'px'
+    menu.style.maxHeight=Math.min(300,up?above:below)+'px'
+    menu.style.left=Math.max(10,Math.min(box.left,innerWidth-menu.offsetWidth-10))+'px'
+    menu.style.top=(up?box.top-menu.offsetHeight-6:box.bottom+6)+'px'
+  }
+  function highlight(n){
+    menu.children[active]?.classList.remove('pointed')
+    const row=menu.children[n]
+    active=n
+    if(!row)return
+    row.classList.add('pointed')
+    trigger.setAttribute('aria-activedescendant',row.id)
+    if(row.offsetTop<menu.scrollTop)menu.scrollTop=row.offsetTop-6
+    else if(row.offsetTop+row.offsetHeight>menu.scrollTop+menu.clientHeight)
+      menu.scrollTop=row.offsetTop+row.offsetHeight-menu.clientHeight+6
+  }
+  function showMenu(field,filter=false){
+    closeMenu()
+    const editable=field.tagName==='INPUT'
+    const source=editable?id(field.dataset.choices):field.nextElementSibling
+    const typed=field.id==='order'?field.value.split(',').pop():field.value
+    const query=filter?typed.trim().toLowerCase():''
+    const rows=[]
+    let selected=-1
+    for(const opt of source.options){
+      if(opt.hidden||opt.disabled||!opt.label.toLowerCase().includes(query))continue
+      const row=document.createElement('div')
+      row.id='field-option-'+rows.length
+      row.setAttribute('role','option')
+      row.dataset.value=opt.value
+      row.textContent=opt.label
+      const current=editable?opt.value===typed.trim():opt.selected
+      if(current)selected=rows.length
+      row.setAttribute('aria-selected',String(current))
+      rows.push(row)
+    }
+    if(!rows.length)return
+    trigger=field
+    menu.replaceChildren(...rows)
+    menu.setAttribute('aria-label',field.getAttribute('aria-label')||field.labels?.[0]?.firstChild?.textContent?.trim()||'Значения')
+    menu.classList.toggle('paths-menu',editable||source.id==='hide-choice')
+    menu.hidden=false
+    menu.scrollTop=0
+    field.setAttribute('aria-expanded','true')
+    placeMenu()
+    if(trigger)highlight(selected)
+  }
+  function choose(row){
+    const control=trigger
+    const editable=control.tagName==='INPUT'
+    const field=editable?control:control.nextElementSibling
+    let value=row.dataset.value
+    if(field.id==='order'&&field.value.includes(','))value=field.value.slice(0,field.value.lastIndexOf(',')+1)+' '+value
+    closeMenu()
+    control.focus({preventScroll:true})
+    if(field.value===value)return
+    field.value=value
+    field.dispatchEvent(new Event('input',{bubbles:true}))
+    field.dispatchEvent(new Event('change',{bubbles:true}))
+  }
+  menu.onmousedown=e=>e.preventDefault()
+  menu.onclick=e=>{if(trigger&&e.target.getAttribute('role')==='option')choose(e.target)}
+  document.addEventListener('pointerdown',e=>{
+    if(!menu.contains(e.target)&&!trigger?.contains(e.target))closeMenu()
+  },true)
+  document.addEventListener('focusin',e=>{if(trigger&&e.target!==trigger)closeMenu()})
+  window.addEventListener('blur',closeMenu)
+  function reposition(e){
+    if(trigger&&e.target!==menu)placeMenu()
+  }
+  window.addEventListener('scroll',reposition,true)
+  window.addEventListener('resize',reposition)
+  window.visualViewport?.addEventListener('resize',reposition)
+  window.visualViewport?.addEventListener('scroll',reposition)
+  function keys(e){
+    if(e.isComposing)return
+    const field=e.currentTarget,key=e.key
+    const editable=field.tagName==='INPUT'
+    if(key==='Tab')return closeMenu()
+    if(key==='Escape'&&trigger){e.preventDefault();return closeMenu()}
+    if(key==='ArrowDown'||key==='ArrowUp'){
+      e.preventDefault()
+      if(!trigger)showMenu(field)
+      if(!trigger)return
+      const last=menu.children.length-1
+      highlight(key==='ArrowDown'?Math.min(last,active+1):active<0?last:Math.max(0,active-1))
+    }else if(!editable&&trigger&&['Home','End'].includes(key)){
+      e.preventDefault()
+      highlight(key==='Home'?0:menu.children.length-1)
+    }else if(key==='Enter'||(!editable&&key===' ')){
+      if(!trigger&&editable)return
+      e.preventDefault()
+      if(!trigger)showMenu(field)
+      else if(active>=0)choose(menu.children[active])
+      else closeMenu()
+    }
+  }
+  function choices(root){
+    if(!menu.isConnected)document.querySelector('main').append(menu)
+    for(const field of root.querySelectorAll('select,input[data-choices]')){
+      let control=field
+      if(field.tagName==='SELECT'){
+        if(field.id!=='project'&&!field.hidden){
+          const button=document.createElement('button')
+          button.type='button'
+          button.className='choice'
+          button.innerHTML='<span></span>'+icon('down')
+          button.setAttribute('aria-label',field.getAttribute('aria-label')||field.labels[0].firstChild.textContent.trim())
+          field.before(button)
+          field.hidden=true
+          if(field.required)button.setAttribute('aria-required','true')
+          field.oninvalid=e=>{
+            e.preventDefault()
+            button.setAttribute('aria-invalid','true')
+            if(field.form?.querySelector('input:invalid,select:invalid,textarea:invalid')===field)button.focus()
+          }
+        }
+        control=field.previousElementSibling
+        const label=field.id==='project'?id('active-project'):control.firstElementChild
+        const sync=()=>{
+          label.textContent=field.selectedOptions[0]?.label||''
+          if(!field.required||field.value)control.removeAttribute('aria-invalid')
+          control.disabled=field.disabled||!field.options.length
+        }
+        sync()
+        if(control.hasAttribute('aria-controls'))continue
+        field.addEventListener('change',sync)
+      }else{
+        if(field.onkeydown===keys)continue
+        field.setAttribute('aria-autocomplete','list')
+        field.autocomplete='off'
+        field.addEventListener('input',e=>{if(e.isTrusted)showMenu(field,true)})
+      }
+      control.setAttribute('role','combobox')
+      control.setAttribute('aria-expanded','false')
+      control.setAttribute('aria-controls',menu.id)
+      control.addEventListener('click',()=>trigger===control?closeMenu():showMenu(control))
+      control.onkeydown=keys
+    }
+  }
   function bind(){
+    choices(document)
     document.querySelectorAll('[data-icon]').forEach(el=>el.innerHTML=icon(el.dataset.icon))
     document.querySelectorAll('dialog').forEach(d=>{
       d.querySelector('button[data-close]')?.addEventListener('click',()=>d.close())
@@ -46,7 +209,7 @@ const workspace=(()=>{
     })
   }
   document.addEventListener('DOMContentLoaded',bind)
-  if(!online)return {icon,online}
+  if(!online)return {icon,online,choices,closeMenu}
   const doc=document.documentElement, mobile=matchMedia('(max-width:900px)')
   const mark='<span class="prism" aria-hidden="true"></span>'
   const section=(name,label,symbol)=>'<details open hidden id="'+name+'" class="rail-group"><summary>'+icon(symbol)+label+icon('down')+'</summary><div></div></details>'
@@ -174,5 +337,5 @@ const workspace=(()=>{
   lookup.addEventListener('click',e=>{if(e.target.closest('a'))lookup.close()})
   window.addEventListener('storage',e=>{if(e.key==='analyses')refresh()})
   window.addEventListener('pageshow',()=>refresh())
-  return {icon,online,read,save,valid,stored,getStatus,drawer,refresh}
+  return {icon,online,choices,closeMenu,read,save,valid,stored,getStatus,drawer,refresh}
 })()

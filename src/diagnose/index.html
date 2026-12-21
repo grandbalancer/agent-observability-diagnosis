@@ -24,8 +24,7 @@ main>section{min-width:0;width:100%}
 .toolbar button:hover,.bottom button:not(.primary):hover,.project-picker:hover{background:#eae8e8}
 .toolbar>div{gap:4px}
 .project-picker{position:relative;gap:8px;max-width:396px;flex:0 1 auto;cursor:pointer}
-.project-picker:focus-within{outline:2px solid var(--ring)}
-.project-picker select{position:absolute;inset:0;opacity:0;width:100%;height:100%;min-width:0}
+.toolbar .project-picker[aria-expanded=true]{background:#eae8e8}
 #active-project{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:500}
 .screen-icon{display:inline-flex;align-items:center;justify-content:center;flex-shrink:0}
 .toolbar .small-icon svg{width:15px;height:15px}
@@ -144,10 +143,10 @@ main>section{min-width:0;width:100%}
   <form id="request" novalidate>
     <div class="toolbar">
       <div>
-        <label class="project-picker" id="switch"><span class="screen-icon" data-icon="folder"></span>
+        <button class="project-picker" id="switch" type="button" aria-label="Проект"><span class="screen-icon" data-icon="folder"></span>
           <span id="active-project"></span><span class="screen-icon small-icon" data-icon="down"></span>
-          <select aria-label="Проект" id="project"></select>
-        </label>
+        </button>
+        <select aria-label="Проект" id="project" hidden></select>
         <span class="flag" id="source"><span data-icon="layers"></span><span id="source-label"></span></span>
       </div>
       <button id="show-examples" type="button" aria-haspopup="dialog"><span class="screen-icon" data-icon="help"></span>Примеры</button>
@@ -348,7 +347,7 @@ function changeProject(){
   restore()
   fileMode=!p.by_id
   clearFile()
-  $('active-project').textContent=project.selectedOptions[0].textContent
+  workspace.choices(form)
   $('mode').hidden=!p.by_id
   $('id-label').textContent=p.langfuse?'Ссылка или ID':'ID трейса'
   trace.setAttribute('aria-label',p.langfuse?'ID или ссылка на трейс':'ID трейса')

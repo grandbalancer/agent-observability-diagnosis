@@ -106,3 +106,33 @@ dialog::backdrop{background:#2523285c}
 @media(max-width:500px){dialog{padding:20px 16px}}
 @media print{#mobile-nav,#rail,#shade,dialog{display:none!important}body[data-screen]{padding:0}}
 @media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important;animation:none!important}}
+/* Списки выбора и подсказки в полях профиля. */
+[role=combobox],#field-options{-webkit-tap-highlight-color:transparent}
+button.choice,#setup button.choice{
+  justify-content:space-between;min-width:0;gap:10px;background:var(--surface);border:1px solid var(--line);
+  font:400 15px/1.45 var(--body);text-align:left;padding:11px 14px;min-height:46px
+}
+button.choice span{overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+button.choice:hover,#setup button.choice:hover{background:var(--wash)}
+button.choice[aria-expanded=true],#setup button.choice[aria-expanded=true]{border-color:#8198e2}
+#setup button.choice[aria-invalid=true]{border-color:var(--danger)}
+button.choice .ui-icon,#setup button.choice .ui-icon{width:16px;height:16px;color:var(--sub)}
+button.choice[aria-expanded=true] .ui-icon,.project-picker[aria-expanded=true] .small-icon{transform:rotate(180deg)}
+#field-options{
+  position:fixed;z-index:40;width:max-content;max-width:min(460px,calc(100vw - 20px));margin:0;
+  overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;padding:5px;
+  border:1px solid var(--line);border-radius:16px;background:#fff;
+  box-shadow:0 8px 28px #22243312,0 2px 6px #2224330a;font:400 14px/1.45 var(--body)
+}
+#field-options [role=option]{
+  display:flex;align-items:center;justify-content:space-between;gap:20px;
+  padding:10px 13px;min-height:42px;border-radius:10px;cursor:pointer;overflow-wrap:anywhere
+}
+#field-options.paths-menu [role=option]{font:13px/1.5 var(--mono);gap:10px}
+#field-options [role=option]::after{content:"";flex:none;width:6px;height:11px;margin:0 4px 3px 1px;transform:rotate(45deg)}
+#field-options [role=option][aria-selected=true]{color:#304fa8;background:var(--active);font-weight:500}
+#field-options [aria-selected=true]::after{border:solid currentColor;border-width:0 1.7px 1.7px 0}
+#field-options [role=option]:hover,
+#field-options .pointed:not([aria-selected=true]){background:var(--wash)}
+@media(max-width:550px){#field-options [role=option]{min-height:46px}}
+@media print{#field-options{display:none}}

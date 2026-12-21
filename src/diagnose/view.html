@@ -99,7 +99,7 @@ main details code{font-size:13px}
 .legacy>section{margin:16px 0 24px}
 .legacy>section:first-child{margin-top:0}
 .tools{display:flex;gap:18px;margin:27px 0}
-.tools input,.tools select{min-width:0;padding:11px 16px}
+.tools input,.tools button.choice{min-width:0;padding:11px 16px}
 .tools input{flex:1}
 .row{display:grid;grid-template-columns: minmax(145px,19%) 1fr 186px;align-items:center;gap:26px;border-top:1px solid var(--line);padding:17px 7px;color:inherit;text-decoration:none}
 .row code{font-size:13px;color:var(--sub)}
@@ -124,7 +124,7 @@ main details code{font-size:13px}
  .trials tr>*:last-child{width:116px}
  .trials i{width:38px;margin-right:10px}
  .tools{flex-direction:column;gap:12px}
- .tools input,.tools select{font-size:16px;min-height:48px;flex:none}
+ .tools input,.tools button.choice{font-size:16px;min-height:48px;flex:none}
  .row{grid-template-columns:minmax(0,1fr);gap:6px;padding-inline:0}
  .row small{text-align:left}
  .content h2 code{font-size:16px}
@@ -247,6 +247,7 @@ function list(){
   select.onchange=filter
   filter()
   main.append(el('h1',null,'Отчёты ('+reports.length+')'),el('div','tools',search,select),results)
+  workspace.choices(main)
   if(returnTo){
     const row=results.querySelector('a[href="#'+returnTo.id+'"]')
     window.scrollTo(0,returnTo.y)
@@ -527,6 +528,7 @@ function report(n,selected){
   }
 }
 function render(){
+  workspace.closeMenu()
   const [number,step]=location.hash.slice(1).split('/')
   navigation()
   main.replaceChildren()
