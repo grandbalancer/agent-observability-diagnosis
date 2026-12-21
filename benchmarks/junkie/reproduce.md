@@ -29,6 +29,15 @@ cmp "$out/filters/report.md" benchmarks/junkie/measurements/filters/TF26.md
 
 Для нового вопроса сохранённый план может не подойти. Тогда в локальном окружении с CLIProxyAPI задайте `DIAGNOSIS_API_KEY` и используйте `--live`. Модели передаются вопрос, слова поиска и при наличии текст жалобы. Архив остаётся локально. Если нужны оценки для новых кандидатов, укажите пути к локальным моделям через `--bge` и `--turion`. Проверки с кодом рассчитаны на закреплённые версии Junkie.
 
+## Контрольный опыт E20
+
+После подготовки архивов можно [сравнить два текста запроса и два варианта фильтра](measurements/e20/README.md) без сети. Фильтр из разметки используем только для этой проверки.
+
+```sh
+uv run --offline --no-sync python -B -m benchmarks.junkie.compare_filter --archives "$src" --trace E20 --code "$src" --corpus "$JUNKIE_ZIP" > "$out/e20.json"
+cmp "$out/e20.json" benchmarks/junkie/measurements/e20/results.json
+```
+
 ## Те же десять жалоб
 
 ```sh
