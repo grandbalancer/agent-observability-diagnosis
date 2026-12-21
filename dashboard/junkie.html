@@ -457,7 +457,7 @@ function renderPatch(){
  <p>${isYear?'Все три исправления относятся к запросу «pdf из загрузок 15 октября». Правило зависит от того, распознает ли парсер формулировку даты.':'Исправлено 6 ответов. Для личных документов оставили проверку. В контрольной пробе её отключение ухудшило 18 из 21 ответа.'}</p>
  <div class="legend">${(isYear?['E114']:['E119','E122','E20','E79']).map(id=>link(id,id+' '+names[id])).join('')}</div>
  </div>
- </div><div class="foot"><span>Фрагменты из pilot/public/junkie.patch. Повтор на локальной копии исходников версии 305d6b4.</span></div>`
+ </div><div class="foot"><span>Фрагменты из benchmarks/junkie/public/junkie.patch. Повтор на локальной копии исходников версии 305d6b4.</span></div>`
 }
 
 const studies={transfer:'Диагност на 44 запросах',new28:'Патч на 28 вопросах',history:'Выбор в 6 диалогах'}
@@ -545,17 +545,17 @@ function studyDetails(mode){
   if(study==='history')return details('Как проверяли выбор файла',`<h3>Шесть диалогов и 54 новых ответа</h3>
    <p>Из имеющихся записей взяли все случаи, где была история диалога и отдельный вызов ${mono('choose')}. У каждого вопроса оставили свой исходный список кандидатов.</p>
    <p>На вход модели подавали запрос, ID и имена файлов. Во втором варианте добавляли историю, в третьем ещё и совпавшие слова из запроса для каждого файла. Верный ID оставался у оценщика.</p>
-   <p>Проверили каждый набор полей трижды, меняя порядок вариантов. Итог после нового решения модели собрал код агента версии full-02.</p><p class="muted">Источник &nbsp;${mono('pilot/measurements/history/cases.csv')} и 54 строки ${mono('predictions.jsonl')}.</p>`)
+   <p>Проверили каждый набор полей трижды, меняя порядок вариантов. Итог после нового решения модели собрал код агента версии full-02.</p><p class="muted">Источник &nbsp;${mono('benchmarks/junkie/measurements/history/cases.csv')} и 54 строки ${mono('predictions.jsonl')}.</p>`)
   if(study==='new28')return details('Как проверяли патч',`<h3>Версия 305d6b4</h3>
    <p>Отдельный агент составил 28 новых вопросов к тому же архиву. Четыре группы выбрали заранее, чтобы проверить пострадавшие от ошибок сценарии.</p>
    <p>Сначала записали решения GPT 6.2 Sol на исходной версии. Затем повторили оба варианта кода с этими записями. Вход и промпт очередного вызова должны совпадать с исходными.</p>
    <p>До сверки с разметкой сохранили прогнозы. Сравнили действие, список файлов и число вызовов. При поиске нужен хотя бы один подходящий файл среди первых пяти.</p>
-   <p class="muted">Источники &nbsp;${mono('pilot/measurements/patch/original.jsonl')}, ${mono('patched.jsonl')} и разметка ${mono('pilot/data/patch/labels.jsonl')}.</p>`)
+   <p class="muted">Источники &nbsp;${mono('benchmarks/junkie/measurements/patch/original.jsonl')}, ${mono('patched.jsonl')} и разметка ${mono('benchmarks/junkie/data/patch/labels.jsonl')}.</p>`)
   return details('Как проверяли рекомендации',`<h3>Версия full-02</h3>
    <p>Другой агент составил вопросы к тому же архиву и ожидаемые ответы. Для двух вариантов диагностики взяли одни и те же 44 запуска. Прогнозы сохранили до сверки с разметкой.</p>
    <h3>Одна рекомендация на запрос</h3><p>Учитывали только выбранную рекомендацию. Если диагност её не дал, оставляли исходный ответ. Успех требует верного действия и при поиске хотя бы одного подходящего документа среди первых пяти.</p>
    <h3>Две разные оценки</h3><p>Отдельно сверяли ID из объяснения с разметкой. Совпадение с ответом не доказывает, что диагност верно установил первый ошибочный шаг.</p>
-   <p class="muted">Источники &nbsp;${mono('pilot/measurements/transfer/cases.csv')}, ${mono('transfer-before/cases.csv')} и ${mono('pilot/data/transfer/labels.jsonl')}.</p>`)
+   <p class="muted">Источники &nbsp;${mono('benchmarks/junkie/measurements/transfer/cases.csv')}, ${mono('transfer-before/cases.csv')} и ${mono('benchmarks/junkie/data/transfer/labels.jsonl')}.</p>`)
  }
  if(mode==='all'&&study==='new28'){
   const rows=pb.map(t=>`<tr><td>${t.id}</td><td>${groups[t.group]}</td><td>${mono(t.expected)}</td><td class="${t.ok?'':'bad'}">${mono(t.a)}</td><td>${t.calls}</td></tr>`).join('')
@@ -625,7 +625,7 @@ function method(){
  <h3>Что остаётся за рамками проверки</h3>
  <p>Успех по этому критерию не гарантирует качество каждой карточки или порядок выдачи. Изменение числа записанных вызовов не даёт замера задержки и стоимости живого сервиса.</p>
  <h3>Откуда взяты данные</h3>
- <p class="muted">Записи открытого прогона команды Junkie, версия 305d6b4. Сводка и пробы сохранены в ${mono('pilot/measurements/series/patch.json')} и ${mono('policy.jsonl')}. Разметка взята из ${mono('kt2/agent_eval/dev.jsonl')}.</p>`)
+ <p class="muted">Записи открытого прогона команды Junkie, версия 305d6b4. Сводка и пробы сохранены в ${mono('benchmarks/junkie/measurements/series/patch.json')} и ${mono('policy.jsonl')}. Разметка взята из ${mono('benchmarks/datasets/agent_eval/dev.jsonl')}.</p>`)
 }
 function render(){
  const [target,part]=location.hash.slice(1).split('/')

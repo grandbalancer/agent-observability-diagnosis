@@ -5,13 +5,13 @@ import csv
 import json
 from pathlib import Path
 
-from kt3.common import jsonl, sha256
+from benchmarks.harness.common import ROOT, jsonl, sha256
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("predictions", type=Path)
-    parser.add_argument("--cases", type=Path, default=Path("pilot/measurements/full-02/cases.csv"))
+    parser.add_argument("--cases", type=Path, default=ROOT / "benchmarks/junkie/measurements/full-02/cases.csv")
     args = parser.parse_args()
     with args.cases.open(encoding="utf-8") as stream:
         success = {row["id"]: row["ok"] == "True" for row in csv.DictReader(stream)}

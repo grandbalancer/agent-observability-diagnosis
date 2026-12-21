@@ -3,5 +3,5 @@
   "repo": "${COURSE_REPO}",
   "traces": "${SHOP_TRACES}",
   "runner": "replay.py",
-  "recorded": "../../measurements/shop/sol.jsonl"
+  "recorded": "../../benchmarks/experiments/shop/sol.jsonl"
 }

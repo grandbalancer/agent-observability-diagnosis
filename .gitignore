@@ -220,7 +220,7 @@ __marimo__/
 .DS_Store
 
 # Локальные прогоны харнесса
-kt3/results/local-run*/
+/benchmarks/harness/results/local-run*/
 .annotation_A/
 *.bundle
 

@@ -1,12 +1,12 @@
 {
   "profile": "../../profiles/junkie.json",
-  "adapter": "pilot.integration:Adapter",
+  "adapter": "benchmarks.junkie.integration:Adapter",
   "options": {
     "archives": "../../.venv/junkie",
     "code": "../../.venv/junkie",
     "corpus": "${JUNKIE_ZIP}",
     "year_policy": "current",
-    "cache_dirs": ["../../pilot/data", "../../pilot/data/transfer", "../../pilot/data/challenge",
-                   "../../pilot/data/reserve"]
+    "cache_dirs": ["../../benchmarks/junkie/data", "../../benchmarks/junkie/data/transfer", "../../benchmarks/junkie/data/challenge",
+                   "../../benchmarks/junkie/data/reserve"]
   }
 }

@@ -7,7 +7,7 @@ from collections.abc import Iterator
 from pathlib import Path
 from zipfile import ZipFile
 
-from pilot.traces import load, pick
+from benchmarks.junkie.traces import load, pick
 
 MAX_TEXT = 512
 MAX_IDS = 5

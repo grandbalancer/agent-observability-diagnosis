@@ -7,11 +7,11 @@ from urllib.parse import urlsplit
 import httpx
 from dotenv import dotenv_values
 
-from kt3.common import ROOT, jsonl
-from kt3.suite import case_file
-from kt4.dashboard import EXAMPLES, check_all, forecast, indicators, read_log, read_traces, validate
-from kt4.slices import pair_results
-from kt4.upload import uid
+from benchmarks.harness.common import HARNESS, ROOT, jsonl
+from benchmarks.harness.suite import case_file, run_id
+from benchmarks.analysis.dashboard import EXAMPLES, check_all, forecast, indicators, read_log, read_traces, validate
+from benchmarks.analysis.slices import pair_results
+from benchmarks.analysis.upload import uid
 
 
 HERE = Path(__file__).parent
@@ -116,9 +116,9 @@ def dataset(summary: dict, path: Path, name: str, examples: tuple[str, ...], cli
 def build(suite: str, client: httpx.Client | None = None) -> dict:
     data = {"runs": []}
     for run, (label, log, examples) in SUITES[suite].items():
-        name = "kt4-" + log
-        path = ROOT / "kt4/logs" / f"{log}.jsonl.gz"
-        results = ROOT / "kt4/replay-check" if run == "replay" else ROOT / "kt3/results" / name
+        name = run_id(log)
+        path = ROOT / "benchmarks/analysis/logs" / f"{log}.jsonl.gz"
+        results = ROOT / "benchmarks/analysis/replay-check" if run == "replay" else HARNESS / "results" / log
         summary_path = results / "summary.json"
         if log.startswith("defense-") and not (path.is_file() and summary_path.is_file()):
             continue
@@ -159,7 +159,7 @@ def main() -> None:
             data = build(args.suite, client)
 
     if not data["runs"]:
-        parser.error("Для нового набора нужны журнал в kt4/logs и сводка прогона в kt3/results")
+        parser.error("Для нового набора нужны журнал в benchmarks/analysis/logs и сводка прогона в benchmarks/harness/results")
     data["source"] = "Журналы" if args.from_logs else "Langfuse"
     data["suite"] = args.suite
     data["project"] = f"{host}/project/" + env.get("LANGFUSE_PROJECT_ID", "kt4-diagnosis")
