@@ -1,0 +1,42 @@
+[
+  {
+    "check": [
+      "source:doc_023.searchable",
+      "eq",
+      true
+    ],
+    "passed": true
+  },
+  {
+    "check": [
+      "index:doc_023.content_events",
+      "ne_ref",
+      "source:doc_023.content_events"
+    ],
+    "passed": true
+  },
+  {
+    "check": [
+      "search_documents.input.filters.content_date.event",
+      "eq",
+      "seminar_date"
+    ],
+    "passed": true
+  },
+  {
+    "check": [
+      "search_documents.rank.output.doc_ids",
+      "excludes",
+      "doc_023"
+    ],
+    "passed": true
+  },
+  {
+    "check": [
+      "compose_answer.output.results",
+      "excludes_doc",
+      "doc_023"
+    ],
+    "passed": true
+  }
+]

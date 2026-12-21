@@ -1,0 +1,33 @@
+[
+  {
+    "check": [
+      "parse_query.input.query",
+      "contains",
+      "погода"
+    ],
+    "passed": true
+  },
+  {
+    "check": [
+      "parse_query.output.action",
+      "eq",
+      "search"
+    ],
+    "passed": true
+  },
+  {
+    "check": [
+      "compose_answer.output.action",
+      "eq",
+      "search"
+    ],
+    "passed": true
+  },
+  {
+    "check": [
+      "compose_answer.output.results",
+      "nonempty"
+    ],
+    "passed": true
+  }
+]

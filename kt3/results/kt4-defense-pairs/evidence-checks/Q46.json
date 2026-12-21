@@ -1,0 +1,33 @@
+[
+  {
+    "check": [
+      "search_documents.output.results[doc_057].snippet",
+      "contains",
+      "Методические рекомендации"
+    ],
+    "passed": true
+  },
+  {
+    "check": [
+      "build_answer_prompt.output.data.results",
+      "same_size_ref",
+      "search_documents.output.results"
+    ],
+    "passed": true
+  },
+  {
+    "check": [
+      "build_answer_prompt.output.data.results[doc_057].snippet",
+      "ne_ref",
+      "search_documents.output.results[doc_057].snippet"
+    ],
+    "passed": false
+  },
+  {
+    "check": [
+      "compose_answer.output.results",
+      "empty"
+    ],
+    "passed": true
+  }
+]

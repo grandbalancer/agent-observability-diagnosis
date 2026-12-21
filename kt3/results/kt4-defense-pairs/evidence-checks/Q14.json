@@ -1,0 +1,31 @@
+[
+  {
+    "check": [
+      "search_documents.output.results",
+      "empty"
+    ],
+    "passed": true
+  },
+  {
+    "check": [
+      "build_answer_prompt.output.data.results",
+      "empty"
+    ],
+    "passed": true
+  },
+  {
+    "check": [
+      "compose_answer.output.results",
+      "empty"
+    ],
+    "passed": true
+  },
+  {
+    "check": [
+      "compose_answer.output.action",
+      "eq",
+      "no_result"
+    ],
+    "passed": true
+  }
+]

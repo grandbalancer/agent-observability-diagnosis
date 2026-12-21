@@ -1,0 +1,39 @@
+[
+  {
+    "check": [
+      "session.context",
+      "nonempty"
+    ],
+    "passed": true
+  },
+  {
+    "check": [
+      "build_parse_prompt.output.context",
+      "empty"
+    ],
+    "passed": true
+  },
+  {
+    "check": [
+      "search_documents.input.filters.format",
+      "eq",
+      "docx"
+    ],
+    "passed": true
+  },
+  {
+    "check": [
+      "search_documents.input.filters.uploaded_at",
+      "missing"
+    ],
+    "passed": true
+  },
+  {
+    "check": [
+      "compose_answer.output.results",
+      "contains_doc",
+      "doc_006"
+    ],
+    "passed": true
+  }
+]

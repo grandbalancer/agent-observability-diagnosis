@@ -1,0 +1,33 @@
+[
+  {
+    "check": [
+      "session.context",
+      "empty"
+    ],
+    "passed": true
+  },
+  {
+    "check": [
+      "parse_query.output.action",
+      "eq",
+      "clarify"
+    ],
+    "passed": true
+  },
+  {
+    "check": [
+      "parse_query.output.selected_ids",
+      "eq",
+      []
+    ],
+    "passed": true
+  },
+  {
+    "check": [
+      "compose_answer.output.action",
+      "eq",
+      "clarify"
+    ],
+    "passed": true
+  }
+]

@@ -1,0 +1,42 @@
+[
+  {
+    "check": [
+      "build_parse_prompt.output.schema",
+      "contains",
+      "source_type"
+    ],
+    "passed": true
+  },
+  {
+    "check": [
+      "parse_query.output.filters.source_type",
+      "eq",
+      "url"
+    ],
+    "passed": true
+  },
+  {
+    "check": [
+      "parse_query.output.filters.uploaded_at.gte",
+      "eq",
+      "2026-09-24"
+    ],
+    "passed": true
+  },
+  {
+    "check": [
+      "search_documents.output.results",
+      "contains_doc",
+      "doc_078"
+    ],
+    "passed": true
+  },
+  {
+    "check": [
+      "search_documents.output.results",
+      "excludes_doc",
+      "doc_024"
+    ],
+    "passed": true
+  }
+]

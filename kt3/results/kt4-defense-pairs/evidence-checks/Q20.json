@@ -1,0 +1,42 @@
+[
+  {
+    "check": [
+      "source:doc_027.searchable",
+      "eq",
+      true
+    ],
+    "passed": true
+  },
+  {
+    "check": [
+      "source:doc_027.format",
+      "eq",
+      "pptx"
+    ],
+    "passed": true
+  },
+  {
+    "check": [
+      "search_documents.input.query",
+      "contains",
+      "laplace smoothing"
+    ],
+    "passed": true
+  },
+  {
+    "check": [
+      "search_documents.rank.output.doc_ids",
+      "contains",
+      "doc_027"
+    ],
+    "passed": true
+  },
+  {
+    "check": [
+      "compose_answer.output.results",
+      "contains_doc",
+      "doc_027"
+    ],
+    "passed": true
+  }
+]

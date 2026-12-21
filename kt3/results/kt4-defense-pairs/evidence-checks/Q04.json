@@ -1,0 +1,33 @@
+[
+  {
+    "check": [
+      "parse_query.input.query",
+      "excludes",
+      "семинар"
+    ],
+    "passed": true
+  },
+  {
+    "check": [
+      "parse_query.output.filters",
+      "empty"
+    ],
+    "passed": true
+  },
+  {
+    "check": [
+      "search_documents.input.filters",
+      "eq_ref",
+      "parse_query.output.filters"
+    ],
+    "passed": true
+  },
+  {
+    "check": [
+      "compose_answer.output.results",
+      "contains_doc",
+      "doc_046"
+    ],
+    "passed": true
+  }
+]

@@ -1,0 +1,42 @@
+[
+  {
+    "check": [
+      "source:doc_038.searchable",
+      "eq",
+      true
+    ],
+    "passed": true
+  },
+  {
+    "check": [
+      "source:doc_038.format",
+      "eq",
+      "md"
+    ],
+    "passed": true
+  },
+  {
+    "check": [
+      "index:doc_038",
+      "eq",
+      false
+    ],
+    "passed": true
+  },
+  {
+    "check": [
+      "search_documents.rank.output.doc_ids",
+      "excludes",
+      "doc_038"
+    ],
+    "passed": true
+  },
+  {
+    "check": [
+      "compose_answer.output.results",
+      "excludes_doc",
+      "doc_038"
+    ],
+    "passed": true
+  }
+]
