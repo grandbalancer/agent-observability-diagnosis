@@ -3,6 +3,7 @@ from math import ceil
 from statistics import mean
 
 from .adapters.junkie_claims import supported
+from .adapters.junkie_path import document_table
 from .adapters.junkie_schema import STEPS, TYPES
 from .common import json_bytes, sha256
 from .evidence import verify_citation
@@ -342,6 +343,8 @@ def render(report, artifact_link=None):
         explanation = ". ".join(reasons + [", ".join(f"`{ref}`" for ref in refs) if refs else ""])
         explanation = explanation.strip(". ")
         lines.append(f"| `{step}` | {verdicts[report['step_verdicts'][step]]} | {explanation or 'Нет данных'} |")
+    if report.get("document_path") and report["termination"] != "no_consensus":
+        lines += document_table(report)
     lines += ["", "## Повторы", ""]
     if report.get("replay_plan"):
         plan, actual = report["replay_plan"], report["replay_actual"]
@@ -376,6 +379,9 @@ def render(report, artifact_link=None):
     lines += ["", "## Ссылки на доказательства", ""]
     if artifact_link:
         lines += [f"[Сохранённые значения]({artifact_link})", ""]
+    compact = report.get("document_path") and len(report["citations"]) > 10
+    if compact:
+        lines += ["<details><summary>Поля трейса и контрольные суммы</summary>", ""]
     for item in report["citations"]:
         if item["pointer"] is None:
             lines.append(f"- Значение `{item['ref']}` недоступно.")
@@ -383,6 +389,8 @@ def render(report, artifact_link=None):
             lines.append(f"- `{item['ref']}` из `{item['pointer']}` (SHA-256 `{item['value_sha256']}`)")
     if not report["citations"]:
         lines.append("Нет доступных значений.")
+    if compact:
+        lines += ["", "</details>"]
     return "\n".join(lines) + "\n"
 
 

@@ -4,6 +4,7 @@ import json
 import os
 from pathlib import Path
 
+from .adapters.junkie_path import with_document_path
 from .adapters.junkie_reference import run_prompts
 from .common import JUNKIE_COMMIT, KT3, jsonl, sha256
 from .corpus import Corpus
@@ -44,6 +45,9 @@ def differences(old, new):
             "evidence", "citations", "findings", "missing", "reference", "problems", "termination",
             "replay", "replay_plan", "replay_count", "limits", "cost_usd")
     changed = [key for key in keys if old[key] != new[key]]
+    for key in ("document_path", "document_files"):
+        if old.get(key) != new.get(key):
+            changed.append(key)
     for name, skip in (("replay_runs", "trace_id"), ("events", "duration_ms")):
         def stable(report):
             return [{k: v for k, v in event.items() if k != skip} for event in report[name]]
@@ -68,9 +72,10 @@ def replay_dev(folder, original, agent, gold, model):
         raise ValueError(f"Изменён трейс {case_id}")
     snapshot = json.loads(data)
     adapter.trace = snapshot["trace"]
-    return analyze(original["trace_id"], snapshot["request"]["complaint"], adapter,
-                   mode=original["mode"], limits=Limits(**original["limits"]),
-                   model=model if original["mode"] != "baseline" else None, analysis_id=original["analysis_id"])
+    report = analyze(original["trace_id"], snapshot["request"]["complaint"], adapter,
+                     mode=original["mode"], limits=Limits(**original["limits"]),
+                     model=model if original["mode"] != "baseline" else None, analysis_id=original["analysis_id"])
+    return with_document_path(report, snapshot) if summary.get("document_path") else report
 
 
 def replay_scenarios(folder, mode, agent, gold, model):

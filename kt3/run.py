@@ -12,6 +12,7 @@ from pathlib import Path
 from time import perf_counter, sleep
 from urllib.parse import urlsplit
 
+from .adapters.junkie_path import with_document_path
 from .adapters.junkie_reference import CURRENT_ENGINE, run_prompts
 from .adapters.junkie_schema import AGENT_MODEL, SCHEMA
 from .common import (
@@ -141,6 +142,8 @@ def run_dev(args, cases, gold, agent, modes, model, summary):
                 if args.wait_for_api:
                     resume_rejected(reports, diagnose, summary, case_id, mode)
                 count_model_calls(summary, reports)
+                if summary["document_path"]:
+                    reports = [with_document_path(report, artifact) for report in reports]
                 for i, report in enumerate(reports, 1):
                     stream.write(json.dumps({"id": case_id, "repeat": i, **report}, ensure_ascii=False) + "\n")
                 report_file = args.out / "reports" / mode / case_id / "report.md"
@@ -290,6 +293,7 @@ def main():
                "prompts": run_prompts(args.verify_source, engine), "limits": asdict(Limits()), "suite": args.suite,
                "modes": list(modes), "repeats": args.repeats, "case_filter": args.case}
     summary["tool_timeouts_seconds"] = Runtime.TIMEOUTS
+    summary["document_path"] = recording.get("document_path", not args.recorded_from and args.verify_source)
     summary["tool_call_limits"] = {**Runtime.CALL_LIMITS, "replay": summary["limits"]["replays"]}
     if model and not isinstance(model, RecordedModel):
         summary["model_parameters"] = {**model.parameters, "response_format": "json_schema", "temperature": model.parameters.get("temperature"),
